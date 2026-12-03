@@ -26,7 +26,7 @@
 .device[data-theme=light] :is(button[aria-pressed=true],.primary){background:#806025;color:white}
 .device[data-theme=light] .book[aria-current=true]{background:#ece2cf}
 .device[data-theme=light] .cover{background:#8c7045;color:white}
-.device[data-theme=light] .chapter button{background:transparent}
+.device[data-theme=light] .chapter button{background:transparent}.device[data-theme=light] .chapter[data-mark=Highlight] .word{background:var(--highlight)}.device[data-theme=light] .chapter[data-mark=Color] .word{color:var(--gold)}.device[data-theme=light] .chapter .gloss{color:var(--gold)}
 .device[data-theme=light][data-device=duo-book] .layout{background:#ddd4c6}
 .chapter{--highlight:#514121;line-height:2.15}
 .chapter ruby{ruby-overhang:none;ruby-align:center}
@@ -81,7 +81,7 @@ const r=el('ruby'),base=btn(chunk,()=>speak(w));base.className='word';base.datas
 const gloss=(value,where)=>{const rt=el('rt',where),gl=btn(value,()=>showWord(w,gl));gl.className='gloss';gl.dataset.gloss=w;gl.setAttribute('aria-label','Explain '+chunk);rt.append(gl);r.append(rt)};
 const hint=glossLanguage==='Chinese'?d.zh:glossLanguage==='English'?b.en:d.zh+' · '+b.en;
 const prefix=showPOS==='On'?b.pos+' ':'';
-if(annotationPosition==='Hybrid'){gloss(glossLanguage==='English'?b.en:d.zh,'above');if(w===active)gloss(prefix+(glossLanguage==='Chinese'?d.zh:b.en),'below');else if(glossLanguage==='Bilingual')gloss(b.en,'below')}
+if(annotationPosition==='Hybrid'){gloss(glossLanguage==='English'?b.en:d.zh,'above');if(w===active)gloss(prefix+(glossLanguage==='Chinese'?d.zh:b.en),'below');else if(glossLanguage==='Bilingual')gloss(prefix+b.en,'below')}
 else gloss(prefix+hint,annotationPosition==='Below'?'below':'above');
 p.append(r)}return p}
 function drawReader(){reader.replaceChildren();if(view==='vocabulary'){reader.append(el('div','meta','VOCABULARY'),el('h1','','Your words'),el('p','note','Session-only sample sense feedback.'));const ul=el('ul','wordlist');for(const [w,s]of Object.entries(feedback)){const li=el('li');li.append(el('strong','',w+' · '+entries[w].zh+' · '+s),btn('Details',e=>showWord(w,null)));ul.append(li)}if(!ul.children.length)ul.append(el('li','','No saved words yet.'));reader.append(ul,btn('Export JSON',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({sample:true,feedback},null,2)],{type:'application/json'}));a.download='pareno-reader-demo-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}));return}if(view==='profile'){reader.append(el('div','meta','LANGUAGE PROFILE'),el('h1','','Reading preferences'),el('p','note','Manual support setting, not a measured CEFR level. Listening, speaking and writing remain unassessed.'));const row=el('div','field');row.append(el('label','','Reading support'),select(ranks,level,v=>{level=v;render()},'Reading support level'));reader.append(row,el('p','definition','Known sample senses: '+known.size),btn('Reset feedback',()=>{known.clear();feedback={};render()}));return}
