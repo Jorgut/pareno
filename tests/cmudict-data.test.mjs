@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {parseCMUdict,pronunciation,analyzeReadability} from '../src/readability.ts';
+const path='../datasets/dictionary/cmudict/';
+const read=name=>readFileSync(new URL(path+name,import.meta.url));
+const gitHash=buf=>createHash('sha1').update('blob '+buf.length+'\0').update(buf).digest('hex');
+test('bundled CMUdict matches upstream data and license bytes; full parser works',()=>{
+ const data=read('cmudict.dict'),license=read('LICENSE');
+ assert.equal(gitHash(data),'2c0411740cce3e2026a80b90b650d5f6a7258164');
+ assert.equal(gitHash(license),'81a0ae8ec00962d2ccce9f93c1dcb17d3cb57abb');
+ const dict=parseCMUdict(data.toString('utf8'));
+ assert.ok(dict.size>120000);
+ assert.ok(pronunciation(dict,'evaluate').every(p=>p.filter(x=>/[012]$/.test(x)).length===4));
+ assert.ok(pronunciation(dict,'evaluate').length>=1);
+ assert.ok(pronunciation(dict,'read').length>=2);
+ const r=analyzeReadability('We read a book. We evaluate the results.',dict);
+ assert.equal(r.pronunciationCoverage,1);
+ assert.equal(r.words,8);assert.equal(r.sentences,2);
+ console.log('CMUdict lookup keys: '+dict.size);
+});
