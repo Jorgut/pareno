@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/pareno-app-icon.png" alt="PARENO official app icon" width="112" height="112">
+  <img src="brand/pareno-app-icon.svg" alt="PARENO official app icon" width="112" height="112">
 </p>
 
 # PARENO · 并言
