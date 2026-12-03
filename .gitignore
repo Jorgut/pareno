@@ -10,3 +10,8 @@ docs/local/
 dist/
 
 .secrets/
+
+.reader-core/
+.reader-foliate/
+reader-fixtures/
+reader-captures/
