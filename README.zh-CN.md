@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="brand/pareno-app-icon.png" alt="PARENO official app icon" width="112" height="112">
+</p>
+
 # PARENO · 并言
+
+<p align="center"><sub>PARENO 品牌标识及应用图标 © 2026 ArchIntera</sub></p>
 
 [English](README.md) | 简体中文
 
@@ -276,3 +282,7 @@ Desktop 的签名、公证、DMG、Sparkle 更新和 Paddle 接入计划见 [doc
 - **Pareno Desktop**：专有软件，源码仅用于开发、审计与构建官方版本；未经许可不得再分发或用于商业产品。见 [desktop/LICENSE](desktop/LICENSE)。
 
 - **第三方词库**：不受项目 MIT 自动授权，见 [数据来源与许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/ATTRIBUTION.md)、[CMUdict 原始许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/cmudict/LICENSE)、[OEWN 许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/LICENSE.md) 和 [Princeton WordNet 许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/WNDB_License.txt)。
+
+### 品牌与版权
+
+PARENO（并言）品牌标识、应用图标及原创视觉设计：© 2026 ArchIntera。图标源文件位于 [brand/](brand/)。品牌归属声明不改变现有 MIT、Desktop 专有许可或第三方数据许可，也不追溯撤销已经授予的许可。

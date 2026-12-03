@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="brand/pareno-app-icon.png" alt="PARENO official app icon" width="112" height="112">
+</p>
+
 # PARENO · 并言
+
+<p align="center"><sub>PARENO brand identity and app icon © 2026 ArchIntera</sub></p>
 
 English | [简体中文](README.zh-CN.md)
 
@@ -230,3 +236,7 @@ Open “Feedback” at the bottom of the Obsidian sidebar or Settings → PARENO
 - Obsidian plugin, website, Agent Skills and released shared source: [MIT](LICENSE).
 - Pareno Desktop: [proprietary license](desktop/LICENSE), source available for development, audit and official builds; no unauthorized redistribution or commercial reuse.
 - Third-party data has separate terms: [attribution](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/ATTRIBUTION.md), [CMUdict license](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/cmudict/LICENSE), [Open English WordNet license](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/LICENSE.md) and [Princeton WordNet license](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/WNDB_License.txt). The project's MIT license does not supersede these terms.
+
+### Brand and copyright
+
+PARENO brand identity, app icon and original visual design: © 2026 ArchIntera. Original icon assets are in [brand/](brand/). This attribution does not change the existing MIT, Desktop proprietary or third-party data licenses, or revoke previously granted permissions.
