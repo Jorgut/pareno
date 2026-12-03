@@ -87,3 +87,7 @@ Use other skills only when the task actually calls for their distinct function:
 - `x-article-publisher` applies only when the user asks to publish to X Articles. It is not the writing workflow for Substack or WeChat.
 
 Do not invoke all of these by default, copy their full instructions into this skill, or install/update/publish a skill without the user's request.
+
+## Language Layer routing
+
+Use pareno-writing for source editing and author feedback, pareno-reading for existing-text comprehension, and pareno-conversation for ordinary work-first dialogue. Shared language-assistance policies belong to the latter skills; do not apply their glosses inside an approved or clean writing artifact. Writing feedback is explicitly saved through the existing local Learning Log; it is not an automatic CEFR observation. Keep these boundaries even when multiple skills are installed.

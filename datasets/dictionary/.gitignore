@@ -1,0 +1,11 @@
+*
+!.gitignore
+!README.md
+!cmudict/
+!cmudict/cmudict.dict
+!cmudict/LICENSE
+!cmudict/SOURCE.md
+!oewn/
+!oewn/LICENSE.md
+!oewn/WNDB_License.txt
+!oewn/SOURCE.md
