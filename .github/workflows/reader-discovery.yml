@@ -1,0 +1,21 @@
+name: Reader discovery prototype
+on:
+  pull_request:
+    paths:
+      - 'examples/reader-discovery/**'
+      - 'scripts/test-reader-discovery.mjs'
+      - '.github/workflows/reader-discovery.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - run: node scripts/test-reader-discovery.mjs
