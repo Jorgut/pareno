@@ -19,3 +19,7 @@ Use the original mark from [website/public/pareno-mark.svg](../../website/public
 | [Data flow](../../assets/v0.10/data-flow.svg) | Logical diagram | Consent and local-first boundaries; session-scoped profile |
 
 Existing preview images were inspected in the repository and retained unchanged. Their original live capture provenance could not be independently verified; do not describe them as fresh runtime screenshots. Capture native Obsidian/desktop screenshots on an installed test instance before release, using synthetic text only. Do not upload private learner records, notes, credentials or private conversations. SVG assets are self-contained, editable vectors with accessible titles and descriptions. No external fonts or images required.
+
+## Reproducible browser capture
+
+The [documentation visuals workflow](../../.github/workflows/documentation-visuals.yml) builds the exact branch with licensed OEWN data and bundled CMUdict, renders the six SVGs using headless Chrome and collects the actual standalone reading prototype, dictionary results and readability output. The workflow uses synthetic example prose, not private documents. PNG outputs, SHA commit metadata and layout findings are uploaded to a GitHub Actions artifact (14-day retention). These are browser runtime captures, not native Obsidian/macOS/ChatGPT screenshots; no audible speech is verified. The versioned SVG concepts and existing product previews remain permanent repository files. 

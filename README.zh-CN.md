@@ -80,6 +80,8 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 CEFR 衡量语言能力，Flesch 系列衡量文本难度，个人专业词汇掌握另行记录。四个维度不强制换算。Lexile/ATOS 无已授权供应商，仅保留接口；ACTFL 仅研究参考，不生成官方分数。ECDICT 不随产品分发。
 
+独立浏览器真实运行截图由 [文档视觉验证工作流](.github/workflows/documentation-visuals.yml) 生成，在成功的 Actions 记录中下载 `pareno-documentation-visuals` 产物。实际运行截图与概念图分开，不代表原生 Obsidian 或 ChatGPT 界面已验收。
+
 ## 系统架构与隐私
 
 ![PARENO 逻辑架构](assets/v0.10/architecture.svg)
@@ -189,7 +191,7 @@ Pangram AI 文本检测仍保留为**手动、可选的独立工具**。只有�
 
 ### 手动安装
 
-1. 在 GitHub 选择 **Code → Download ZIP** 并解压。
+1. 从 [Obsidian 0.9.0 正式发行](https://github.com/Jorgut/pareno/releases/tag/0.9.0) 获取插件文件（不要把开发分支误认为正式版）。
 2. 将仓库根目录的 `main.js`、`manifest.json`、`styles.css` 复制到你的库：`.obsidian/plugins/pareno/`。
 3. Obsidian → **设置 → 第三方插件**，启用 **PARENO**。已有 PARENO 安装者先备份旧版插件文件与设置。
 4. 点击左侧语言图标打开侧栏。在 **PARENO 设置**里选择模型供应方式。
@@ -269,7 +271,7 @@ swift run ParenoDesktop --selftest
 
 Desktop 的签名、公证、DMG、Sparkle 更新和 Paddle 接入计划见 [docs/product/pareno-direct-plan.md](docs/product/pareno-direct-plan.md)；当前发布记录见 [Releases](https://github.com/Jorgut/pareno/releases)。
 
-## License
+## 许可证
 
 - **Obsidian 插件、website、Agent Skills 与共享代码**：MIT，见 [LICENSE](LICENSE)。
 - **Pareno Desktop**：专有软件，源码仅用于开发、审计与构建官方版本；未经许可不得再分发或用于商业产品。见 [desktop/LICENSE](desktop/LICENSE)。

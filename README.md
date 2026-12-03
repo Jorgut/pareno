@@ -80,6 +80,8 @@ Correct genuine grammar, spelling and word-order errors in everyday and professi
 
 CEFR learner proficiency, text readability, lexical difficulty and personal word knowledge are separate dimensions. No forced conversion. Lexile/ATOS adapters have no authorized provider connected; ACTFL is research-only. ECDICT is not redistributed.
 
+Actual browser prototype captures and visual QA are produced by the [Documentation visuals workflow](.github/workflows/documentation-visuals.yml). Download its `pareno-documentation-visuals` artifact from the corresponding successful Actions run. These runtime captures supplement the concept art; no native Obsidian or ChatGPT UI capture is implied.
+
 ## Architecture and privacy
 
 ![PARENO logical architecture](assets/v0.10/architecture.svg)
