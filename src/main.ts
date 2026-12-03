@@ -31,7 +31,7 @@ import {
   validateFeedbackDraft, describePlatform
 } from './feedback';
 
-import { appendLearningEntry, makeVocabularyLearningMarkdown } from './learning-log';
+import { appendLearningEntry, makeVocabularyLearningMarkdown, LOG_FOLDER } from './learning-log';
 
 const PANEL_TYPE = 'pareno-panel';
 
