@@ -12,3 +12,6 @@ PARENO Reader is a local-first multi-format reading client and adaptive language
 - [Prototype test specification](../../../scripts/test-reader-discovery.mjs)
 
 This is an independent research PR based on stable main. PR #12 contains the unmerged language engine, reviewed at d31c154047f72119fd2a3546107ca4588f2108e9; PR #16 contains showcase visuals. Neither is modified or merged. The HTML is a design prototype with original sample prose, sample glosses, actual local TXT import and in-session interactions, not a native app or a production ebook parser. No third-party content or datasets copied. Research based on official documentation, not installed-app usability tests. No paid provider, live model or account needed.
+
+## Fourth device family
+iPhone Duo compact outer display, open inner display, and partially folded book pose are now included in the responsive prototype and RD-016. Browser widths are illustrative; native SDK/device acceptance remains separate.
