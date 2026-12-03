@@ -1,0 +1,75 @@
+name: Reader import engine
+on:
+  pull_request:
+    branches: [research/reader-v0.11]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - name: Fetch official dictionary archive and record digest
+        run: |
+          curl --fail --location --retry 2 --max-time 120 https://en-word.net/static/english-wordnet-2025.zip -o /tmp/oewn.zip
+          sha256sum /tmp/oewn.zip
+      - run: node scripts/build-reader-import.mjs
+        env:
+          PARENO_OEWN_ARCHIVE: /tmp/oewn.zip
+      - run: python3 scripts/create-reader-import-fixtures.py
+      - name: Generate DRM-free MOBI and AZW3 fixtures with external converter
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends calibre
+          ebook-convert reader-fixtures/epub3.epub reader-fixtures/sample.mobi
+          ebook-convert reader-fixtures/epub3.epub reader-fixtures/sample.azw3
+      - run: node scripts/test-reader-import.mjs
+        env:
+          REQUIRE_FULL_DICT: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-reader-import-preview
+          path: examples/reader-import/dist/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-reader-import-evidence
+          path: reader-captures/
+          retention-days: 14
+  published-book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - run: node scripts/build-reader-import.mjs
+      - run: python3 scripts/create-reader-import-fixtures.py
+      - name: Obtain published public-domain reading sample
+        run: |
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 90 https://github.com/IDPF/epub3-samples/releases/download/20230704/moby-dick.epub -o /tmp/published.epub
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/published.epub'); assert z.read('mimetype').strip()==b'application/epub+zip'; assert z.testzip() is None"
+          mv /tmp/published.epub reader-fixtures/published.epub
+          sha256sum reader-fixtures/published.epub
+      - run: node scripts/test-reader-import.mjs
+        env:
+          REQUIRE_PUBLISHED: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-published-book-evidence
+          path: reader-captures/
+          retention-days: 14
