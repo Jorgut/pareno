@@ -1,193 +1,231 @@
 # PARENO · 并言
 
-**Obsidian 插件 + macOS 桌面写作检查器。**
+English | [简体中文](README.zh-CN.md)
 
-PARENO 把检查、翻译、解释放进你正在写的地方：Obsidian 里是侧栏，macOS 上是贴着光标的一条 HUD。每条建议先给出原句、理由和可编辑的修改稿，是否采纳始终由你决定。
+![PARENO product identity: writing, reading and conversation](assets/v0.10/hero.svg)
 
-- **官网**：https://pareno.altn.vision
-- **Pareno Desktop**：https://pareno.altn.vision/desktop/
-- **Obsidian 安装**：https://pareno.altn.vision/install/
-- **反馈**：https://github.com/Jorgut/pareno/issues
+**Adaptive language interaction system**
+
+Write better. Read naturally. Learn through interaction.
+
+[Website](https://pareno.altn.vision) · [Desktop](https://pareno.altn.vision/desktop/) · [Obsidian installation](https://pareno.altn.vision/install/) · [Releases](https://github.com/Jorgut/pareno/releases) · [Issues](https://github.com/Jorgut/pareno/issues)
+
+PARENO is a language interaction product by ArchIntera. Its released macOS writing assistant and Obsidian plugin bring review, translation and explanation into the applications you already use. The V0.10 development direction extends this experience to adaptive reading, AI conversation, offline dictionaries and a language profile, without interrupting professional work with a separate language course.
+
+**Adapt the language, not the knowledge.** Preserve reading flow, technical depth and evidence. You decide whether to apply a revision and whether to save learning feedback.
+
+> Release status: this README describes the V0.10 development branch. The released Obsidian plugin remains 0.9.0 and Desktop remains 0.9.23. Reading, Conversation and Dictionary development features are not yet part of the stable release. See [PR #12](https://github.com/Jorgut/pareno/pull/12).
+
+## Product interfaces
 
 <p align="center">
-  <a href="https://pareno.altn.vision/desktop/"><img src="assets/pareno-desktop-0.9.23.webp" width="58%" alt="Pareno Desktop：光标旁的检查 HUD"></a>
-  <a href="https://pareno.altn.vision/install/"><img src="assets/pareno-obsidian-panel.webp" width="31%" alt="Pareno for Obsidian：侧栏检查与修改"></a>
+  <a href="https://pareno.altn.vision/desktop/"><img src="assets/pareno-desktop-0.9.23.webp" width="58%" alt="Pareno Desktop 0.9.23 review HUD"></a>
+  <a href="https://pareno.altn.vision/install/"><img src="assets/pareno-obsidian-panel.webp" width="31%" alt="PARENO Obsidian writing review sidebar"></a>
 </p>
 
-## 两个版本
+*Existing product UI previews from the repository and official website: Desktop 0.9.23 and the Obsidian writing sidebar. Not newly captured runtime screenshots.*
 
-| | Pareno Desktop | Pareno for Obsidian |
+| Platform | Entry point and purpose | Release status |
 | --- | --- | --- |
-| 位置 | 任意 App 的光标旁 | Obsidian 正文与侧栏 |
-| 入口 | 菜单栏 HUD、⌥⌘G | 侧栏、命令面板 |
-| 适合 | 邮件、文档、聊天、网页输入 | 长文、双语笔记、全文审校 |
-| 版本 | 0.9.23 | 0.9.0 |
-| 系统 | macOS 13+，Universal | Obsidian 桌面版 1.5.0+ |
-| 获取 | [下载 DMG](https://github.com/Jorgut/pareno/releases/download/desktop-0.9.23/ParenoDesktop-0.9.23.dmg) | [安装说明](https://pareno.altn.vision/install/) |
+| Pareno Desktop | Cursor-adjacent HUD, menu bar, Option-Command-G; email, web inputs, documents and chat | [macOS 13+ · 0.9.23 DMG](https://github.com/Jorgut/pareno/releases/download/desktop-0.9.23/ParenoDesktop-0.9.23.dmg) |
+| PARENO for Obsidian | Inline review marks, sidebar, command palette; notes, articles and bilingual writing | [0.9.0 installation](https://pareno.altn.vision/install/), Obsidian 1.5.0+ including mobile |
+| Agent Skills | Task-specific writing, reading and conversation guidance | Existing Writing; Reading / Conversation in V0.10 development |
+| Standalone Reading Demo | Local browser-based reading, dictionary and assessment experiment | Development prototype, not a released application |
 
-### Pareno Desktop
+### Writing
 
-- 在 TextEdit、Chrome、Slack、邮件等任意可输入文字的地方出现
-- 检查 / 翻译 / 解释，结果卡贴着 HUD 展开
-- 中文 / English / Русский
-- 默认连接本机 Ollama，可离线；也支持云端模型
-- 已 Developer ID 签名、Apple 公证
+Review source text, explanations and editable revisions together. Tasks include grammar and style review, faithful and natural translation, explanation, author voice and bilingual comparison (availability varies by client). Keep author intent and manual approval; never silently overwrite the original.
 
-首次打开需要在 **系统设置 → 隐私与安全性 → 辅助功能** 手动点 `+` 添加 Pareno Desktop，并用 Touch ID 确认。还没有上架 Mac App Store，直接下载 DMG 安装。
+<p align="center">
+  <img src="website/public/desktop-translate.webp" width="48%" alt="Desktop translation result">
+  <img src="website/public/desktop-explain.webp" width="48%" alt="Desktop explanation result">
+</p>
 
-### Pareno for Obsidian
+*Existing Desktop translation and explanation UI previews from the official website.*
 
-- 正文批注、全文审校、翻译、中英核对、作者风格、写作对话
-- 每条建议都可编辑；替换可以用 Obsidian 撤销恢复
-- 本地 Ollama、云端 Ollama、本机 Agent CLI（Codex / Claude Code / Cursor Agent / OpenCode）、兼容 API
-- 通过 BRAT 或手动复制插件文件安装
+### Reading (in development)
 
-## 仓库结构
+![Reading interaction concept](assets/v0.10/reading-concept.svg)
 
-```text
-src/                 Obsidian 插件（TypeScript）
-desktop/             Pareno Desktop（Swift / SwiftUI + AppKit）
-website/             官网（Astro + Cloudflare Pages）
-skills/              写作 skill
-main.js / manifest.json / styles.css   Obsidian 发布文件
+*Interaction concept, not a native Obsidian screenshot. The standalone browser prototype includes above-word annotation, natural wrapping and local speech controls.*
+
+- A: short glosses above selected words in continuous text. The target interaction is one click on the English word for pronunciation.
+- C: click the gloss for contextual definitions and examples.
+- Audio: independent word, definition and example playback if a supported local system voice is available. CMUdict is pronunciation data, not audio recordings.
+- Select hints using the reading assistance setting, domain familiarity and explicit word-sense feedback without changing the source.
+- Real-device speech, touch, accessibility and native Obsidian reading integration remain acceptance gates.
+
+### Conversation (in development)
+
+![Conversation interaction concept](assets/v0.10/conversation-concept.svg)
+
+*Interaction concept, not a native ChatGPT screenshot.*
+
+Correct genuine grammar, spelling and word-order errors in everyday and professional AI conversations. Explain selected vocabulary while preserving citations, figures and technical depth. Host adapters for ChatGPT, Work, Codex and other assistants fall back to continuous prose and short inline glosses unless richer capabilities are verified. PARENO does not claim to change the native chat UI, provide unsupported word playback or synchronize user profiles across hosts. The user's primary task and explicit language instructions take priority.
+
+### Dictionary & Readability (in development)
+
+![Dictionary and US readability interaction concept](assets/v0.10/dictionary-concept.svg)
+
+*Illustrative UI, not a live lookup capture. The sample scores use the displayed counts, not a learner's ability.*
+
+| Capability | Development data and limits |
+| --- | --- |
+| English dictionary | Open English WordNet 2025: full corpus import verified, 107,519 synsets and 185,081 lemma-sense entries; optional offline build pack |
+| Pronunciation and syllables | CMUdict: 126,045 lookup keys; original data and license retained |
+| Lexical difficulty | Local CEFR-J CSV import and part-of-speech-aware lookup; A1–B2, original V1.6 archive still requires independent authentication |
+| Text difficulty | Flesch-Kincaid US Grade Level and Flesch Reading Ease; short texts, non-prose and estimated syllables affect results |
+| Context matching | Local lookup first; configured model selects an existing candidate only for ambiguous cases after explicit consent |
+| User dictionaries | Authorized local CSV / JSON / WNDB / CMUdict imports; native binary MDict and StarDict formats not implemented |
+
+CEFR learner proficiency, text readability, lexical difficulty and personal word knowledge are separate dimensions. No forced conversion. Lexile/ATOS adapters have no authorized provider connected; ACTFL is research-only. ECDICT is not redistributed.
+
+## Architecture and privacy
+
+![PARENO logical architecture](assets/v0.10/architecture.svg)
+
+![PARENO data and privacy flow](assets/v0.10/data-flow.svg)
+
+These diagrams describe the shared logic and intended host relationships; not every adapter is integrated. Existing Obsidian learning cards use the vault's `PARENO/Learning Log.md`. The development dictionary supports explicit sense-specific feedback through the same log. The browser prototype keeps its profile in the current session and supports manual Markdown export. Persistent learner profiles, calibrated automatic assessment and cross-client sync are not released.
+
+## Install and use
+
+### Pareno Desktop (released)
+
+1. Download the [0.9.23 DMG](https://github.com/Jorgut/pareno/releases/tag/desktop-0.9.23) and install on macOS 13 or later. The app is distributed directly, not through the Mac App Store.
+2. In System Settings → Privacy & Security → Accessibility, add and authorize Pareno Desktop. The HUD needs access to supported input fields.
+3. Open the app and configure local Ollama or a supported cloud model. Select text or place the cursor in a readable input field; use the menu bar or Option-Command-G to invoke the HUD.
+4. Choose Review, Translate or Explain. Read the original, reason and editable output, then confirm replacement or copy. Accessibility support in the target app affects text capture.
+
+Desktop supports Chinese, English and Russian interfaces and text workflows. The existing release documentation records Developer ID signing and Apple notarization. See the [Desktop website](https://pareno.altn.vision/desktop/) for details.
+
+### PARENO for Obsidian (released)
+
+**BRAT installation:** install BRAT (Obsidian42 - BRAT) from Settings → Community plugins → Browse. Run `BRAT: Add a beta plugin for testing`, enter `Jorgut/pareno`, and enable PARENO. BRAT installs the latest released plugin; it does not install this development branch. Back up existing plugin files/settings before switching.
+
+**Manual installation:** obtain `main.js`, `manifest.json`, and `styles.css` from the [released plugin](https://github.com/Jorgut/pareno/releases/tag/0.9.0) and copy them into `.obsidian/plugins/pareno/` in the vault. Enable PARENO under Community plugins, open its sidebar and choose a model provider in Settings.
+
+Obsidian 0.9.0 supports desktop and mobile (iOS / Android). Mobile cannot use desktop Agent CLI or local desktop Ollama; choose Ollama cloud or a compatible Chat Completions API. The plugin does not delete or migrate the older Archintera Writing Companion's files or learning records. Verify the new version before disabling the old plugin.
+
+| Writing task | How to use it | Result |
+| --- | --- | --- |
+| Selection / paragraph review | Select text or place the cursor in a paragraph; choose review | Mark genuine errors separately from optional wording |
+| Article review | Choose whole article and start review | Batch prose review, skipping metadata, headings, images and code |
+| Translation | Select Translate | Editable faithful and natural variants |
+| Bilingual comparison | Select paired Chinese and English passages | Identify omissions, meaning shifts and terminology problems |
+| Explain | Select a phrase | Chinese grammar, vocabulary and expression explanations |
+| Author voice | Choose author voice review | Preserve the writer's voice while identifying weak wording |
+| Writing conversation | Ask in the sidebar | Editable suggestions; conversation records in the vault |
+
+Search PARENO in the command palette. Bind preferred shortcuts in Settings → Hotkeys; Command/Ctrl+Enter sends sidebar messages. Click an inline mark or sidebar result to inspect the reason, edit the suggestion and confirm replacement or preserve the original. Obsidian undo restores replacements; old marks become invalid when the source changes. Long article review is limited to 25 batches; split longer documents. Language assistance does not verify reporting facts, citations or engineering parameters.
+
+The optional Pangram AI-text detector is a separate manual service: it sends the full selected note only when explicitly invoked, requires its own API key and may incur fees. Its classification is not proof of authorship.
+
+### Agent Skills
+
+| Skill | Use |
+| --- | --- |
+| [pareno-writing](skills/pareno-writing/SKILL.md) | Editing, translation, research writing and author feedback |
+| [pareno-reading](skills/pareno-reading/SKILL.md) | Language-assisted reading of an existing source without rewriting it |
+| [pareno-conversation](skills/pareno-conversation/SKILL.md) | Language support inside everyday and professional AI dialogue |
+
+Copy the complete selected skill directory, including reference files, to the skills location documented by your supported assistant. Explicitly enable the skill and request the task, for example:
+
+- Writing: “Use pareno-writing to review this article while preserving my voice.”
+- Reading: “Use pareno-reading for this paper with B1 assistance. Keep the original text.”
+- Conversation: “Enable pareno-conversation. Correct my English and explain selected unfamiliar words without reducing the technical depth.”
+
+ChatGPT Chat and Work require a host environment supporting the corresponding skill installation; otherwise use the [optional global instruction snippet](skills/pareno-conversation/references/AGENTS.snippet.md) manually. Codex and other coding hosts preserve source code, commands, diffs and logs. Host installation, capabilities and stored data are independent.
+
+## Try the V0.10 development preview
+
+### Standalone browser reading demo
+
+Download the [full WordNet offline test artifact](https://github.com/Jorgut/pareno/actions/runs/47138183641/artifacts/15738994691), unzip and open `index.html` with the included license files retained. GitHub access is required and CI artifacts expire. Or build the default demo locally:
+
+```bash
+git clone --branch feat/language-layer-v0.1 https://github.com/Jorgut/pareno.git
+cd pareno
+npm ci
+npm run build:reading-demo
 ```
 
-## 写作 skill 与插件
+Open `examples/adaptive-reading/dist/index.html`. Choose an A1–C2 assistance setting. Explicitly load the included CMUdict in the offline dictionary section; the optional full pack also includes WordNet. Alternatively, import a dictionary you have permission to use. Import CEFR-J CSV, try the optional 12-question reading screener, look up terms, calculate readability and export learning feedback. If a local English voice is unavailable, text explanations remain available. The screener is uncalibrated, reading-only and not a CEFR certification.
 
-本仓库同时保存 [PARENO Writing skill](skills/pareno-writing/SKILL.md) 和 PARENO 插件源码，作为两者的统一维护位置。skill 指导支持它的 AI 编码助手完成研究、双语改编、编辑与学习反馈；插件提供 Obsidian 正文标注、侧栏审校和替换操作。
+### Obsidian development dictionary
 
-插件构建时使用由 `SKILL.md` 生成的写作规则：中英改编规则用于翻译与核对，编辑规则用于审校、作者风格、解释和写作对话。修改 skill 后运行 `npm run sync:skill`，再执行测试与构建；检查脚本会阻止未同步的规则进入构建。插件不会在运行时读取本机的 skill 文件，任务指令仍由插件源码维护。安装 skill 时，将 `skills/pareno-writing/` 复制到所用 AI 助手的 skills 目录；安装插件则按下文步骤操作。
+Use a separate test vault and build the development plugin rather than replacing a daily-use release. Select text, run `Open local dictionary and readability` from the command palette, import licensed data, look up locally or request consented model-based disambiguation. Save explicit known/unfamiliar sense feedback to the existing Learning Log. Native continuous inline reading and full profile persistence are not released.
 
-本机项目目录名为 `PARENO`。插件源码在 `src/`，写作 skill 在 `skills/pareno-writing/`；本地研究、QA 和原型资料放在不提交到 GitHub 的 `docs/local/`。插件发布文件仍位于仓库根目录。
+## Model providers and privacy
 
-## Language Layer（V0.10 开发阶段）
+- Local Ollama (default): connect to `http://localhost:11434/v1/chat/completions`; default plugin model `qwen2.5:7b`. Model quality varies. Ollama cloud uses its own key from [Ollama settings](https://ollama.com/settings/keys); `ollama signin` also enables the local Ollama client to expose available cloud models. Cloud requests leave the device.
+- Local Agent CLI: Codex, Claude Code, Cursor Agent and OpenCode. The plugin detects installed CLI versions and uses existing CLI sign-ins without copying credentials. Configure paths and optional model names in settings. Cloud-backed agent calls send selected text to the respective provider. Codex does not synchronize conversations to ChatGPT Projects.
+- Compatible API: supply the Chat Completions endpoint, model and key. API charges are separate from subscriptions; keys remain in plugin settings and should not be committed.
+- No silent switch from a local model to cloud. The sidebar shows the provider and text scope. Whole-article review requires explicit selection and initiation. Automatic paragraph review is off by default.
+- Local dictionary imports and readability calculations require no model request. Optional model disambiguation sends the supplied context and candidates only after explicit permission.
+- Writing chats are stored in `PARENO/Conversations/` and learning cards in `PARENO/Learning Log.md` inside the vault. Your vault sync may synchronize these files. PARENO does not collect analytics telemetry; this is not ChatGPT Project synchronization.
 
-PARENO 正在扩展为写作、阅读与对话辅助系统。当前正式发布版本不变。
+## Release status and roadmap
 
-| 模块 | 用途 | 状态 |
-| --- | --- | --- |
-| [pareno-writing](skills/pareno-writing/SKILL.md) | 研究型文章、翻译和审校 | 已有 |
-| [pareno-reading](skills/pareno-reading/SKILL.md) | 原文阅读、选择性词汇辅助 | Skill 初版 |
-| [pareno-conversation](skills/pareno-conversation/SKILL.md) | 工作优先的自适应 AI 对话 | Skill 初版 |
+| Phase | Scope |
+| --- | --- |
+| Released · 0.9.x | Desktop writing HUD; Obsidian review, translation and learning log |
+| V0.10 · development | Two new skills, dictionary, readability, preliminary assessment, standalone demo and dictionary command |
+| V0.11 · planned | Native Obsidian continuous reading, annotations, TTS, device and accessibility acceptance |
+| V0.12 · planned | Consented persistent profiles, assessment calibration and sense-accuracy evaluation |
+| V0.13+ · planned | macOS, browser and other host adapters |
+| V1.0 · goal | Verified unified Writing / Reading / Conversation experience |
 
-将对应 Skill 目录复制到支持 Agent Skills 的客户端；两个新 Skill 都包含独立安装所需参考文件。ChatGPT、Work、Codex 按宿主能力降级为连续正文和简短释义，不承诺修改原生聊天 UI。 [浏览器交互原型](examples/adaptive-reading/index.html) 独立演示 Ruby 和本地 TTS，尚非 Obsidian 阅读界面。开发分支提供显式保存选中英文词组为 known/unfamiliar 的命令，复用本库 Learning Log，不自动上传、不改写已有条目。评级模型是暂定辅助设置，不是正式 CEFR 测评；自动评分、持久画像与跨客户端同步尚未发布。
+[Regression CI](https://github.com/Jorgut/pareno/actions/runs/47138182710) (84 passing tests at the baseline commit) · [Corpus verification](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [Research and roadmap](docs/research/language-layer/README.md) · [Assessment plan](docs/research/language-layer/assessment-plan.md) · [Dictionary QA](docs/research/language-layer/dictionary-readability.md) · [Data attribution](datasets/ATTRIBUTION.md) · [Dictionary licenses](datasets/dictionary/README.md) · [Visual identity and provenance](docs/design/visual-identity-v0.10.md)
 
-语言评级以 CEFR Companion Volume 2020 为参考，新增 CEFR-J 本地 CSV 导入、词性查询、专业词义反馈和 12 题初步阅读分级测试。词表不随 MIT 代码分发；等级仅为辅助估计。[数据与授权](datasets/ATTRIBUTION.md) · [评级与准确性验收](docs/research/language-layer/assessment-plan.md)。运行 `npm run build:reading-demo` 生成独立 HTML（examples/adaptive-reading/dist/index.html），打开后本地导入 CSV；不需上传原文或学习记录。
+## Repository layout
 
-[架构、研发路线和验收标准](docs/research/language-layer/README.md) · [原始竞品研究](docs/research/language-layer/benchmark-notes.md)
+```text
+src/                        Obsidian plugin and shared language engine
+desktop/                    macOS Desktop (Swift / SwiftUI + AppKit)
+website/                    Astro website
+skills/                     Writing / Reading / Conversation
+datasets/                   Separate data licenses and CMUdict data pack
+examples/adaptive-reading/  Buildable browser prototype
+assets/                     Existing product previews and V0.10 graphics
+docs/                       Research, design, development and acceptance
+tests/                      Automated tests
+```
 
-### Dictionary & Readability（开发分支）
+The existing Writing skill and plugin share generated prompt rules. After editing the skill, run `npm run sync:skill`, then test and build; build checks prevent drift. The installed plugin does not read local skill files at runtime. The repository root contains Obsidian release files. Local QA and private research belong in untracked local storage, not the public repository.
 
-新增美国 Flesch-Kincaid 年级难度与 Reading Ease 本地估算；与 CEFR 用户能力分开。独立阅读原型支持 WordNet WNDB、CMUdict、授权 CSV/JSON 本地导入、词义查看、词汇反馈及 Learning Log Markdown 导出。完整语义词典未内置；CMUdict 发音库随阅读原型独立提供并保留原始许可证；Lexile/ATOS 无已授权供应商，ACTFL 仅研究参考。开发分支 Obsidian 命令 `Open local dictionary and readability` 支持手动导入、查词、阅读评级、明确授权的模型消歧和保存指定词义到现有 Learning Log，默认离线。WordNet 2025 完整可选包由独立 corpus CI 下载与验证，未通过前不宣称可分发。详见 [数据授权](datasets/dictionary/README.md) 与 [研发与 QA](docs/research/language-layer/dictionary-readability.md)。
+## Development
 
-## 现在可以做什么
-
-| 写作任务 | 如何使用 | 结果 |
-| --- | --- | --- |
-| 选区或段落检查 | 在正文选中文字，或把光标放在段落内，选择「检查与润色」 | 区分明确错误与可选表达；正文出现可点击标注，侧栏提供最小修改、自然表达及中文解释 |
-| 全文审校 | 选择「整篇文章」和「检查与润色」，再点「开始审校」 | 跳过元数据、标题、图片和代码块，分批审校；侧栏结果定位到正文的圆角标记 |
-| 翻译 | 选择「翻译」 | 忠实译法和自然表达两版，译文可编辑后插入原文下方 |
-| 中英核对 | 选中成对的中英段落，选择「核对中英」 | 检查原意、遗漏、术语和证据强度；只给建议，不自动替换双语原文 |
-| 解释表达 | 选择「解释表达」 | 用中文说明语法、词汇和可复用句型 |
-| 作者风格 | 选择「作者风格」 | 指出空泛表达、重复转折和论点力度，尽量保留作者声音 |
-| 写作对话 | 在侧栏底部输入具体要求 | 围绕当前选区或段落对话；修改稿可编辑、确认后替换；记录写入本库 `PARENO/Conversations/` |
-
-点击正文标记可查看原句、解释、局部修改及可选整段表达。原文改变后，旧标记会失效；替换可以用 Obsidian 的撤销操作恢复。学习卡片单独写入 `PARENO/Learning Log.md`。
-
-Pangram AI 文本检测仍保留为**手动、可选的独立工具**。只有主动点击检测时，当前整篇笔记才会发送给 Pangram；需要独立 API 密钥并可能产生费用。分类结果是估计，不是作者身份的证明。
-
-## 安装
-
-### 通过 BRAT 安装（推荐，可更新）
-
-1. 在 Obsidian → **设置 → 第三方插件 → 浏览**，安装 **BRAT**（Obsidian42 - BRAT）。
-2. 命令面板运行 **BRAT: Add a beta plugin for testing**，输入 `Jorgut/pareno`。
-3. BRAT 会安装最新 GitHub Release；以后在 BRAT 里检查更新，点一下即可升级。
-
-已有手动安装的 PARENO 时，BRAT 会接管同一个 `.obsidian/plugins/pareno/` 目录；升级前建议备份旧文件和设置。
-
-### 手动安装
-
-1. 在 GitHub 选择 **Code → Download ZIP** 并解压。
-2. 将仓库根目录的 `main.js`、`manifest.json`、`styles.css` 复制到你的库：`.obsidian/plugins/pareno/`。
-3. Obsidian → **设置 → 第三方插件**，启用 **PARENO**。已有 PARENO 安装者先备份旧版插件文件与设置。
-4. 点击左侧语言图标打开侧栏。在 **PARENO 设置**里选择模型供应方式。
-
-`0.9.0` 起支持 **Obsidian 移动端（iOS / Android）**，桌面端功能不变。桌面版包含本机 Codex、Claude Code、Cursor Agent、OpenCode 的 CLI 接入，以及 Ollama 本机与云端模型；手机上没有本机 Ollama 和 CLI，移动端请使用 **Ollama 云端（ollama.com 密钥）** 或 **兼容 Chat Completions API**，插件在移动端会自动隐藏桌面专属入口。
-
-它不会删除或迁移旧 Archintera Writing Companion 的文件和学习记录；两个插件若同时启用，可能同时显示各自侧栏，建议验证新版本后再停用旧插件。
-
-### 模型选择
-
-- **Ollama · 本机 / 云端**：默认。本机模型直接连接 `http://localhost:11434/v1/chat/completions`，默认 `qwen2.5:7b`；也可加载 ollama.com 的云端模型目录（含免费额度模型），选择云端模型时需要填写 ollama.com API 密钥（在 [ollama.com/settings/keys](https://ollama.com/settings/keys) 创建），请求会发送到 `https://ollama.com`。也可以先在终端运行 `ollama signin`，让云端模型经本机 Ollama 转发；登录后它们会出现在本机模型列表中。本机模型的英文质量取决于所选模型。
-- **本机 Agent · Codex / Claude Code / Cursor Agent / OpenCode**：插件自动检测本机已安装的 CLI 并显示版本，使用各 CLI 已有的登录，不读取或复制令牌。可在设置里为每个 CLI 填完整路径；模型留空使用该 Agent 的默认模型。这些调用会把本次文本发送到对应 Agent 的云服务；Codex 工作流**不会同步到 ChatGPT 网站的 Project 或对话记录**。
-- **云端 · 兼容 API**：填写 Chat Completions 端点、模型和 API 密钥。API 费用与订阅分开计算。密钥保存在本库插件设置中，不要把该设置提交到公开仓库。
-
-不会从本地模型静默切换到云端。侧栏显示当前模型与发送范围；全文审校须单独选择并点击开始。自动段落审校默认关闭。
-
-## 快捷键与工作流
-
-命令面板搜索 `PARENO`，可使用 **Review selected text / current paragraph**、**Review current article**、**Translate**、**Compare Chinese and English meaning**、**Explain**、**Author voice review** 等命令。到 **设置 → 快捷键** 可自行绑定按键。侧栏对话用 `⌘ / Ctrl + Enter` 发送。
-
-1. 选中内容，或将光标放在段落中。
-2. 选择检查范围、任务和模型，点击「开始审校」。
-3. 点击正文标注或侧栏列表，阅读原因；可编辑修改稿。
-4. 确认替换、保留原文或保存学习卡片。
-
-全文审校最多处理 25 个批次。大型文章请分章节检查。它是语言与表达辅助，不会自动核实报道事实、引用和建筑技术参数。
-
-## 隐私与记录
-
-- 段落任务只发送选区或当前段落；全文任务分批发送文章正文。只有作者主动启动，或在设置中开启自动审校时，才会调用模型。
-- 本机 Ollama 只在本机运行；Ollama 云端模型、本机 Agent（Codex / Claude Code / Cursor Agent / OpenCode）和兼容 API 会把本次文本发送到各自服务。Pangram 是独立的主动付费扫描。
-- 写作对话按文章保存到本库 `PARENO/Conversations/`；学习卡片保存到 `PARENO/Learning Log.md`。这些文件可能随你的 Obsidian 同步方案同步。
-- PARENO 不收集分析遥测。插件内的历史记录不等同于 ChatGPT Project 同步。
-
-## 反馈问题
-
-使用中遇到问题时，可以直接从插件里反馈：
-
-- 侧栏底部点击「反馈问题 ↗」，或在 **设置 → PARENO → 反馈与支持** 里打开反馈窗口。
-- 填写反馈类型、问题描述和可选邮箱后点「提交反馈」；反馈经官网 `/api/feedback` 发送到作者的**私有 GitHub 收件库**，**不需要 GitHub 账号**。
-- 提交服务不可用时，可以「复制反馈内容」粘贴到邮件或微信，或「在 GitHub 提交」公开 issue。
-- 反馈只附带 PARENO 与 Obsidian 版本、平台、模型方式与名称、写作语体和自动审校状态；不会包含笔记内容、文件路径或 API 密钥，只有主动点击提交才会发送。
-
-反馈接口的字段、隐私边界和部署步骤见 [docs/FEEDBACK.md](docs/FEEDBACK.md) 与 [docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md)。也可以直接在 [GitHub Issues](https://github.com/Jorgut/pareno/issues) 提交。
-
-## 官网
-
-官网：https://pareno.altn.vision
-
-源码在 `website/`（Astro 静态站 + Cloudflare Pages Function 反馈接口），与插件共用反馈收件库。本地构建与部署步骤见 [docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md)。
-
-## 开发
-
-需要 Node.js 20 或更新版本。
+Use Node.js 22, matching development CI.
 
 ```bash
 npm ci
 npm run typecheck
 npm test
 npm run build
+npm run build:reading-demo
 ```
 
-构建产物是仓库根目录的 `main.js`。如要进行界面测试，请在演示库/演示笔记上先验证，不要直接把未审查的建议用于已发表文章。
+The Obsidian build outputs root `main.js`. Test with a separate demo vault, not production notes. To build the website, run `npm ci` and `npm run build` inside `website/`. See [Cloudflare deployment](docs/DEPLOY-CLOUDFLARE.md).
 
-## Desktop 开发
+Desktop (on macOS):
 
 ```bash
 cd desktop
 swift build
 swift run ParenoDesktop --selftest
-
-# 打包、签名、公证产物见 docs/product/pareno-direct-plan.md
 ./scripts/build-app.sh
 ./scripts/build-dmg.sh
 ```
 
-Desktop 的签名、公证、DMG、Sparkle 更新和 Paddle 接入计划见 [docs/product/pareno-direct-plan.md](docs/product/pareno-direct-plan.md)；当前发布记录见 [Releases](https://github.com/Jorgut/pareno/releases)。
+Official signing, notarization, DMG, Sparkle updates and Paddle plans are documented in [Desktop distribution plan](docs/product/pareno-direct-plan.md). A successful build is not a verified live UI or audio test.
+
+## Feedback and support
+
+Open “Feedback” at the bottom of the Obsidian sidebar or Settings → PARENO → Feedback & support. Provide issue type, description and optional email; the website's `/api/feedback` endpoint sends the report to the author's private GitHub inbox without requiring a GitHub account. If the endpoint is unavailable, copy the report or open a public [GitHub issue](https://github.com/Jorgut/pareno/issues). Feedback includes version, platform, model settings, writing style and automatic review status only on explicit submission, not note contents, paths or API keys. See [feedback schema](docs/FEEDBACK.md) and [deployment guide](docs/DEPLOY-CLOUDFLARE.md).
 
 ## License
 
-- **Obsidian 插件、website、写作 skill**：MIT，见 [LICENSE](LICENSE)。
-- **Pareno Desktop**：专有软件，源码仅用于开发、审计与构建官方版本；未经许可不得再分发或用于商业产品。见 [desktop/LICENSE](desktop/LICENSE)。
+- Obsidian plugin, website, Agent Skills and shared source: [MIT](LICENSE).
+- Pareno Desktop: [proprietary license](desktop/LICENSE), source available for development, audit and official builds; no unauthorized redistribution or commercial reuse.
+- Third-party data has separate terms: [attribution](datasets/ATTRIBUTION.md), [CMUdict license](datasets/dictionary/cmudict/LICENSE), [Open English WordNet license](datasets/dictionary/oewn/LICENSE.md) and [Princeton WordNet license](datasets/dictionary/oewn/WNDB_License.txt). The project's MIT license does not supersede these terms.
