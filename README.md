@@ -78,7 +78,7 @@ PARENO 正在扩展为写作、阅读与对话辅助系统。当前正式发布�
 
 ### Dictionary & Readability（开发分支）
 
-新增美国 Flesch-Kincaid 年级难度与 Reading Ease 本地估算；与 CEFR 用户能力分开。独立阅读原型支持 WordNet WNDB、CMUdict、授权 CSV/JSON 本地导入、词义查看、词汇反馈及 Learning Log Markdown 导出。完整语义词典未内置；CMUdict 发音库随阅读原型独立提供并保留原始许可证；Lexile/ATOS 无已授权供应商，ACTFL 仅研究参考。AI 消歧为可选接口，默认离线。详见 [数据授权](datasets/dictionary/README.md) 与 [研发与 QA](docs/research/language-layer/dictionary-readability.md)。
+新增美国 Flesch-Kincaid 年级难度与 Reading Ease 本地估算；与 CEFR 用户能力分开。独立阅读原型支持 WordNet WNDB、CMUdict、授权 CSV/JSON 本地导入、词义查看、词汇反馈及 Learning Log Markdown 导出。完整语义词典未内置；CMUdict 发音库随阅读原型独立提供并保留原始许可证；Lexile/ATOS 无已授权供应商，ACTFL 仅研究参考。开发分支 Obsidian 命令 `Open local dictionary and readability` 支持手动导入、查词、阅读评级、明确授权的模型消歧和保存指定词义到现有 Learning Log，默认离线。WordNet 2025 完整可选包由独立 corpus CI 下载与验证，未通过前不宣称可分发。详见 [数据授权](datasets/dictionary/README.md) 与 [研发与 QA](docs/research/language-layer/dictionary-readability.md)。
 
 ## 现在可以做什么
 

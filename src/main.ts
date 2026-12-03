@@ -32,6 +32,8 @@ import {
 } from './feedback';
 
 import { appendLearningEntry, makeVocabularyLearningMarkdown, LOG_FOLDER } from './learning-log';
+import { DictionaryDialog, DictionarySession } from './dictionary-dialog';
+import { createModelSenseMatcher } from './dictionary';
 
 const PANEL_TYPE = 'pareno-panel';
 
@@ -107,6 +109,7 @@ interface DocumentTranslation {
 
 export default class ParenoPlugin extends Plugin {
   settings: CoachSettings = DEFAULT_SETTINGS;
+  private dictionarySession = new DictionarySession();
   private inline = createInlineReview(() => {
     if (this.analysis) {
       this.analysis.applied = true;
@@ -198,6 +201,10 @@ export default class ParenoPlugin extends Plugin {
         editorCallback: editor => { void this.saveVocabularyFeedback(editor.getSelection(), state); }
       });
     }
+    this.addCommand({ id: 'dictionary-readability', name: 'Open local dictionary and readability', editorCallback: editor => {
+      const matcher=createModelSenseMatcher(messages=>requestWritingModel(this.settings,messages,()=>false));
+      new DictionaryDialog(this.app,this.dictionarySession,editor.getSelection(),entry=>this.appendLocalLearning(entry),matcher).open();
+    } });
     this.addCommand({ id: 'open-sidebar', name: 'Open PARENO sidebar', callback: () => { void this.openPanel(); } });
     this.addCommand({ id: 'review-document', name: 'Review current article', editorCallback: (editor, view) => {
       if (view instanceof MarkdownView) void this.reviewDocument(editor, view);

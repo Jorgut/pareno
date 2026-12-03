@@ -6,3 +6,5 @@
 - PARENO source remains subject to root MIT and desktop proprietary license boundaries. Data licenses are separate.
 
 - [Dictionary data packs and rights](dictionary/README.md): OEWN local import only; CMUdict pinned pack bundled separately with original LICENSE; ECDICT distribution blocked pending provenance review. No claim of rights to proprietary lexical labels.
+
+- OEWN 2025 optional build pack: [source and original licenses](dictionary/oewn/SOURCE.md); generated HTML includes attribution and both license texts. Corpus workflow must pass before distributing pack.

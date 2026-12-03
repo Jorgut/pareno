@@ -1,0 +1,37 @@
+name: Dictionary corpus validation
+on:
+  pull_request:
+    paths:
+      - 'src/dictionary.ts'
+      - 'src/readability.ts'
+      - 'scripts/prepare-oewn.py'
+      - 'scripts/verify-oewn.mjs'
+      - 'scripts/build-reading-demo.mjs'
+      - 'datasets/dictionary/**'
+      - 'examples/adaptive-reading/**'
+      - '.github/workflows/dictionary-corpus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oewn:
+    name: OEWN 2025 full-corpus import and offline pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download official versioned archive
+        run: curl --fail --location --retry 1 --max-time 120 'https://en-word.net/static/english-wordnet-2025.zip' -o "$RUNNER_TEMP/oewn.zip"
+      - run: python3 scripts/prepare-oewn.py "$RUNNER_TEMP/oewn.zip" "$RUNNER_TEMP/oewn"
+      - run: node scripts/verify-oewn.mjs "$RUNNER_TEMP/oewn"
+      - run: PARENO_OEWN_DIR="$RUNNER_TEMP/oewn" npm run build:reading-demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-reading-oewn-2025-offline
+          path: examples/adaptive-reading/dist/
+          retention-days: 14
