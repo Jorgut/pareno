@@ -26,3 +26,10 @@ Prior V0.1 research referenced Kindle Word Wise, Readlang (https://readlang.com/
 Phase 1: standalone installable skills, documented limitations, fixture review. Phase 2: Obsidian reading prototype with real inline ruby, dictionary and local TTS, verify accessibility and natural flow. Phase 3: optional profile persistence and calibrated estimates, then desktop/browser feasibility. Do not change current production version numbers until integration and regression checks pass.
 
 The public repository must not include actual personal learner feedback, screenshots of private chats, API credentials or private document text. No third-party data bundled. Existing MIT versus proprietary Desktop boundary remains unchanged.
+
+## V0.10 integration implementation
+- Shared policy files are mirrored into both skills; an equality test prevents drift. Existing writing prompt sections and generated guidance remain unchanged.
+- src/language-profile.ts: typed, versioned local profile, separate modalities, opt-in evidence, manual reading override, explicit word-sense feedback and persistence gate. The scorer and persistent store are not connected to the model yet.
+- src/learning-log.ts: shared append-only local log writer and explicit vocabulary feedback formatter; existing writing save and two opt-in Obsidian selection commands share it. Entries with unspecified sense are not automatically converted into mastery judgments. No new network requests.
+- V0.10: skills + profile contract + log integration + prototype; no released app version change. V0.11: real Obsidian reader with accessibility and device/audio checks. V0.12: consented persistent profile and calibrated scoring. V1.0: unified verified product. No new packages until needed.
+- Tests: npm run typecheck, npm test, npm run build, existing website build and macOS selftest through CI. Browser/device and actual agent rendering remain manual acceptance gates. Do not treat fixture structure or successful CI as verified audible speech or CEFR accuracy.

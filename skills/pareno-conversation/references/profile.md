@@ -17,3 +17,6 @@ Per 100 English prose words, initial suggested maximum-ish ranges: A1 8–12, A2
 ## Data candidates
 CEFR-J (https://www.cefr-j.org/) is a candidate for lexical data. Verify the exact dataset version, coverage, attribution, redistribution and commercial-use conditions before importing. Do not assume coverage through C2 or universal sense-level classification.
 English Vocabulary Profile (https://www.englishprofile.org/) and Oxford 3000/5000 (https://www.oxfordlearnersdictionaries.com/) are research references; do not scrape, bundle or redistribute without appropriate rights. No third-party dataset is included in this revision.
+
+## Implementation contract
+The opt-in profile model in src/language-profile.ts separates manual reading support from modality-specific provisional estimates. Only independently rubric-scored observations may enter its assessment boundary. Three consistent distinct sessions are required before changing an estimate, at most one adjacent level at a time after initialization. This is a heuristic, not a validated placement test; no automatic raw-chat scorer exists yet. Local Obsidian vocabulary commands record explicit feedback in the existing Learning Log with unspecified sense, not global mastery; they do not automatically populate the runtime profile. Persistence and synchronization remain opt-in future integrations.

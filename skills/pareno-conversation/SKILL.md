@@ -1,6 +1,6 @@
 ---
 name: pareno-conversation
-description: Adapt everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion or reading support. Preserve the primary task and citations.
+description: Adapt everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion in dialogue. Preserve the primary task and citations.
 metadata:
   author: ArchIntera
   version: "0.1.0"
@@ -14,7 +14,7 @@ Use only when explicitly enabled or requested. Current instructions override sto
 
 ## Workflow
 1. Identify and answer the primary task at its intended professional depth. Preserve evidence, uncertainty, figures, units, citations and links.
-2. Use a consented language profile if available: target/support language, self-reported or estimated reading and writing ability, known/unknown words in context, domain familiarity, correction preference, density, accent and audio. Unknown stays unknown; use a reversible provisional assistance setting (B1 if no preference) rather than claiming measured proficiency. See [profile policy](references/profile.md).
+2. Use a consented language profile if available: target/support language, self-reported or estimated reading and writing ability, known/unknown words in context, domain familiarity, correction preference, density, accent and audio. Unknown stays unknown; use a reversible provisional assistance setting (B1 if no preference) rather than claiming measured proficiency. See [profile policy](references/profile.md). Use pareno-reading for existing-source comprehension and pareno-writing for editing; do not run them indiscriminately.
 3. Correct genuine grammar, spelling and word-order errors in the user's own target-language text concisely, before answering where appropriate. In all-corrections mode cover all genuine errors, distinguish style alternatives, and omit the correction if no error. Do not treat quoted examples as user errors.
 4. Adjust syntax and explanations to the user's reading setting, retaining technical terms and factual depth. Choose useful unfamiliar words, senses and collocations using explicit feedback, context and available licensed evidence. Prefer first occurrence; avoid explaining mastered terms repeatedly. Do not force quotas.
 5. Apply [rendering contract](references/rendering.md). For ChatGPT Chat or unverified hosts, use ordinary continuous prose with short inline glosses; no block popovers inside sentences, simulated ruby made from rows, fake playback buttons or claims of one-click playback. Use verified native inline pronunciation support only when available and non-disruptive. Rich capabilities require real host support.

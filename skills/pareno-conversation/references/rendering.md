@@ -16,3 +16,6 @@ Detect documented host capabilities; use plain text fallback where uncertain. Sk
 
 ## Acceptance
 Test at narrow and wide viewports, light/dark themes, keyboard and touch. Compare the rendered paragraph with the source; natural line wrapping is allowed, forced blank lines or changed meaning are not. For word playback verify actual audible result with one activation; for definitions/examples verify independent playback and no scroll jump. Record host, device, version and evidence. A mock or code inspection alone is not a pass.
+
+## Adapter matrix
+ChatGPT Chat: continuous Markdown and inline glosses, native pronunciation only if actually available. Work: same fallback; avoid changing files/artifact language or inserting hints into deliverables. Codex: plain text or Markdown, no annotation in source code, commands, diffs or logs. Standalone prototype: native ruby and local speech synthesis only, disabled audio when unavailable. Obsidian/macOS: full reader integration remains a later phase; no host-wide UI injection. Never claim an adapter is verified until actual host acceptance evidence exists.

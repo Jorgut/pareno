@@ -31,9 +31,10 @@ import {
   validateFeedbackDraft, describePlatform
 } from './feedback';
 
+import { appendLearningEntry, makeVocabularyLearningMarkdown } from './learning-log';
+
 const PANEL_TYPE = 'pareno-panel';
-const LOG_FOLDER = 'PARENO';
-const LOG_PATH = `${LOG_FOLDER}/Learning Log.md`;
+
 
 type SpawnFn = typeof import('node:child_process').spawn;
 
@@ -188,6 +189,13 @@ export default class ParenoPlugin extends Plugin {
           if (!(view instanceof MarkdownView)) return;
           void this.analyze(command.mode, this.capture(editor, view));
         }
+      });
+    }
+    for (const state of ['known', 'unfamiliar'] as const) {
+      this.addCommand({
+        id: 'vocabulary-' + state,
+        name: 'Save selected vocabulary as ' + state,
+        editorCallback: editor => { void this.saveVocabularyFeedback(editor.getSelection(), state); }
       });
     }
     this.addCommand({ id: 'open-sidebar', name: 'Open PARENO sidebar', callback: () => { void this.openPanel(); } });
@@ -948,19 +956,45 @@ export default class ParenoPlugin extends Plugin {
     this.renderPanel();
   }
 
+  private learningSaveQueue: Promise<void> = Promise.resolve();
+
+  private appendLocalLearning(entry: string): Promise<void> {
+    const vault = this.app.vault;
+    const write = () => appendLearningEntry({
+      kind: path => {
+        const file = vault.getAbstractFileByPath(path);
+        return file instanceof TFile ? 'file' : file ? 'folder' : 'missing';
+      },
+      createFolder: path => vault.createFolder(path),
+      create: (path, content) => vault.create(path, content),
+      append: async (path, content) => {
+        const file = vault.getAbstractFileByPath(path);
+        if (!(file instanceof TFile)) throw new Error('Learning log is no longer a file.');
+        await vault.append(file, content);
+      }
+    }, entry);
+    const task = this.learningSaveQueue.then(write);
+    this.learningSaveQueue = task.catch(() => {});
+    return task;
+  }
+
   async saveLearning(): Promise<void> {
     const analysis = this.analysis;
     if (!analysis) return;
     try {
-      if (!this.app.vault.getAbstractFileByPath(LOG_FOLDER)) await this.app.vault.createFolder(LOG_FOLDER);
-      const entry = makeLearningMarkdown(analysis.context.source, analysis.result, analysis.mode);
-      const existing = this.app.vault.getAbstractFileByPath(LOG_PATH);
-      if (existing instanceof TFile) await this.app.vault.append(existing, `\n${entry}`);
-      else if (!existing) await this.app.vault.create(LOG_PATH, `# PARENO · Learning Log\n\n${entry}`);
-      else throw new Error('The learning log path is occupied by a folder.');
+      await this.appendLocalLearning(makeLearningMarkdown(analysis.context.source, analysis.result, analysis.mode));
       new Notice('Saved to PARENO/Learning Log.md');
     } catch (error) {
       new Notice(`Could not save the learning note: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  private async saveVocabularyFeedback(selection: string, state: 'known' | 'unfamiliar'): Promise<void> {
+    try {
+      await this.appendLocalLearning(makeVocabularyLearningMarkdown(selection, state));
+      new Notice('Vocabulary feedback saved to PARENO/Learning Log.md');
+    } catch (error) {
+      new Notice(error instanceof Error ? error.message : String(error));
     }
   }
 

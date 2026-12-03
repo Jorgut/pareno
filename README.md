@@ -60,6 +60,20 @@ main.js / manifest.json / styles.css   Obsidian 发布文件
 
 本机项目目录名为 `PARENO`。插件源码在 `src/`，写作 skill 在 `skills/pareno-writing/`；本地研究、QA 和原型资料放在不提交到 GitHub 的 `docs/local/`。插件发布文件仍位于仓库根目录。
 
+## Language Layer（V0.10 开发阶段）
+
+PARENO 正在扩展为写作、阅读与对话辅助系统。当前正式发布版本不变。
+
+| 模块 | 用途 | 状态 |
+| --- | --- | --- |
+| [pareno-writing](skills/pareno-writing/SKILL.md) | 研究型文章、翻译和审校 | 已有 |
+| [pareno-reading](skills/pareno-reading/SKILL.md) | 原文阅读、选择性词汇辅助 | Skill 初版 |
+| [pareno-conversation](skills/pareno-conversation/SKILL.md) | 工作优先的自适应 AI 对话 | Skill 初版 |
+
+将对应 Skill 目录复制到支持 Agent Skills 的客户端；两个新 Skill 都包含独立安装所需参考文件。ChatGPT、Work、Codex 按宿主能力降级为连续正文和简短释义，不承诺修改原生聊天 UI。 [浏览器交互原型](examples/adaptive-reading/index.html) 独立演示 Ruby 和本地 TTS，尚非 Obsidian 阅读界面。开发分支提供显式保存选中英文词组为 known/unfamiliar 的命令，复用本库 Learning Log，不自动上传、不改写已有条目。评级模型是暂定辅助设置，不是正式 CEFR 测评；自动评分、持久画像与跨客户端同步尚未发布。
+
+[架构、研发路线和验收标准](docs/research/language-layer/README.md) · [原始竞品研究](docs/research/language-layer/benchmark-notes.md)
+
 ## 现在可以做什么
 
 | 写作任务 | 如何使用 | 结果 |
