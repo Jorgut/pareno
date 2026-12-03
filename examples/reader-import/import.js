@@ -7,7 +7,8 @@ import { configure, ZipReader, BlobReader, TextWriter, BlobWriter } from './vend
 configure({useWebWorkers:false});
 const MAX_FILE=15_000_000, MAX_EXPANDED=60_000_000, MAX_TEXT=4_000_000;
 const enc=new TextDecoder('utf-8',{fatal:true});
-const xml=s=>{if(/<!DOCTYPE|<!ENTITY/i.test(s))throw Error('XML DTD and entity declarations are not accepted.');const d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error('Invalid XML');return d};
+const stripSafeDoctype=s=>s.replace(/<!DOCTYPE\s+html\s*>/gi,'');
+const xml=s=>{s=stripSafeDoctype(s);if(/<!DOCTYPE|<!ENTITY/i.test(s))throw Error('XML DTD and entity declarations are not accepted.');const d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error('Invalid XML');return d};
 const label=v=>typeof v==='string'?v:Array.isArray(v)?v.map(label).filter(Boolean).join(', '):v&&typeof v==='object'?label(v.name??v.en??Object.values(v)[0]):'';
 const skip=new Set(['script','style','head','noscript','template','iframe','object','embed','svg','math','audio','video','canvas','form','input','button','select','textarea','rt','rp']);
 const block=new Set(['p','div','section','article','h1','h2','h3','h4','h5','h6','li','blockquote','pre','br','hr','tr','td','th','title','body','subtitle']);
@@ -23,7 +24,7 @@ async function epubBook(file){
  const rows=await reader.getEntries();if(!rows.length||rows.length>4000)throw Error('Invalid archive entry count');
  const map=new Map();let total=0;for(const e of rows){if(!checkPath(e.filename)||map.has(e.filename)||e.encrypted||!Number.isSafeInteger(e.uncompressedSize)||e.uncompressedSize<0)throw Error('Unsafe/encrypted ZIP entry');total+=e.uncompressedSize;if(total>MAX_EXPANDED||e.uncompressedSize>15_000_000)throw Error('Expanded archive exceeds limit');map.set(e.filename,e)}
  if(map.has('META-INF/encryption.xml')||map.has('META-INF/rights.xml'))throw Error('Encrypted EPUB (including font obfuscation) not supported.');
- const loadText=async n=>{const e=map.get(n);if(!e)return null;const s=await e.getData(new TextWriter(),{checkSignature:true});if(/\.xml$|\.opf$|\.ncx$|\.xhtml$/i.test(n)&&/<!DOCTYPE|<!ENTITY/i.test(s))throw Error('XML DTD/entity not supported');return s};
+ const loadText=async n=>{const e=map.get(n);if(!e)return null;const raw=await e.getData(new TextWriter(),{checkSignature:true});const s=stripSafeDoctype(raw);if(/\.xml$|\.opf$|\.ncx$|\.xhtml$/i.test(n)&&/<!DOCTYPE|<!ENTITY/i.test(s))throw Error('XML DTD/entity not supported');return s};
  const loadBlob=async n=>map.has(n)?map.get(n).getData(new BlobWriter(),{checkSignature:true}):null;
  if((await loadText('mimetype'))?.trim()!=='application/epub+zip')throw Error('Not an EPUB container');
  const container=xml(await loadText('META-INF/container.xml')||'');const opf=container.getElementsByTagNameNS('*','rootfile')[0]?.getAttribute('full-path');if(!opf||!checkPath(opf))throw Error('Missing package document');

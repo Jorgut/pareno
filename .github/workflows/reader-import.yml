@@ -32,8 +32,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends calibre
           ebook-convert reader-fixtures/epub3.epub reader-fixtures/sample.mobi
           ebook-convert reader-fixtures/epub3.epub reader-fixtures/sample.azw3
-      - name: Obtain published public-domain reading sample
-        run: curl --fail --location --retry 2 --max-time 90 https://www.gutenberg.org/ebooks/1342.epub.noimages -o reader-fixtures/gutenberg.epub
       - run: node scripts/test-reader-import.mjs
         env:
           REQUIRE_FULL_DICT: '1'
@@ -45,5 +43,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pareno-reader-import-evidence
+          path: reader-captures/
+          retention-days: 14
+  published-book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - run: node scripts/build-reader-import.mjs
+      - run: python3 scripts/create-reader-import-fixtures.py
+      - name: Obtain published public-domain reading sample
+        run: |
+          curl --fail --location --connect-timeout 10 --max-time 45 https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice/downloads/jane-austen_pride-and-prejudice.epub -o /tmp/published.epub || curl --fail --location --connect-timeout 10 --max-time 45 https://www.gutenberg.org/ebooks/1342.epub.noimages -o /tmp/published.epub
+          mv /tmp/published.epub reader-fixtures/gutenberg.epub
+          sha256sum reader-fixtures/gutenberg.epub
+      - run: node scripts/test-reader-import.mjs
+        env:
+          REQUIRE_PUBLISHED: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-published-book-evidence
           path: reader-captures/
           retention-days: 14
