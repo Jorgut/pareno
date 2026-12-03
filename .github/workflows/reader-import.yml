@@ -61,7 +61,8 @@ jobs:
       - run: python3 scripts/create-reader-import-fixtures.py
       - name: Obtain published public-domain reading sample
         run: |
-          curl --fail --location --connect-timeout 10 --max-time 45 https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice/downloads/jane-austen_pride-and-prejudice.epub -o /tmp/published.epub || curl --fail --location --connect-timeout 10 --max-time 45 https://www.gutenberg.org/ebooks/1342.epub.noimages -o /tmp/published.epub
+          curl --fail --location --connect-timeout 10 --max-time 45 https://www.gutenberg.org/cache/epub/1342/pg1342.epub -o /tmp/published.epub
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/published.epub'); assert z.read('mimetype').strip()==b'application/epub+zip'; assert z.testzip() is None"
           mv /tmp/published.epub reader-fixtures/gutenberg.epub
           sha256sum reader-fixtures/gutenberg.epub
       - run: node scripts/test-reader-import.mjs
