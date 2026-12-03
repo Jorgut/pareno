@@ -36,3 +36,6 @@ The public repository must not include actual personal learner feedback, screens
 
 ## CEFR assessment expansion
 See [consolidated assessment plan](assessment-plan.md) and [source/rights register](../../../datasets/ATTRIBUTION.md). This supersedes duplicate task lists without changing production versions. Local wordlist import and original reading screener are implemented; full V1.6 download, calibrated automatic assessment and real host acceptance remain gates.
+
+## Dictionary & Readability expansion
+V0.10 includes local formula and dictionary engine, user-authorized data imports, offline-first sense selection and prototype feedback export. See [DR workstreams and release gates](dictionary-readability.md). V0.11 targets real native reading and local storage; V0.12 calibration and consented learning; V0.13+ platform adapters. No full dictionary data bundled or commercial rating available yet.

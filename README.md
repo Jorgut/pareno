@@ -76,6 +76,10 @@ PARENO 正在扩展为写作、阅读与对话辅助系统。当前正式发布�
 
 [架构、研发路线和验收标准](docs/research/language-layer/README.md) · [原始竞品研究](docs/research/language-layer/benchmark-notes.md)
 
+### Dictionary & Readability（开发分支）
+
+新增美国 Flesch-Kincaid 年级难度与 Reading Ease 本地估算；与 CEFR 用户能力分开。独立阅读原型支持 WordNet WNDB、CMUdict、授权 CSV/JSON 本地导入、词义查看、词汇反馈及 Learning Log Markdown 导出。完整词库未内置；Lexile/ATOS 无已授权供应商，ACTFL 仅研究参考。AI 消歧为可选接口，默认离线。详见 [数据授权](datasets/dictionary/README.md) 与 [研发与 QA](docs/research/language-layer/dictionary-readability.md)。
+
 ## 现在可以做什么
 
 | 写作任务 | 如何使用 | 结果 |

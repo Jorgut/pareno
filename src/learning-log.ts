@@ -29,3 +29,9 @@ export function makeVocabularyLearningMarkdown(term:string,state:WordState,times
   // Sense is unspecified until explicitly clarified; never equate this with mastery of all senses.
   return ['## '+timestamp.toISOString().slice(0,10)+' · Vocabulary feedback','**Action:** vocabulary-feedback','**Term:** '+value,'**Sense:** unspecified','**Self-reported:** '+state,'','---',''].join('\n');
 }
+
+export function makeDictionaryLearningMarkdown(term:string,senseId:string,state:WordState,timestamp=new Date()):string{
+  const value=normalizeVocabularySelection(term);
+  if(!/^[A-Za-z0-9_.:-]{1,160}$/.test(senseId)||!['known','unfamiliar'].includes(state))throw Error('Invalid dictionary feedback.');
+  return ['## '+timestamp.toISOString().slice(0,10)+' · Dictionary feedback','**Action:** vocabulary-feedback','**Term:** '+value,'**Sense:** '+senseId,'**Self-reported:** '+state,'','---',''].join('\n');
+}

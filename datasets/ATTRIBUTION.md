@@ -4,3 +4,5 @@
 - CEFR-J Wordlist: see [dataset attribution](cefr-j/README.md). Local import only. No third-party lexical rows bundled.
 - Octanove Vocabulary Profile C1/C2, CC BY-SA 4.0: https://github.com/openlanguageprofiles/olp-en-cefrj ; not imported or bundled.
 - PARENO source remains subject to root MIT and desktop proprietary license boundaries. Data licenses are separate.
+
+- [Dictionary data packs and rights](dictionary/README.md): OEWN and CMUdict local import only, not bundled; ECDICT distribution blocked pending provenance review. No claim of rights to proprietary lexical labels.
