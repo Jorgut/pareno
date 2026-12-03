@@ -33,3 +33,6 @@ The public repository must not include actual personal learner feedback, screens
 - src/learning-log.ts: shared append-only local log writer and explicit vocabulary feedback formatter; existing writing save and two opt-in Obsidian selection commands share it. Entries with unspecified sense are not automatically converted into mastery judgments. No new network requests.
 - V0.10: skills + profile contract + log integration + prototype; no released app version change. V0.11: real Obsidian reader with accessibility and device/audio checks. V0.12: consented persistent profile and calibrated scoring. V1.0: unified verified product. No new packages until needed.
 - Tests: npm run typecheck, npm test, npm run build, existing website build and macOS selftest through CI. Browser/device and actual agent rendering remain manual acceptance gates. Do not treat fixture structure or successful CI as verified audible speech or CEFR accuracy.
+
+## CEFR assessment expansion
+See [consolidated assessment plan](assessment-plan.md) and [source/rights register](../../../datasets/ATTRIBUTION.md). This supersedes duplicate task lists without changing production versions. Local wordlist import and original reading screener are implemented; full V1.6 download, calibrated automatic assessment and real host acceptance remain gates.

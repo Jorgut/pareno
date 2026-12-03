@@ -19,3 +19,5 @@ Test at narrow and wide viewports, light/dark themes, keyboard and touch. Compar
 
 ## Adapter matrix
 ChatGPT Chat: continuous Markdown and inline glosses, native pronunciation only if actually available. Work: same fallback; avoid changing files/artifact language or inserting hints into deliverables. Codex: plain text or Markdown, no annotation in source code, commands, diffs or logs. Standalone prototype: native ruby and local speech synthesis only, disabled audio when unavailable. Obsidian/macOS: full reader integration remains a later phase; no host-wide UI injection. Never claim an adapter is verified until actual host acceptance evidence exists.
+
+The shared annotation selector consumes explicitly contextualized source spans (lemma, POS, sense, gloss, protected flag). Reject invalid spans, skip protected content, preserve the original text, prefer first occurrence, respect known/unknown feedback and density. Unknown lexical levels must remain unknown; high-importance domain terms may receive a contextual hint without a fabricated CEFR level. The browser demo has local CSV import and manual support selection; native host integration is not implied.

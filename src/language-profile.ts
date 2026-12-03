@@ -4,7 +4,7 @@ export type Level = typeof LEVELS[number];
 export type Skill = 'reading' | 'writing' | 'listening' | 'speaking';
 export type WordState = 'known' | 'unfamiliar';
 export type Observation = { id: string; session: string; skill: Skill; level: Level; kind: 'comprehension' | 'authentic-writing' | 'audio-comprehension' | 'spoken-task'; rubric: string; at: string };
-export type Estimate = { level: Level; basis: 'self-report' | 'provisional'; evidenceCount: number; at: string };
+export type Estimate = { level: Level; basis: 'self-report' | 'provisional'; evidenceCount: number; at: string; confidence?: 'low' | 'moderate' };
 export type WordFeedback = { term: string; sense: string; state: WordState; at: string };
 export interface LanguageProfile {
   schemaVersion: 1;
@@ -19,6 +19,7 @@ export interface LanguageProfile {
   accent: 'en' | 'en-GB' | 'en-US';
   audio: boolean;
   domains: string[];
+  domainWords?: Record<string, WordFeedback>;
   estimates: Partial<Record<Skill, Estimate>>;
   evidence: Observation[];
   words: Record<string, WordFeedback>;
@@ -41,7 +42,7 @@ export function recordObservation(p: LanguageProfile, o: Observation): LanguageP
     const ix=LEVELS.indexOf(o.level);
     const start=previous?LEVELS.indexOf(previous):ix;
     const level=LEVELS[start+Math.sign(ix-start)]!;
-    estimates[o.skill]={level,basis:'provisional',evidenceCount:recent.length,at:o.at};
+    estimates[o.skill]={level,basis:'provisional',evidenceCount:recent.length,at:o.at,confidence:previous && previous===level ? 'moderate' : 'low'};
   }
   return {...p,evidence,estimates};
 }
@@ -70,4 +71,26 @@ export function profileForPersistence(p:LanguageProfile):LanguageProfile|null {
   // Host still must implement secure local storage, deletion and explicit consent.
   if(!p.enabled || !p.persistConsent) return null;
   return p.assessmentConsent?p:{...p,evidence:[],estimates:{}};
+}
+
+export function setManualReading(p:LanguageProfile, level:Level|null):LanguageProfile{
+  if(level!==null&&!validLevel(level)) throw new Error('Invalid reading level.');
+  return {...p,manualReading:level};
+}
+export function reportConfidence(p:LanguageProfile, skill:Skill):'unknown'|'manual'|'low'|'moderate'{
+  if(skill==='reading'&&p.manualReading) return 'manual';
+  const estimate=p.estimates[skill];
+  if(!estimate) return 'unknown';
+  if(estimate.basis==='self-report') return 'low';
+  const recent=p.evidence.filter(x=>x.skill===skill).slice(-3);
+  if(recent.length!==3||recent.some(x=>x.level!==estimate.level)) return 'low';
+  return estimate.confidence??'low';
+}
+const domainKey=(domain:string,term:string,sense:string)=>JSON.stringify([domain.trim().toLocaleLowerCase('en'),wordKey(term,sense)]);
+export function recordDomainFeedback(p:LanguageProfile,domain:string,f:WordFeedback):LanguageProfile{
+  if(!p.enabled||!domain.trim()||!f.term.trim()||!f.sense.trim()||!validDate(f.at)||!['known','unfamiliar'].includes(f.state))return p;
+  return {...p,domainWords:{...p.domainWords,[domainKey(domain,f.term,f.sense)]:{...f}}};
+}
+export function domainWordFeedback(p:LanguageProfile,domain:string,term:string,sense:string):WordFeedback|undefined{
+  return p.domainWords?.[domainKey(domain,term,sense)];
 }
