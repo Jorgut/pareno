@@ -22,4 +22,4 @@ pip install playwright==1.51.0 pillow==11.1.0
 python scripts/capture-showcase.py
 ```
 
-Set CHROME_BIN if necessary. The script runs six actual UI interactions, captures 1100 × 650 browser states, checks looping GIF frame count and size, and checks horizontal overflow at 390px. [Capture report](../../assets/demos/capture-report.json). This is not native app or physical device testing. Existing project code, releases and third-party license boundaries remain unchanged.
+Set CHROME_BIN if necessary. The script runs six actual UI interactions, captures 1100 × 800 browser states, checks looping GIF frame count and size, and checks horizontal overflow at 390px. [Capture report](../../assets/demos/capture-report.json). This is not native app or physical device testing. Existing project code, releases and third-party license boundaries remain unchanged.

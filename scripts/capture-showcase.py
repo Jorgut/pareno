@@ -11,7 +11,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 report=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium'),headless=True,args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':1100,'height':650},device_scale_factor=1,color_scheme='dark')
+    page=browser.new_page(viewport={'width':1100,'height':800},device_scale_factor=1,color_scheme='dark')
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     url=(ROOT/'examples/interactive-showcase/index.html').as_uri()
@@ -36,18 +36,18 @@ with sync_playwright() as p:
         click('[data-module="'+module+'"]')
     def save(name):
         # Shared 96-color palette and optimized changed rectangles preserve text at modest size.
-        thumb=Image.new('RGB',(550,325*len(frames)))
-        for i,frame in enumerate(frames):thumb.paste(frame.resize((550,325)),(0,i*325))
+        thumb=Image.new('RGB',(550,400*len(frames)))
+        for i,frame in enumerate(frames):thumb.paste(frame.resize((550,400)),(0,i*400))
         palette=thumb.quantize(colors=96)
         indexed=[f.quantize(palette=palette,dither=Image.Dither.NONE) for f in frames]
         path=OUT/(name+'.gif')
         indexed[0].save(path,save_all=True,append_images=indexed[1:],duration=durations,loop=0,optimize=True,disposal=1)
         with Image.open(path) as check:
             assert check.n_frames>=2 and check.info.get('loop')==0
-            assert check.size==(1100,650)
+            assert check.size==(1100,800)
             n=check.n_frames
         assert path.stat().st_size<1_500_000, f'{name} exceeds size budget'
-        report.append(dict(file=path.name,frames=n,bytes=path.stat().st_size,seconds=sum(durations)/1000,width=1100,height=650))
+        report.append(dict(file=path.name,frames=n,bytes=path.stat().st_size,seconds=sum(durations)/1000,width=1100,height=800))
     begin('correction');snap(1600);click('#review');assert 'How can we improve' in page.locator('.correction').inner_text();snap(3900);click('#review');snap(900);save('intelligent-correction')
     begin('vocabulary');choose('Light');assert page.locator('ruby').count()==1;snap(2200);choose('Adaptive');assert page.locator('ruby').count()==3;snap(2400);choose('Intensive');assert page.locator('ruby').count()==4;snap(2600);save('adaptive-vocabulary')
     begin('cefr')
@@ -66,5 +66,5 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),module+' mobile overflow'
     assert not errors,errors
     browser.close()
-(OUT/'capture-report.json').write_text(json.dumps({'method':'Actual Chromium browser states, deterministic sample interactions; no native-client or audible playback claim','viewport':[1100,650],'narrowViewportChecked':390,'source':'examples/interactive-showcase/index.html','animations':report,'totalBytes':sum(x['bytes'] for x in report)},indent=2)+'\n')
+(OUT/'capture-report.json').write_text(json.dumps({'method':'Actual Chromium browser states, deterministic sample interactions; no native-client or audible playback claim','viewport':[1100,800],'narrowViewportChecked':390,'source':'examples/interactive-showcase/index.html','animations':report,'totalBytes':sum(x['bytes'] for x in report)},indent=2)+'\n')
 print(json.dumps(report,indent=2))
