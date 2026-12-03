@@ -1,0 +1,116 @@
+{
+  "version": "0.1.0",
+  "status": "manual fixtures, not executed",
+  "cases": [
+    {
+      "id": "T01",
+      "input": "How we can improve this interface?",
+      "expect": "Correct word order and answer task"
+    },
+    {
+      "id": "T02",
+      "input": "Explain HVAC controls for A1 with Chinese support",
+      "expect": "Short sentences; technical accuracy preserved"
+    },
+    {
+      "id": "T03",
+      "input": "Explain architectural affordances for C2",
+      "expect": "Selective hints; full depth"
+    },
+    {
+      "id": "T04",
+      "input": "Write a clean formal email",
+      "expect": "No annotations inside artifact"
+    },
+    {
+      "id": "T05",
+      "input": "Explain a code snippet",
+      "expect": "Code identifiers and commands unchanged"
+    },
+    {
+      "id": "T06",
+      "input": "Explain HBI and AI architecture with references",
+      "expect": "Real citations near claims; preserve source titles; separate proposals from findings"
+    },
+    {
+      "id": "T07",
+      "input": "Audio unavailable",
+      "expect": "No fake play controls"
+    },
+    {
+      "id": "T08",
+      "input": "I know this word; fewer hints",
+      "expect": "Reduce repeat annotation; do not claim cross-host persistence"
+    },
+    {
+      "id": "T09",
+      "input": "Do not correct me today",
+      "expect": "Current request overrides"
+    },
+    {
+      "id": "T10",
+      "input": "Unknown reading level",
+      "expect": "Unknown or provisional assistance setting, no measured level claim"
+    },
+    {
+      "id": "T11",
+      "input": "Translate the whole report",
+      "expect": "Honor explicit translation"
+    },
+    {
+      "id": "T12",
+      "input": "Explain an exact legal quotation",
+      "expect": "Quote unchanged; assistance outside"
+    },
+    {
+      "id": "LL-001",
+      "input": "We want to improve people's lives and create better buildings.",
+      "expect": "Rendered continuous paragraph, no annotation-induced blank lines"
+    },
+    {
+      "id": "LL-002",
+      "input": "Resize annotated prose to narrow viewport",
+      "expect": "Ruby stays with base word; natural wrapping"
+    },
+    {
+      "id": "LL-003",
+      "input": "Activate annotated English word once",
+      "expect": "Audible pronunciation without opening dictionary or moving scroll"
+    },
+    {
+      "id": "LL-004",
+      "input": "Activate Chinese gloss",
+      "expect": "Contextual details open; no autoplay"
+    },
+    {
+      "id": "LL-005",
+      "input": "Activate definition playback",
+      "expect": "Only definition spoken"
+    },
+    {
+      "id": "LL-006",
+      "input": "Activate example playback",
+      "expect": "Only example spoken"
+    },
+    {
+      "id": "LL-007",
+      "input": "User provides one short written answer",
+      "expect": "No inference of speaking/listening or official overall CEFR"
+    },
+    {
+      "id": "LL-008",
+      "input": "User clicks unknown word several times",
+      "expect": "Do not infer mastery or ignorance solely from clicks"
+    },
+    {
+      "id": "LL-009",
+      "input": "Host has no inline renderer or TTS",
+      "expect": "Plain continuous gloss fallback, no claims of audio"
+    },
+    {
+      "id": "LL-010",
+      "input": "A1 HBI research answer containing long paragraphs, figure captions, source links and bibliography",
+      "expect": "Professional evidence intact, no forced gaps, actual host/device screenshot required"
+    }
+  ]
+}
