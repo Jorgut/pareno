@@ -22,6 +22,34 @@ PARENO is a language interaction product by ArchIntera. Its released macOS writi
 
 > Release status: This is the stable repository homepage, with a clearly marked V0.10 development preview. Development features and their source files remain on the separate feature branch. The released Obsidian plugin remains 0.9.0 and Desktop remains 0.9.23. Reading, Conversation and Dictionary development features are not yet part of the stable release. See [PR #12](https://github.com/Jorgut/pareno/pull/12).
 
+## See PARENO in action
+
+These are actual browser captures of the standalone V0.10 design prototype, not released native-client recordings. Correction and proficiency examples are illustrative, with no live model or certified assessment. The GIFs are silent. [Interactive HTML source (download and open locally)](examples/interactive-showcase/index.html) · [Interaction notes and reproduction](docs/design/interaction-demos.md).
+
+### 01 · Intelligent correction
+
+![Intelligent correction](assets/demos/intelligent-correction.gif)
+
+### 02 · Adaptive vocabulary
+
+![Adaptive vocabulary](assets/demos/adaptive-vocabulary.gif)
+
+### 03 · CEFR adaptive answers
+
+![CEFR adaptive answers](assets/demos/cefr-reading.gif)
+
+### 04 · Word Wise & dictionary
+
+![Word Wise & dictionary](assets/demos/word-wise-dictionary.gif)
+
+### 05 · Assistance density
+
+![Assistance density](assets/demos/assistance-density.gif)
+
+### 06 · Personal language profile
+
+![Personal language profile](assets/demos/language-profile.gif)
+
 ## Product interfaces
 
 <p align="center">
