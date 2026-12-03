@@ -5,3 +5,8 @@ export const saveBook=b=>tx('books','readwrite',s=>s.add(b));
 export const removeBook=id=>tx('books','readwrite',s=>s.delete(id));
 export const loadState=()=>tx('state','readonly',s=>s.get('reading'));
 export const saveState=s=>tx('state','readwrite',store=>store.put(s,'reading'));
+
+export const loadPrefs=()=>tx('state','readonly',s=>s.get('prefs'));
+export const savePrefs=s=>tx('state','readwrite',store=>store.put(s,'prefs'));
+export const loadVocabulary=()=>tx('state','readonly',s=>s.get('vocabulary'));
+export const saveVocabulary=s=>tx('state','readwrite',store=>store.put(s,'vocabulary'));

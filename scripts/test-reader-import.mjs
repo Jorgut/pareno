@@ -13,11 +13,11 @@ try{
  const until=async(fn,_unused={},opts={})=>{const deadline=Date.now()+(opts.timeout||30000);while(Date.now()<deadline){if(await page.evaluate(fn))return;await new Promise(r=>setTimeout(r,150))}throw Error('Timed out: '+fn.toString().slice(0,300))};
  await page.goto(base+'/index.html');await until(()=>document.querySelector('#status').textContent.includes('Local library ready')||document.querySelector('#status').textContent.includes('storage unavailable'));
  assert.match(await page.locator('#status').innerText(),/Local library ready/);
- if(process.env.REQUIRE_PUBLISHED==='1')await stat(join(fixtures,'gutenberg.epub'));
- const names=['epub2.epub','epub3.epub','sample.fb2','sample.txt','sample.md','sample.html',...((await readdir(fixtures)).filter(n=>/^(?:sample\.(mobi|azw3)|gutenberg\.epub)$/.test(n)))];
+ if(process.env.REQUIRE_PUBLISHED==='1')await stat(join(fixtures,'published.epub'));
+ const names=['epub2.epub','epub3.epub','sample.fb2','sample.txt','sample.md','sample.html',...((await readdir(fixtures)).filter(n=>/^(?:sample\.(mobi|azw3)|published\.epub)$/.test(n)))];
  for(const name of names){
   const result=await page.evaluate(async({name,bytes})=>{const {importPublication}=await import('./import.js');const f=new File([new Uint8Array(bytes)],name);const b=await importPublication(f);return {title:b.title,author:b.author,format:b.format,sections:b.chapters.length,first:b.chapters[0].slice(0,250),cover:!!b.cover,original:b.original.size,id:b.id,toc:b.chapterTitles}}, {name,bytes:Array.from(await readFile(join(fixtures,name)))});
-  assert.ok(result.sections>0&&result.original>0&&result.id.length===64,name);if(name==='gutenberg.epub'){assert.match(result.title,/Pride and Prejudice/i);assert.match(result.author,/Austen/i)}else assert.match(result.first,/Architects evaluate design options/,name);if(name.startsWith('epub')){assert.equal(result.author,'ArchIntera');assert.equal(result.cover,true);assert.equal(result.sections,2);assert.match(result.toc[0],/First chapter/)}
+  assert.ok(result.sections>0&&result.original>0&&result.id.length===64,name);if(name==='published.epub'){assert.match(result.title,/Moby[ -]Dick/i);assert.match(result.author,/Melville/i)}else assert.match(result.first,/Architects evaluate design options/,name);if(name.startsWith('epub')){assert.equal(result.author,'ArchIntera');assert.equal(result.cover,true);assert.equal(result.sections,2);assert.match(result.toc[0],/First chapter/)}
   results.push({name,...result});console.log('FORMAT',name,JSON.stringify(result))
  }
  for(const name of ['invalid.epub','invalid.txt','traversal.epub','encrypted.epub','empty.txt']){const rejection=await page.evaluate(async({name,bytes})=>{const {importPublication}=await import('./import.js');try{await importPublication(new File([new Uint8Array(bytes)],name));return false}catch{return true}},{name,bytes:Array.from(await readFile(join(fixtures,name)))});assert.ok(rejection,name);results.push({name,rejected:true})}
@@ -32,8 +32,34 @@ try{
   await until(()=>document.querySelector('#inspector').textContent.includes('185,081'),{},{timeout:120000});
   const workerResult=await page.evaluate(async()=>{const w=new Worker('./dictionary-worker.js',{type:'module'});let id=0;const call=(op,args={})=>new Promise((resolve,reject)=>{const n=++id;w.onmessage=e=>{if(e.data.id===n)e.data.error?reject(Error(e.data.error)):resolve(e.data.result)};w.postMessage({id:n,op,...args})});try{const init=await call('init');const lookup=await call('lookup',{term:'bank',context:'river bank'});return {init,alternatives:lookup.hits.length,selected:lookup.selected?.key??null}}finally{w.terminate()}});
   assert.equal(workerResult.init.count,185081);assert.ok(workerResult.alternatives>1);results.push({dictionary:workerResult});
+  await page.setViewportSize({width:1440,height:1000});await page.locator('button[data-device="mac"]').click();
+  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('bank');
+  await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+  await until(()=>document.querySelectorAll('#inspector .dict-result').length>1);
+  await page.locator('#inspector .dict-result').first().getByRole('button',{name:'Keep learning',exact:true}).click();
+  await until(()=>document.querySelector('#status').textContent.includes('Sense feedback recorded'));
+  await page.locator('#library').getByRole('button',{name:'Vocabulary',exact:true}).click();
+  assert.equal(await page.locator('.wordlist li[data-sense-key]').count(),1);
+  await page.getByLabel('Save vocabulary on this device').check();
+  await until(()=>document.querySelector('#status').textContent.includes('persistence enabled'));
+  await page.locator('#library').getByRole('button',{name:'Reading now',exact:true}).click();
+  await page.getByLabel('Assistance density').selectOption('Intensive');
+  await until(async()=>{const {loadPrefs}=await import('./storage.js');return (await loadPrefs())?.mode==='Intensive'});
+  await page.reload();await until(()=>document.querySelector('#inspector').textContent.includes('185,081'),{},{timeout:120000});
+  assert.equal(await page.getByLabel('Assistance density').inputValue(),'Intensive');
+  await page.locator('#library').getByRole('button',{name:'Vocabulary',exact:true}).click();
+  assert.equal(await page.locator('.wordlist li[data-sense-key]').count(),1);
+  assert.equal(await page.getByLabel('Save vocabulary on this device').isChecked(),true);
+  await page.getByLabel('Save vocabulary on this device').uncheck();
+  await until(async()=>{const {loadVocabulary}=await import('./storage.js');const v=await loadVocabulary();return v?.enabled===false&&v.words.length===0});
+  await page.reload();await until(()=>document.querySelector('#inspector').textContent.includes('185,081'),{},{timeout:120000});
+  await page.locator('#library').getByRole('button',{name:'Vocabulary',exact:true}).click();
+  assert.equal(await page.locator('.wordlist li[data-sense-key]').count(),0);
+  assert.equal(await page.getByLabel('Save vocabulary on this device').isChecked(),false);
+  results.push({vocabulary:'opt-in, sense feedback, persistence, withdrawal and local deletion verified',preferences:'restore verified'});
+
  }
  assert.equal(await page.evaluate(()=>window.PARENO_INJECTION),undefined,'Imported script never ran');assert.deepEqual(external,[],'No external publication requests');assert.deepEqual(errors,[],'No unhandled browser errors');
- await mkdir('reader-captures',{recursive:true});await page.screenshot({path:'reader-captures/reader-mobile-import.png',fullPage:true});await writeFile('reader-captures/report.json',JSON.stringify({results,externalRequests:external,layouts:6,storage:'chapter restore and dedup verified',note:'synthetic fixtures unless named gutenberg; native and audio not tested'},null,2));
+ await mkdir('reader-captures',{recursive:true});await page.screenshot({path:'reader-captures/reader-mobile-import.png',fullPage:true});await writeFile('reader-captures/report.json',JSON.stringify({results,externalRequests:external,layouts:6,storage:'chapter restore and dedup verified',note:'synthetic fixtures unless named published; native and audio not tested'},null,2));
  console.log('Reader import browser acceptance passed.');
 }finally{await browser.close();server.close()}
