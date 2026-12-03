@@ -22,6 +22,34 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 > 版本说明：本页为 main 正式仓库首页，包含明确标注的 V0.10 开发预览。未发布功能及源码仍保留在独立开发分支。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。新增阅读、对话和词典功能不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
 
+## PARENO 交互演示
+
+以下为 V0.10 独立 HTML 设计原型的真实浏览器交互录制，不是正式客户端录像。纠错与语言画像为示例数据，不连接实时模型，也不是正式评级。GIF 不含声音。[交互 HTML 源文件（下载仓库后本地打开）](examples/interactive-showcase/index.html) · [设计说明与复现方式](docs/design/interaction-demos.md)。
+
+### 01 · 智能纠错
+
+![智能纠错](assets/demos/intelligent-correction.gif)
+
+### 02 · 自适应词汇辅助
+
+![自适应词汇辅助](assets/demos/adaptive-vocabulary.gif)
+
+### 03 · CEFR 分级回答
+
+![CEFR 分级回答](assets/demos/cefr-reading.gif)
+
+### 04 · Word Wise 与词典
+
+![Word Wise 与词典](assets/demos/word-wise-dictionary.gif)
+
+### 05 · 注释密度
+
+![注释密度](assets/demos/assistance-density.gif)
+
+### 06 · 个性化语言画像
+
+![个性化语言画像](assets/demos/language-profile.gif)
+
 ## 产品界面与入口
 
 <p align="center">
