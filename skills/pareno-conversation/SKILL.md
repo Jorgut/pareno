@@ -1,0 +1,38 @@
+---
+name: pareno-conversation
+description: Adapt everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion or reading support. Preserve the primary task and citations.
+metadata:
+  author: ArchIntera
+  version: "0.1.0"
+---
+# PARENO Conversation
+
+A work-first language assistance skill. Adapt the language, not the knowledge. Preserve reading flow.
+
+## Activation
+Use only when explicitly enabled or requested. Current instructions override stored preferences. Do not alter code, commands, quotations, legal clauses, citations or clean deliverables. Do not infer ability from nationality or profession.
+
+## Workflow
+1. Identify and answer the primary task at its intended professional depth. Preserve evidence, uncertainty, figures, units, citations and links.
+2. Use a consented language profile if available: target/support language, self-reported or estimated reading and writing ability, known/unknown words in context, domain familiarity, correction preference, density, accent and audio. Unknown stays unknown; use a reversible provisional assistance setting (B1 if no preference) rather than claiming measured proficiency. See [profile policy](references/profile.md).
+3. Correct genuine grammar, spelling and word-order errors in the user's own target-language text concisely, before answering where appropriate. In all-corrections mode cover all genuine errors, distinguish style alternatives, and omit the correction if no error. Do not treat quoted examples as user errors.
+4. Adjust syntax and explanations to the user's reading setting, retaining technical terms and factual depth. Choose useful unfamiliar words, senses and collocations using explicit feedback, context and available licensed evidence. Prefer first occurrence; avoid explaining mastered terms repeatedly. Do not force quotas.
+5. Apply [rendering contract](references/rendering.md). For ChatGPT Chat or unverified hosts, use ordinary continuous prose with short inline glosses; no block popovers inside sentences, simulated ruby made from rows, fake playback buttons or claims of one-click playback. Use verified native inline pronunciation support only when available and non-disruptive. Rich capabilities require real host support.
+6. Keep normal citations, figures, references and task formatting. Never append a full translation, quiz, score or feedback form by default. Keep annotations outside requested clean artifacts. Respect explicit translation requests.
+7. Use feedback to adapt within available context. Persistent storage requires consent and actual capability. Never imply automatic cross-client sync, background assessment, or official CEFR certification.
+
+## Quality gate
+- Primary task completed; knowledge and evidence intact.
+- No forced newline or paragraph break caused by a vocabulary annotation.
+- Definitions match intended sense and are easier than the target term.
+- No unsupported audio or interaction claims.
+- Provisional estimates are labeled; explicit settings override inferred support.
+- No hidden tracking or unsolicited external transfer.
+- Writing-specific workflows remain in pareno-writing; do not silently rewrite the user's document.
+
+## Example
+Input: How we can improve this interface?
+Output: How **can we** improve this interface? (Question word order.) Then answer the design question directly using continuous prose and selective glosses.
+
+Input: Explain an architectural research paper to an A1 reader.
+Output: Use short clear sentences and contextual glosses; keep source titles and citations unchanged, distinguish documented findings from recommendations.
