@@ -12,6 +12,43 @@ await page.goto(new URL('../examples/reader-discovery/index.html',import.meta.ur
 assert.equal(await page.locator('.brand img').evaluate(e=>e.complete&&e.naturalWidth>0),true);
 const sourceText=()=>page.locator('.chapter').evaluate(e=>{const c=e.cloneNode(true);c.querySelectorAll('rt').forEach(n=>n.remove());return c.textContent});
 const before=await sourceText();
+await page.locator('.annotation-controls summary').click();
+await page.getByLabel('Assistance density').selectOption('Intensive');
+for(const pos of ['Above','Below','Hybrid']){
+ await page.getByLabel('Annotation position').selectOption(pos);
+ for(const lang of ['Chinese','English','Bilingual']){
+  await page.getByLabel('Gloss language').selectOption(lang);
+  assert.equal(await sourceText(),before);
+  assert.ok(await page.locator('ruby').count()>0);
+  const selector=pos==='Below'?'rt.below':'rt.above';
+  assert.ok(await page.locator(selector).count()>0);
+  const css=await page.locator(selector).first().evaluate(e=>getComputedStyle(e).rubyPosition);
+  assert.equal(css,pos==='Below'?'under':'over');
+ }
+}
+for(const mark of ['Color','Highlight','Underline']){
+ await page.getByLabel('Visual marking').selectOption(mark);
+ assert.equal(await page.locator('.chapter').getAttribute('data-mark'),mark);
+}
+await page.getByLabel('Reading preset').selectOption('Learning');
+assert.equal(await page.getByLabel('Annotation position').inputValue(),'Below');
+assert.equal(await page.getByLabel('Gloss language').inputValue(),'Bilingual');
+assert.match(await page.locator('rt').first().innerText(),/^(v\.|n\.|adj\.)/);
+await page.getByLabel('Appearance').selectOption('light');
+assert.equal(await page.locator('#device').getAttribute('data-theme'),'light');
+if(out)await page.locator('#device').screenshot({path:join(out,'annotation-learning-light.png')});
+await page.getByLabel('Reading preset').selectOption('Professional');
+if(out)await page.locator('#device').screenshot({path:join(out,'annotation-professional-light.png')});
+await page.getByLabel('Assistance density').selectOption('Off');
+assert.equal(await page.locator('ruby,.word,.gloss').count(),0);
+assert.equal(await sourceText(),before);
+await page.getByLabel('Appearance').selectOption('dark');
+await page.getByLabel('Reading preset').selectOption('Immersive');
+await page.getByLabel('Assistance density').selectOption('Adaptive');
+await page.getByLabel('Reading preset').selectOption('Immersive');
+await page.getByLabel('Assistance density').selectOption('Adaptive');
+await page.locator('.annotation-controls summary').click();
+
 for(const d of ['mac','ipad','iphone','duo-closed','duo-open','duo-book']){await page.locator('button[data-device="'+d+'"]').click();assert.equal(await sourceText(),before);assert.ok(await page.locator('#device').evaluate(e=>e.scrollWidth<=e.clientWidth+1),d);if(out)await page.locator('#device').screenshot({path:join(out,'reader-'+d+'.png')})}
 // Chapter and assistance continuity across simulated folding states.
 await page.locator('button[data-device="duo-closed"]').click();

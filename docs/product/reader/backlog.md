@@ -21,4 +21,9 @@ All metrics below are proposed release targets, not measurements. Baseline depen
 
 | RD-016 | P0 web design / P2 native release | iPhone Duo continuity | closed/open/book simulated layout, source/chapter/settings/sense preserved, no horizontal overflow; native Xcode 27.1 Device Hub + physical fold/unfold/rotate tests for exact locator, focus, reserved regions, audio continuity and all navigation. No native compatibility claim before verification. |
 
+| RD-017 | P0 | configurable annotation placement, language, POS | Above/Below/Hybrid, Chinese/English/Bilingual, density independent, Off removes all marks; exact source reconstruction across all states and devices |
+| RD-018 | P0 | contextual phrases and sense accuracy | original licensed test fixtures for matching outfits, weed smoke, unused storage, retracting, full blast, Alpine; contrast other senses, preserve capitalization/phrase spans; unknown/ambiguous abstain, explicit correction keyed by sense; report precision and recall independently |
+| RD-019 | P0 | annotation layout safety | compact editorial gloss or dictionary fallback; no collisions, clipping, or horizontal overflow in dense text, narrow screens, mixed CJK, punctuation and enlarged type; real Safari/Chromium and VoiceOver checks |
+| RD-020 | P1 | reading presets and marking | Immersive/Learning/Professional plus Custom; light/dark, underline/color/highlight; preserve independent controls, contrast and non-color signal, persist only with consent; comparative user test against EarEye |
+
 Milestones: M0 evidence & design (this PR); M1 engine spike + secure import; M2 library/canvas; M3 shared lexical/audio/profile; M4 accessibility/security/real-device/user validation. Go/no-go at each. No release until P0 acceptance with actual corpus and device evidence. Dependency risk: PR #12 must resolve conflicts and pass its outstanding gates; no premature feature merge. No pricing decision until repeat reading behavior validated.

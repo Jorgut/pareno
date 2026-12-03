@@ -38,3 +38,6 @@ Profile {schemaVersion, shared LanguageProfile, consent, revision}
 DictionaryPack {id,version,sha256,license,attribution,localRef}
 LearningEvent {id,kind,at,feedbackRef?,publicationId?}
 Store source separately; re-anchor on revision using locator quote/context; ambiguous anchor never silently moved. Atomic transactions for import/remove; dedup hash; preserve different editions. Deletion and export by user action; no raw reading telemetry by default. Profile schema migration transactional; no learning from click alone. Flesch text metrics not CEFR; wordlists no official proficiency. Third-party license gates from PR #12 remain.
+
+## Annotation renderer contract
+Keep original UTF-16 spans and stable sense IDs separate from rendering settings: position, glossLanguage, density, visualMark, showPOS, theme and preset. Use CSS ruby-position over/under where supported; test actual multiline/dual ruby and native selection. Compact hints are editorial or source-attributed, not clipped dictionary sentences. Contextual phrase detection and ambiguity-aware candidate ranking are separate engine tasks; no first-sense assumption. Any unsupported Ruby layout falls back to single short hint plus dictionary popup. Prototype is sample-only and does not implement those engine tasks.

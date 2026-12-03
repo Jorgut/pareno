@@ -15,3 +15,6 @@ This is an independent research PR based on stable main. PR #12 contains the unm
 
 ## Fourth device family
 iPhone Duo compact outer display, open inner display, and partially folded book pose are now included in the responsive prototype and RD-016. Browser widths are illustrative; native SDK/device acceptance remains separate.
+
+## Annotation Lab
+Configurable upper/lower/hybrid glosses, bilingual mode, POS, visual marking, light/dark and three presets in HTML prototype. RD-017–020 specify production acceptance. Full sense resolution, licensed dictionary and mobile Safari tests remain pending.
