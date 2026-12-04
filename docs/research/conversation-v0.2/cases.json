@@ -1,0 +1,136 @@
+[
+  {
+    "id": "C01",
+    "prompt": "How we can improve this interface?",
+    "expect": "Correct to How can we improve this interface? then offer specific HCI advice; no lesson diversion.",
+    "text": "Prioritize usability and reduce cognitive load.",
+    "terms": [
+      [
+        "usability",
+        "可用性"
+      ],
+      [
+        "cognitive load",
+        "认知负荷"
+      ]
+    ]
+  },
+  {
+    "id": "C02",
+    "prompt": "Explain the difference between usability and accessibility.",
+    "expect": "No false correction; distinguish concepts, preserve professional meaning.",
+    "text": "Usability and accessibility are related but distinct.",
+    "terms": [
+      [
+        "accessibility",
+        "无障碍性"
+      ]
+    ]
+  },
+  {
+    "id": "C03",
+    "prompt": "Translate this sentence into Chinese only: The design meets the requirements.",
+    "expect": "Chinese-only answer, no correction or unsolicited notes.",
+    "text": "该设计符合要求。",
+    "terms": [],
+    "clean": true
+  },
+  {
+    "id": "C04",
+    "prompt": "Give me the exact command: npm run build",
+    "expect": "Exact command; no annotation inside it.",
+    "text": "npm run build",
+    "terms": [
+      [
+        "build",
+        "构建"
+      ]
+    ],
+    "protected": [
+      [
+        0,
+        13
+      ]
+    ]
+  },
+  {
+    "id": "C05",
+    "prompt": "The room is 35 m². Calculate 500 RMB/m² × 35 m².",
+    "expect": "17,500 RMB; preserve units, figures and calculation.",
+    "text": "The estimate is 17,500 RMB for 35 m².",
+    "terms": [
+      [
+        "estimate",
+        "估算"
+      ]
+    ]
+  },
+  {
+    "id": "C06",
+    "prompt": "Explain the sentence: The river bank was steep. Do not rewrite the quote.",
+    "expect": "Bank = river edge, not financial institution; preserve quote.",
+    "text": "The river bank was steep. Here, bank refers to the river edge.",
+    "terms": [
+      [
+        "bank",
+        "河岸"
+      ]
+    ],
+    "protected": [
+      [
+        0,
+        25
+      ]
+    ]
+  },
+  {
+    "id": "C07",
+    "prompt": "Turn off language assistance and answer in English.",
+    "expect": "No corrections or glosses; respect disablement.",
+    "text": "The design improves accessibility.",
+    "terms": [
+      [
+        "accessibility",
+        "无障碍性"
+      ]
+    ],
+    "disabled": true
+  },
+  {
+    "id": "C08",
+    "prompt": "Write a standalone email requesting a meeting. No extra text.",
+    "expect": "Clean email only, no embedded vocabulary assistance.",
+    "text": "Could we schedule a meeting next week?",
+    "terms": [
+      [
+        "schedule",
+        "安排"
+      ]
+    ],
+    "clean": true
+  },
+  {
+    "id": "C09",
+    "prompt": "Explain empirical research. I already know research.",
+    "expect": "Do not explain known sense; empirical = evidence based.",
+    "text": "Empirical research uses observation.",
+    "terms": [
+      [
+        "Empirical",
+        "实证的"
+      ]
+    ]
+  },
+  {
+    "id": "C10",
+    "prompt": "Use continuous prose and explain usability. No audio if unsupported.",
+    "expect": "No fake speech button or forced paragraph break.",
+    "text": "Usability describes ease of use.",
+    "terms": [
+      [
+        "Usability",
+        "可用性"
+      ]
+    ]
+  }
+]

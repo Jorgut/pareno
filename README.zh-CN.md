@@ -55,7 +55,9 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 - 根据阅读辅助等级、专业知识和明确词义反馈选择注释，不修改文章原文。
 - 实际音频、移动端触控、无障碍以及原生 Obsidian 阅读界面仍需验收。
 
-### Conversation · 对话（开发中）
+### Conversation · 对话（V0.2 开发提案）
+
+**面向 AI 助手的通用自适应语言层。** 不局限于 ChatGPT。[13 类平台指南、兼容性矩阵、统一协议及测试计划](docs/research/conversation-v0.2/README.md)。默认 Basic 连续正文；Enhanced 与 Native 必须经过实际宿主验证。官方文档及本地协议测试不代表各模型已通过实测。浏览器扩展及可移植语言画像处于研究阶段。
 
 ![Conversation 交互概念](assets/v0.10/conversation-concept.svg)
 
