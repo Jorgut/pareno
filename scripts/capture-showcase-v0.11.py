@@ -37,7 +37,6 @@ with sync_playwright() as p:
         return page.locator('.chapter').evaluate("(e)=>{const c=e.cloneNode(true);c.querySelectorAll('rt').forEach(n=>n.remove());return c.textContent}")
     if '--epub' in sys.argv:
         start('http://127.0.0.1:8766/index.html')
-        page.locator('#status').get_by_text('Local library ready',exact=False).wait_for(timeout=15000) if False else None
         page.wait_for_timeout(1300)
         snap()
         page.locator('#file').set_input_files(os.environ['EPUB_FIXTURE'])

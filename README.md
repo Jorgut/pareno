@@ -89,6 +89,16 @@ GIFs below are recorded Chromium interaction states with fixed samples, not live
 | ![Vocabulary density](website/public/lab/assets/adaptive-vocabulary.gif) | ![Dictionary](website/public/lab/assets/word-wise-dictionary.gif) |
 | ![Assistance density](website/public/lab/assets/assistance-density.gif) | ![Profile](website/public/lab/assets/language-profile.gif) |
 
+| Conversation levels | Consented profile export |
+| --- | --- |
+| ![Local tier switching](website/public/lab/assets/conversation-tiers.gif) | ![Consented sample JSON export](website/public/lab/assets/profile-consent-export.gif) |
+| ![Annotation modes](website/public/lab/assets/reader-annotation-modes.gif) | ![Six simulated browser layouts](website/public/lab/assets/reader-device-layouts.gif) |
+| ![Actual TXT import](website/public/lab/assets/reader-txt-import.gif) | ![Actual EPUB3 import and chapter navigation](website/public/lab/assets/reader-epub-import.gif) |
+
+New recordings passed [Chromium interaction assertions and capture](https://github.com/Jorgut/pareno/actions/runs/47435915251). EPUB3 uses an earlier tested pinned PR #18 commit and a generated DRM-free fixture, without the full dictionary pack. Other Reader captures use the TXT-only prototype. Conversation modes are local examples, not third-party native UI. The profile uses a synthetic sample and an actual validated JSON download.
+
+**13 documented surfaces; live host validation not run:** ChatGPT Chat, ChatGPT Work, Codex, Claude, Claude Code, Gemini, Grok, DeepSeek, Qwen, QwenWork, Cursor, OpenCode, WorkBuddy. Basic is the unverified-host fallback; Enhanced / Native require host-specific acceptance.
+
 ### HTML previews
 
 [Lab index source](website/public/lab/index.html) · [Showcase](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html). GitHub renders source, not a running app. Clone this showcase branch and run `python3 -m http.server 8000 --directory website/public` from its root; open `http://localhost:8000/lab/`. Website preview routes are not deployed yet.

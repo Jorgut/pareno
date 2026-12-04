@@ -89,6 +89,16 @@ Reader、Writer、Conversation 的授权画像交换格式已有参考校验；�
 | ![词汇密度](website/public/lab/assets/adaptive-vocabulary.gif) | ![词典](website/public/lab/assets/word-wise-dictionary.gif) |
 | ![辅助密度](website/public/lab/assets/assistance-density.gif) | ![画像](website/public/lab/assets/language-profile.gif) |
 
+| Conversation 等级切换 | 画像授权导出 |
+| --- | --- |
+| ![等级切换](website/public/lab/assets/conversation-tiers.gif) | ![授权样本 JSON 导出](website/public/lab/assets/profile-consent-export.gif) |
+| ![注释模式](website/public/lab/assets/reader-annotation-modes.gif) | ![六种浏览器布局](website/public/lab/assets/reader-device-layouts.gif) |
+| ![真实 TXT 导入](website/public/lab/assets/reader-txt-import.gif) | ![真实 EPUB3 导入与章节切换](website/public/lab/assets/reader-epub-import.gif) |
+
+以上新增录制已通过 [Chromium 交互断言与捕获](https://github.com/Jorgut/pareno/actions/runs/47435915251)。EPUB3 使用 PR #18 早期已通过的固定提交，真实生成的无 DRM 样本，不含完整词典包；其余 Reader 操作来自 TXT-only 原型。对话等级为本地样例，不代表第三方 AI 原生 UI。画像导出仅为合成样本，已实际验证下载。
+
+**13 类平台（文档入口已研究；实际宿主测试尚未执行）：** ChatGPT Chat、ChatGPT Work、Codex、Claude、Claude Code、Gemini、Grok、DeepSeek、Qwen、QwenWork、Cursor、OpenCode、WorkBuddy。未验证宿主使用 Basic；Enhanced / Native 按宿主实际能力验收。
+
 ### HTML 体验入口
 
 [Lab 首页源码](website/public/lab/index.html) · [交互展示](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html)。GitHub 文件页显示源码。克隆本展示分支，在仓库根目录运行 `python3 -m http.server 8000 --directory website/public`，打开 `http://localhost:8000/lab/`。官网预览路由尚未部署。
