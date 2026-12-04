@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 ---
 <Base
   theme="warm"
-  title="Pareno 并言 · Obsidian 与 macOS 写作检查器"
-  description="Pareno 把检查、翻译、解释放进 Obsidian 侧栏和 macOS 光标旁。本地优先，支持中文、英文、俄文。"
+  title="PARENO 并言 · 写作、阅读与对话"
+  description="PARENO 已发布 macOS 与 Obsidian 写作工具，Reader 与跨 AI Conversation 处于研发阶段。"
 >
   <section class="hm-hero">
     <div class="wrap hm-hero-grid">
@@ -57,7 +57,7 @@ import Base from '../layouts/Base.astro';
         <a class="hm-product" href="/install">
           <div class="hm-product-media hm-portrait"><img src="/pareno-obsidian-panel.webp" alt="Pareno Obsidian 插件侧栏" width="900" height="1277" loading="lazy" /></div>
           <div class="hm-product-body">
-            <span class="hm-tag">Obsidian · v0.8.0</span>
+            <span class="hm-tag">Obsidian · v0.9.0</span>
             <h3>Pareno for Obsidian</h3>
             <p>在侧栏里做全文审校、双语核对、作者风格和写作对话；每条建议都可编辑。</p>
             <ul><li>正文批注 / 全文审校</li><li>中英核对 / 写作对话</li><li>本地 Ollama / Agent CLI</li></ul>
@@ -68,6 +68,18 @@ import Base from '../layouts/Base.astro';
     </div>
   </section>
 
+  <section class="hm-section">
+    <div class="wrap">
+      <div class="hm-head"><span class="eyebrow">DEVELOPMENT LAB · V0.11</span><h2>写作、阅读、对话</h2><p>现有写作工具继续发布。Reader 与 Conversation 是独立研发预览，不代表正式产品或第三方平台原生适配。</p></div>
+      <img class="lab-hero" src="/lab/assets/hero.svg" alt="PARENO 产品状态" width="1200" height="620" loading="lazy" />
+      <div class="hm-task-grid lab-grid">
+        <article><span>V0.11 · DEVELOPMENT</span><h3>Reader</h3><p>八种格式样本已通过早期测试，最新《白鲸》专项通过；最新持久化回归尚未完成。此网页仅 TXT、示例词典及六种布局。</p><p><a href="/lab/reader/">体验注释原型</a> · <a href="https://github.com/Jorgut/pareno/pull/18">导入引擎研发</a></p></article>
+        <article><span>V0.2 · DEVELOPMENT</span><h3>Conversation</h3><p>13 类平台文档入口、统一协议与本地测试。默认 Basic；尚未完成第三方实测。</p><p><a href="/lab/conversation/">体验协议原型</a> · <a href="https://github.com/Jorgut/pareno/pull/19">适配指南</a></p></article>
+        <article><span>RESEARCH</span><h3>Browser Extension</h3><p>主动选区、独立词典面板与授权画像交换。扩展尚未实现，无实时同步。</p><p><a href="/lab/">全部研发预览</a></p></article>
+      </div>
+      <div class="hm-actions"><a class="button primary" href="/lab/">打开 PARENO Lab</a><a class="button" href="/lab/showcase/">体验 V0.10 交互</a></div>
+    </div>
+  </section>
   <section class="hm-section hm-tasks">
     <div class="wrap">
       <div class="hm-head hm-head-center">
@@ -123,6 +135,10 @@ gemma4:12b       8.1 GB
 </Base>
 
 <style>
+  .lab-hero { display:block; width:100%; height:auto; border-radius:18px; margin:26px 0; }
+  .lab-grid { margin:22px 0; }
+  .lab-grid a { color:var(--gold-soft); }
+
   .hm-hero { position: relative; padding: clamp(64px, 9vw, 112px) 0 clamp(54px, 8vw, 92px); overflow: hidden; }
   .hm-hero::before { content: ""; position: absolute; inset: -20% -10% auto -10%; height: 75%; background: radial-gradient(55% 65% at 30% 30%, rgba(216,188,120,.12), transparent 70%); pointer-events: none; }
   .hm-hero-grid { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(36px, 6vw, 80px); align-items: center; }

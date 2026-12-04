@@ -8,7 +8,7 @@
 
 [English](README.md) | 简体中文
 
-![PARENO 主视觉：写作、阅读与对话](assets/v0.10/hero.svg)
+![PARENO 主视觉：写作、阅读与对话](website/public/lab/assets/hero.svg)
 
 **自适应语言交互系统（Adaptive Language Interaction System）**
 
@@ -20,7 +20,7 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 **核心原则：调整语言难度，而非降低知识深度。** 保持正文连续、保留专业术语和证据，用户始终决定是否采纳修改及保存学习反馈。
 
-> 版本说明：本页为 main 正式仓库首页，包含明确标注的 V0.10 开发预览。未发布功能及源码仍保留在独立开发分支。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。新增阅读、对话和词典功能不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
+> 版本说明：本页为 main 正式仓库首页，包含明确标注的 V0.11 产品展示提案。未发布功能及源码仍保留在独立开发分支。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。新增阅读、对话和词典功能不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
 
 ## 产品界面与入口
 
@@ -49,25 +49,49 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 *已有 Desktop 翻译与解释界面预览，来自官网素材。*
 
-### Reading · 阅读（开发中）
+### PARENO Reader · V0.11（开发中）
 
-![Reading 交互概念](assets/v0.10/reading-concept.svg)
+![Reader 四类设备概念图](website/public/lab/assets/reader-devices.svg)
 
-*交互概念图，非原生 Obsidian 截图。独立浏览器原型已有上方注释、自然换行和本地语音入口。*
+此前 PR #18 的八种格式样本（EPUB 2/3、MOBI、AZW3、FB2、TXT、Markdown、HTML）通过解析、本地书库、章节恢复及完整 OEWN 英英词典验收；最新《白鲸》专项通过。最新持久化回归被取消，精确定位、复杂图文排版、完整英汉词典、PDF、原生设备及实际语音仍待验收。
 
-- A：词汇上方简注与连续正文；目标交互是点击英文单词发音。
-- C：点击简注查看详细词义、语境及例句。
-- Audio：本地系统语音可用时分别朗读单词、释义和例句。CMUdict 是发音数据，不是音频文件。
-- 根据阅读辅助等级、专业知识和明确词义反馈选择注释，不修改文章原文。
-- 实际音频、移动端触控、无障碍以及原生 Obsidian 阅读界面仍需验收。
+- [导入引擎研发 PR #18](https://github.com/Jorgut/pareno/pull/18) · [Reader 原型源码](website/public/lab/reader/index.html)
+- 本页 Reader Annotation Lab 仅提供 TXT、示例词典、会话状态及四类设备六种浏览器布局；不是完整导入引擎。
+- 注释位置、语言、密度、视觉标记、主题及阅读预设可操作。
 
-### Conversation · 对话（开发中）
+### PARENO Conversation · V0.2（开发中）
 
-![Conversation 交互概念](assets/v0.10/conversation-concept.svg)
+![13 类 AI 平台适配概念](website/public/lab/assets/universal-ai.svg)
 
-*交互概念图，非 ChatGPT 原生界面截图。*
+面向 AI 助手的通用自适应语言层，不限于 ChatGPT。UALP 0.2 提供纠错、语境词汇辅助、正文保护及宿主能力分级。13 类平台为官方文档入口研究；105 项项目测试通过，未执行第三方模型实测。
 
-在正常专业对话中纠正真实语法、拼写和语序错误，选择性解释词汇，保留引用、图表及知识深度。ChatGPT、Work、Codex 等宿主采用能力适配；未验证的宿主使用普通连续正文与简短行内释义，不声称可以修改聊天界面、直接发音或自动跨端同步。用户的本次任务及明确语言要求优先。
+[平台指南](https://github.com/Jorgut/pareno/tree/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters) · [研发 PR #19](https://github.com/Jorgut/pareno/pull/19) · [Conversation Lab 源码](website/public/lab/conversation/index.html)
+
+![Basic / Enhanced / Native](website/public/lab/assets/interaction-tiers.svg)
+
+Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立验收。没有第三方原生 UI 或真机发音认证。
+
+![浏览器扩展研究概念](website/public/lab/assets/browser-extension.svg)
+
+浏览器扩展仍处于研究阶段，计划主动选择可见文字并在独立面板辅助阅读，尚未实现。
+
+![可移植语言画像概念](website/public/lab/assets/portable-profile.svg)
+
+Reader、Writer、Conversation 的授权画像交换格式已有参考校验；尚无真实跨客户端同步。
+
+### 真实浏览器互动记录
+
+以下 GIF 来自实际 Chromium 原型状态采集；使用固定示例而非实时模型回答，非原生客户端截图。详见 [录制说明](docs/design/product-showcase-v0.11.md)。
+
+| 纠错示例 | 自适应阅读示例 |
+| --- | --- |
+| ![纠错](website/public/lab/assets/intelligent-correction.gif) | ![阅读](website/public/lab/assets/cefr-reading.gif) |
+| ![词汇密度](website/public/lab/assets/adaptive-vocabulary.gif) | ![词典](website/public/lab/assets/word-wise-dictionary.gif) |
+| ![辅助密度](website/public/lab/assets/assistance-density.gif) | ![画像](website/public/lab/assets/language-profile.gif) |
+
+### HTML 体验入口
+
+[Lab 首页源码](website/public/lab/index.html) · [交互展示](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html)。GitHub 文件页显示源码。克隆本展示分支，在仓库根目录运行 `python3 -m http.server 8000 --directory website/public`，打开 `http://localhost:8000/lab/`。官网预览路由尚未部署。
 
 ### Dictionary & Readability · 词典及阅读难度（开发中）
 
@@ -111,7 +135,7 @@ Desktop 支持中文、English、Русский，原 README 记录 Developer ID
 | --- | --- |
 | [pareno-writing](skills/pareno-writing/SKILL.md) | 审校、翻译、研究写作与作者反馈 |
 | [pareno-reading](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/skills/pareno-reading/SKILL.md) | 对已有文章做语言辅助，保留原文 |
-| [pareno-conversation](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/skills/pareno-conversation/SKILL.md) | 日常及专业 AI 对话的语言辅助 |
+| [pareno-conversation](https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/SKILL.md) | 日常及专业 AI 对话的语言辅助 |
 
 Reading 和 Conversation 需先从链接指向的开发分支获取。将对应完整 Skill 目录（包含 references 等文件）复制到支持 Agent Skills 的客户端指定目录，按宿主文档安装，并在会话中明确启用。例如：
 
@@ -119,7 +143,7 @@ Reading 和 Conversation 需先从链接指向的开发分支获取。将对应�
 - Reading：请用 pareno-reading 辅助阅读这篇论文，阅读辅助设为 B1，不改动原文。
 - Conversation：请启用 pareno-conversation，纠正我的英语，保留专业回答深度并选择性解释难词。
 
-ChatGPT Chat / Work 在支持相应 Skills 的环境才可安装；否则使用 [可选全局指令模板](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/skills/pareno-conversation/references/AGENTS.snippet.md) 手动配置。Codex 等客户端保留源码、命令及日志原格式。各平台独立启用，能力及数据不会自动跨端同步。
+ChatGPT Chat / Work 在支持相应 Skills 的环境才可安装；否则使用 [可选全局指令模板](https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/AGENTS.snippet.md) 手动配置。Codex 等客户端保留源码、命令及日志原格式。各平台独立启用，能力及数据不会自动跨端同步。
 
 ## 体验 V0.10 开发版
 
@@ -146,7 +170,8 @@ npm run build:reading-demo
 | --- | --- |
 | 已发布 · 0.9.x | Desktop 写作 HUD、Obsidian 审校、翻译、学习记录 |
 | V0.10 · 开发 | 两个新增 Skill、词典、可读性、初步评级、独立原型及词典命令 |
-| V0.11 · 规划 | Obsidian 原生连续阅读、注释、TTS、真机与无障碍验收 |
+| V0.11 · 开发 | Reader 多格式文本版与本地书库；真机及完整排版待验收 |
+| Conversation V0.2 · 开发 | 统一协议、13 类平台指南；实际平台及 UI 验收待完成 |
 | V0.12 · 规划 | 授权持久画像、评级校准及词义准确性研究 |
 | V0.13+ · 规划 | macOS、浏览器及其他宿主适配 |
 | V1.0 · 目标 | 经验证的 Writing / Reading / Conversation 统一体验 |
