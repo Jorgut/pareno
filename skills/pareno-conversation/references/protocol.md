@@ -18,3 +18,5 @@ Use existing language-profile.ts as authoritative semantic model. A1–C2 suppor
 
 ## 5. Acceptance
 Same-input protected-span preservation, no annotations on disabled/clean output, no wrong tier escalation, strict candidate validation, no forced newlines, source reconstruction, explicit feedback, no unsupported controls. Real model evaluation separately scores correctness, relevance, semantic accuracy, source preservation and UI on each host. A local contract pass is not a live platform pass.
+
+The Reading and Conversation rendering.md policies stay byte-identical; this protocol extends Conversation's host negotiation without changing the shared rendering policy. Candidate lemma and senseId must be nonempty; unspecified sense does not qualify for an automatic hint. The reference uses synthetic semantic identities in fixtures only.

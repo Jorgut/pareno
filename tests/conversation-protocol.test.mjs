@@ -7,12 +7,12 @@ const cases=read('../docs/research/conversation-v0.2/cases.json');
 const matrix=read('../docs/research/conversation-v0.2/platforms.json').platforms;
 test('documented hosts have guides and no live certification',()=>{
  assert.deepEqual(matrix.map(x=>x.id),HOSTS);
- for(const host of matrix){assert.equal(host.liveStatus,'not-run');assert.ok(existsSync(new URL('../skills/pareno-conversation/references/adapters/'+host.id+'.md',import.meta.url)))}
+ for(const host of matrix){assert.equal(host.liveStatus,'not-run');assert.ok(existsSync(new URL(host.guide,new URL('../docs/research/conversation-v0.2/platforms.json',import.meta.url))))}
 });
 for(const host of HOSTS)test(host+': ten identical local cases, fail-closed Basic',()=>{
  assert.deepEqual(negotiate(host),{tier:'Basic',ruby:false,details:false,audio:false});
  for(const c of cases){
-  const candidates=c.terms.map(([exact,gloss])=>({exact,gloss,start:c.text.indexOf(exact),end:c.text.indexOf(exact)+exact.length}));
+  const candidates=c.terms.map(([exact,gloss])=>({exact,gloss,lemma:exact.toLowerCase(),senseId:'synthetic:'+exact.toLowerCase(),start:c.text.indexOf(exact),end:c.text.indexOf(exact)+exact.length}));
   const r=segments({text:c.text,enabled:!c.disabled,clean:!!c.clean,protectedRanges:c.protected??[],candidates});
   assert.equal(reconstruct(r),c.text);
   const output=basicText(r);
@@ -29,7 +29,7 @@ test('evidence must match actual host; Native and audio independent',()=>{
  assert.equal(negotiate('chatgpt-chat',{...e,localAudioVerified:true}).audio,true);
 });
 test('protected and malformed spans never modify source, unknown protection fails closed',()=>{
- const text='A😀 word\ncode',candidates=[{start:1,end:2,exact:text.slice(1,2),gloss:'bad'},{start:4,end:8,exact:'word',gloss:'词'},{start:9,end:13,exact:'code',gloss:'注释'}];
+ const text='A😀 word\ncode',candidates=[{start:1,end:2,exact:text.slice(1,2),gloss:'bad'},{start:4,end:8,exact:'word',gloss:'词',lemma:'word',senseId:'fixture:word'},{start:9,end:13,exact:'code',gloss:'注释',lemma:'code',senseId:'fixture:code'}];
  assert.equal(basicText(segments({text,enabled:true,candidates})),text);
  const r=segments({text,enabled:true,protectedRanges:[[9,13]],candidates});
  assert.equal(reconstruct(r),text);assert.equal(basicText(r),'A😀 word (词)\ncode');
@@ -46,4 +46,11 @@ test('portable envelope requires consent, rejects data leakage and preserves ver
  assert.throws(()=>buildTransfer({consent:true,settings,words:[{...sense,definition:'private text'}]}));
  assert.throws(()=>buildTransfer({consent:true,settings,words:[sense,{...sense,state:'unfamiliar'}]}));
  assert.throws(()=>buildTransfer({consent:true,settings,words:[{...sense,senseId:'unspecified'}]}));
+});
+
+test('research index links and missing semantic identity are checked',()=>{
+ const page=new URL('../docs/research/conversation-v0.2/README.md',import.meta.url);
+ const md=readFileSync(page,'utf8');
+ for(const m of md.matchAll(/\]\(([^)]+)\)/g)){if(!/^https?:/.test(m[1]))assert.ok(existsSync(new URL(m[1],page)),m[1]);}
+ const text='Read words.';assert.equal(basicText(segments({text,enabled:true,protectedRanges:[],candidates:[{start:5,end:10,exact:'words',gloss:'单词'}]})),text);
 });

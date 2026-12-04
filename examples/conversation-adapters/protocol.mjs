@@ -16,16 +16,16 @@ export function segments({text,enabled=false,clean=false,protectedRanges=null,ca
  if(protectedRanges.some(r=>!Array.isArray(r)||r.length!==2||!bounds(r[0],r[1],text.length)))return plain();
  const out=[];let at=0;
  for(const m of [...candidates].filter(m=>m&&bounds(m.start,m.end,text.length)).sort((a,b)=>a.start-b.start||a.end-b.end)){
-  if(m.start<at||splitSurrogate(text,m.start)||splitSurrogate(text,m.end)||text.slice(m.start,m.end)!==m.exact||typeof m.gloss!=='string'||!m.gloss.trim()||m.gloss.length>80||/[\r\n<>{}\[\]()*_\x00-\x1f]/.test(m.gloss)||/[\r\n]/.test(m.exact)||m.known===true||protectedRanges.some(([s,e])=>m.start<e&&m.end>s))continue;
+  if(m.start<at||splitSurrogate(text,m.start)||splitSurrogate(text,m.end)||text.slice(m.start,m.end)!==m.exact||typeof m.gloss!=='string'||!m.gloss.trim()||m.gloss.length>80||/[\r\n<>{}\[\]()*_\x00-\x1f]/.test(m.gloss)||/[\r\n]/.test(m.exact)||typeof m.lemma!=='string'||!m.lemma.trim()||typeof m.senseId!=='string'||!m.senseId.trim()||m.senseId==='unspecified'||m.known===true||protectedRanges.some(([s,e])=>m.start<e&&m.end>s))continue;
   if(m.start>at)out.push({kind:'text',text:text.slice(at,m.start)});
-  out.push({kind:'hint',text:m.exact,gloss:m.gloss});at=m.end;
+  out.push({kind:'hint',text:m.exact,gloss:m.gloss,lemma:m.lemma,senseId:m.senseId});at=m.end;
  }
  if(at<text.length)out.push({kind:'text',text:text.slice(at)});
  return out.length?out:plain();
 }
 export const reconstruct=s=>s.map(x=>x.text).join('');
 export const basicText=s=>s.map(x=>x.kind==='hint'?x.text+' ('+x.gloss+')':x.text).join('');
-const exactKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join('|')===[...keys].sort().join('|');
+const exactKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const string=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&!/[\r\n\x00-\x1f]/.test(v);
 const validAt=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
 const settingsKeys=['manualReading','correction','density'];
@@ -38,7 +38,7 @@ export function validateTransfer(x){
  for(const r of x.words){
   if(!exactKeys(r,rowKeys)||!string(r.term,100)||!string(r.sourceId,160)||!string(r.sourceVersion,80)||!string(r.senseId,320)||r.senseId==='unspecified'||!['known','unfamiliar'].includes(r.state)||!validAt(r.at))throw Error('Invalid sense row');
   const k=JSON.stringify([r.term.normalize('NFKC').trim().toLowerCase(),r.sourceId,r.sourceVersion,r.senseId]);
-  if(!r.term.trim()||seen.has(k))throw Error('Duplicate or empty sense');seen.add(k);
+  if(!r.term.trim()||!r.sourceId.trim()||!r.sourceVersion.trim()||!r.senseId.trim()||seen.has(k))throw Error('Duplicate or empty sense');seen.add(k);
  }
  return JSON.parse(JSON.stringify(x)); // validation/preview only, no persistence.
 }
