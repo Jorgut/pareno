@@ -1,0 +1,136 @@
+{
+  "reviewed": "2026-12-05",
+  "scope": "official documentation only; consumer/API/agent surfaces distinct",
+  "platforms": [
+    {
+      "id": "chatgpt-chat",
+      "name": "ChatGPT Chat",
+      "entry": "skill + custom instructions",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://help.openai.com/en/articles/20001066-skills-in-chatgpt",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/chatgpt-chat.md"
+    },
+    {
+      "id": "chatgpt-work",
+      "name": "ChatGPT Work",
+      "entry": "skill / plugin",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://developers.openai.com/plugins/concepts/skills",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/chatgpt-work.md"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "entry": "agent skill + AGENTS.md",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://developers.openai.com/plugins/build/skills",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/codex.md"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "entry": "skill + profile/project instructions",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/claude.md"
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "entry": "agent skill + CLAUDE.md",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://support.claude.com/en/articles/12512176-what-are-skills",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/claude-code.md"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini Apps",
+      "entry": "Gemini skill / transitioning Gems",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://support.google.com/gemini/answer/18560919?hl=en",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/gemini.md"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "entry": "API instructions; manual consumer prompt",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://docs.x.ai/developers/model-capabilities/text/generate-text",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/grok.md"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "entry": "API system message; manual consumer prompt",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://api-docs.deepseek.com/api/create-chat-completion/",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/deepseek.md"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen / 千问",
+      "entry": "API system message; manual consumer prompt",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/qwen.md"
+    },
+    {
+      "id": "qwenwork",
+      "name": "QwenWork / 千问办公",
+      "entry": "Agent Skills",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://help.aliyun.com/zh/qwenwork/skills-3",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/qwenwork.md"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "entry": "Rules + Agent Skills",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://cursor.com/changelog/2-4",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/cursor.md"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "entry": "Agent Skills + AGENTS.md",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://opencode.ai/docs/skills/",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/opencode.md"
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "entry": "Skills",
+      "documented": true,
+      "liveStatus": "not-run",
+      "maxVerifiedTier": "Basic fallback contract only; no live certification",
+      "source": "https://cloud.tencent.com/document/product/1831/134432",
+      "guide": "https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters/workbuddy.md"
+    }
+  ]
+}

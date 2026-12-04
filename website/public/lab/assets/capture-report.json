@@ -1,0 +1,60 @@
+{
+  "method": "Actual Chromium browser states, deterministic sample interactions; no native-client or audible playback claim",
+  "viewport": [
+    1100,
+    800
+  ],
+  "narrowViewportChecked": 390,
+  "source": "examples/interactive-showcase/index.html",
+  "animations": [
+    {
+      "file": "intelligent-correction.gif",
+      "frames": 3,
+      "bytes": 63125,
+      "seconds": 6.4,
+      "width": 1100,
+      "height": 800
+    },
+    {
+      "file": "adaptive-vocabulary.gif",
+      "frames": 3,
+      "bytes": 38904,
+      "seconds": 7.2,
+      "width": 1100,
+      "height": 800
+    },
+    {
+      "file": "cefr-reading.gif",
+      "frames": 6,
+      "bytes": 114451,
+      "seconds": 12.0,
+      "width": 1100,
+      "height": 800
+    },
+    {
+      "file": "word-wise-dictionary.gif",
+      "frames": 4,
+      "bytes": 105867,
+      "seconds": 9.0,
+      "width": 1100,
+      "height": 800
+    },
+    {
+      "file": "assistance-density.gif",
+      "frames": 6,
+      "bytes": 42340,
+      "seconds": 7.2,
+      "width": 1100,
+      "height": 800
+    },
+    {
+      "file": "language-profile.gif",
+      "frames": 3,
+      "bytes": 44367,
+      "seconds": 6.7,
+      "width": 1100,
+      "height": 800
+    }
+  ],
+  "totalBytes": 409054
+}
