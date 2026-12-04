@@ -153,3 +153,8 @@ Mac App Store 的沙盒限制决定了不能把“调用本机 Agent CLI”放�
 2. App Store 版可以接受**去掉 Agent CLI**吗？
 3. 上架版定价：免费 + Pro 买断（$19.99），还是先完全免费？
 4. 是否接受先做 3–5 天 spike，再决定 App Store 还是直发？
+
+
+## Conversation V0.2 independent proposal
+
+[Universal AI platform adaptation roadmap](../research/conversation-v0.2/roadmap.md). Does not alter Desktop release scope or Reader milestones.
