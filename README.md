@@ -71,6 +71,26 @@ Universal adaptive language layer for AI assistants, not ChatGPT-specific. UALP 
 
 Basic is the default for unverified hosts; Enhanced and Native are gated targets. No claim of native third-party UI or audible device validation.
 
+#### Full AI conversation comparison
+
+Same user prompt, correction and core answer in three rendering forms. Text assistance remains useful when custom UI is unavailable. The following high-fidelity illustrations are not vendor screenshots.
+
+| Level 1 · Basic (text only) | Level 2 · Enhanced (conditional UI) | Level 3 · Native (controlled UI target) |
+| --- | --- | --- |
+| [![Basic full chat](website/public/lab/assets/chat-basic.svg)](website/public/lab/assets/chat-basic.svg) | [![Enhanced full chat](website/public/lab/assets/chat-enhanced.svg)](website/public/lab/assets/chat-enhanced.svg) | [![Native full chat](website/public/lab/assets/chat-native.svg)](website/public/lab/assets/chat-native.svg) |
+
+| Capability (design contract) | Basic | Enhanced | Native |
+| --- | --- | --- | --- |
+| Correction / adaptive language assistance | Text | Text | Text |
+| Contextual gloss | Inline parentheses | Inline or contextual control | Inline Ruby or equivalent |
+| Definition interaction | Text on request | Verified control | Verified control |
+| Word / definition / example audio | Not promised | Independently verified only | Independently verified only |
+| Sense feedback | Explicit text | Conditional control | Controlled UI target |
+| Renderer ownership | Host | Host-specific verified extension | Controlled or explicitly permitted |
+
+[Interactive comparison source](website/public/lab/conversation/compare.html) · [Field-test record and common prompts](docs/design/conversation-field-tests.md). User-reported tests in progress: Muse, Grok, Perplexity and DeepSeek. No submitted evidence or tier assignments yet. Muse and Perplexity are additional candidates; the documented 13-surface count remains unchanged.
+
+
 ![Browser extension research concept](website/public/lab/assets/browser-extension.svg)
 
 Selection-first browser extension is research only, not implemented.

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "scope": "User-reported manual test activity; no submitted output/screenshots or verified capabilities.",
+  "documentedSurfaces": 13,
+  "entries": [
+    {
+      "host": "Muse",
+      "scope": "candidate; exact product/client identity not yet supplied",
+      "status": "user-reported testing",
+      "verifiedTier": null
+    },
+    {
+      "host": "Grok",
+      "scope": "existing documented surface",
+      "status": "user-reported testing",
+      "verifiedTier": null
+    },
+    {
+      "host": "Perplexity",
+      "scope": "candidate; adapter documentation not reviewed in this showcase",
+      "status": "user-reported testing",
+      "verifiedTier": null
+    },
+    {
+      "host": "DeepSeek",
+      "scope": "existing documented surface",
+      "status": "user-reported testing",
+      "verifiedTier": null
+    }
+  ]
+}

@@ -77,6 +77,14 @@ import Base from '../layouts/Base.astro';
         <article><span>V0.2 · DEVELOPMENT</span><h3>Conversation</h3><p>13 类平台文档入口、统一协议与本地测试。默认 Basic；尚未完成第三方实测。</p><p><a href="/lab/conversation/">体验协议原型</a> · <a href="https://github.com/Jorgut/pareno/pull/19">适配指南</a></p></article>
         <article><span>RESEARCH</span><h3>Browser Extension</h3><p>主动选区、独立词典面板与授权画像交换。扩展尚未实现，无实时同步。</p><p><a href="/lab/">全部研发预览</a></p></article>
       </div>
+      <div class="hm-head" style="margin-top:42px"><span class="eyebrow">CONVERSATION · THREE UI LEVELS</span><h2>同一个问题，三种交互方式。</h2><p>不支持自定义界面的 AI 工具仍可采用 Basic 文本辅助；Enhanced 和 Native 为须验证的交互目标。以下是高保真设计示意，并非第三方原生截图。</p></div>
+      <div class="chat-tier-grid">
+        <figure><a href="/lab/assets/chat-basic.svg"><img src="/lab/assets/chat-basic.svg" alt="Basic 完整聊天界面设计" width="840" height="760" loading="lazy" /></a><figcaption>Basic · 连续文本与简注</figcaption></figure>
+        <figure><a href="/lab/assets/chat-enhanced.svg"><img src="/lab/assets/chat-enhanced.svg" alt="Enhanced 完整聊天界面设计" width="840" height="760" loading="lazy" /></a><figcaption>Enhanced · 条件交互与词典</figcaption></figure>
+        <figure><a href="/lab/assets/chat-native.svg"><img src="/lab/assets/chat-native.svg" alt="Native 完整聊天界面设计" width="840" height="760" loading="lazy" /></a><figcaption>Native · 自有或授权 UI 目标</figcaption></figure>
+      </div>
+      <p class="hm-muted">Muse、Grok、Perplexity、DeepSeek：用户报告正在测试，证据待收集，尚未确认等级。</p>
+      <div class="hm-actions"><a class="button" href="/lab/conversation/compare.html">完整聊天交互对照</a></div>
       <div class="hm-actions"><a class="button primary" href="/lab/">打开 PARENO Lab</a><a class="button" href="/lab/showcase/">体验 V0.10 交互</a></div>
     </div>
   </section>
@@ -135,6 +143,12 @@ gemma4:12b       8.1 GB
 </Base>
 
 <style>
+  .chat-tier-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:24px 0; }
+  .chat-tier-grid figure { margin:0; min-width:0; }
+  .chat-tier-grid img { display:block; width:100%; height:auto; border-radius:14px; }
+  .chat-tier-grid figcaption { color:var(--muted); margin-top:8px; font-size:.85rem; }
+  @media(max-width:900px){.chat-tier-grid{grid-template-columns:1fr;max-width:680px;}}
+
   .lab-hero { display:block; width:100%; height:auto; border-radius:18px; margin:26px 0; }
   .lab-grid { margin:22px 0; }
   .lab-grid a { color:var(--gold-soft); }

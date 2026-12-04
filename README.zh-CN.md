@@ -71,6 +71,26 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立验收。没有第三方原生 UI 或真机发音认证。
 
+#### 完整 AI 聊天界面对比
+
+相同用户问题、纠错及核心回答，三种渲染方式。即使不支持自定义 UI，仍能采用文本语言辅助。以下为独立高保真设计图，不是实际第三方平台截图。
+
+| Level 1 · Basic（纯文本） | Level 2 · Enhanced（条件交互） | Level 3 · Native（自有或授权界面目标） |
+| --- | --- | --- |
+| [![Basic 完整聊天](website/public/lab/assets/chat-basic.svg)](website/public/lab/assets/chat-basic.svg) | [![Enhanced 完整聊天](website/public/lab/assets/chat-enhanced.svg)](website/public/lab/assets/chat-enhanced.svg) | [![Native 完整聊天](website/public/lab/assets/chat-native.svg)](website/public/lab/assets/chat-native.svg) |
+
+| 功能（设计能力，不代表已验收） | Basic | Enhanced | Native |
+| --- | --- | --- | --- |
+| 纠错与语言难度适配 | 文本 | 文本 | 文本 |
+| 语境词汇注释 | 括号简注 | 行内或交互控件 | Ruby 或等效行内注释 |
+| 详细释义 | 文本按需 | 经验证控件 | 经验证控件 |
+| 单词、释义、例句发音 | 不承诺 | 独立验证后支持 | 独立验证后支持 |
+| 词义学习反馈 | 显式文本 | 条件交互 | 自有 UI 目标 |
+| 渲染控制 | 宿主 | 宿主专项验证 | 自有或明确授权 |
+
+[打开完整交互对照源码](website/public/lab/conversation/compare.html) · [实测记录与统一测试问题](docs/design/conversation-field-tests.md)。用户报告正在测试 Muse、Grok、Perplexity、DeepSeek，尚未提交实测证据，不分配等级。Muse、Perplexity 为新增候选，原 13 类文档适配数不变。
+
+
 ![浏览器扩展研究概念](website/public/lab/assets/browser-extension.svg)
 
 浏览器扩展仍处于研究阶段，计划主动选择可见文字并在独立面板辅助阅读，尚未实现。
