@@ -20,7 +20,9 @@ const LATIN={
 };
 const WORDS=Object.fromEntries(Object.entries(LATIN).map(([k,v])=>[k,new Set(v.split(' '))]));
 const latinRE=/\p{Script=Latin}/u,hanRE=/\p{Script=Han}/u,kanaRE=/[\p{Script=Hiragana}\p{Script=Katakana}]/u,hangulRE=/\p{Script=Hangul}/u,cyrRE=/\p{Script=Cyrillic}/u,arabRE=/\p{Script=Arabic}/u,hebrRE=/\p{Script=Hebrew}/u;
-const simplified=/[这们语学简体现设计认知过渡汉习语识]/u,traditional=/[這們語學體現設計認過漢習識灣與]/u;
+// Shared Japanese shinjitai such as 学 and 体 do not distinguish Chinese.
+const simplified=/[这们语简现设认过习识]/gu,traditional=/[這們語設認過習識灣與]/gu;
+const markers=(text,re)=>new Set(text.match(re)||[]).size;
 const result=(code,confidence,reason)=>({code,confidence,reason});
 export function detectText(input){
  if(typeof input!=='string'||input.length>20000)throw Error('Text limit: 20000 UTF-16 units');
@@ -33,7 +35,7 @@ export function detectText(input){
  const out=[];
  const count=x=>[...x].filter(c=>/\p{L}/u.test(c)).length;
  if(count(groups.latin)>=4){const tokens=new Set(groups.latin.toLowerCase().match(/\p{L}+/gu)||[]);const scores=Object.entries(WORDS).map(([code,words])=>[code,[...tokens].filter(t=>words.has(t)).length]).sort((a,b)=>b[1]-a[1]);if(scores[0][1]>=2&&scores[0][1]-scores[1][1]>=2)out.push(result(scores[0][0],scores[0][1]>=4?'strong':'tentative','distinct lexical markers'));else out.push(result(null,'unknown','ambiguous Latin text'));}
- if(count(groups.east)>=3){const t=groups.east;if(kanaRE.test(t))out.push(result('ja','strong','kana evidence'));else if(simplified.test(t)&&!traditional.test(t))out.push(result('zh-Hans','tentative','Han with simplified markers'));else if(traditional.test(t)&&!simplified.test(t))out.push(result('zh-Hant','tentative','Han with traditional markers'));else out.push(result(null,'unknown','Han-only or mixed script ambiguity'));}
+ if(count(groups.east)>=3){const t=groups.east;if(kanaRE.test(t))out.push(result('ja','strong','kana evidence'));else if(markers(t,simplified)>=2&&markers(t,traditional)===0)out.push(result('zh-Hans','tentative','Han with simplified markers'));else if(markers(t,traditional)>=2&&markers(t,simplified)===0)out.push(result('zh-Hant','tentative','Han with traditional markers'));else out.push(result(null,'unknown','Han-only or mixed script ambiguity'));}
  if(count(groups.ko)>=3)out.push(result('ko','strong','Hangul evidence'));
  if(count(groups.cyr)>=4){const t=groups.cyr.toLowerCase();if(/[іїєґў]/u.test(t))out.push(result(null,'unknown','unsupported or ambiguous Cyrillic'));else if(/(?:^|\s)(?:я|это|что|как|для|хочу|учить|русский|можно|привет|архитектура)(?:\s|$)/u.test(t))out.push(result('ru','tentative','Russian lexical markers'));else out.push(result(null,'unknown','ambiguous Cyrillic'));}
  if(count(groups.arab)>=4){const t=groups.arab;if(/[پچژگ]/u.test(t))out.push(result(null,'unknown','unsupported or ambiguous Arabic script'));else if(/(?:^|\s)(?:أنا|أريد|تعلم|اللغة|هذا|هذه|كيف|من|في|العمارة)(?:\s|$)/u.test(t))out.push(result('ar','tentative','Arabic lexical markers'));else out.push(result(null,'unknown','ambiguous Arabic script'));}
