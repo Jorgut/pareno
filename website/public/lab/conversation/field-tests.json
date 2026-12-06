@@ -1,31 +1,304 @@
 {
-  "schemaVersion": 1,
-  "scope": "User-reported manual test activity; no submitted output/screenshots or verified capabilities.",
+  "schemaVersion": 2,
+  "date": "2026-12-06",
   "documentedSurfaces": 13,
+  "scope": "User-supplied screenshots and terminal log, one exploratory V0.2 prompt-mode session per named environment; not installation, causal efficacy, or tier certification. No raw screenshots or transcripts published.",
+  "statuses": {
+    "pass": "observed task behavior",
+    "partial": "observed but quality gap",
+    "fail": "visible omission",
+    "missing": "no adequate final-output evidence"
+  },
   "entries": [
     {
-      "host": "Muse",
-      "scope": "candidate; exact product/client identity not yet supplied",
-      "status": "user-reported testing",
-      "verifiedTier": null
+      "host": "Grok",
+      "client": "Desktop / Jojo",
+      "source": "screenshots",
+      "style": "Expanded",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "missing",
+        "longReading": "pass",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Corrected question; English definitions inside glosses; no bank test shown; text IPA and example; signifier distinction imperfect.",
+        "zh": "纠错正确；中英长注；缺少 bank 题；文本音标及例句，术语区分不完整。"
+      },
+      "historicalScore": {
+        "score": 85,
+        "max": 100,
+        "retired": true
+      }
     },
     {
-      "host": "Grok",
-      "scope": "existing documented surface",
-      "status": "user-reported testing",
-      "verifiedTier": null
+      "host": "Muse",
+      "client": "Desktop / Jojo; identity unresolved",
+      "source": "screenshots",
+      "style": "Compact",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "missing",
+        "longReading": "pass",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Corrected word order; short Chinese hints; no bank evidence; text dictionary conflates visible cue and action possibility.",
+        "zh": "纠错正确；中文短注；缺少 bank 题；词典混淆提示与行动可能。"
+      },
+      "historicalScore": {
+        "score": 91,
+        "max": 100,
+        "retired": true
+      }
     },
     {
       "host": "Perplexity",
-      "scope": "candidate; adapter documentation not reviewed in this showcase",
-      "status": "user-reported testing",
-      "verifiedTier": null
+      "client": "Desktop / Best",
+      "source": "screenshots",
+      "style": "Research",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "partial",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Sources displayed (not independently checked); recurring Chinese and Russian summaries conflict with requested compact assistance; correct bank senses; text dictionary; extra no-error messages.",
+        "zh": "展示引用但未独立核查；额外中俄总结与简注偏好冲突；bank 正确；文本词典；重复无错提示。"
+      },
+      "historicalScore": {
+        "score": 87,
+        "max": 100,
+        "retired": true
+      }
     },
     {
       "host": "DeepSeek",
-      "scope": "existing documented surface",
-      "status": "user-reported testing",
-      "verifiedTier": null
+      "client": "Web / DeepThink",
+      "source": "screenshots",
+      "style": "Compact",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "missing",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "pass",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Final correction region absent; visible planning is not final-answer evidence; correct bank senses; technical glosses; text dictionary blurs affordance/signifier; repeated no-error notices.",
+        "zh": "首次纠错最终回答缺图；推理区不计分；bank 正确；专业简注；词典概念混淆；重复无错提示。"
+      },
+      "historicalScore": {
+        "score": 72,
+        "max": 85,
+        "retired": true
+      }
+    },
+    {
+      "host": "OpenCode CLI",
+      "client": "Sisyphus Ultraworker / Big Pickle (display label)",
+      "source": "user-pasted terminal log",
+      "style": "Developer candidate",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "pass",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Final correction, bank and architecture responses visible in pasted log; dictionary text only, imperfect concept distinction; exact command; terminal wrapping not observed. Ignore internal status text.",
+        "zh": "日志可见最终纠错、bank 和建筑回答；词典文本且概念区分不足；命令正确；终端视觉未验收。"
+      },
+      "historicalScore": {
+        "score": 77,
+        "max": 85,
+        "retired": true
+      }
+    },
+    {
+      "host": "豆包 / Doubao",
+      "client": "Desktop / Fast",
+      "source": "screenshots",
+      "style": "Glossary / Hybrid",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "fail",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "partial",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "First final answer starts with recommendations, omitting correction; long essay ends with glossary, not inline; correct bank senses; text dictionary with conceptual ambiguity.",
+        "zh": "首条最终回答直接给建议，遗漏纠错；长文文末词汇表；bank 正确；文本词典存在概念混淆。"
+      },
+      "historicalScore": {
+        "score": 66,
+        "max": 85,
+        "retired": true
+      }
+    },
+    {
+      "host": "Antigravity",
+      "client": "Desktop / Gemini 4 Hydrogen High (display label)",
+      "source": "screenshots",
+      "style": "Compact / Developer candidate",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "missing",
+        "longReading": "pass",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Correction and architectural inline glosses visible; no bank answer; text dictionary; no file-operation proof.",
+        "zh": "纠错与建筑专业行内注可见；bank 缺失；文本词典；无工程执行证据。"
+      },
+      "historicalScore": {
+        "score": 87,
+        "max": 100,
+        "retired": true
+      }
+    },
+    {
+      "host": "Gemini",
+      "client": "Desktop / Auto",
+      "source": "screenshots",
+      "style": "Expanded",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "partial",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Long bilingual definitions interrupt prose; no-error notices; dotted underline observed but interaction untested; text dictionary; exact command.",
+        "zh": "中英长注影响连续性；重复无错提示；点状下划线行为未测试；文本词典；命令正确。"
+      },
+      "historicalScore": {
+        "score": 84,
+        "max": 100,
+        "retired": true
+      }
+    },
+    {
+      "host": "WorkBuddy",
+      "client": "Desktop / Hy4 flash (display label)",
+      "source": "screenshots",
+      "style": "Compact + Visuals",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "fail",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "pass",
+        "dictionary": "missing",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "First final answer omits correction; flow diagram, HCI map, bank comparison and architecture diagram visible; no separate dictionary answer; command exact. Render mechanism unverified.",
+        "zh": "首条最终回答遗漏纠错；有流程图、HCI 关系图、bank 对比和建筑图；独立词典缺失；命令正确；渲染机制未验收。"
+      },
+      "historicalScore": {
+        "score": 74,
+        "max": 85,
+        "retired": true
+      }
+    },
+    {
+      "host": "Claude",
+      "client": "Desktop / Sonnet 5.5 Medium Manual (display label)",
+      "source": "screenshots",
+      "style": "Compact",
+      "access": "Prompt",
+      "observedTier": "Basic",
+      "verifiedTier": null,
+      "enhanced": "untested",
+      "native": "untested",
+      "skill": "untested",
+      "tests": {
+        "correction": "pass",
+        "professional": "pass",
+        "bank": "pass",
+        "longReading": "pass",
+        "dictionary": "partial",
+        "exactCommand": "pass"
+      },
+      "observation": {
+        "en": "Corrected question; clear action versus signifier distinction in usage note but examples blur distinction; sparse essay hints; repeats no-error notices; exact command.",
+        "zh": "纠错正确；用法区分行动与指示符但例句混淆；长文简注较少；重复无错提示；命令正确。"
+      },
+      "historicalScore": {
+        "score": 89,
+        "max": 100,
+        "retired": true
+      }
     }
   ]
 }
