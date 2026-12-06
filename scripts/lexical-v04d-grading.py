@@ -3,6 +3,7 @@ import argparse, hashlib, json, pathlib, sqlite3, urllib.request, zipfile, io, c
 ROOT=pathlib.Path("artifacts/lexical-v04d")
 SPA="https://raw.githubusercontent.com/unimorph/spa/b9655efb0e5ce0f99809badaa7f4e93017ab8430/spa"
 CEFR="https://cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip"
+CEFR_SHA256="c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a"
 def fetch(url,limit):
  with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PARENO-Research/0.4d"}),timeout=90) as r:
   if not r.geturl().startswith("https://"): raise ValueError("HTTPS required")
@@ -49,7 +50,9 @@ def main():
  p=argparse.ArgumentParser();p.add_argument("--source",choices=["spa","cefr"],required=True);a=p.parse_args()
  ROOT.mkdir(parents=True,exist_ok=True)
  url=SPA if a.source=="spa" else CEFR
- b=fetch(url,65_000_000); dest=ROOT/(a.source+".sqlite");tmp=dest.with_suffix(".tmp");tmp.unlink(missing_ok=True)
+ b=fetch(url,65_000_000)
+ if a.source=="cefr" and hashlib.sha256(b).hexdigest()!=CEFR_SHA256: raise ValueError("CEFR-J archive digest changed; review source before regrading")
+ dest=ROOT/(a.source+".sqlite");tmp=dest.with_suffix(".tmp");tmp.unlink(missing_ok=True)
  with sqlite3.connect(tmp) as db:
   report=(spa if a.source=="spa" else cefr)(b,db)
   db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT)")
