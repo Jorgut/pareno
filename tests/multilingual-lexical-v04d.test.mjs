@@ -5,7 +5,7 @@ import {LexicalLibrary,PACK_LOCALES,validateGrade} from '../website/public/lab/m
 const bytes=new TextEncoder().encode('synthetic contract fixture');
 const sha256=createHash('sha256').update(bytes).digest('hex');
 const m={source:'fixture',version:'1',sha256,locale:'en',license:'test-only'};
-const registry=[{...m,locales:['en'],status:'approved-local',attribution:'Synthetic test only',licenseUrl:'https://example.invalid'}];
+const registry=[{...m,id:m.source,locales:['en'],status:'approved-local',attribution:'Synthetic test only',licenseUrl:'https://example.invalid'}];
 const parse=()=>[{id:'a',forms:['sample'],definitions:['test fixture']},{id:'b',forms:['sample'],definitions:['second fixture']}];
 test('11 locale contracts, no false cross-language levels',()=>{assert.equal(PACK_LOCALES.length,11);assert.equal(validateGrade({locale:'ja',scheme:'JLPT',level:'N2',source:'fixture',version:'1'}).level,'N2')});
 test('deny unknown resource and mismatched bytes',async()=>{await assert.rejects(new LexicalLibrary().install(bytes,m,parse));await assert.rejects(new LexicalLibrary(registry).install(new Uint8Array([1]),m,parse))});
