@@ -38,3 +38,24 @@ test('all products share dictionary and feedback contract',()=>{
  assert.equal(senseFeedback({language:'en',source:'synthetic',version:'1',id:'river',decision:'correct',channel}).channel,channel);
  }
 });
+
+import {importMorphology} from '../website/public/lab/multilingual/morphology-v04c.mjs';
+import {createHash} from 'node:crypto';
+test('morphology import checks provenance and isolates language',async()=>{
+ const bytes=new TextEncoder().encode('went go\nfeet foot\n');
+ const manifest={source:'wordnet-exceptions',language:'en',license:'WordNet',reviewed:true,version:'synthetic-test',attribution:'Synthetic fixture, no external data',sha256:createHash('sha256').update(bytes).digest('hex')};
+ const index=await importMorphology(bytes,manifest);
+ assert.equal(index.analyze('went','en')[0].lemma,'go');
+ assert.deepEqual(index.analyze('went','es'),[]);
+ await assert.rejects(importMorphology(bytes,{...manifest,reviewed:false}));
+ await assert.rejects(importMorphology(bytes,{...manifest,license:'unknown'}));
+ await assert.rejects(importMorphology(bytes,{...manifest,sha256:'0'.repeat(64)}));
+});
+test('Spanish morphology retains competing analyses and provenance',async()=>{
+ const bytes=new TextEncoder().encode('hablar\thablo\tV;PRS;1;SG\n');
+ const manifest={source:'unimorph-spa',language:'es',license:'CC-BY-SA-3.0',reviewed:true,version:'synthetic-test',attribution:'Synthetic fixture, no external data',sha256:createHash('sha256').update(bytes).digest('hex')};
+ const index=await importMorphology(bytes,manifest);
+ assert.equal(index.analyze('hablo','es')[0].lemma,'hablar');
+ assert.equal(index.analyze('hablo','es')[0].source,'unimorph-spa');
+ assert.deepEqual(index.analyze('hablo','en'),[]);
+});
