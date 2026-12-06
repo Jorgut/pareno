@@ -1,6 +1,6 @@
 """Local research importer for explicitly acquired per-language English Wiktionary JSONL.
 No automatic download of deprecated endpoints; no raw data redistribution."""
-import argparse, gzip, hashlib, json, pathlib, sqlite3, unicodedata
+import argparse, collections, gzip, hashlib, json, pathlib, sqlite3, unicodedata
 LOCALES={"es","fr","de","ru","ko","ar","he"}
 def main():
  p=argparse.ArgumentParser()
@@ -18,7 +18,7 @@ def main():
  a.output.parent.mkdir(parents=True,exist_ok=True)
  tmp=a.output.with_suffix(".tmp");tmp.unlink(missing_ok=True)
  db=sqlite3.connect(tmp)
- n=0;skipped=0;expanded=0
+ n=0;skipped=0;expanded=0;skip_reasons=collections.Counter()
  try:
   db.executescript("CREATE TABLE senses(id TEXT PRIMARY KEY,word TEXT NOT NULL,pos TEXT NOT NULL,gloss TEXT NOT NULL,tags TEXT NOT NULL) WITHOUT ROWID; CREATE INDEX word_idx ON senses(word); CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);")
   opener=gzip.open if a.input.suffix==".gz" else open
@@ -29,12 +29,19 @@ def main():
     row=json.loads(line)
     if row.get("lang_code")!=a.locale: continue
     word=row.get("word");pos=row.get("pos")
-    if not isinstance(word,str) or not word or not isinstance(pos,str): skipped+=1;continue
+    if not isinstance(word,str) or not word or not isinstance(pos,str):
+     skipped+=1;skip_reasons['invalid_word_or_pos']+=1;continue
     word=unicodedata.normalize("NFC",word)
     for sense in row.get("senses",[]):
      gloss=sense.get("glosses",[])
      tags=sense.get("tags",[])
-     if not isinstance(gloss,list) or not gloss or not all(isinstance(x,str) and x.strip() for x in gloss): skipped+=1;continue
+     if not isinstance(gloss,list) or not gloss or not all(isinstance(x,str) and x.strip() for x in gloss):
+      skipped+=1
+      if isinstance(gloss,list) and not gloss:
+       reason='missing_gloss_with_relation' if sense.get('form_of') or sense.get('alt_of') else 'missing_gloss_without_relation'
+      else: reason='invalid_gloss'
+      skip_reasons[reason]+=1
+      continue
      if not isinstance(tags,list) or not all(isinstance(x,str) for x in tags): raise ValueError("Unexpected tags")
      payload=json.dumps([word,pos,gloss,tags,sense.get("form_of",[]),sense.get("alt_of",[])],ensure_ascii=False,sort_keys=True)
      ident=hashlib.sha256(payload.encode()).hexdigest()
@@ -45,7 +52,7 @@ def main():
   db.executemany("INSERT INTO metadata VALUES (?,?)",meta.items())
   count=db.execute("SELECT count(*) FROM senses").fetchone()[0]
   if not count or db.execute("PRAGMA integrity_check").fetchone()[0]!="ok": raise ValueError("Empty or corrupt index")
-  report={**meta,"sourceSenseRows":n,"indexedRecords":count,"uniqueForms":db.execute("SELECT count(DISTINCT word) FROM senses").fetchone()[0],"skipped":skipped}
+  report={**meta,"sourceSenseRows":n,"indexedRecords":count,"uniqueForms":db.execute("SELECT count(DISTINCT word) FROM senses").fetchone()[0],"skipped":skipped,"skipReasons":dict(sorted(skip_reasons.items()))}
   db.commit()
  finally: db.close()
  tmp.replace(a.output)
