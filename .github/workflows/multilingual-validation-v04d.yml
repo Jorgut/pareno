@@ -1,0 +1,20 @@
+name: V0.4d independent validation contracts
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/lexical-v04d-validation.mjs'
+      - 'tests/lexical-v04d-validation.test.mjs'
+      - 'website/public/lab/multilingual/domain-lexicon-v04d.mjs'
+      - '.github/workflows/multilingual-validation-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  validation-contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/lexical-v04d-validation.test.mjs
