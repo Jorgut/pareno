@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {LexicalLibrary,PACK_LOCALES,validateGrade} from '../website/public/lab/multilingual/lexical-v04d.mjs';
+const bytes=new TextEncoder().encode('synthetic contract fixture');
+const sha256=createHash('sha256').update(bytes).digest('hex');
+const m={source:'fixture',version:'1',sha256,locale:'en',license:'test-only'};
+const registry=[{...m,locales:['en'],status:'approved-local',attribution:'Synthetic test only',licenseUrl:'https://example.invalid'}];
+const parse=()=>[{id:'a',forms:['sample'],definitions:['test fixture']},{id:'b',forms:['sample'],definitions:['second fixture']}];
+test('11 locale contracts, no false cross-language levels',()=>{assert.equal(PACK_LOCALES.length,11);assert.equal(validateGrade({locale:'ja',scheme:'JLPT',level:'N2',source:'fixture',version:'1'}).level,'N2')});
+test('deny unknown resource and mismatched bytes',async()=>{await assert.rejects(new LexicalLibrary().install(bytes,m,parse));await assert.rejects(new LexicalLibrary(registry).install(new Uint8Array([1]),m,parse))});
+test('install lookup and removal preserve ambiguity and attribution',async()=>{const l=new LexicalLibrary(registry);const p=await l.install(bytes,m,parse);for(const channel of ['reader','writer','conversation']){const r=l.query({term:'sample',locale:'en',channel});assert.equal(r.length,2);assert.equal(r[0].digest,sha256);assert.equal(r[0].attribution,'Synthetic test only')}assert.equal(l.query({term:'sample',locale:'es',channel:'reader'}).length,0);assert.equal(l.remove(p.id),true);assert.equal(l.list().length,0)});
+test('failed replacement is atomic; feedback requires explicit consent',async()=>{const l=new LexicalLibrary(registry);await l.install(bytes,m,parse);await assert.rejects(l.install(bytes,m,()=>[]));assert.equal(l.list()[0].senses,2);const f={...m,id:'a',digest:sha256,decision:'known',channel:'reader'};assert.throws(()=>l.feedback(f));l.feedback({...f,consent:true});assert.equal(l.exportFeedback(true).length,1);assert.throws(()=>l.exportFeedback(false))});

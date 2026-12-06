@@ -1,0 +1,15 @@
+# V0.4d Multilingual Lexical Infrastructure
+Stacked independently on V0.4c commit 3ff5498efa6959e2955edd637054e3ce851f4efb. No merge or deployment; PR #22 and historical benchmarks untouched.
+## D01–D12
+D01 candidate inventory; D02 artifact-specific commercial/redistribution review; D03 sense identity and source model; D04 language pack lifecycle; D05 real resource ingestion; D06 native grading schemes (no assumed CEFR equivalence); D07 morphology and context reuse; D08 pronunciation/examples; D09 domain tags with provenance; D10 consented vocabulary feedback; D11 production product adapters; D12 coverage, correctness, size, latency, offline and regression tests.
+## Resource inventory (preliminary, not final clearance)
+- en: OEWN 2025 https://en-word.net/downloads (CC BY 4.0); CEFR-J 1.6 https://cefr-j.org/download_eng (commercial use with acknowledgement, verify redistribution); Princeton WordNet morphology as V0.4c.
+- zh-Hans/zh-Hant: CC-CEDICT existing parser and source audit; HSK and TOCFL grading lists require exact artifact terms. Keep variants separate.
+- es: Kaikki English Wiktionary extracts https://kaikki.org/dictionary/ (CC BY-SA/GFDL, exact release and attribution obligations pending); UniMorph Spanish existing adapter; ELELex https://cental.uclouvain.be/cefrlex/elelex/download/ is CC BY-NC-SA 4.0, excluded from commercial packs absent separate permission.
+- fr/de/ru/ko/ar/he: Kaikki per-language candidates; investigate FLELex, Goethe, TORFL, TOPIK and language-specific grading, pronunciation and morphology separately. No approval inferred from public access.
+- ja: existing JMdict English parser; KANJIDIC and JLPT/J-CEFR grading candidates require separate terms.
+For all 11 locales frequency corpora, audio and example sentences need independent source/rights review; no universal cross-language level mapping. No synthetic vocabulary marketed as real.
+## Architecture and limits
+Library keeps source/version/digest/sense identity, definitions, source attribution and separate locale indexes. Caller supplies trusted approval registry and parser; empty registry denies all installation. In-memory install/replacement/removal and lookup only; no network, persistent storage, production integration, release approval or calibrated confidence. Feedback is explicit and excludes raw context. Existing V0.4c morphology and ranking remain unchanged. Grade scheme preserved verbatim. Future data packs need pinned bytes, license notices, per-source restrictions, checksum verification, atomic persisted installation and rollback. Share-alike source data stays separable from application code. No raw third-party data committed here.
+## Acceptance gates
+Before release: actual approved data for each advertised language, verified source digests and notices, independent gold lookup evaluation with per-language coverage and precision, duplicate/sense integrity, offline restart and rollback, measured indexing time/size and p95 lookup on target devices, actual Reader/Writer/Conversation integration, no historical benchmark changes. Synthetic contract tests are not corpus evidence. All gates presently open.
