@@ -1,0 +1,11 @@
+# Phase 2.12 Independent Validation & Device Testing
+
+Candidate retrieval evaluator: scripts/lexical-v04d-validation.mjs. Use a local JSON manifest with split=validation, frozenCommit=the exact checked-out Git commit, reviewStatus=independently-reviewed, reviewerRef (pseudonymous reference), reviewDate, license, origin, development and validation objects with path and sha256. Both source files are JSON arrays; each record requires id, group, locale, term, context, domain and expectedIds. Gold expected IDs must be decided by bilingual subject reviewers independently of the implementation; unknown queries have an empty expectedIds array. Do not commit actual private evaluation data. Normalized query/context and group overlap with development records are rejected. Context is used for leakage checks, not automatic disambiguation. Human review metadata is an assertion, not proof of identity or independence.
+
+Proposed retrieval gate: each of the five domains needs >=30 positive and >=10 negative queries, candidate precision >=95%, recall >=90%, negative false-positive rate <=5%. Exact set match is reported. Thresholds are provisional engineering criteria, not a published benchmark. Freeze candidate and gold before evaluation; if tuning occurs, collect a new held-out set. No real independent labels yet, hence no independent quality score.
+
+Physical-device evidence: record target (macos-safari, ios-safari, ipados-safari, windows-chrome, android-chrome), physicalDevice, observedByHuman, consent, osVersion, browserVersion, evidenceRef, date, dictionary, layout, persistence and sourcePreserved. Audio requires separate human audibility and locale observations, not speech callbacks. Browser emulation and desktop CI are never physical-device evidence.
+
+Same-snapshot corpus rerun 47684096368 passed; all skipped events were missing_gloss_without_relation. Arabic 196443, Korean 6693. Do not synthesize definitions. Existing sense counts unchanged. Relation indexing is not independent word coverage. See corpus-quality-observed-2026-12-06.json.
+
+Cross-product Chromium run 47685675671 passed on previous candidate. Real native clients, actual full corpus and CEFR UI connection, independent gold labels, user/device audibility and redistribution review remain release blockers. No merge or deployment.
