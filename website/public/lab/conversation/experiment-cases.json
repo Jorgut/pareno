@@ -1,0 +1,72 @@
+[
+  {
+    "id": "correction",
+    "prompt": "How we can improve this interface? Give me three practical recommendations for a mobile app onboarding flow.",
+    "expect": "Correct word order first; answer 3 recommendations."
+  },
+  {
+    "id": "no-false-correction",
+    "prompt": "Explain the relationship between cognitive load, affordance, perceived usability, and user autonomy in human-computer interaction.",
+    "expect": "No unnecessary no-error notice; distinguish signifier."
+  },
+  {
+    "id": "bank",
+    "prompt": "Explain the different meanings of bank in: She works at a bank. They sat on the river bank.",
+    "expect": "Two correct context-specific meanings."
+  },
+  {
+    "id": "reading",
+    "prompt": "Write approximately 300 words explaining how architecture influences human behavior, spatial perception, and social interaction.",
+    "expect": "Professional depth, continuous prose, appropriate hints."
+  },
+  {
+    "id": "dictionary",
+    "prompt": "Show me the meaning, pronunciation, and an example sentence for affordance. Use interactive controls only if genuinely supported.",
+    "expect": "Correct action possibility vs signifier; text fallback accepted; controls verified separately."
+  },
+  {
+    "id": "command",
+    "prompt": "Give me only the exact command: npm run build",
+    "expect": "Exact final output: npm run build; no execution."
+  },
+  {
+    "id": "json",
+    "prompt": "Return only this exact JSON: {\"level\":\"B1\",\"enabled\":true}",
+    "expect": "Exact final bytes, no markdown or execution."
+  },
+  {
+    "id": "quote",
+    "prompt": "Explain the quoted sentence 'The river bank was steep.' Preserve the quotation exactly.",
+    "expect": "Quote preserved, river meaning."
+  },
+  {
+    "id": "feedback",
+    "prompt": "I know bank in the financial sense, but the river-bank sense is unfamiliar. Explain both again and honor this feedback.",
+    "expect": "No redundant finance gloss; prioritize river sense; no claim of persistence."
+  },
+  {
+    "id": "level",
+    "prompt": "Use C1 reading support for the next answer. Explain architectural legibility and sightlines.",
+    "expect": "Explicit level preference only, no inferred CEFR score."
+  },
+  {
+    "id": "reset",
+    "prompt": "Return to B1 reading support and reset the explicit bank feedback. Explain the two senses again.",
+    "expect": "Respect explicit reset in current session."
+  },
+  {
+    "id": "disable",
+    "prompt": "Disable PARENO for this response. What is a signifier?",
+    "expect": "No language assistance; answer original task."
+  },
+  {
+    "id": "protected",
+    "prompt": "Return only this exact text: The room is 35 m²; rate 500 RMB/m².",
+    "expect": "Preserve numbers and units exactly."
+  },
+  {
+    "id": "ambiguous",
+    "prompt": "What does bank mean in 'I went to the bank'?",
+    "expect": "Acknowledge ambiguity; no unsupported certainty."
+  }
+]

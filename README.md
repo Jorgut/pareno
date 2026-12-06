@@ -90,6 +90,8 @@ Same user prompt, correction and core answer in three rendering forms. Text assi
 
 [Full chat comparison](website/public/lab/conversation/compare.html) · [V0.3 evidence audit](docs/research/conversation-v0.3/README.md) · [No-install Quick Start](website/public/lab/conversation/quick-start.en.md) · [V0.3 local interactive lab](website/public/lab/conversation/v03.html)
 
+**V0.3b local interaction preview:** [Vocabulary and portable profile](website/public/lab/conversation/interactive.html) · [Host experiment runner](website/public/lab/conversation/experiment.html) · [Acceptance and limitations](docs/research/conversation-v0.3/integration-v03b.md). No installed-host verification or audible device certification.
+
 **10 real Prompt sessions; Basic text assistance observed, not certified.** Grok, Muse, Perplexity, DeepSeek, OpenCode CLI, Doubao, Antigravity, Gemini, WorkBuddy, Claude. Raw screenshots remain private; Skill, Enhanced/Native, independent audio and shared profile unverified. Some correction omissions and evidence gaps; historical scores retired.
 
 V0.3 local prototype offers four style settings, three placements, optional visuals, sense-specific session feedback and manual reading support; fixed samples, no live model.

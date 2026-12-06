@@ -90,6 +90,8 @@ Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立
 
 [完整交互对照](website/public/lab/conversation/compare.html) · [V0.3 十个平台实测审计](docs/research/conversation-v0.3/README.zh-CN.md) · [无安装 Quick Start](website/public/lab/conversation/quick-start.zh-CN.md) · [V0.3 本地交互原型](website/public/lab/conversation/v03.html)
 
+**V0.3b 自有交互原型：** [词典、发音与可移植画像](website/public/lab/conversation/interactive.html) · [宿主对照实验记录工具](website/public/lab/conversation/experiment.html) · [验收及边界](docs/research/conversation-v0.3/integration-v03b.md)。未验收第三方 Skill 安装或真机语音。
+
 **10 个真实 Prompt 会话，Basic 文本辅助已观察，非平台认证。** Grok、Muse、Perplexity、DeepSeek、OpenCode CLI、豆包、Antigravity、Gemini、WorkBuddy、Claude。原始截图私下保存；未核验 Skill 安装、Enhanced/Native、独立发音或跨端同步。豆包与 WorkBuddy 首答遗漏纠错，部分证据缺失。历史分数停用。
 
 V0.3 原型提供四种风格配置、三种注释位置、视觉辅助、按词义的会话反馈与手动阅读支持；使用固定样例，不接入实时模型。
