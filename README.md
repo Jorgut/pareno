@@ -94,6 +94,21 @@ Same user prompt, correction and core answer in three rendering forms. Text assi
 
 V0.3 local prototype offers four style settings, three placements, optional visuals, sense-specific session feedback and manual reading support; fixed samples, no live model.
 
+| Host / 宿主 | Observed style / 显示 | Evidence gaps / 缺证与遗漏 |
+|---|---|---|
+| Grok | Expanded | bank: missing; dictionary: partial |
+| Muse | Compact | bank: missing; dictionary: partial |
+| Perplexity | Research | longReading: partial; dictionary: partial |
+| DeepSeek | Compact | correction: missing; dictionary: partial |
+| OpenCode CLI | Developer candidate | dictionary: partial |
+| 豆包 / Doubao | Glossary / Hybrid | correction: fail; longReading: partial; dictionary: partial |
+| Antigravity | Compact / Developer candidate | bank: missing; dictionary: partial |
+| Gemini | Expanded | longReading: partial; dictionary: partial |
+| WorkBuddy | Compact + Visuals | correction: fail; dictionary: missing |
+| Claude | Compact | dictionary: partial |
+
+States: partial = quality gap, fail = visible omission, missing = insufficient evidence. No certified enhanced/native interaction or installation.
+
 
 ![Browser extension research concept](website/public/lab/assets/browser-extension.svg)
 

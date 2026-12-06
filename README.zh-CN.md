@@ -94,6 +94,21 @@ Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立
 
 V0.3 原型提供四种风格配置、三种注释位置、视觉辅助、按词义的会话反馈与手动阅读支持；使用固定样例，不接入实时模型。
 
+| Host / 宿主 | Observed style / 显示 | Evidence gaps / 缺证与遗漏 |
+|---|---|---|
+| Grok | Expanded | bank: missing; dictionary: partial |
+| Muse | Compact | bank: missing; dictionary: partial |
+| Perplexity | Research | longReading: partial; dictionary: partial |
+| DeepSeek | Compact | correction: missing; dictionary: partial |
+| OpenCode CLI | Developer candidate | dictionary: partial |
+| 豆包 / Doubao | Glossary / Hybrid | correction: fail; longReading: partial; dictionary: partial |
+| Antigravity | Compact / Developer candidate | bank: missing; dictionary: partial |
+| Gemini | Expanded | longReading: partial; dictionary: partial |
+| WorkBuddy | Compact + Visuals | correction: fail; dictionary: missing |
+| Claude | Compact | dictionary: partial |
+
+状态：partial 部分满足，fail 可见遗漏，missing 缺证。全部宿主高级交互和安装尚未认证。
+
 
 ![浏览器扩展研究概念](website/public/lab/assets/browser-extension.svg)
 
