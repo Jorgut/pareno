@@ -1,4 +1,5 @@
-import {chromium} from 'playwright-core';
+import {chromium,webkit,firefox} from 'playwright-core';
+const engineName=process.env.PARENO_BROWSER||'chromium';const engine={chromium,webkit,firefox}[engineName];if(!engine)throw Error('Unsupported browser engine');
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -9,7 +10,7 @@ const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset
 const server=createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');const p=resolve(root,'.'+decodeURIComponent(url.pathname));if(!p.startsWith(root+sep)||!types[extname(p)])throw Error('blocked');res.writeHead(200,{'Content-Type':types[extname(p)]});res.end(await readFile(p))}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{
- browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
+ browser=await engine.launch({headless:true});const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const origin='http://127.0.0.1:'+server.address().port;
  const paths={writer:'/writer/index.html',reader:'/reader/index.html',conversation:'/conversation/v03.html'};
