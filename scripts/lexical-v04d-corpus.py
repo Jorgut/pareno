@@ -4,6 +4,8 @@ from html.parser import HTMLParser
 ROOT=pathlib.Path("artifacts/lexical-v04d/corpus")
 PAGE="https://kaikki.org/dictionary/rawdata.html"
 LOCALES=("es","fr","de","ru","ko","ar","he")
+BASELINE_SNAPSHOT="2026-10-01"
+BASELINE_SHA256="5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291"
 class Links(HTMLParser):
  def __init__(self): super().__init__(); self.links=[]
  def handle_starttag(self,tag,attrs):
@@ -14,6 +16,7 @@ def acquire():
  if len(html)>2_000_000: raise ValueError("Source page too large")
  snapshot=re.search(r"enwiktionary dump.*?dated\s+(\d{4}-\d{2}-\d{2})",re.sub(r"<[^>]*>"," ",html),re.S)
  if not snapshot: raise ValueError("No upstream snapshot date")
+ if snapshot.group(1)!=BASELINE_SNAPSHOT: raise ValueError("Upstream snapshot changed; require explicit new baseline review")
  parser=Links();parser.feed(html)
  urls=[urllib.parse.urljoin(PAGE,x) for x in parser.links]
  matches=list(dict.fromkeys(x for x in urls if urllib.parse.urlsplit(x).hostname=="kaikki.org" and urllib.parse.urlsplit(x).path.endswith("/raw-wiktextract-data.jsonl.gz")))
@@ -26,6 +29,7 @@ def acquire():
    n+=len(b)
    if n>5_000_000_000: raise ValueError("Download size limit")
    h.update(b);f.write(b)
+ if h.hexdigest()!=BASELINE_SHA256: raise ValueError("Upstream archive digest changed; require explicit new baseline review")
  return path,{"url":url,"snapshot":snapshot.group(1),"sha256":h.hexdigest(),"compressedBytes":n,"sourcePageSHA256":hashlib.sha256(html.encode()).hexdigest()}
 def split(path):
  counts=dict.fromkeys(LOCALES,0);expanded=0
