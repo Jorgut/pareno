@@ -1,0 +1,10 @@
+{
+  "commit": "1ac5beff51a39c0a5e049925d1d23fcdc77b94a7",
+  "run": 47675909971,
+  "job": 146165549095,
+  "sha256": "464fc64fbd78ce9f8b0278451ff009530f64a88a9171f533921c5f48473dd77b",
+  "originalBytes": 109764608,
+  "compactBytes": 44310528,
+  "reduction": 0.5963131576983357,
+  "fullBidirectionalParity": true
+}
