@@ -3,7 +3,7 @@ import argparse, gzip, hashlib, json, pathlib, re, sqlite3, time, urllib.request
 from collections import defaultdict
 ROOT=pathlib.Path("artifacts/lexical-v04d")
 SOURCES={
- "oewn":("https://en-word.net/static/english-wordnet-2025.xml.gz","CC-BY-4.0","Open English WordNet Community; derived from Princeton WordNet","https://en-word.net/downloads"),
+ "oewn":("https://github.com/globalwordnet/english-wordnet/releases/download/2025-edition/english-wordnet-2025.xml.gz","CC-BY-4.0","Open English WordNet Community; derived from Princeton WordNet","https://en-word.net/downloads"),
  "cedict":("https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz","CC-BY-SA-4.0","CC-CEDICT contributors / MDBG","https://www.mdbg.net/chinese/dictionary?page=cc-cedict")
 }
 def download(name):
@@ -14,6 +14,7 @@ def download(name):
    n+=len(b)
    if n>40_000_000: raise ValueError("Compressed size limit")
    h.update(b); f.write(b)
+ if name=='oewn' and h.hexdigest()!='9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe': raise ValueError('Upstream release digest mismatch')
  return path,h.hexdigest(),n
 def expand(path):
  with gzip.open(path,"rb") as f: b=f.read(250_000_001)
@@ -68,9 +69,8 @@ def build(name,path,digest,size):
   if set(counts)!=expected or any(x["senses"]<10000 for x in counts.values()): raise ValueError("Unexpected corpus coverage")
   if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok": raise ValueError("Integrity failure")
  finally: db.close()
- tmp.replace(dest)
- # Reopen from disk, verify known smoke queries; timing is runner-specific.
- db=sqlite3.connect(f"file:{dest}?mode=ro",uri=True)
+  # Reopen from disk, verify known smoke queries; timing is runner-specific.
+ db=sqlite3.connect(f"file:{tmp}?mode=ro",uri=True)
  probes=[("en","bank"),("en","design")] if name=="oewn" else [("zh-Hans","电脑"),("zh-Hant","電腦")]
  elapsed=[]
  for loc,term in probes*100:
@@ -79,11 +79,13 @@ def build(name,path,digest,size):
   elapsed.append((time.perf_counter_ns()-t)/1e6)
   if not n: raise ValueError("Missing smoke query "+term)
  db.close()
+ tmp.replace(dest)
  return {**meta,"compressedBytes":size,"expandedBytes":len(b),"databaseBytes":dest.stat().st_size,"counts":counts,"buildSeconds":time.perf_counter()-start,"warmLookupP95Ms":sorted(elapsed)[int(.95*len(elapsed))-1]}
 def main():
  ROOT.mkdir(parents=True,exist_ok=True)
  report=[]
- for name in SOURCES:
+ parser=argparse.ArgumentParser(); parser.add_argument('--source',choices=list(SOURCES),required=True); args=parser.parse_args()
+ for name in [args.source]:
   path,digest,size=download(name)
   report.append(build(name,path,digest,size))
   (ROOT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
