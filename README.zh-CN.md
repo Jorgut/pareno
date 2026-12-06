@@ -90,6 +90,8 @@ Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立
 
 [完整交互对照](website/public/lab/conversation/compare.html) · [V0.3 十个平台实测审计](docs/research/conversation-v0.3/README.zh-CN.md) · [无安装 Quick Start](website/public/lab/conversation/quick-start.zh-CN.md) · [V0.3 本地交互原型](website/public/lab/conversation/v03.html)
 
+**V0.4 多语言智能（开发中）：** [多语言交互 Lab](website/public/lab/multilingual/index.html) · [快速启动](website/public/lab/multilingual/quick-start.zh-CN.md) · [全局指令](website/public/lab/multilingual/global.zh-CN.txt) · [架构与边界](docs/research/multilingual-v0.4/README.zh-CN.md)。本地保守语言识别、确认语言目标、独立画像、样例词典、双向书写及 Ruby 参考渲染；不代表第三方宿主或正式产品完成接入。
+
 **V0.3c 补充验收：** [配对实验记录审核](website/public/lab/conversation/review.html) · [证据复核](docs/research/conversation-v0.3/evidence-review-v03c.md)。合成数据校验不代表真实宿主对照实验。
 
 **V0.3c 全局适配：** [本地指令合并工具](website/public/lab/conversation/global.html) · [全局指令模板](website/public/lab/conversation/global-instructions.zh-CN.txt) · [16 项验收](docs/research/conversation-v0.3/global-adaptation-v03c.md)。账户实际配置及 Skill 调用仍待验证。

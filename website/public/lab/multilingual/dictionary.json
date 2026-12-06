@@ -1,0 +1,266 @@
+{
+  "id": "pareno-multilingual-curated",
+  "version": "1",
+  "scope": "Original curated demonstration entries; not a comprehensive dictionary or independently reviewed translation dataset.",
+  "attribution": "PARENO / ArchIntera, 2026; original examples and glosses. No external dictionary redistributed.",
+  "entries": [
+    {
+      "lang": "en",
+      "term": "spatial perception",
+      "example": "Architecture influences spatial perception and social interaction.",
+      "definition": "The way people perceive the size, distance and arrangement of spaces.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "zh-Hans",
+      "term": "空间感知",
+      "example": "建筑影响空间感知与社会交往。",
+      "definition": "人对空间尺度、距离和布局的感受与理解。",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "zh-Hant",
+      "term": "空間感知",
+      "example": "建築影響空間感知與社會交往。",
+      "definition": "人對空間尺度、距離和布局的感受與理解。",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "ru",
+      "term": "пространственное восприятие",
+      "example": "Архитектура влияет на пространственное восприятие и социальное взаимодействие.",
+      "definition": "Восприятие размеров, расстояний и расположения пространств.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "ja",
+      "term": "空間認知",
+      "example": "建築は空間認知や社会的交流に影響を与えます。",
+      "definition": "空間の大きさ、距離、配置を把握すること。",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "ko",
+      "term": "공간 지각",
+      "example": "건축은 공간 지각과 사회적 상호작용에 영향을 준다.",
+      "definition": "공간의 크기, 거리, 배치를 지각하는 과정.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "es",
+      "term": "percepción espacial",
+      "example": "La arquitectura influye en la percepción espacial y la interacción social.",
+      "definition": "La percepción del tamaño, la distancia y la disposición de los espacios.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "fr",
+      "term": "perception spatiale",
+      "example": "L’architecture influence la perception spatiale et les interactions sociales.",
+      "definition": "La perception de la taille, des distances et de l’organisation des espaces.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "de",
+      "term": "Raumwahrnehmung",
+      "example": "Architektur beeinflusst die Raumwahrnehmung und die soziale Interaktion.",
+      "definition": "Die Wahrnehmung von Größe, Abstand und Anordnung von Räumen.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "ar",
+      "term": "الإدراك المكاني",
+      "example": "تؤثر العمارة في الإدراك المكاني والتفاعل الاجتماعي.",
+      "definition": "إدراك حجم الفراغات والمسافات وترتيبها.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "he",
+      "term": "תפיסה מרחבית",
+      "example": "אדריכלות משפיעה על תפיסה מרחבית ועל אינטראקציה חברתית.",
+      "definition": "תפיסת הגודל, המרחק והסידור של חללים.",
+      "senseId": "spatial-perception",
+      "glosses": {
+        "en": "spatial perception",
+        "zh-Hans": "空间感知",
+        "zh-Hant": "空間感知",
+        "ru": "пространственное восприятие",
+        "ja": "空間認知",
+        "ko": "공간 지각",
+        "es": "percepción espacial",
+        "fr": "perception spatiale",
+        "de": "Raumwahrnehmung",
+        "ar": "الإدراك المكاني",
+        "he": "תפיסה מרחבית"
+      }
+    },
+    {
+      "lang": "en",
+      "term": "bank",
+      "example": "She works at a bank.",
+      "definition": "A financial institution.",
+      "senseId": "bank-finance",
+      "glosses": {
+        "zh-Hans": "银行",
+        "zh-Hant": "銀行",
+        "ru": "банк",
+        "ja": "銀行",
+        "ko": "은행",
+        "es": "banco",
+        "fr": "banque",
+        "de": "Bank",
+        "ar": "بنك",
+        "he": "בנק"
+      }
+    },
+    {
+      "lang": "en",
+      "term": "bank",
+      "example": "They sat on the river bank.",
+      "definition": "The land beside a river.",
+      "senseId": "bank-river",
+      "glosses": {
+        "zh-Hans": "河岸",
+        "zh-Hant": "河岸",
+        "ru": "берег",
+        "ja": "川岸",
+        "ko": "강둑",
+        "es": "orilla",
+        "fr": "rive",
+        "de": "Ufer",
+        "ar": "ضفة النهر",
+        "he": "גדת הנהר"
+      }
+    }
+  ]
+}
