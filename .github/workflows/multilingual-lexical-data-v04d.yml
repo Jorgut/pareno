@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/lexical-v04d-data.py'
       - '.github/workflows/multilingual-lexical-data-v04d.yml'
+      - 'scripts/lexical-v04d-compact.py'
 permissions:
   contents: read
 jobs:
@@ -21,10 +22,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 scripts/lexical-v04d-data.py --source ${{ matrix.source }}
+      - if: matrix.source == 'cedict'
+        run: python3 scripts/lexical-v04d-compact.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lexical-aggregate-report-${{ matrix.source }}
-          path: artifacts/lexical-v04d/report.json
+          path: |
+            artifacts/lexical-v04d/report.json
+            artifacts/lexical-v04d/compact-report.json
           if-no-files-found: warn
           retention-days: 7

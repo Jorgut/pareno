@@ -1,0 +1,12 @@
+{
+  "commit": "e8f86e0f50ea37f78a029896019af22b3bc9e771",
+  "run": 47675732604,
+  "job": 146164972761,
+  "sha256": "2fcb30973bd818c0202c445f8206901375a1f574a829a350a27c1d5c7688fc3f",
+  "senses": 254738,
+  "uniqueForms": 466840,
+  "databaseBytes": 72720384,
+  "buildSeconds": 7.402251047,
+  "warmLookupP95Ms": 0.009033,
+  "scope": "observed CI smoke checks, not independent accuracy or device evidence"
+}
