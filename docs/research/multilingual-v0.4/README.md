@@ -11,3 +11,5 @@ Original curated sample pack has 11 locale forms and 13 sense entries; cross-lan
 ## Acceptance and evidence
 Run node tests and Chromium browser checks (multiple viewport widths, RTL/LTR, ruby, source text, language selection, consent, profile switch, voice fallback). Synthetic fixtures and mock voice dispatch only; real multilingual corpus benchmark, expert linguistic review, host-specific AI prompt behavior, installation and cross-product integration remain pending. Keep ten V0.2 user-run evidence sessions unchanged; they are not V0.4 verification.
 References: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/getCanonicalLocales ; https://www.w3.org/TR/string-meta/ ; https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/lang ; https://github.com/wooorm/franc (alternative statistical detector, MIT, not bundled; evaluate pinned model on held-out multilingual corpus before adopting).
+
+Narrow-layout guard: measured oversized Ruby groups downgrade to interactive inline glosses; re-evaluate on actual container resize. This is not a new host UI certification.

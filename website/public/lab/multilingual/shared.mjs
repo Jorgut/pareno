@@ -37,13 +37,17 @@ export function speak(engine,Utterance,text,target,voice,onStatus=()=>{}){
 }
 export function renderPlan(document,container,plan,tier,onInspect){
  if(!['Basic','Enhanced','Native'].includes(tier))throw Error('Invalid tier');
+ let fallbacks=0;
  container.replaceChildren();container.dir=plan.direction;if(plan.sourceLanguage)container.lang=plan.sourceLanguage;else container.removeAttribute('lang');
  for(const p of plan.parts){
   if(p.kind!=='hint'){container.append(document.createTextNode(p.text));continue}
   const gloss=document.createElement('bdi');gloss.dir='auto';gloss.lang=plan.supportLanguage;gloss.textContent=p.gloss;
   if(tier==='Basic'){container.append(document.createTextNode(p.text+' ('),gloss,document.createTextNode(')'));continue}
   const button=document.createElement('button');button.type='button';button.className='word';button.setAttribute('aria-label','Inspect '+p.text);button.onclick=()=>onInspect(p,button);
-  if(tier==='Native'){const ruby=document.createElement('ruby'),rt=document.createElement('rt');button.append(gloss);rt.append(button);ruby.append(document.createTextNode(p.text),rt);container.append(ruby)}
-  else{button.textContent=p.text;container.append(button,document.createTextNode(' ('),gloss,document.createTextNode(')'))}
+  const inline=()=>{button.textContent=p.text;return [button,document.createTextNode(' ('),gloss,document.createTextNode(')')]};
+  if(tier==='Native'){const ruby=document.createElement('ruby'),rt=document.createElement('rt');button.append(gloss);rt.append(button);ruby.append(document.createTextNode(p.text),rt);container.append(ruby);
+   if(container.clientWidth>0&&ruby.getBoundingClientRect().width>container.clientWidth){ruby.replaceWith(...inline());fallbacks++;}
+  }else container.append(...inline());
  }
+ return {fallbacks};
 }
