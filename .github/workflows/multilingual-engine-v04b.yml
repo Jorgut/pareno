@@ -22,12 +22,16 @@ jobs:
       - run: node scripts/multilingual-engine-build.mjs
       - run: python3 scripts/fetch-multilingual-engine-data.py
       - run: node scripts/multilingual-engine-benchmark.mjs
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-multilingual-engine-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: multilingual-engine-audit
           path: |
             artifacts/multilingual-engine/benchmark.json
+            artifacts/multilingual-engine/engine-mobile.png
             artifacts/multilingual-engine/dependencies/package-lock.json
             website/public/lab/multilingual/generated/
           retention-days: 7

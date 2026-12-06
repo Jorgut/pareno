@@ -10,3 +10,5 @@ Baseline PR #22 5504f62b9e88894d6b544a15e01747ed0c81340f: all three workflows pa
 
 ## Staged integration
 Actual Obsidian Writer command `Detect selected language (local experimental)` uses the shared read-only segmentation module; no provider request or document change. Reader and Conversation showcase prototypes expose local text selection/detection and engine lab links. Reader's import engine PR #18 and Conversation Skill PR #19 remain unmerged; this is not production integration or installed-host validation. The experimental engine lab uses the locally built bundle when present, otherwise explicitly labelled heuristic fallback. Dictionary imports remain explicit local files, not a bundled database. Browser/Obsidian runtime device tests still required. The initial build rejected a missing npm-packaged license; exact upstream version-tag MIT license copies are retained as fallback, rather than ignoring the license gate.
+
+Observed execution: [benchmark results](benchmark-results.md) and [aggregate record](benchmark-observed-2026-12-06.json). Statistical candidate remains experimental; do not switch defaults.

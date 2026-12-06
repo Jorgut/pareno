@@ -1,0 +1,539 @@
+{
+  "scope": "Observed aggregate CI output only; no raw texts. Every tenth FLORES-200 devtest line, 102 samples per locale. Mixed test concatenates two real sentences, not natural code switching. Not independent replication or deployment approval.",
+  "commit": "24c316bd0a56d6b9b6c063c332c76d17e93eb631",
+  "runId": 47640572066,
+  "jobId": 146053778149,
+  "sourceLicense": "CC-BY-SA-4.0",
+  "downloads": [
+    "https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz 25585843 b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6",
+    "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz 3989979 464fc64fbd78ce9f8b0278451ff009530f64a88a9171f533921c5f48473dd77b",
+    "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261201004531/jmdict-eng-3.6.2+20261201004531.json.zip 11576874 2fcb30973bd818c0202c445f8206901375a1f574a829a350a27c1d5c7688fc3f"
+  ],
+  "dependencies": [
+    {
+      "name": "franc",
+      "version": "6.2.0",
+      "license": "MIT",
+      "dependencies": {
+        "trigram-utils": "^2.0.0"
+      }
+    },
+    {
+      "name": "trigram-utils",
+      "version": "2.0.1",
+      "license": "MIT",
+      "dependencies": {
+        "collapse-white-space": "^2.0.0",
+        "n-gram": "^2.0.0"
+      }
+    },
+    {
+      "name": "collapse-white-space",
+      "version": "2.1.0",
+      "license": "MIT",
+      "dependencies": {}
+    },
+    {
+      "name": "n-gram",
+      "version": "2.0.2",
+      "license": "MIT",
+      "dependencies": {}
+    }
+  ],
+  "rows": [
+    {
+      "engine": "heuristic",
+      "code": "eng_Latn",
+      "expected": "en",
+      "n": 102,
+      "correct": 86,
+      "wrong": 0,
+      "abstained": 16,
+      "expectedAbstain": 0,
+      "accuracy": 0.8431372549019608,
+      "coverage": 0.8431372549019608,
+      "confusion": {
+        "en": 86,
+        "unknown": 16
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "spa_Latn",
+      "expected": "es",
+      "n": 102,
+      "correct": 95,
+      "wrong": 0,
+      "abstained": 7,
+      "expectedAbstain": 0,
+      "accuracy": 0.9313725490196079,
+      "coverage": 0.9313725490196079,
+      "confusion": {
+        "unknown": 7,
+        "es": 95
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "fra_Latn",
+      "expected": "fr",
+      "n": 102,
+      "correct": 60,
+      "wrong": 1,
+      "abstained": 41,
+      "expectedAbstain": 0,
+      "accuracy": 0.5882352941176471,
+      "coverage": 0.5980392156862745,
+      "confusion": {
+        "fr": 60,
+        "unknown": 41,
+        "es": 1
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "deu_Latn",
+      "expected": "de",
+      "n": 102,
+      "correct": 79,
+      "wrong": 0,
+      "abstained": 23,
+      "expectedAbstain": 0,
+      "accuracy": 0.7745098039215687,
+      "coverage": 0.7745098039215687,
+      "confusion": {
+        "de": 79,
+        "unknown": 23
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "rus_Cyrl",
+      "expected": "ru",
+      "n": 102,
+      "correct": 40,
+      "wrong": 0,
+      "abstained": 62,
+      "expectedAbstain": 0,
+      "accuracy": 0.39215686274509803,
+      "coverage": 0.39215686274509803,
+      "confusion": {
+        "unknown": 62,
+        "ru": 40
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "jpn_Jpan",
+      "expected": "ja",
+      "n": 102,
+      "correct": 89,
+      "wrong": 0,
+      "abstained": 13,
+      "expectedAbstain": 0,
+      "accuracy": 0.8725490196078431,
+      "coverage": 0.8725490196078431,
+      "confusion": {
+        "ja": 89,
+        "unknown": 13
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "kor_Hang",
+      "expected": "ko",
+      "n": 102,
+      "correct": 87,
+      "wrong": 0,
+      "abstained": 15,
+      "expectedAbstain": 0,
+      "accuracy": 0.8529411764705882,
+      "coverage": 0.8529411764705882,
+      "confusion": {
+        "ko": 87,
+        "unknown": 15
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "arb_Arab",
+      "expected": "ar",
+      "n": 102,
+      "correct": 75,
+      "wrong": 0,
+      "abstained": 27,
+      "expectedAbstain": 0,
+      "accuracy": 0.7352941176470589,
+      "coverage": 0.7352941176470589,
+      "confusion": {
+        "ar": 75,
+        "unknown": 27
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "heb_Hebr",
+      "expected": "he",
+      "n": 102,
+      "correct": 45,
+      "wrong": 0,
+      "abstained": 57,
+      "expectedAbstain": 0,
+      "accuracy": 0.4411764705882353,
+      "coverage": 0.4411764705882353,
+      "confusion": {
+        "unknown": 57,
+        "he": 45
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "zho_Hans",
+      "expected": "zh-Hans",
+      "n": 102,
+      "correct": 15,
+      "wrong": 0,
+      "abstained": 87,
+      "expectedAbstain": 0,
+      "accuracy": 0.14705882352941177,
+      "coverage": 0.14705882352941177,
+      "confusion": {
+        "zh-Hans": 15,
+        "unknown": 87
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "zho_Hant",
+      "expected": "zh-Hant",
+      "n": 102,
+      "correct": 13,
+      "wrong": 0,
+      "abstained": 89,
+      "expectedAbstain": 0,
+      "accuracy": 0.12745098039215685,
+      "coverage": 0.12745098039215685,
+      "confusion": {
+        "unknown": 89,
+        "zh-Hant": 13
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "ukr_Cyrl",
+      "expected": "unknown",
+      "n": 102,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 102,
+      "expectedAbstain": 102,
+      "accuracy": 1,
+      "coverage": 0,
+      "confusion": {
+        "unknown": 102
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "pes_Arab",
+      "expected": "unknown",
+      "n": 102,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 102,
+      "expectedAbstain": 102,
+      "accuracy": 1,
+      "coverage": 0,
+      "confusion": {
+        "unknown": 102
+      }
+    },
+    {
+      "engine": "heuristic",
+      "code": "por_Latn",
+      "expected": "unknown",
+      "n": 102,
+      "correct": 0,
+      "wrong": 17,
+      "abstained": 85,
+      "expectedAbstain": 85,
+      "accuracy": 0.8333333333333334,
+      "coverage": 0.16666666666666666,
+      "confusion": {
+        "unknown": 85,
+        "es": 17
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "eng_Latn",
+      "expected": "en",
+      "n": 102,
+      "correct": 37,
+      "wrong": 0,
+      "abstained": 65,
+      "expectedAbstain": 0,
+      "accuracy": 0.3627450980392157,
+      "coverage": 0.3627450980392157,
+      "confusion": {
+        "unknown": 65,
+        "en": 37
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "spa_Latn",
+      "expected": "es",
+      "n": 102,
+      "correct": 55,
+      "wrong": 0,
+      "abstained": 47,
+      "expectedAbstain": 0,
+      "accuracy": 0.5392156862745098,
+      "coverage": 0.5392156862745098,
+      "confusion": {
+        "unknown": 47,
+        "es": 55
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "fra_Latn",
+      "expected": "fr",
+      "n": 102,
+      "correct": 99,
+      "wrong": 0,
+      "abstained": 3,
+      "expectedAbstain": 0,
+      "accuracy": 0.9705882352941176,
+      "coverage": 0.9705882352941176,
+      "confusion": {
+        "fr": 99,
+        "unknown": 3
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "deu_Latn",
+      "expected": "de",
+      "n": 102,
+      "correct": 93,
+      "wrong": 0,
+      "abstained": 9,
+      "expectedAbstain": 0,
+      "accuracy": 0.9117647058823529,
+      "coverage": 0.9117647058823529,
+      "confusion": {
+        "de": 93,
+        "unknown": 9
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "rus_Cyrl",
+      "expected": "ru",
+      "n": 102,
+      "correct": 63,
+      "wrong": 0,
+      "abstained": 39,
+      "expectedAbstain": 0,
+      "accuracy": 0.6176470588235294,
+      "coverage": 0.6176470588235294,
+      "confusion": {
+        "ru": 63,
+        "unknown": 39
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "jpn_Jpan",
+      "expected": "ja",
+      "n": 102,
+      "correct": 102,
+      "wrong": 0,
+      "abstained": 0,
+      "expectedAbstain": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "confusion": {
+        "ja": 102
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "kor_Hang",
+      "expected": "ko",
+      "n": 102,
+      "correct": 102,
+      "wrong": 0,
+      "abstained": 0,
+      "expectedAbstain": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "confusion": {
+        "ko": 102
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "arb_Arab",
+      "expected": "ar",
+      "n": 102,
+      "correct": 102,
+      "wrong": 0,
+      "abstained": 0,
+      "expectedAbstain": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "confusion": {
+        "ar": 102
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "heb_Hebr",
+      "expected": "he",
+      "n": 102,
+      "correct": 102,
+      "wrong": 0,
+      "abstained": 0,
+      "expectedAbstain": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "confusion": {
+        "he": 102
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "zho_Hans",
+      "expected": "zh-Hans",
+      "n": 102,
+      "correct": 15,
+      "wrong": 0,
+      "abstained": 87,
+      "expectedAbstain": 0,
+      "accuracy": 0.14705882352941177,
+      "coverage": 0.14705882352941177,
+      "confusion": {
+        "zh-Hans": 15,
+        "unknown": 87
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "zho_Hant",
+      "expected": "zh-Hant",
+      "n": 102,
+      "correct": 13,
+      "wrong": 0,
+      "abstained": 89,
+      "expectedAbstain": 0,
+      "accuracy": 0.12745098039215685,
+      "coverage": 0.12745098039215685,
+      "confusion": {
+        "unknown": 89,
+        "zh-Hant": 13
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "ukr_Cyrl",
+      "expected": "unknown",
+      "n": 102,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 102,
+      "expectedAbstain": 102,
+      "accuracy": 1,
+      "coverage": 0,
+      "confusion": {
+        "unknown": 102
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "pes_Arab",
+      "expected": "unknown",
+      "n": 102,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 102,
+      "expectedAbstain": 102,
+      "accuracy": 1,
+      "coverage": 0,
+      "confusion": {
+        "unknown": 102
+      }
+    },
+    {
+      "engine": "franc",
+      "code": "por_Latn",
+      "expected": "unknown",
+      "n": 102,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 102,
+      "expectedAbstain": 102,
+      "accuracy": 1,
+      "coverage": 0,
+      "confusion": {
+        "unknown": 102
+      }
+    }
+  ],
+  "mixed": [
+    {
+      "pair": "eng_Latn+zho_Hans",
+      "utf16Units": 3318,
+      "correctUnits": 742,
+      "accuracy": 0.22362869198312235
+    },
+    {
+      "pair": "rus_Cyrl+eng_Latn",
+      "utf16Units": 5007,
+      "correctUnits": 1796,
+      "accuracy": 0.3586978230477332
+    },
+    {
+      "pair": "arb_Arab+heb_Hebr",
+      "utf16Units": 4165,
+      "correctUnits": 4102,
+      "accuracy": 0.984873949579832
+    },
+    {
+      "pair": "jpn_Jpan+eng_Latn",
+      "utf16Units": 3498,
+      "correctUnits": 1577,
+      "accuracy": 0.4508290451686678
+    },
+    {
+      "pair": "eng_Latn+fra_Latn",
+      "utf16Units": 5175,
+      "correctUnits": 3264,
+      "accuracy": 0.6307246376811594
+    }
+  ],
+  "dictionaries": [
+    {
+      "source": "cc-cedict",
+      "license": "CC-BY-SA-4.0",
+      "sha256": "cbc9a934f50228ddf25648e44ba689195369cb209b46175de27aa1b5cab9dbc8",
+      "rows": 125552,
+      "forms": 198888,
+      "malformed": 0,
+      "lookupCount": 1,
+      "status": "parsed"
+    },
+    {
+      "source": "jmdict-eng",
+      "license": "CC-BY-SA-4.0 / EDRDG conditions",
+      "sha256": "a075f476a96685aa0062d45d0f971fdbbd481121c26ad1c27d8de5f51e1c2672",
+      "rows": 254738,
+      "forms": 466838,
+      "malformed": null,
+      "lookupCount": 1,
+      "status": "parsed"
+    }
+  ]
+}
