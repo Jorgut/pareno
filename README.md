@@ -90,6 +90,8 @@ Same user prompt, correction and core answer in three rendering forms. Text assi
 
 [Full chat comparison](website/public/lab/conversation/compare.html) · [V0.3 evidence audit](docs/research/conversation-v0.3/README.md) · [No-install Quick Start](website/public/lab/conversation/quick-start.en.md) · [V0.3 local interactive lab](website/public/lab/conversation/v03.html)
 
+**V0.3c evidence review:** [Matched experiment reviewer](website/public/lab/conversation/review.html) · [Evidence checkpoint](docs/research/conversation-v0.3/evidence-review-v03c.md). Synthetic validation is not a live Prompt/Skill experiment.
+
 **V0.3c Global Adaptation:** [Local instruction composer](website/public/lab/conversation/global.html) · [Global template](website/public/lab/conversation/global-instructions.en.txt) · [16 acceptance gates](docs/research/conversation-v0.3/global-adaptation-v03c.md). Account configuration and Skill invocation are not verified.
 
 **V0.3b local interaction preview:** [Vocabulary and portable profile](website/public/lab/conversation/interactive.html) · [Host experiment runner](website/public/lab/conversation/experiment.html) · [Acceptance and limitations](docs/research/conversation-v0.3/integration-v03b.md). No installed-host verification or audible device certification.
