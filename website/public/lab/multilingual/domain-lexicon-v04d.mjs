@@ -19,7 +19,7 @@ const seeds={
  ['signifier','示能线索','A perceivable cue indicating where or how an action is performed.'],
  ['cognitive load','认知负荷','Mental effort required to process information or complete a task.'],
  ['feedback','反馈','Information about the result or progress of an interaction.'],
- ['mental model','心智模型','A person's internal understanding of how a system works.'],
+ ['mental model','心智模型','An internal understanding of how a system works.'],
  ['usability','可用性','How effectively, efficiently and satisfactorily specified users achieve goals in context.'],
  ['accessibility','无障碍性','Designing so people with diverse abilities are able to access and use a system.'],
  ['information architecture','信息架构','Organization and labeling of information to support understanding and navigation.'],
