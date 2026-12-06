@@ -1,0 +1,2 @@
+# Phase 2.3
+Preserve observed aggregates from run 47674677505. Add Japanese English-gloss-only JMdict pinned to previously observed archive SHA256 from V0.4b, preserve sense-level form restrictions. No third-party raw data redistribution. New CI independent matrix job. Japanese success not yet established. Chinese deduplication requires migration and parity checks across every locale/form/sense; do not change old baseline. CEFR-J, HSK, TOCFL and Spanish exact artifacts and redistribution review still pending. No automatic equivalence between grading scales.

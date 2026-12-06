@@ -1,0 +1,22 @@
+{
+  "commit": "eba717345fc6cf662fa2acdc98abe0397b20b45e",
+  "run": 47674677505,
+  "scope": "CI observed aggregate; fixed warm count queries, not independent accuracy or device evidence",
+  "oewn": {
+    "sha256": "9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe",
+    "senses": 185129,
+    "forms": 131798,
+    "bytes": 48431104,
+    "buildSeconds": 8.137828583,
+    "p95ms": 0.011682
+  },
+  "cedict": {
+    "sha256": "464fc64fbd78ce9f8b0278451ff009530f64a88a9171f533921c5f48473dd77b",
+    "entries": 125552,
+    "hansForms": 121776,
+    "hantForms": 122971,
+    "bytes": 109764608,
+    "buildSeconds": 5.83986877,
+    "p95ms": 0.01103
+  }
+}

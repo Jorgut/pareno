@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [oewn, cedict]
+        source: [oewn, cedict, jmdict]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
