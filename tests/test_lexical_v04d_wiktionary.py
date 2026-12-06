@@ -27,6 +27,15 @@ class ImportTests(unittest.TestCase):
   self.assertEqual(self.out.read_bytes(),before)
   self.assertNotEqual(self.invoke(digest,"de").returncode,0)
   self.assertEqual(self.out.read_bytes(),before)
+ def test_skip_reason_accounting(self):
+  row={"lang_code":"ar","word":"كتاب","pos":"noun","senses":[{"glosses":["book"]},{"form_of":[{"word":"كتب"}]},{"glosses":[]},{"glosses":[""]}]}
+  digest=self.write([row,{"lang_code":"ar","word":"","pos":"noun","senses":[]}])
+  result=self.invoke(digest,"ar");self.assertEqual(result.returncode,0,result.stderr)
+  report=json.loads(result.stdout)
+  self.assertEqual(report["indexedRecords"],1)
+  self.assertEqual(report["skipped"],4)
+  self.assertEqual(report["skipReasons"],{"invalid_gloss":1,"invalid_word_or_pos":1,"missing_gloss_with_relation":1,"missing_gloss_without_relation":1})
+  self.assertEqual(sum(report["skipReasons"].values()),report["skipped"])
  def test_nfc(self):
   digest=self.write([{"lang_code":"es","word":"cafe\u0301","pos":"noun","senses":[{"glosses":["fixture"]}]}])
   self.assertEqual(self.invoke(digest).returncode,0)
