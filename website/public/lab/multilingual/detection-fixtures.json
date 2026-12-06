@@ -1,0 +1,92 @@
+[
+  {
+    "id": "en",
+    "text": "How should we improve the design of this interface?",
+    "expected": "en"
+  },
+  {
+    "id": "es",
+    "text": "Quiero aprender inglés para mejorar el diseño de la interfaz.",
+    "expected": "es"
+  },
+  {
+    "id": "fr",
+    "text": "Je veux apprendre le français pour améliorer cette interface.",
+    "expected": "fr"
+  },
+  {
+    "id": "de",
+    "text": "Ich möchte die deutsche Sprache lernen und das Design verbessern.",
+    "expected": "de"
+  },
+  {
+    "id": "zh-Hans",
+    "text": "我们正在学习空间设计和建筑语言。",
+    "expected": "zh-Hans"
+  },
+  {
+    "id": "zh-Hant",
+    "text": "我們正在學習空間設計與建築語言。",
+    "expected": "zh-Hant"
+  },
+  {
+    "id": "ja",
+    "text": "建築は空間認知に影響します。",
+    "expected": "ja"
+  },
+  {
+    "id": "ko",
+    "text": "건축은 공간 지각에 영향을 준다.",
+    "expected": "ko"
+  },
+  {
+    "id": "ru",
+    "text": "Я хочу учить русский язык для работы.",
+    "expected": "ru"
+  },
+  {
+    "id": "ar",
+    "text": "أنا أريد تعلم اللغة العربية.",
+    "expected": "ar"
+  },
+  {
+    "id": "he",
+    "text": "אני רוצה ללמוד עברית עם חברים.",
+    "expected": "he"
+  },
+  {
+    "id": "short",
+    "text": "Hi",
+    "expected": null
+  },
+  {
+    "id": "han",
+    "text": "東京大学",
+    "expected": null
+  },
+  {
+    "id": "unknown",
+    "text": "12345",
+    "expected": null
+  },
+  {
+    "id": "mixed",
+    "text": "我们正在学习英语 and this is a design question.",
+    "expected": null
+  },
+  {
+    "id": "uk",
+    "text": "Я вивчаю українську мову.",
+    "expected": null
+  },
+  {
+    "id": "fa",
+    "text": "من می‌خواهم فارسی یاد بگیرم.",
+    "expected": null
+  },
+  {
+    "id": "code",
+    "text": "```js\nconst hello = 'english';\n```",
+    "expected": null
+  }
+]

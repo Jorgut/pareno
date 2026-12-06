@@ -1,5 +1,5 @@
 // Reference interface for all three products; callers must supply trusted source metadata.
-import {locale,compatible,direction,script,language,detectText} from './language.mjs';
+import {locale,compatible,direction,detectText,LEVELS} from './language.mjs';
 import {activeEntry,lookupState} from './profile.mjs';
 import {segments,reconstruct} from '../conversation/protocol.mjs';
 export function dictionaryEntry(pack,target,senseId){
@@ -20,7 +20,7 @@ export function makePlan({product,text,sourceLanguage=null,profile,pack,candidat
  for(const c of candidates){
   if(!c||!boundaries.has(c.start)||!boundaries.has(c.end))continue;
   const e=dictionaryEntry(pack,entry.target,c.senseId);if(!e||e.term!==text.slice(c.start,c.end))continue;
-  const gloss=glossFor(e,entry.support);if(!gloss||lookupState(entry,feedbackRow(pack,e,'known',''))==='known')continue;
+  const gloss=glossFor(e,entry.support),state=lookupState(entry,feedbackRow(pack,e,'known',''));if(!gloss||state==='known'||(state!=='unfamiliar'&&(!LEVELS.includes(e.illustrativeLevel)||LEVELS.indexOf(e.illustrativeLevel)<=LEVELS.indexOf(entry.envelope.settings.manualReading??'B1'))))continue;
   accepted.push({start:c.start,end:c.end,exact:e.term,lemma:e.term,senseId:e.lang+':'+e.senseId,gloss});
  }
  const parts=segments({text,enabled:true,protectedRanges,candidates:accepted});
