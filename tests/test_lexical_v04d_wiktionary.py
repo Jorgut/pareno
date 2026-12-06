@@ -36,6 +36,15 @@ class ImportTests(unittest.TestCase):
   self.assertEqual(report["skipped"],4)
   self.assertEqual(report["skipReasons"],{"invalid_gloss":1,"invalid_word_or_pos":1,"missing_gloss_with_relation":1,"missing_gloss_without_relation":1})
   self.assertEqual(sum(report["skipReasons"].values()),report["skipped"])
+ def test_relation_only_forms_are_not_definitions(self):
+  rows=[{"lang_code":"ar","word":"كتب","pos":"verb","senses":[{"glosses":["fixture definition"]}]},{"lang_code":"ar","word":"كَتَبَ","pos":"verb","senses":[{"form_of":[{"word":"كتب"},{"word":"كتب"},{"word":""}]}]},{"lang_code":"ko","word":"다른","pos":"noun","senses":[{"alt_of":[{"word":"다른말"}]}]}]
+  digest=self.write(rows)
+  result=self.invoke(digest,"ar");self.assertEqual(result.returncode,0,result.stderr)
+  report=json.loads(result.stdout);self.assertEqual(report["indexedRecords"],1)
+  self.assertEqual(report["relationRecords"],1);self.assertEqual(report["relationOnlyForms"],1)
+  with sqlite3.connect(self.out) as db:
+   self.assertEqual(db.execute("SELECT word,pos,kind,target FROM relations").fetchall(),[("كَتَبَ","verb","form_of","كتب")])
+   self.assertEqual(db.execute("SELECT word FROM senses").fetchall(),[("كتب",)])
  def test_nfc(self):
   digest=self.write([{"lang_code":"es","word":"cafe\u0301","pos":"noun","senses":[{"glosses":["fixture"]}]}])
   self.assertEqual(self.invoke(digest).returncode,0)
