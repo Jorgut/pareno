@@ -1,0 +1,33 @@
+name: Multilingual V0.4b external resource benchmark
+on:
+  pull_request:
+    paths:
+      - 'website/public/lab/multilingual/**'
+      - 'scripts/*multilingual*'
+      - 'tests/multilingual*'
+      - '.github/workflows/multilingual-engine-v04b.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --prefix artifacts/multilingual-engine/dependencies --ignore-scripts --save-exact franc@6.2.0 trigram-utils@2.0.1 collapse-white-space@2.1.0 n-gram@2.0.2
+      - run: node scripts/multilingual-engine-build.mjs
+      - run: python3 scripts/fetch-multilingual-engine-data.py
+      - run: node scripts/multilingual-engine-benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multilingual-engine-audit
+          path: |
+            artifacts/multilingual-engine/benchmark.json
+            artifacts/multilingual-engine/dependencies/package-lock.json
+            website/public/lab/multilingual/generated/
+          retention-days: 7
