@@ -31,6 +31,8 @@ import {
   validateFeedbackDraft, describePlatform
 } from './feedback';
 
+import { splitLanguages } from '../website/public/lab/multilingual/engine.mjs';
+
 const PANEL_TYPE = 'pareno-panel';
 const LOG_FOLDER = 'PARENO';
 const LOG_PATH = `${LOG_FOLDER}/Learning Log.md`;
@@ -190,6 +192,15 @@ export default class ParenoPlugin extends Plugin {
         }
       });
     }
+    this.addCommand({ id: 'detect-selected-language', name: 'Detect selected language (local experimental)', editorCallback: (editor) => {
+      const source = editor.getSelection();
+      if (!source.trim()) { new Notice('Select source text first.'); return; }
+      try {
+        const parts = splitLanguages(source);
+        const labels = [...new Set(parts.map(part => part.protected ? 'protected' : part.language ?? 'unknown'))];
+        new Notice('Local heuristic: ' + labels.join(', ') + '. No edits or learning profile changes.');
+      } catch (error) { new Notice((error as Error).message); }
+    } });
     this.addCommand({ id: 'open-sidebar', name: 'Open PARENO sidebar', callback: () => { void this.openPanel(); } });
     this.addCommand({ id: 'review-document', name: 'Review current article', editorCallback: (editor, view) => {
       if (view instanceof MarkdownView) void this.reviewDocument(editor, view);
