@@ -1,0 +1,53 @@
+import {lookupDomain,DOMAINS,DOMAIN_VERSION} from './domain-lexicon-v04d.mjs';
+import {PACK_LOCALES} from './lexical-v04d.mjs';
+import {emptyLearning,validateLearning,recordLearning,deleteLearning} from './learning-v04d.mjs';
+const storageKey='pareno.lexical.v04d.feedback.v1';
+const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
+const n=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+const normalized=(s,locale)=>locale==='en'?s.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase():s.normalize('NFC').trim();
+let packPromise;
+async function generalPack(){
+ if(!packPromise)packPromise=(async()=>{const response=await fetch(new URL('./dictionary.json',import.meta.url));if(!response.ok)throw Error('Sample dictionary unavailable');const raw=await response.text(),pack=JSON.parse(raw);return {...pack,digest:await hash(raw)}})().catch(e=>{packPromise=null;throw e});
+ return packPromise;
+}
+function load(){const raw=localStorage.getItem(storageKey);return raw?validateLearning(JSON.parse(raw)):emptyLearning()}
+function save(s){localStorage.setItem(storageKey,JSON.stringify(s))}
+const same=(a,b)=>['locale','source','version','digest','id'].every(k=>a[k]===b[k]);
+export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTerm='section'}={}){
+ if(!['reader','writer','conversation'].includes(channel))throw Error('Unknown channel');
+ const host=n('div');host.dataset.lexicalChannel=channel;anchor.append(host);
+ const shadow=host.attachShadow({mode:'open'}),style=n('style');
+ style.textContent=':host{display:block;min-width:0;margin:16px 0;font:15px/1.5 system-ui;color:inherit}*{box-sizing:border-box}.panel{border:1px solid #8f795980;border-radius:12px;padding:16px;background:transparent;overflow-wrap:anywhere}h2,h3,p{margin:0 0 8px}h2{font:600 22px Georgia}h3{font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}label{display:grid;gap:4px;min-width:0}input,select,button{font:inherit;color:inherit;background:transparent;border:1px solid #8f7959;border-radius:6px;padding:8px;min-width:0;max-width:100%;min-height:44px}select option{color:#222;background:#fff}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b39a66}.actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.result{border-top:1px solid #8f795980;padding:12px 0}small{display:block;opacity:.8}input{width:100%}';
+ const panel=n('section');panel.className='panel';panel.append(n('h2','Shared dictionary'),n('small','Local research preview · sample dictionary and professional drafts · no verified CEFR pack loaded'));
+ const grid=n('div');grid.className='grid';
+ const field=(title,control)=>{const l=n('label',title);l.append(control);grid.append(l);return control};
+ const query=field('Term',n('input'));query.value=defaultTerm;query.maxLength=256;query.dir='auto';
+ const select=(title,options)=>{const s=n('select');for(const [value,label]of options){const o=n('option',label);o.value=value;s.append(o)}return field(title,s)};
+ const locale=select('Source language',PACK_LOCALES.map(l=>[l,l]));locale.value='en';
+ const domain=select('Professional domain',[['','All domains'],...DOMAINS.map(d=>[d,d])]);
+ const actions=n('div');actions.className='actions';
+ const button=(label,fn,where=actions)=>{const b=n('button',label);b.type='button';b.onclick=fn;where.append(b);return b};
+ const status=n('p');status.setAttribute('role','status');const results=n('div');results.setAttribute('aria-live','polite');let generation=0;
+ function renderRow(row,ref){
+  const card=n('article');card.className='result';const title=n('h3',row.term+' · '+row.gloss);title.dir='auto';card.append(title,n('small',row.scope),n('p',row.definition),n('small','Verified CEFR: unavailable'));
+  const state=n('small');const refresh=()=>{try{state.textContent='Feedback: '+(load().items.find(x=>same(x,ref))?.state??'not recorded')}catch{state.textContent='Local storage unavailable; feedback not saved'}};refresh();card.append(state);
+  const buttons=n('div');buttons.className='actions';for(const [label,value]of [['Save as known','known'],['Save as unfamiliar','unfamiliar'],['Save as unsure','unsure'],['Remove feedback',null]])button(label,()=>{try{const old=load();save(value?recordLearning(old,ref,value,true):deleteLearning(old,ref,true));refresh();status.textContent='Explicit feedback saved on this browser origin only.'}catch{status.textContent='Feedback could not be saved.'}},buttons);
+  card.append(buttons);results.append(card);
+ }
+ async function search(){
+  const g=++generation,term=query.value.trim(),lang=locale.value,selected=domain.value;results.replaceChildren();status.textContent='';if(!term){status.textContent='Enter a word or phrase.';return}
+  try{
+   let general=null;try{general=await generalPack()}catch{}
+   const professional=['en','zh-Hans'].includes(lang)?lookupDomain({term,locale:lang,domain:selected||null}):[];
+   const matches=selected||!general?[]:general.entries.filter(e=>e.lang===lang&&normalized(e.term,lang)===normalized(term,lang));
+   const prepared=await Promise.all(professional.map(async e=>({row:{...e,scope:'Professional draft · '+e.domain+' · unreviewed'},ref:{locale:'en',source:e.source,version:DOMAIN_VERSION,digest:await hash(JSON.stringify([e.id,e.term,e.gloss,e.definition,e.version])),id:e.id}})));
+   if(g!==generation)return;
+   for(const e of matches)renderRow({term:e.term,gloss:e.glosses['zh-Hans']||e.glosses.en||e.term,definition:e.definition,scope:'Original general sample · unreviewed'}, {locale:e.lang,source:general.id,version:general.version,digest:general.digest,id:e.senseId});
+   for(const {row,ref}of prepared)renderRow(row,ref);
+   status.textContent=(matches.length+prepared.length)+' candidate senses. '+(!general?'General sample unavailable. ':'')+'No automatic sense selection or proficiency inference.';
+  }catch(e){if(g===generation)status.textContent=e.message}
+ }
+ button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
+ query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});locale.onchange=domain.onchange=search;
+ panel.append(grid,actions,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+}
