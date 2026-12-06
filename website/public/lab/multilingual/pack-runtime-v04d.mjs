@@ -1,3 +1,4 @@
+import {lookupDomain,domainCatalog} from './domain-lexicon-v04d.mjs';
 import {LexicalLibrary,validateManifest,PACK_LOCALES,validateGrade} from './lexical-v04d.mjs';
 const id=m=>JSON.stringify([m.locale,m.source]);
 const allowed=['reader','writer','conversation'];
@@ -27,4 +28,4 @@ export class PackRuntime{
 }
 // No CEFR equivalence inferred; exact source records only.
 export function gradeLookup(records,{locale,term,pos}){if(!PACK_LOCALES.includes(locale)||typeof term!=='string')throw Error('Invalid grade request');return records.filter(r=>r.locale===locale&&r.term===term&&(!pos||r.pos===pos)).map(validateGrade)}
-export function productLexicalAdapter(runtime,channel){if(!allowed.includes(channel))throw Error('Unknown product');return Object.freeze({lookup:(locale,term)=>runtime.query({locale,term,channel}),resources:()=>runtime.list()})}
+export function productLexicalAdapter(runtime,channel){if(!allowed.includes(channel))throw Error('Unknown product');return Object.freeze({lookup:(locale,term)=>runtime.query({locale,term,channel}),resources:()=>runtime.list(),lookupDomain:(query)=>lookupDomain(query),domains:()=>domainCatalog()})}
