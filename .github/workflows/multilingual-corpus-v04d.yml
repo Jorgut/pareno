@@ -8,17 +8,25 @@ permissions:
 jobs:
   corpus:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python3 scripts/lexical-v04d-corpus.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-all-locales-v04d.mjs corpus
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: corpus-aggregate-only
-          path: artifacts/lexical-v04d/corpus/aggregate.json
+          path: |
+            artifacts/lexical-v04d/corpus/aggregate.json
+            artifacts/lexical-v04d/lookup-corpus-aggregate.json
           if-no-files-found: warn
           retention-days: 7
