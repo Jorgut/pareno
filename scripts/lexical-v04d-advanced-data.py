@@ -8,14 +8,21 @@ def main():
  with urllib.request.urlopen(urllib.request.Request(URL,headers={"User-Agent":"PARENO-Research/0.4d"}),timeout=120) as r:
   if not r.geturl().startswith("https://"):raise ValueError("HTTPS required")
   raw=r.read(45000001)
- if len(raw)!=40488318 or hashlib.sha256(raw).hexdigest()!=ARCHIVE:raise ValueError("Pinned archive mismatch")
+ archive_digest=hashlib.sha256(raw).hexdigest()
+ # Release API asset 60110654 reports 40488532 bytes; catalogue reports 40488318.
+ # Repackaging is allowed only if every expected member is byte-identical to its pin.
+ if len(raw) not in {40488318,40488532} or len(raw)>45000000:raise ValueError("Unexpected archive size")
+ print(f"Observed archive bytes={len(raw)} SHA256={archive_digest} catalogue_match={archive_digest==ARCHIVE}",flush=True)
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   verified={}
+  members=[m for m in z.infolist() if not m.is_dir()]
+  if len(members)!=len(FILES) or {pathlib.PurePosixPath(m.filename).name for m in members}!=set(FILES):raise ValueError("Unexpected model archive members")
   for name,digest in FILES.items():
    matches=[m for m in z.infolist() if not m.is_dir() and pathlib.PurePosixPath(m.filename).name==name]
    if len(matches)!=1 or matches[0].file_size>45000000:raise ValueError("Unexpected model archive")
    data=z.read(matches[0])
-   if hashlib.sha256(data).hexdigest()!=digest:raise ValueError("Pinned file mismatch")
+   actual=hashlib.sha256(data).hexdigest()
+   if actual!=digest:raise ValueError(f"Pinned member mismatch: {name}, observed {actual}")
    verified[name]=data
  ROOT.mkdir(parents=True,exist_ok=True)
  for name,data in verified.items():(ROOT/name).write_bytes(data)
