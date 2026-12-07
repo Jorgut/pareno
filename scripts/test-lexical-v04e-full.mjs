@@ -44,10 +44,23 @@ try{
   }
   assert.ok(await panel.evaluate(e=>{const p=e.shadowRoot.querySelector('.panel');return p.scrollWidth<=p.clientWidth+1}));
  }
+ // Damage one verified shard, then restore only that shard plus the approved manifest.
+ const damagedLocale=locales[0],base='artifacts/lexical-v04d/v04e/'+damagedLocale,m=JSON.parse(await readFile(base+'/manifest.json','utf8')),damaged=findShard(m.shards,terms[damagedLocale]);
+ await page.evaluate(({locale,name})=>new Promise((resolve,reject)=>{const r=indexedDB.open('pareno-full-v04e-'+locale,1);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('files','readwrite'),store=tx.objectStore('files'),get=store.get(name);get.onsuccess=()=>store.put(new Blob([new Uint8Array(get.result.size)]),name);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}}}),{locale:damagedLocale,name:damaged.file});
+ await panel.getByRole('combobox',{name:'Source language'}).selectOption(damagedLocale);await panel.getByRole('textbox',{name:'Term'}).fill(terms[damagedLocale]);await panel.getByRole('button',{name:'Look up',exact:true}).click();
+ await panel.getByRole('status').filter({hasText:'Complete offline dictionary unavailable'}).waitFor();
  await panel.getByText('Complete language dictionaries (V0.4e research)',{exact:true}).click();
- await panel.getByLabel('Complete dictionary language').selectOption(locales[0]);await panel.getByRole('button',{name:'Remove complete dictionary'}).click();
+ await panel.getByLabel('Complete dictionary language').selectOption(damagedLocale);
+ await panel.getByLabel('Complete language manifest and shards').setInputFiles(base+'/manifest.json');
+ await panel.getByRole('button',{name:'Check reusable shards'}).click();
+ await panel.getByLabel('Complete dictionary status').filter({hasText:'required 1 shards'}).waitFor({timeout:120000});
+ await panel.getByRole('button',{name:'Apply verified shard repair'}).click();await panel.getByLabel('Complete dictionary status').filter({hasText:'Missing or invalid repair shard'}).waitFor({timeout:120000});
+ await panel.getByLabel('Complete language manifest and shards').setInputFiles([base+'/manifest.json',base+'/'+damaged.file]);
+ await panel.getByRole('button',{name:'Apply verified shard repair'}).click();await panel.getByLabel('Complete dictionary status').filter({hasText:damagedLocale+' manifest installed'}).waitFor({timeout:120000});
+ await panel.locator('article').filter({hasText:'Complete offline dictionary ·'}).first().getByText('Feedback: unfamiliar',{exact:true}).waitFor();
+ await panel.getByRole('button',{name:'Remove complete dictionary'}).click();
  await panel.getByLabel('Complete dictionary status').filter({hasText:locales[0]+' missing'}).waitFor();
  if(locales.length>1){await panel.getByLabel('Complete dictionary language').selectOption(locales.at(-1));await panel.getByLabel('Complete dictionary status').filter({hasText:locales.at(-1)+' manifest installed'}).waitFor()}
  assert.deepEqual(errors,[]);assert.deepEqual(api,[]);
- console.log(JSON.stringify({scope:'actual complete inventory, Chromium offline mode; not physical mobile',installed,results,apiRequests:0,independentRemoval:true}));
+ console.log(JSON.stringify({scope:'actual complete inventory, Chromium offline mode; not physical mobile',installed,results,apiRequests:0,independentRemoval:true,repair:{locale:damagedLocale,requiredShards:1,requiredBytes:damaged.bytes,reusableBytes:m.shards.reduce((n,s)=>n+s.bytes,0)-damaged.bytes}}));
 }finally{await browser?.close();server.kill()}
