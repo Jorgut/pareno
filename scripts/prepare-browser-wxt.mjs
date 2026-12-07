@@ -1,4 +1,4 @@
-import {mkdir,copyFile,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdir,copyFile,readFile,writeFile,rm,cp} from 'node:fs/promises';
 const base='browser-wxt';
 await rm(base+'/entrypoints/popup',{recursive:true,force:true});await rm(base+'/entrypoints/sidepanel',{recursive:true,force:true});
 for(const f of ['popup.html','sidepanel.html','popup.js','sidepanel.js','popup.css','sidepanel.css','lookup.mjs'])await rm(base+'/entrypoints/'+f,{force:true});
@@ -9,6 +9,6 @@ for(const name of ['popup','sidepanel']){
  await writeFile(dir+'/index.html',html.replace('src="'+name+'.js"','src="./main.js"'));
  await copyFile('browser-extension/'+name+'.js',dir+'/main.js');
  for(const f of ['popup.css','lookup.mjs'])await copyFile('browser-extension/'+f,dir+'/'+f);
- if(name==='sidepanel')await copyFile('browser-extension/sidepanel.css',dir+'/sidepanel.css');
+ if(name==='sidepanel'){await copyFile('browser-extension/sidepanel.css',dir+'/sidepanel.css');await cp('browser-extension/shared',dir+'/shared',{recursive:true});}
 }
 await copyFile('website/public/lab/multilingual/dictionary.json',base+'/public/dictionary.json');
