@@ -183,6 +183,21 @@ function render(){const location=currentReadingLocator();annotationEpoch++;dev.d
 $('#close').onclick=()=>$('#sheet').close();$('#sheet').onclose=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();if(trigger?.isConnected)trigger.focus()};$('#devices').onclick=e=>{const d=e.target.dataset.device;if(!d)return;dev.dataset.device=d;for(const b of $('#devices').children)b.setAttribute('aria-pressed',String(b.dataset.device===d));render()};$('#file').onchange=async()=>{const input=$('#file'),f=input.files[0];if(!f)return;input.disabled=true;status.textContent='Importing local book…';try{if(!storageReady)throw Error('Local storage unavailable. Open the served app in a normal browser tab.');const b=await importPublication(f);const existing=books.find(x=>x.id===b.id);if(existing){selectBook(existing);status.textContent='Book already in library';return}await saveBook(b);books.push(b);selectBook(b);status.textContent='Saved local book · '+b.format+' · '+b.chapters.length+' sections'}catch(e){status.textContent='Import rejected: '+e.message}finally{input.value='';input.disabled=false}};
 $('#lexical-file').onchange=async()=>{const f=$('#lexical-file').files[0];if(!f)return;try{if(f.size>5_000_000)throw Error('CSV too large');const version=prompt('Enter verified CEFR-J Wordlist version (1.5 or 1.6). Confirm you are authorized to import this CSV.');if(!['1.5','1.6'].includes(version))return;const r=await rpc('lexical',{csv:await f.text(),version});status.textContent='Lexical list imported: '+r.keys+' keys (session only)';updateAnnotations()}catch(e){status.textContent=e.message}finally{$('#lexical-file').value=''}};
 async function boot(){try{const [local,state,prefs,saved]=await Promise.all([listBooks(),loadState(),loadPrefs(),loadVocabulary()]);books.push(...local);restorePrefs(prefs);persistVocab=saved?.enabled===true;if(persistVocab&&Array.isArray(saved.words)){for(const v of saved.words){if(typeof v.term==='string'&&typeof v.key==='string'&&['known','unfamiliar'].includes(v.state))vocab.set(vocabKey(v.term,v.key),v)}}positions=restorePositions(books,state?.positions);anchors=restoreReadingAnchors(books,state?.anchors);bookmarks=restoreBookmarks(books,state?.bookmarks);for(const [id,locator] of Object.entries(anchors))positions[id]=locator.chapterIndex;const last=books.find(b=>b.id===state?.lastId);if(last)book=last;storageReady=true;render();status.textContent='Local library ready'}catch(e){status.textContent='Local storage unavailable: '+e.message}try{const r=await rpc('init');for(const v of vocab.values())await rpc('feedback',{term:v.term,key:v.key,state:v.state});dictReady=true;dictStatus='OEWN 2025 · '+r.count.toLocaleString('en-US')+' lemma-sense entries · local English dictionary';render()}catch(e){dictStatus='Full dictionary unavailable: '+e.message;render()}}
+window.addEventListener('scroll',()=>{
+ if(!storageReady||Date.now()<suppressScrollUntil||view!=='reader'||!book.original)return;
+ if(scrollSaveTimer)clearTimeout(scrollSaveTimer);
+ scrollSaveTimer=setTimeout(()=>{
+  if(Date.now()<suppressScrollUntil)return;
+  const location=currentReadingLocator();
+  if(location){anchors[book.id]=location;saveProgress()}
+ },250);
+},{passive:true});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){
+  const location=currentReadingLocator();
+  if(location){anchors[book.id]=location;saveProgress()}
+ }
+});
 boot();
 render();
 if('speechSynthesis' in window)speechSynthesis.addEventListener('voiceschanged',()=>{drawDict(inspector);if($('#sheet').open)drawDict($('#sheetContent'))});
