@@ -22,12 +22,11 @@ export function matchesBook(book, query) {
 export function paragraphSegments(text) {
   const value = String(text ?? '');
   const segments = [];
-  const separator = /\n[ \t]*\n+/g;
+  const separator = /\r?\n[ \t]*\r?\n+/g;
   let start = 0;
   for (const m of value.matchAll(separator)) {
     const end = m.index;
-    if (end > start) segments.push({index: segments.length, start, end, text: value.slice(start, end), separator: m[0]});
-    else if (segments.length) segments[segments.length-1].separator += m[0];
+    segments.push({index: segments.length, start, end, text: value.slice(start, end), separator: m[0]});
     start = end + m[0].length;
   }
   segments.push({index: segments.length, start, end: value.length, text: value.slice(start), separator: ''});
