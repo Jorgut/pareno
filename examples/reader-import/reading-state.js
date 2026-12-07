@@ -19,10 +19,11 @@ export function matchesBook(book, query) {
 
 // V0.12 paragraph locators preserve original text and never save entire books in progress records.
 // They are text-edition paragraph anchors, not EPUB CFI, original pagination or word-level locators.
-export function paragraphSegments(text) {
+export const paragraphMode = book => /^(?:EPUB|MOBI|AZW3|FB2|HTML|HTM)/i.test(String(book?.format ?? '')) ? 'line' : 'blank';
+export function paragraphSegments(text, mode='blank') {
   const value = String(text ?? '');
   const segments = [];
-  const separator = /\r?\n[ \t]*\r?\n+/g;
+  const separator = mode==='line' ? /(?:\r?\n)+/g : /\r?\n[ \t]*\r?\n+/g;
   let start = 0;
   for (const m of value.matchAll(separator)) {
     const end = m.index;
@@ -42,19 +43,19 @@ export function paragraphFingerprint(text) {
   }
   return hash.toString(16).padStart(8, '0');
 }
-export function makeReadingLocator(bookId, chapterIndex, paragraphIndex, text) {
-  const parts = paragraphSegments(text);
+export function makeReadingLocator(bookId, chapterIndex, paragraphIndex, text, mode='blank') {
+  const parts = paragraphSegments(text,mode);
   const position = Number.isSafeInteger(paragraphIndex)
     ? Math.max(0, Math.min(parts.length - 1, paragraphIndex)) : 0;
   const part = parts[position];
   return {
-    version: 1, bookId, chapterIndex, paragraphIndex: position,
+    version: 1, bookId, chapterIndex, paragraphIndex: position, mode,
     start: part.start, fingerprint: paragraphFingerprint(part.text),
     quote: normalizeText(part.text).slice(0, 100)
   };
 }
-export function resolveReadingLocator(text, input) {
-  const parts = paragraphSegments(text);
+export function resolveReadingLocator(text, input, mode='blank') {
+  const parts = paragraphSegments(text,mode);
   if (!input || typeof input !== 'object') return 0;
   const requested = Number.isSafeInteger(input.paragraphIndex) ? input.paragraphIndex : 0;
   const index = Math.max(0, Math.min(parts.length - 1, requested));
@@ -78,8 +79,9 @@ export function restoreReadingAnchors(books, saved) {
     const entry = saved?.[book.id];
     if (!entry || typeof entry !== 'object' || entry.bookId !== book.id) continue;
     const chapterIndex = normalizeChapter(entry.chapterIndex, book.chapters.length);
-    const paragraphIndex = resolveReadingLocator(book.chapters[chapterIndex], entry);
-    result[book.id] = makeReadingLocator(book.id, chapterIndex, paragraphIndex, book.chapters[chapterIndex]);
+    const mode=paragraphMode(book);
+    const paragraphIndex = resolveReadingLocator(book.chapters[chapterIndex], entry,mode);
+    result[book.id] = makeReadingLocator(book.id, chapterIndex, paragraphIndex, book.chapters[chapterIndex],mode);
   }
   return result;
 }
@@ -92,8 +94,9 @@ export function restoreBookmarks(books, saved) {
     if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || entry.id.length > 120 || seen.has(entry.id)) continue;
     const book = found.get(entry.bookId);
     if (!book || !Number.isSafeInteger(entry.chapterIndex) || entry.chapterIndex < 0 || entry.chapterIndex >= book.chapters.length) continue;
-    const paragraphIndex = resolveReadingLocator(book.chapters[entry.chapterIndex], entry);
-    const locator = makeReadingLocator(book.id, entry.chapterIndex, paragraphIndex, book.chapters[entry.chapterIndex]);
+    const mode=paragraphMode(book);
+    const paragraphIndex = resolveReadingLocator(book.chapters[entry.chapterIndex], entry,mode);
+    const locator = makeReadingLocator(book.id, entry.chapterIndex, paragraphIndex, book.chapters[entry.chapterIndex],mode);
     result.push({...locator, id: entry.id, createdAt: typeof entry.createdAt === 'string' ? entry.createdAt.slice(0,32) : ''});
     seen.add(entry.id);
     if (result.length >= 100) break;
