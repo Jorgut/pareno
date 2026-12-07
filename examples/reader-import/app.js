@@ -75,7 +75,7 @@ function selectBook(b){
 function addBookmark(){
  if(!book.original)return;
  const ix=positions[book.id]||0;
- const locator=currentReadingLocator()||anchors[book.id]||makeReadingLocator(book.id,ix,0,book.chapters[ix]);
+ const locator=anchors[book.id]||currentReadingLocator()||makeReadingLocator(book.id,ix,0,book.chapters[ix]);
  const key=String(locator.bookId)+':'+locator.chapterIndex+':'+locator.paragraphIndex;
  if(bookmarks.some(v=>String(v.bookId)+':'+v.chapterIndex+':'+v.paragraphIndex===key)){
   status.textContent='This paragraph is already bookmarked';return;
