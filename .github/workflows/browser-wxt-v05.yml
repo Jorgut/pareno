@@ -1,0 +1,25 @@
+name: Browser V0.5 WXT build
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-wxt/**','browser-extension/**','scripts/prepare-browser-wxt.mjs','scripts/check-browser-wxt.mjs','.github/workflows/browser-wxt-v05.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-wxt-chrome-development
+          path: browser-wxt/.output/chrome-mv3/
+          if-no-files-found: error

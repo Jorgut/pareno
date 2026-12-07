@@ -1,0 +1,11 @@
+node_modules/
+.wxt/
+.output/
+public/dictionary.json
+entrypoints/popup.html
+entrypoints/sidepanel.html
+entrypoints/popup.js
+entrypoints/sidepanel.js
+entrypoints/popup.css
+entrypoints/sidepanel.css
+entrypoints/lookup.mjs
