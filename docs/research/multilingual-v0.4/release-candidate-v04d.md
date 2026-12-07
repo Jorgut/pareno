@@ -12,7 +12,7 @@ Status: research candidate, draft PR #23. Not release approved. Main and product
 | Offline multilingual semantic model | 47769229982, 47770252038 | E5 pinned safetensors verified; four authored development probes matched expected ordering, three web model/dictionary integration and explicit context consent tests passed. Not independent WSD accuracy. |
 | Independent evaluator contracts | 47770252038 | Four synthetic contract tests passed; no independent gold accuracy measured. |
 | Native product builds | 47769948766, 47770499313 | Obsidian plugin typecheck/test/build, macOS Swift build/selftest and website build passed. |
-| Native real loopback | 47770493676 | Submitted; check exact workflow conclusion before claiming pass. Native UI on physical device not observed. |
+| Native real loopback | 47770493676 | Passed. macOS Swift native loopback selftest: 18 WordNet candidates, unknown query empty; Obsidian TypeScript client: 18 WordNet candidates; request minimization and redirect refusal passed. Native UI on physical device not observed. |
 
 ## Decisions
 - Advanced models only when installed and enabled, user opts into morphology and/or semantic ranking separately. Exact queries remain default. Never silently replace text, assign learner level or confirm a lemma/root. No full document sent. Browser lexical overlap stays local in page; optional semantic context explicitly goes to loopback only, never to a third-party inference provider. Native clients send term and query options only.
