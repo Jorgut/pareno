@@ -83,7 +83,7 @@ try{
  await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
  assert.equal(await page.locator('.reading-paragraph').count(),12);
  assert.equal(await page.locator('.bookmark-item').count(),1,'bookmarks restored from local IndexedDB');
- await page.waitForFunction(()=>{const e=document.querySelector('.reading-paragraph[data-paragraph-index="3"]');return e&&e.getBoundingClientRect().top>=-50&&e.getBoundingClientRect().top<300},undefined,{timeout:15000});
+ await until(()=>{const e=document.querySelector('.reading-paragraph[data-paragraph-index="3"]');return e&&e.getBoundingClientRect().top>=-50&&e.getBoundingClientRect().top<300},{},{timeout:15000});
  const resumed=await readSaved();assert.equal(resumed.anchors[resumed.lastId].paragraphIndex,3);
  await page.locator('.bookmark-open').first().click();
  assert.equal(await page.locator('#reader h1').innerText(),'continuity');
