@@ -1,5 +1,5 @@
 """Research-only acquisition and streaming split. Never upload corpus or derived dictionaries."""
-import contextlib, gzip, hashlib, json, pathlib, re, shutil, sqlite3, subprocess, sys, urllib.parse, urllib.request
+import argparse, contextlib, gzip, hashlib, json, pathlib, re, shutil, sqlite3, subprocess, sys, urllib.parse, urllib.request
 from html.parser import HTMLParser
 ROOT=pathlib.Path("artifacts/lexical-v04d/corpus")
 PAGE="https://kaikki.org/dictionary/rawdata.html"
@@ -47,9 +47,17 @@ def split(path):
     writers[locale].write(json.dumps(selected,ensure_ascii=False,separators=(",",":")).encode()+b"\n");counts[locale]+=1
  if min(counts.values())<100: raise ValueError("Unexpected locale coverage")
  return counts,expanded
+def local_archive(path):
+ if not path.is_file() or path.stat().st_size>5_000_000_000:raise ValueError("Invalid local corpus archive")
+ with path.open("rb") as f:digest=hashlib.file_digest(f,"sha256").hexdigest()
+ if digest!=BASELINE_SHA256:raise ValueError("Local corpus archive digest mismatch")
+ return path,{"url":"https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz","snapshot":BASELINE_SNAPSHOT,"sha256":digest,"compressedBytes":path.stat().st_size,"acquisition":"explicit local archive"}
 def main():
+ parser=argparse.ArgumentParser();parser.add_argument("--archive",type=pathlib.Path,help="Exact pinned local archive; never deleted");args=parser.parse_args()
  ROOT.mkdir(parents=True,exist_ok=True)
- path,source=acquire();counts,expanded=split(path);path.unlink()
+ path,source=local_archive(args.archive) if args.archive else acquire()
+ counts,expanded=split(path)
+ if args.archive is None:path.unlink()
  report={"source":source,"rawRowsByLocale":counts,"expandedBytes":expanded,"results":{}}
  for locale in LOCALES:
   p=ROOT/(locale+".jsonl.gz");h=hashlib.sha256()
