@@ -1,0 +1,2 @@
+# Native/WXT pack parity
+Native run 47794128907 passed install, lookup, reload, removal and retention of built-in bank senses. WXT run 47794129054 passed existing browser smoke; it did not test the real pack. This change generates the same pinned OEWN starter within WXT CI and exercises identical lifecycle tests in both build flavors, including rejection of a same-size corrupted file before installation. No raw dictionary artifact is published. Await new CI evidence. Full browser process restart and full dictionaries remain open.
