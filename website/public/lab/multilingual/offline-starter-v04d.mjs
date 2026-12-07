@@ -2,7 +2,7 @@ import {IndexedPackStore,PackRuntime,productLexicalAdapter} from './pack-runtime
 export const STARTER_MANIFEST=Object.freeze({source:'oewn-starter-v1',version:'2025-1',locale:'en',sha256:'8650f5ef783db8e453e279e51a17e92b5e75c7f43549007ee0c235c08333f5b6',license:'CC-BY-4.0'});
 const registry=[{...STARTER_MANIFEST,id:STARTER_MANIFEST.source,locales:['en'],status:'approved-local',attribution:'Open English WordNet Community; derived from Princeton WordNet. PARENO locally generated fixed starter subset; not reviewed for learner coverage.',licenseUrl:'https://creativecommons.org/licenses/by/4.0/'}];
 const KEY=JSON.stringify(['en',STARTER_MANIFEST.source]);
-const CACHE='pareno-v04d-offline-shell-1';
+const CACHE='pareno-v04d-offline-shell-2';
 const workerUrl=new URL('../offline-v04d-sw.js',import.meta.url);
 let runtime;
 async function instance(){
@@ -35,5 +35,5 @@ export async function disableOfflineShell(consent){
  if(consent!==true)throw Error('Explicit removal required');
  const scope=new URL('../',import.meta.url).href,registration=await navigator.serviceWorker?.getRegistration(scope);
  if(registration?.scope===scope&&registration.active?.scriptURL===workerUrl.href)await registration.unregister();
- if(globalThis.caches)await caches.delete(CACHE);
+ if(globalThis.caches){await caches.delete(CACHE);await caches.delete('pareno-v04d-offline-shell-1')}
 }
