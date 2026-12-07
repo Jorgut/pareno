@@ -1,3 +1,4 @@
+import {fullPackCatalog,fullLanguageStatus,importFullLanguage,removeFullLanguage,lookupFullLanguage} from './full-pack-v04e.mjs';
 import {FULL_PACK_PIN,fullPackStatus,importFullPack,removeFullPack,lookupFullPack} from './offline-full-v04d.mjs';
 import {languagePackCatalog,languagePackStatus,importLanguagePack,removeLanguagePack,lookupLanguagePack,offlineStorageEstimate,requestOfflinePersistence} from './offline-language-v04d.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter,enableOfflineShell,disableOfflineShell} from './offline-starter-v04d.mjs';
@@ -76,6 +77,18 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  fullPack.append(n('p','Local research only. Select the generated manifest and 64 JSON shards together. Each query loads one verified shard. Full and starter feedback identities remain separate.'),fullFile,fullActions,fullState);
  fullPack.addEventListener('toggle',()=>{if(fullPack.open)refreshFull()});
  if(!FULL_PACK_PIN){fullFile.disabled=true;for(const b of fullActions.querySelectorAll('button'))b.disabled=true}
+ const fullLanguages=n('details');fullLanguages.append(n('summary','Complete language dictionaries (V0.4e research)'));
+ const fullCatalog=fullPackCatalog(),fullLocale=n('select');fullLocale.setAttribute('aria-label','Complete dictionary language');
+ for(const p of fullCatalog){const option=n('option',p.locale+' · '+p.forms.toLocaleString('en-US')+' exact forms · '+(p.totalShardBytes/1000000).toFixed(1)+' MB');option.value=p.locale;fullLocale.append(option)}
+ const fullLanguageFile=n('input');fullLanguageFile.type='file';fullLanguageFile.multiple=true;fullLanguageFile.accept='.json,application/json';fullLanguageFile.setAttribute('aria-label','Complete language manifest and shards');
+ const fullLanguageState=n('small');fullLanguageState.setAttribute('role','status');fullLanguageState.setAttribute('aria-label','Complete dictionary status');
+ const fullLanguageActions=n('div');fullLanguageActions.className='actions';let fullLanguageGeneration=0;
+ const refreshFullLanguage=async()=>{const g=++fullLanguageGeneration,l=fullLocale.value;if(!l){fullLanguageState.textContent='No verified complete resource available.';return}try{const r=await fullLanguageStatus(l);if(g!==fullLanguageGeneration)return;fullLanguageState.textContent=l+' '+r.state+(r.forms?' · '+r.forms+' exact forms · '+r.shards+' shards.':'')}catch(e){if(g===fullLanguageGeneration)fullLanguageState.textContent=e.message}};
+ const importComplete=button('Import complete dictionary',async()=>{const l=fullLocale.value;importComplete.disabled=true;removeComplete.disabled=true;fullLocale.disabled=true;fullLanguageState.textContent='Verifying all local shards…';try{await importFullLanguage(l,fullLanguageFile.files,true);fullLanguageFile.value='';await refreshFullLanguage();search()}catch(e){fullLanguageState.textContent=e.message}finally{importComplete.disabled=false;removeComplete.disabled=false;fullLocale.disabled=false}},fullLanguageActions);
+ const removeComplete=button('Remove complete dictionary',async()=>{const l=fullLocale.value;try{await removeFullLanguage(l,true);await refreshFullLanguage();search()}catch(e){fullLanguageState.textContent=e.message}},fullLanguageActions);
+ fullLocale.onchange=()=>{fullLanguageFile.value='';refreshFullLanguage()};fullLanguages.addEventListener('toggle',()=>{if(fullLanguages.open)refreshFullLanguage()});
+ fullLanguages.append(n('p','Select the exact generated manifest and every shard for one language. Complete resources stay local. Only a bounded range shard is read during lookup; no proficiency inference.'),fullLocale,fullLanguageFile,fullLanguageActions,fullLanguageState);
+ if(!fullCatalog.length){fullLocale.disabled=true;fullLanguageFile.disabled=true;importComplete.disabled=true;removeComplete.disabled=true}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -130,6 +143,13 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
      if(pack.length)status.textContent+=' Offline language pack: '+pack.length+' candidates.';
     }catch(e){if(g!==generation)return;status.textContent+=' Offline language pack storage unavailable.'}
    }
+   if(!selected){
+    try{
+     const complete=await lookupFullLanguage(lang,term);if(g!==generation)return;
+     for(const s of complete.slice(0,100))renderRow({term:s.term,gloss:s.gloss||s.reading||(s.kind==='translation'?'English translation equivalents':'English definition'),definition:s.definitions.join(' / '),scope:'Complete offline dictionary · '+s.source+' · '+s.license+' · '+s.attribution+(s.kind==='translation'?' · Translation equivalents, not definitions':'')},{locale:s.locale,source:s.source,version:s.version,digest:s.packDigest,id:s.id});
+     if(complete.length)status.textContent+=' Complete offline dictionary: '+complete.length+' candidates.'+(complete.length>100?' First 100 displayed.':'');
+    }catch(e){if(g===generation)return;status.textContent+=' Complete offline dictionary unavailable.'}
+   }
    if(local.checked&&!local.disabled){
     try{
      const response=await fetch('/api/lexical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,locale:lang,expand:morph.checked&&!morph.disabled,...(advancedControl.checked&&!advancedControl.disabled?{advanced:true}:{}),...(semanticControl.checked&&!semanticControl.disabled&&context.value.trim()?{semantic:true,semanticContext:context.value}:{})}),credentials:'omit',cache:'no-store',redirect:'error'});
@@ -152,5 +172,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
