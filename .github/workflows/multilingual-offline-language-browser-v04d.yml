@@ -25,3 +25,19 @@ jobs:
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-lexical-offline-language-v04d.mjs standard
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-corpus.py
+      - run: python3 scripts/lexical-v04d-language-packs.py --group corpus
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-offline-language-v04d.mjs corpus
