@@ -1,6 +1,6 @@
 /* Explicit offline web lab shell. Only fixed public static assets; no API, user data or dictionary imports. */
-const CACHE='pareno-v04d-offline-shell-4';
-const assets=['reader/index.html','writer/index.html','conversation/v03.html','conversation/v03.mjs','conversation/protocol.mjs','conversation/quick-start.en.md','conversation/field-tests.json','pareno-app-icon.svg','multilingual/engine.mjs','multilingual/language.mjs','multilingual/lexical-panel-v04d.mjs','multilingual/contextual-v04d.mjs','multilingual/domain-lexicon-v04d.mjs','multilingual/lexical-v04d.mjs','multilingual/learning-v04d.mjs','multilingual/pack-runtime-v04d.mjs','multilingual/offline-starter-v04d.mjs','multilingual/dictionary.json','multilingual/offline-language-v04d.mjs','multilingual/offline-language-registry-v04d.mjs','multilingual/offline-full-v04d.mjs','multilingual/full-pack-v04e.mjs','multilingual/full-pack-registry-v04e.mjs'];
+const CACHE='pareno-v04d-offline-shell-5';
+const assets=['reader/index.html','writer/index.html','conversation/v03.html','conversation/v03.mjs','conversation/protocol.mjs','conversation/quick-start.en.md','conversation/field-tests.json','pareno-app-icon.svg','multilingual/engine.mjs','multilingual/language.mjs','multilingual/lexical-panel-v04d.mjs','multilingual/contextual-v04d.mjs','multilingual/domain-lexicon-v04d.mjs','multilingual/lexical-v04d.mjs','multilingual/learning-v04d.mjs','multilingual/pack-runtime-v04d.mjs','multilingual/offline-starter-v04d.mjs','multilingual/dictionary.json','multilingual/offline-language-v04d.mjs','multilingual/offline-language-registry-v04d.mjs','multilingual/offline-full-v04d.mjs','multilingual/full-pack-v04e.mjs','multilingual/full-pack-registry-v04e.mjs','multilingual/study-lists-v04e.mjs'];
 const urls=assets.map(p=>new URL(p,self.registration.scope).href);
 const allowed=new Set(urls);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -9,7 +9,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  catch(e){await caches.delete(CACHE);throw e}
  await self.skipWaiting();
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await caches.delete('pareno-v04d-offline-shell-1');await caches.delete('pareno-v04d-offline-shell-2');await caches.delete('pareno-v04d-offline-shell-3');await self.clients.claim()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await caches.delete('pareno-v04d-offline-shell-1');await caches.delete('pareno-v04d-offline-shell-2');await caches.delete('pareno-v04d-offline-shell-3');await caches.delete('pareno-v04d-offline-shell-4');await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||!allowed.has(event.request.url))return;
  // Only fallback on network failure; never intercept POST, external requests, or other lab routes.
