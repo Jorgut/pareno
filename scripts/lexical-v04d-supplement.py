@@ -1,5 +1,5 @@
 """Research-only, pinned-source import. No audio, examples or external data redistribution."""
-import argparse, hashlib, json, pathlib, sqlite3, unicodedata, urllib.request, xml.etree.ElementTree as ET
+import argparse, hashlib, json, pathlib, re, sqlite3, unicodedata, urllib.request, xml.etree.ElementTree as ET
 ROOT=pathlib.Path("artifacts/lexical-v04d")
 KO="https://raw.githubusercontent.com/spellcheck-ko/korean-dict-nikl-krdict/e7249562dca526461a347eb2cc5a2e67a17c4488/"
 AR="https://raw.githubusercontent.com/freedict/fd-dictionaries/5bdceeac8d0dba3298c1bebe734f60d54dad30f7/ara-eng/"
@@ -34,18 +34,38 @@ def ar_rows(root):
    glosses=[g for g in glosses if g]
    for k,w in enumerate(words):
     if glosses:yield (f"{i}:{j}:{k}",w,glosses,"","translation")
+def parse_ko(b):
+ # Some historical exports contain invalid XML characters. Preserve source bytes,
+ # quarantine entire malformed entries rather than altering any definition.
+ try:
+  return ko_rows(ET.fromstring(b)),0,False
+ except ET.ParseError:
+  starts=len(re.findall(rb"<LexicalEntry(?:\s|>)",b))
+  chunks=re.findall(rb"<LexicalEntry(?:\s[^>]*|)>(.*?)</LexicalEntry>",b,re.S)
+  blocks=list(re.finditer(rb"<LexicalEntry(?:\s[^>]*|)>.*?</LexicalEntry>",b,re.S))
+  if not starts or len(blocks)!=starts or len(chunks)!=starts or b.count(b"</LexicalEntry>")!=starts:raise ValueError("Unbalanced lexical entry boundaries")
+  rows=[];rejected=0
+  for block in blocks:
+   try:e=ET.fromstring(block.group())
+   except ET.ParseError:rejected+=1;continue
+   rows.extend(ko_rows(e))
+  if not rows or rejected>max(1,starts//100):raise ValueError("Excess malformed entries")
+  return rows,rejected,True
 def build(source):
  base,pins,locale,license,attribution,version=SOURCES[source]
  ROOT.mkdir(parents=True,exist_ok=True);tmp=ROOT/(source+".tmp");out=ROOT/(source+".sqlite");tmp.unlink(missing_ok=True)
- db=sqlite3.connect(tmp);digests={}
+ db=sqlite3.connect(tmp);digests={};quarantine={}
  try:
   db.executescript("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE senses(id TEXT PRIMARY KEY,word TEXT NOT NULL,definitions TEXT NOT NULL,gloss TEXT NOT NULL,kind TEXT NOT NULL); CREATE INDEX word_idx ON senses(word);")
   for filename,pin in pins.items():
    b=fetch(base+filename,pin);digests[filename]=hashlib.sha256(b).hexdigest()
    # ElementTree does not retrieve external DTDs; reject internal entity declarations.
    if b"<!ENTITY" in b:raise ValueError("Entity declarations not accepted")
-   root=ET.fromstring(b)
-   for ident,w,defs,gloss,kind in (ko_rows(root) if locale=="ko" else ar_rows(root)):
+   if locale=="ko":
+    rows,rejected,recovered=parse_ko(b)
+    if recovered:quarantine[filename]=rejected
+   else:rows=ar_rows(ET.fromstring(b))
+   for ident,w,defs,gloss,kind in rows:
     db.execute("INSERT OR IGNORE INTO senses VALUES (?,?,?,?,?)",(ident,unicodedata.normalize("NFC",w),json.dumps(defs,ensure_ascii=False),gloss,kind))
   digest=hashlib.sha256(json.dumps(digests,sort_keys=True).encode()).hexdigest()
   meta={"source":source,"locale":locale,"license":license,"attribution":attribution,"version":version,"sha256":digest,"scope":"research only"}
@@ -58,7 +78,7 @@ def build(source):
   db.commit()
  finally:db.close()
  tmp.replace(out)
- report={**meta,"sourceFiles":digests,"indexedRecords":n,"uniqueForms":forms,"probeHits":hits,"databaseBytes":out.stat().st_size}
+ report={**meta,"sourceFiles":digests,"malformedEntriesQuarantined":quarantine,"indexedRecords":n,"uniqueForms":forms,"probeHits":hits,"databaseBytes":out.stat().st_size}
  # Compare only locally available baseline forms; no new accuracy claim.
  baseline=ROOT/"corpus"/(locale+".sqlite")
  if baseline.is_file():
