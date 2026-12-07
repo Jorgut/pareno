@@ -1,6 +1,7 @@
 """Explicit loopback-only research bridge. No network requests, telemetry or data redistribution."""
 import argparse, json, pathlib, re, sqlite3, unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from lexical_v04d_morphology import expand
 ROOT=pathlib.Path("artifacts/lexical-v04d").resolve()
 LAB=pathlib.Path("website/public/lab").resolve()
 PINNED={
@@ -20,13 +21,28 @@ CORPUS={
 }
 # Accept the historically observed split digest or importer-recorded pinned archive
 # provenance; gzip split headers can differ across reproducible source acquisitions.
-def corpus_query(term,locale,root):
+def corpus_connection(locale,root):
  path=root/"corpus"/(locale+".sqlite")
  if not path.is_file(): return None
  db=sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)
  try:
   meta=dict(db.execute("SELECT key,value FROM metadata"))
   if meta.get("locale")!=locale or meta.get("snapshot")!="2026-10-01" or meta.get("source")!="English Wiktionary via Kaikki/Wiktextract" or not (meta.get("sha256")==CORPUS[locale] or (meta.get("archive_sha256")=="5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291" and re.fullmatch(r"[a-f0-9]{64}",meta.get("sha256","")) is not None)): raise ValueError("Unrecognized research split; explicit review required")
+  return db,meta
+ except: db.close();raise
+def relation_lookup(term,locale,root):
+ resource=corpus_connection(locale,root)
+ if resource is None:return []
+ db,meta=resource
+ try:
+  if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='relations'").fetchone():return []
+  return [{"pos":pos,"kind":kind,"target":target} for pos,kind,target in db.execute("SELECT pos,kind,target FROM relations WHERE word=? AND kind IN ('form_of','alt_of') ORDER BY kind,pos,target LIMIT 16",(term,))]
+ finally:db.close()
+def corpus_query(term,locale,root):
+ resource=corpus_connection(locale,root)
+ if resource is None:return None
+ db,meta=resource
+ try:
   rows=db.execute("SELECT id,gloss FROM senses WHERE word=? ORDER BY id LIMIT 101",(term,)).fetchall()
   return [{"id":ident,"term":term,"locale":locale,"definitions":json.loads(payload)[2],"reading":"","source":"wiktionary-research","version":meta["snapshot"],"digest":meta["sha256"],"license":meta["license"],"attribution":"English Wiktionary contributors via Kaikki/Wiktextract"} for ident,payload in rows[:100]],len(rows)>100
  finally: db.close()
@@ -122,7 +138,11 @@ class Handler(SimpleHTTPRequestHandler):
   try:
    size=int(self.headers.get("Content-Length","0"))
    if not 0<size<=4096: raise ValueError("Invalid size")
-   request=json.loads(self.rfile.read(size));result=query(request.get("term"),request.get("locale"))
+   request=json.loads(self.rfile.read(size))
+   term,locale=request.get("term"),request.get("locale")
+   if request.get("expand") is True:
+    result=expand(term,locale,ROOT,query,relation_lookup)
+   else:result=query(term,locale)
    body=json.dumps(result,ensure_ascii=False).encode()
    if len(body)>2_000_000: raise ValueError("Response limit")
   except (ValueError,TypeError,AttributeError,KeyError,sqlite3.Error): self.send_error(422,"Local resource unavailable or invalid");return
