@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p test_lexical_v04d_semantic_evaluate.py -v
       - run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install transformers==4.51.3 huggingface-hub==0.30.2 sentencepiece==0.2.0
       - run: |
