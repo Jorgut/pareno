@@ -16,3 +16,21 @@ jobs:
           node-version: 22
       - run: node --test tests/browser-extension-v05.test.mjs
       - run: node --input-type=module --check < browser-extension/popup.js
+      - run: node --input-type=module --check < browser-extension/sidepanel.js
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node scripts/test-browser-extension-v05.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-v05-chromium-evidence
+          path: artifacts/browser-v05/
+          if-no-files-found: warn
