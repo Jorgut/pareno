@@ -85,8 +85,17 @@ try{
  assert.equal(await page.locator('.bookmark-item').count(),1,'bookmarks restored from local IndexedDB');
  await until(()=>{const e=document.querySelector('.reading-paragraph[data-paragraph-index="3"]');return e&&e.getBoundingClientRect().top>=-50&&e.getBoundingClientRect().top<300},{},{timeout:15000});
  const resumed=await readSaved();assert.equal(resumed.anchors[resumed.lastId].paragraphIndex,3);
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('button[data-device="iphone"]').click();
+ await page.locator('#mobile').getByRole('button',{name:'Library',exact:true}).click();
+ assert.equal(await page.locator('.bookmark-item').count(),1,'bookmark list visible in mobile library');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile library overflow');
+ await page.screenshot({path:'reader-captures/reader-continuity-mobile-bookmarks.png',fullPage:true});
  await page.locator('.bookmark-open').first().click();
  assert.equal(await page.locator('#reader h1').innerText(),'continuity');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile Reader overflow');
+ await page.screenshot({path:'reader-captures/reader-continuity-mobile-reading.png',fullPage:true});
+ await page.locator('#mobile').getByRole('button',{name:'Library',exact:true}).click();
  await page.getByRole('button',{name:'Delete bookmark',exact:true}).click();
  await untilSaved(v=>v?.bookmarks?.length===0);
  await page.reload();
