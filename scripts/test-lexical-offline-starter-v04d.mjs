@@ -83,7 +83,7 @@ try{
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),storageKey),null);
  await panel.getByRole('button',{name:'Remove offline page cache'}).click();
  await panel.getByLabel('Offline starter status').filter({hasText:'cache removed'}).waitFor();
- assert.equal(await page.evaluate(()=>caches.has('pareno-v04d-offline-shell-1')),false);
+ assert.equal(await page.evaluate(()=>caches.has('pareno-v04d-offline-shell-2')),false);
  assert.deepEqual(api,[]);assert.deepEqual(errors,[]);
  console.log(JSON.stringify({scope:'real pinned starter, actual browser offline mode, not physical mobile device',result,packBytes:pack.length,invalidDigestRejected:true,corruptedPackRepaired:true,backupExported:true,conflictsPreserved:true,feedbackCleared:true,removed:true,apiRequests:0}));
 }finally{await browser?.close();server.kill()}
