@@ -1,0 +1,27 @@
+name: V0.4d offline language browser acceptance
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'website/public/lab/multilingual/offline-language-registry-v04d.mjs'
+      - 'scripts/test-lexical-offline-language-v04d.mjs'
+      - '.github/workflows/multilingual-offline-language-browser-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  standard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-data.py --source jmdict
+      - run: python3 scripts/lexical-v04d-language-packs.py --group standard
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-offline-language-v04d.mjs standard
