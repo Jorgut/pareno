@@ -3,6 +3,15 @@ import {LANGUAGE_PACKS} from './offline-language-registry-v04d.mjs';
 // Separate stores isolate a broken locale from other installed packs. The existing English starter is untouched.
 const instances=new Map();
 export const languagePackCatalog=()=>LANGUAGE_PACKS.map(x=>structuredClone(x));
+export async function offlineStorageEstimate(){
+ if(!globalThis.navigator?.storage?.estimate)return {available:false};
+ try{const e=await navigator.storage.estimate();return {available:Number.isFinite(e.usage)&&Number.isFinite(e.quota),usage:e.usage,quota:e.quota,persistent:typeof navigator.storage.persisted==='function'?await navigator.storage.persisted():null}}catch{return {available:false}}
+}
+export async function requestOfflinePersistence(consent){
+ if(consent!==true)throw Error('Explicit storage permission request required');
+ if(!globalThis.navigator?.storage?.persist)return {supported:false,granted:false};
+ return {supported:true,granted:await navigator.storage.persist()};
+}
 const spec=locale=>{const row=LANGUAGE_PACKS.find(x=>x.manifest.locale===locale);if(!row)throw Error('No approved local pack for this language.');return row};
 async function instance(locale){
  const row=spec(locale),m=row.manifest;
