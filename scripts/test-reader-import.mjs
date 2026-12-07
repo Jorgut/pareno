@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,join} from 'node:path';
 const root=resolve('examples/reader-import/dist'),fixtures=resolve('reader-fixtures');
-const types={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg','.json':'application/json'};
+const types={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+'/')){res.writeHead(403);res.end();return}const bytes=await readFile(path);res.setHeader('content-type',types[extname(path)]||'application/octet-stream');res.end(bytes)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:'chrome',headless:true});const results=[];
@@ -15,7 +15,8 @@ try{
  const logo=await page.locator('.apphead .brand img').evaluate(e=>({src:e.getAttribute('src'),complete:e.complete,width:e.naturalWidth,height:e.naturalHeight}));
  console.log('READER_BRAND_ICON',JSON.stringify(logo));
  const logoResponse=await page.request.get(base+'/pareno-reader-icon.svg');
- console.log('READER_ICON_HTTP',logoResponse.status(),logoResponse.headers()['content-type'],(await logoResponse.text()).slice(0,140));
+ assert.equal(logoResponse.status(),200,'Reader icon must be served');
+ assert.match(logoResponse.headers()['content-type']||'',/^image\/svg\+xml/,'SVG response needs correct image/svg+xml MIME');
  assert.ok(logo.complete&&logo.width>0&&logo.height>0,'Reader V1.0 icon must load successfully in the real browser');
  assert.match(await page.locator('#status').innerText(),/Local library ready/);
  if(process.env.REQUIRE_PUBLISHED==='1')await stat(join(fixtures,'published.epub'));
