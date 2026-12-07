@@ -1,0 +1,21 @@
+name: V0.4d release hardening contracts
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/lexical-v04d-local-bridge.py'
+      - 'scripts/lexical-v04d-*-evaluate.py'
+      - 'scripts/lexical-v04d-review-*.py'
+      - 'tests/test_lexical_v04d_*.py'
+      - '.github/workflows/multilingual-release-hardening-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p 'test_lexical_v04d_*.py' -v
