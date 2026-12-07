@@ -7,14 +7,17 @@ LOCK=threading.RLock()
 def kiwi():
  if version("kiwipiepy")!="0.24.1":raise ValueError("Unreviewed Kiwi version")
  model=version("kiwipiepy-model")
- if not model.startswith("0.24."):raise ValueError("Unreviewed Kiwi model version")
+ if model!="0.24.0":raise ValueError("Unreviewed Kiwi model version")
  from kiwipiepy import Kiwi
  return Kiwi(),model
 @lru_cache(maxsize=1)
 def camel():
  if version("camel-tools")!="1.6.0":raise ValueError("Unreviewed CAMeL Tools version")
+ from camel_tools.data import CATALOGUE
  from camel_tools.morphology.database import MorphologyDB
  from camel_tools.morphology.analyzer import Analyzer
+ package=CATALOGUE.get_package("morphology-db-msa-r13")
+ if package.version!="0.4.0":raise ValueError("Unreviewed Arabic database version")
  return Analyzer(MorphologyDB.builtin_db("calima-msa-r13"))
 def analyze_ko(text):
  with LOCK:
