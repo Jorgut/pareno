@@ -1,3 +1,4 @@
+import {languagePackCatalog,languagePackStatus,importLanguagePack,removeLanguagePack,lookupLanguagePack} from './offline-language-v04d.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter,enableOfflineShell,disableOfflineShell} from './offline-starter-v04d.mjs';
 import {rankContext} from './contextual-v04d.mjs';
 import {lookupDomain,DOMAINS,DOMAIN_VERSION} from './domain-lexicon-v04d.mjs';
@@ -47,6 +48,19 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Remove offline page cache',async()=>{try{await disableOfflineShell(true);offlineState.textContent='Offline page cache removed; reload online.'}catch(e){offlineState.textContent=e.message}},offlineActions);
  offline.append(offlineInfo,packFile,offlineActions,offlineState);
  offline.addEventListener('toggle',()=>{if(offline.open)refreshOffline().catch(()=>{offlineState.textContent='Offline storage unavailable.'})});
+ const languagePacks=n('details');languagePacks.append(n('summary','Optional offline language packs'));
+ const languageCatalog=languagePackCatalog();const packLocale=n('select');packLocale.setAttribute('aria-label','Offline pack language');
+ for(const p of languageCatalog){const option=n('option',p.manifest.locale+' · '+p.terms+' selected terms · '+Math.ceil(p.bytes/1024)+' KiB');option.value=p.manifest.locale;packLocale.append(option)}
+ const languageInfo=n('p','Locally generated, pinned starter subsets. Not full dictionaries or CEFR grades. Import independently for each language.');
+ const languageFile=n('input');languageFile.type='file';languageFile.accept='.json,application/json';languageFile.setAttribute('aria-label','Local language pack JSON');
+ const languageState=n('small');languageState.setAttribute('role','status');languageState.setAttribute('aria-label','Offline language pack status');
+ const languageActions=n('div');languageActions.className='actions';let packGeneration=0;
+ const refreshLanguage=async()=>{const g=++packGeneration,l=packLocale.value,p=languageCatalog.find(x=>x.manifest.locale===l);if(!p){languageState.textContent='No verified language pack available.';return}try{const list=await languagePackStatus(l);if(g!==packGeneration)return;languageState.textContent=l+(list.length?' installed · '+list[0].senses+' sense records.':' not installed.')+' '+p.manifest.license+' · '+p.attribution}catch(e){if(g===packGeneration)languageState.textContent=l+' unavailable: '+e.message}};
+ const performLanguage=async(action)=>{const l=packLocale.value;try{await action(l);languageFile.value='';await refreshLanguage();search()}catch(e){languageState.textContent=l+' · '+e.message}};
+ button('Import language pack',()=>performLanguage(l=>importLanguagePack(l,languageFile.files?.[0],true)),languageActions);
+ button('Remove language pack',()=>performLanguage(l=>removeLanguagePack(l,true)),languageActions);
+ packLocale.onchange=()=>{languageFile.value='';refreshLanguage()};languagePacks.addEventListener('toggle',()=>{if(languagePacks.open)refreshLanguage()});
+ languagePacks.append(languageInfo,packLocale,languageFile,languageActions,languageState);if(!languageCatalog.length){packLocale.disabled=true;languageFile.disabled=true;for(const b of languageActions.querySelectorAll('button'))b.disabled=true;}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -87,6 +101,13 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
      if(starter.length)status.textContent+=' Offline starter: '+starter.length+' candidates.';
     }catch(e){if(g!==generation)return;status.textContent+=' Offline starter storage unavailable.'}
    }
+   if(!selected&&lang!=='en'){
+    try{
+     const pack=await lookupLanguagePack(channel,lang,term);if(g!==generation)return;
+     for(const s of pack)renderRow({term,gloss:s.reading||'English definition',definition:s.definitions.join(' / '),scope:'Offline language pack · '+s.source+' · '+s.license+' · '+s.attribution},{locale:s.locale,source:s.source,version:s.version,digest:s.digest,id:s.id});
+     if(pack.length)status.textContent+=' Offline language pack: '+pack.length+' candidates.';
+    }catch(e){if(g!==generation)return;status.textContent+=' Offline language pack storage unavailable.'}
+   }
    if(local.checked&&!local.disabled){
     try{
      const response=await fetch('/api/lexical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,locale:lang,expand:morph.checked&&!morph.disabled,...(advancedControl.checked&&!advancedControl.disabled?{advanced:true}:{}),...(semanticControl.checked&&!semanticControl.disabled&&context.value.trim()?{semantic:true,semanticContext:context.value}:{})}),credentials:'omit',cache:'no-store',redirect:'error'});
@@ -109,5 +130,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
