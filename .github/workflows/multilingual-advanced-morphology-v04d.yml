@@ -6,13 +6,16 @@ on:
       - 'scripts/lexical_v04d_advanced.py'
       - 'scripts/lexical-v04d-advanced-data.py'
       - 'scripts/test-lexical-v04d-advanced.py'
+      - 'scripts/test-lexical-advanced-bridge-v04d.mjs'
+      - 'scripts/lexical_v04d_morphology.py'
+      - 'scripts/lexical-v04d-local-bridge.py'
       - '.github/workflows/multilingual-advanced-morphology-v04d.yml'
 permissions:
   contents: read
 jobs:
   korean:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,9 +23,16 @@ jobs:
           python-version: '3.12'
       - run: pip install kiwipiepy==0.24.1 kiwipiepy-model==0.24.0
       - run: python3 scripts/test-lexical-v04d-advanced.py --locale ko
+      - run: python3 scripts/lexical-v04d-supplement.py --source krdict
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-advanced-bridge-v04d.mjs ko
   arabic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       PARENO_CAMEL_DB: artifacts/lexical-v04d/camel/morphology.db
     steps:
@@ -33,3 +43,10 @@ jobs:
       - run: pip install camel-tools==1.6.0
       - run: python3 scripts/lexical-v04d-advanced-data.py
       - run: python3 scripts/test-lexical-v04d-advanced.py --locale ar
+      - run: python3 scripts/lexical-v04d-supplement.py --source freedict
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-advanced-bridge-v04d.mjs ar
