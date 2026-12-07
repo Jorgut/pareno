@@ -1,0 +1,37 @@
+name: V0.4d native local dictionary integration
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'desktop/Sources/ParenoDesktop/LocalLexical.swift'
+      - 'desktop/Sources/ParenoDesktop/main.swift'
+      - 'src/local-lexical.ts'
+      - 'tests/local-lexical.test.mjs'
+      - '.github/workflows/multilingual-native-lexical-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: swift build --package-path desktop
+      - run: |
+          python3 scripts/lexical-v04d-local-bridge.py --port 8765 > /tmp/pareno-lexical.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/ > /dev/null; then break; fi
+            sleep 1
+          done
+          swift run --package-path desktop ParenoDesktop --lexical-selftest
+          node --input-type=module -e "import {localLexical} from './src/local-lexical.ts'; const r=await localLexical('bank','en'); if(r.senses.length<=1||!r.resources.includes('oewn')) process.exit(1); console.log('Obsidian client real WordNet candidates:',r.senses.length)"
+      - run: node --test tests/local-lexical.test.mjs
