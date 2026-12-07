@@ -32,13 +32,22 @@ def candidates(term,locale,root,relation_provider):
      for lemma,features in db.execute("SELECT lemma,features FROM morphology WHERE form=? ORDER BY lemma,features LIMIT 32",(term,)):
       add(lemma,"unimorph-analysis","unimorph-spa",{"features":features,"digest":SPA_DIGEST})
  return out
-def expand(term,locale,root,exact,relation_provider):
+def expand(term,locale,root,exact,relation_provider,model_rows=()):
  baseline=exact(term,locale,root)
  baseline["queryTerm"]=term;baseline["morphology"]=[]
  for row in baseline["senses"]:row["match"]={"form":term,"method":"exact"}
  seen={(s["source"],s["version"],s["digest"],s["id"]) for s in baseline["senses"]}
  try: analyses=candidates(term,locale,root,relation_provider)
  except (sqlite3.Error,ValueError):analyses=[];baseline["morphologyUnavailable"]=True
+ # Use model lemmas only under explicit opt-in. Never query an asserted root.
+ for row in model_rows:
+  form=row.get("lemmaCandidate");source=row.get("source")
+  if not isinstance(form,str) or source not in {"kiwi","camel-tools"} or not form.strip() or len(form)>256:continue
+  form=unicodedata.normalize("NFC",form.strip())
+  if locale=="ar":form=arabic_lookup_form(form)
+  if form==term or not form or len(analyses)>=16:continue
+  if any(a["form"]==form and a["source"]==source for a in analyses):continue
+  analyses.append({"form":form,"method":"model-lemma-candidate","source":source,"features":{"pos":row.get("pos"),"modelVersion":row.get("modelVersion"),"version":row.get("version")},"confidence":"candidate-only"})
  baseline["morphology"]=analyses
  # At most 8 distinct expanded lookup forms and 100 additional senses.
  forms=list(dict.fromkeys(a["form"] for a in analyses))
