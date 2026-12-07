@@ -1,3 +1,4 @@
+import {FULL_PACK_PIN,fullPackStatus,importFullPack,removeFullPack,lookupFullPack} from './offline-full-v04d.mjs';
 import {languagePackCatalog,languagePackStatus,importLanguagePack,removeLanguagePack,lookupLanguagePack,offlineStorageEstimate,requestOfflinePersistence} from './offline-language-v04d.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter,enableOfflineShell,disableOfflineShell} from './offline-starter-v04d.mjs';
 import {rankContext} from './contextual-v04d.mjs';
@@ -65,6 +66,16 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Request persistent storage',async()=>{try{const r=await requestOfflinePersistence(true);await storageRefresh();storageState.textContent+=' '+(r.granted?'Persistence granted by browser.':r.supported?'Persistence not granted.':'Persistence request unsupported.')}catch{storageState.textContent='Storage permission request failed.'}},languageActions);
  packLocale.onchange=()=>{languageFile.value='';refreshLanguage()};languagePacks.addEventListener('toggle',()=>{if(languagePacks.open)refreshLanguage()});
  languagePacks.append(languageInfo,packLocale,languageFile,languageActions,languageState,storageState);if(!languageCatalog.length){packLocale.disabled=true;languageFile.disabled=true;for(const b of languageActions.querySelectorAll('button'))b.disabled=true;}
+ const fullPack=n('details');fullPack.append(n('summary','Optional full offline English dictionary'));
+ const fullFile=n('input');fullFile.type='file';fullFile.multiple=true;fullFile.accept='.json,application/json';fullFile.setAttribute('aria-label','Full dictionary manifest and shards');
+ const fullState=n('small');fullState.setAttribute('role','status');fullState.setAttribute('aria-label','Full offline dictionary status');
+ const fullActions=n('div');fullActions.className='actions';
+ const refreshFull=async()=>{try{const r=await fullPackStatus();fullState.textContent=r.state==='ready'?'Full dictionary manifest installed · '+r.forms+' exact forms · '+Math.ceil(r.bytes/1024)+' KiB. Shards verified on lookup.':r.state==='missing'?'Full dictionary not installed.':'Full dictionary manifest not yet approved.'}catch(e){fullState.textContent=e.message}};
+ button('Import full English dictionary',async()=>{try{fullState.textContent='Verifying all local shards…';await importFullPack(fullFile.files,true);fullFile.value='';await refreshFull();search()}catch(e){fullState.textContent=e.message}},fullActions);
+ button('Remove full English dictionary',async()=>{try{await removeFullPack(true);await refreshFull();search()}catch(e){fullState.textContent=e.message}},fullActions);
+ fullPack.append(n('p','Local research only. Select the generated manifest and 64 JSON shards together. Each query loads one verified shard. Full and starter feedback identities remain separate.'),fullFile,fullActions,fullState);
+ fullPack.addEventListener('toggle',()=>{if(fullPack.open)refreshFull()});
+ if(!FULL_PACK_PIN){fullFile.disabled=true;for(const b of fullActions.querySelectorAll('button'))b.disabled=true}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -105,6 +116,13 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
      if(starter.length)status.textContent+=' Offline starter: '+starter.length+' candidates.';
     }catch(e){if(g!==generation)return;status.textContent+=' Offline starter storage unavailable.'}
    }
+   if(!selected&&lang==='en'){
+    try{
+     const full=await lookupFullPack(term);if(g!==generation)return;
+     for(const s of full)renderRow({term,gloss:s.reading||'English definition',definition:s.definitions.join(' / '),scope:'Full offline dictionary · '+s.source+' · '+s.license+' · '+s.attribution},{locale:s.locale,source:s.source,version:s.version,digest:s.digest,id:s.id});
+     if(full.length)status.textContent+=' Full offline dictionary: '+full.length+' candidates.';
+    }catch(e){if(g===generation)status.textContent+=' Full offline dictionary unavailable.'}
+   }
    if(!selected&&lang!=='en'){
     try{
      const pack=await lookupLanguagePack(channel,lang,term);if(g!==generation)return;
@@ -134,5 +152,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
