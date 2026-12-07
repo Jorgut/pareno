@@ -51,6 +51,12 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 ### PARENO Reader · V0.11（开发中）
 
+<p align="center">
+  <img src="brand/pareno-reader-icon.svg" width="160" height="160" alt="PARENO Reader V1.0 定稿 P. 图标">
+</p>
+
+*Reader 系列 V1.0 定稿图标。 [矢量母版与几何规范](docs/design/reader-icon-v1.0.md)。Reader 应用仍处于开发阶段。*
+
 ![Reader 四类设备概念图](website/public/lab/assets/reader-devices.svg)
 
 此前 PR #18 的八种格式样本（EPUB 2/3、MOBI、AZW3、FB2、TXT、Markdown、HTML）通过解析、本地书库、章节恢复及完整 OEWN 英英词典验收；最新《白鲸》专项通过。最新持久化回归被取消，精确定位、复杂图文排版、完整英汉词典、PDF、原生设备及实际语音仍待验收。
