@@ -11,7 +11,7 @@ def main():
  archive_digest=hashlib.sha256(raw).hexdigest()
  # Release API asset 60110654 reports 40488532 bytes; catalogue reports 40488318.
  # Repackaging is allowed only if every expected member is byte-identical to its pin.
- if len(raw) not in {40488318,40488532} or len(raw)>45000000:raise ValueError("Unexpected archive size")
+ if (len(raw),archive_digest) not in {(40488318,ARCHIVE),(40488532,"fe6531250c5529307627cc63ed56447cbb9968020d6ea3ab867e6ad9af94c738")}:raise ValueError("Unrecognized model archive snapshot")
  print(f"Observed archive bytes={len(raw)} SHA256={archive_digest} catalogue_match={archive_digest==ARCHIVE}",flush=True)
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   verified={}
