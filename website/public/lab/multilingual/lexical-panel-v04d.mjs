@@ -160,7 +160,7 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
      const complete=await lookupFullLanguage(lang,term);if(g!==generation)return;
      for(const s of complete.slice(0,100))renderRow({term:s.term,gloss:s.gloss||s.reading||(s.kind==='translation'?'English translation equivalents':'English definition'),definition:s.definitions.join(' / '),scope:'Complete offline dictionary · '+s.source+' · '+s.license+' · '+s.attribution+(s.kind==='translation'?' · Translation equivalents, not definitions':'')},{locale:s.locale,source:s.source,version:s.version,digest:s.packDigest,id:s.id});
      if(complete.length)status.textContent+=' Complete offline dictionary: '+complete.length+' candidates.'+(complete.length>100?' First 100 displayed.':'');
-    }catch(e){if(g===generation)return;status.textContent+=' Complete offline dictionary unavailable.'}
+    }catch(e){if(g!==generation)return;status.textContent+=' Complete offline dictionary unavailable.'}
    }
    if(lang==='en'&&!selected){
     try{const item=await lookupStudyTerm(term);if(g!==generation)return;if(item){const info=n('article');info.className='result';info.append(n('h3','English study list'),n('p','Matched frequency rank: '+item.rank+' · Zipf frequency: '+item.zipf),n('small','wordfreq 3.1.1 · Robyn Speer · CC BY-SA 4.0'));if(item.grades.length){for(const grade of item.grades)info.append(n('p','CEFR-J 1.6 · '+grade.pos+' · '+grade.level));info.append(n('small','The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Headword/POS records only.'))}else info.append(n('small','No exact CEFR-J grade record.'));results.append(info)}}catch(e){if(g===generation)status.textContent+=' Study list storage unavailable.'}
