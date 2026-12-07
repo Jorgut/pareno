@@ -1,5 +1,6 @@
-import importlib.util,json,pathlib,sqlite3,tempfile,unittest
+import importlib.util,json,pathlib,sqlite3,sys,tempfile,unittest
 path=pathlib.Path(__file__).resolve().parents[1]/"scripts"/"lexical-v04d-local-bridge.py"
+sys.path.insert(0,str(path.parent))
 spec=importlib.util.spec_from_file_location("bridge",path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 class SupplementBridgeTest(unittest.TestCase):
