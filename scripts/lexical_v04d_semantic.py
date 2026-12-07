@@ -4,7 +4,8 @@ from functools import lru_cache
 MODEL="intfloat/multilingual-e5-small"
 REVISION="fd1525a9fd15316a2d503bf26ab031a61d056e98"
 WEIGHTS="1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"
-FILES=["config.json","model.safetensors","sentencepiece.bpe.model","tokenizer.json","tokenizer_config.json","special_tokens_map.json"]
+PINS={"config.json":"69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959","model.safetensors":WEIGHTS,"sentencepiece.bpe.model":"cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865","tokenizer.json":"0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39","tokenizer_config.json":"a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b","special_tokens_map.json":"d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"}
+FILES=list(PINS)
 LOCK=threading.RLock()
 def acquire():
  from huggingface_hub import snapshot_download
@@ -16,10 +17,9 @@ def acquire():
 def file_digest(path):
  with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def verify(path):
- for name in FILES:
+ for name,digest in PINS.items():
   if not (path/name).is_file():raise ValueError("Incomplete local model")
- with (path/"model.safetensors").open("rb") as f:
-  if hashlib.file_digest(f,"sha256").hexdigest()!=WEIGHTS:raise ValueError("Model weights mismatch")
+  if file_digest(path/name)!=digest:raise ValueError("Pinned model file mismatch: "+name)
 @lru_cache(maxsize=1)
 def load():
  value=os.environ.get("PARENO_E5_DIR","")
