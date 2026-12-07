@@ -38,6 +38,6 @@ try{
  panel=await open('writer');await panel.locator('article').filter({hasText:'section · 剖面'}).getByText('Feedback: not recorded').waitFor();
  await panel.getByRole('textbox',{name:'Term'}).fill('الإدراك المكاني');await panel.getByRole('combobox',{name:'Source language'}).selectOption('ar');
  await panel.getByRole('status').filter({hasText:'1 candidate senses'}).waitFor();assert.equal(await panel.locator('article').count(),1);
- await panel.getByText('Verified CEFR: unavailable').waitFor();await page.setViewportSize({width:390,height:844});await panel.scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:out+'/writer-mobile.png'});
+ await panel.getByText('Sense-specific CEFR: not assigned').waitFor();await page.setViewportSize({width:390,height:844});await panel.scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:out+'/writer-mobile.png'});
  assert.deepEqual(errors,[]);console.log('PASS: three local web prototypes, selected draft lookup, original text preservation, same-origin explicit feedback, sense isolation, mobile panel and Arabic sample. No native host or full corpus integration.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
