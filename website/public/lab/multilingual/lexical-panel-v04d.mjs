@@ -1,3 +1,4 @@
+import {importStudyList,studyListStatus,lookupStudyTerm,removeStudyList} from './study-lists-v04e.mjs';
 import {fullPackCatalog,fullLanguageStatus,importFullLanguage,removeFullLanguage,lookupFullLanguage} from './full-pack-v04e.mjs';
 import {FULL_PACK_PIN,fullPackStatus,importFullPack,removeFullPack,lookupFullPack} from './offline-full-v04d.mjs';
 import {languagePackCatalog,languagePackStatus,importLanguagePack,removeLanguagePack,lookupLanguagePack,offlineStorageEstimate,requestOfflinePersistence} from './offline-language-v04d.mjs';
@@ -89,6 +90,15 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  fullLocale.onchange=()=>{fullLanguageFile.value='';refreshFullLanguage()};fullLanguages.addEventListener('toggle',()=>{if(fullLanguages.open)refreshFullLanguage()});
  fullLanguages.append(n('p','Select the exact generated manifest and every shard for one language. Complete resources stay local. Only a bounded range shard is read during lookup; no proficiency inference.'),fullLocale,fullLanguageFile,fullLanguageActions,fullLanguageState);
  if(!fullCatalog.length){fullLocale.disabled=true;fullLanguageFile.disabled=true;importComplete.disabled=true;removeComplete.disabled=true}
+ const study=n('details');study.append(n('summary','English frequency study lists (5k / 20k / 50k)'));
+ const studyFile=n('input');studyFile.type='file';studyFile.accept='.json,application/json';studyFile.setAttribute('aria-label','Local English study list JSON');
+ const studyState=n('small');studyState.setAttribute('role','status');studyState.setAttribute('aria-label','Study list status');
+ const studyActions=n('div');studyActions.className='actions';
+ const refreshStudy=async()=>{try{const s=await studyListStatus();studyState.textContent=s?s.forms+' frequency-ranked forms installed.':'No study list installed.'}catch(e){studyState.textContent=e.message}};
+ const studyImport=button('Import study list',async()=>{studyImport.disabled=true;studyRemove.disabled=true;try{await importStudyList(studyFile.files?.[0],true);studyFile.value='';await refreshStudy();search()}catch(e){studyState.textContent=e.message}finally{studyImport.disabled=false;studyRemove.disabled=false}},studyActions);
+ const studyRemove=button('Remove study list',async()=>{try{await removeStudyList(true);await refreshStudy();search()}catch(e){studyState.textContent=e.message}},studyActions);
+ study.append(n('p','Frequency-ranked forms matched to WordNet; optional exact CEFR-J headword/POS records. Frequency rank is not a proficiency level. This list supplements a dictionary and contains no definitions.'),studyFile,studyActions,studyState);
+ study.addEventListener('toggle',()=>{if(study.open)refreshStudy()});
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -150,6 +160,9 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
      if(complete.length)status.textContent+=' Complete offline dictionary: '+complete.length+' candidates.'+(complete.length>100?' First 100 displayed.':'');
     }catch(e){if(g===generation)return;status.textContent+=' Complete offline dictionary unavailable.'}
    }
+   if(lang==='en'&&!selected){
+    try{const item=await lookupStudyTerm(term);if(g!==generation)return;if(item){const info=n('article');info.className='result';info.append(n('h3','English study list'),n('p','Matched frequency rank: '+item.rank+' · Zipf frequency: '+item.zipf),n('small','wordfreq 3.1.1 · Robyn Speer · CC BY-SA 4.0'));if(item.grades.length){for(const grade of item.grades)info.append(n('p','CEFR-J 1.6 · '+grade.pos+' · '+grade.level));info.append(n('small','The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Headword/POS records only.'))}else info.append(n('small','No exact CEFR-J grade record.'));results.append(info)}}catch(e){if(g===generation)status.textContent+=' Study list storage unavailable.'}
+   }
    if(local.checked&&!local.disabled){
     try{
      const response=await fetch('/api/lexical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,locale:lang,expand:morph.checked&&!morph.disabled,...(advancedControl.checked&&!advancedControl.disabled?{advanced:true}:{}),...(semanticControl.checked&&!semanticControl.disabled&&context.value.trim()?{semantic:true,semanticContext:context.value}:{})}),credentials:'omit',cache:'no-store',redirect:'error'});
@@ -172,5 +185,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
