@@ -17,9 +17,10 @@ def camel():
  from camel_tools.morphology.database import MorphologyDB
  from camel_tools.morphology.analyzer import Analyzer
  path=pathlib.Path(os.environ.get("PARENO_CAMEL_DB",""))
- digest=os.environ.get("PARENO_CAMEL_DB_SHA256","")
- if not path.is_file() or not re.fullmatch(r"[a-f0-9]{64}",digest):raise ValueError("Explicit local database and digest required")
- if hashlib.file_digest(path.open("rb"),"sha256").hexdigest()!=digest:raise ValueError("Arabic database digest mismatch")
+ digest="195bc25a333237a2126470da888d7936b59ed3729f9210e0a4194ba43497dd70"
+ if not path.is_file():raise ValueError("Explicit local database required")
+ with path.open("rb") as f:
+  if hashlib.file_digest(f,"sha256").hexdigest()!=digest:raise ValueError("Arabic database digest mismatch")
  return Analyzer(MorphologyDB(str(path)))
 def analyze_ko(text):
  with LOCK:
@@ -41,7 +42,7 @@ def analyze_ar(text):
   # CAMeL lex identifiers may include homograph suffixes; retain original identifier.
   lemma=re.sub(r"_\d+$","",lex)
   if not lemma or lemma in {"NOAN","na"}:continue
-  record={"surface":text,"lemmaCandidate":lemma,"lexicalId":lex,"rootCandidate":root if root not in {"","na","NOAN","-"} else None,"pos":a.get("pos"),"features":{k:a.get(k) for k in ("asp","per","gen","num","vox","stt") if a.get(k)},"source":"camel-tools","version":"1.6.0","model":"calima-msa-r13","grade":"candidate-only"}
+  record={"surface":text,"lemmaCandidate":lemma,"lexicalId":lex,"rootCandidate":root if root not in {"","na","NOAN","-"} else None,"pos":a.get("pos"),"features":{k:a.get(k) for k in ("asp","per","gen","num","vox","stt") if a.get(k)},"source":"camel-tools","version":"1.6.0","model":"calima-msa-r13","modelVersion":"0.4.0","modelDigest":"195bc25a333237a2126470da888d7936b59ed3729f9210e0a4194ba43497dd70","grade":"candidate-only"}
   key=(lex,root,record["pos"],tuple(record["features"].items()))
   if key in seen:continue
   seen.add(key);rows.append(record)
