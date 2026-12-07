@@ -121,6 +121,7 @@ final class PanelModel: ObservableObject {
 struct ResultView: View {
     @ObservedObject var model: PanelModel
     @ObservedObject var themeStore: ThemeStore
+    @State private var showLocalLexical = false
 
     private var theme: ParenoTheme { themeStore.theme }
 
@@ -329,6 +330,13 @@ struct ResultView: View {
                     .controlSize(.small)
                     .disabled(model.state != .result)
             }
+            Button { showLocalLexical.toggle() } label: {
+                Image(systemName: "book")
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .help("Look up a word in the local research dictionary")
+            .popover(isPresented: $showLocalLexical) { LocalLexicalView(selection: model.sourceText) }
             Spacer()
             Menu {
                 if model.availableModels.isEmpty {
