@@ -1,5 +1,14 @@
-import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
-await mkdir('browser-wxt/entrypoints',{recursive:true});await mkdir('browser-wxt/public',{recursive:true});
-for(const f of ['popup.html','sidepanel.html','popup.js','sidepanel.js','popup.css','sidepanel.css','lookup.mjs'])await copyFile('browser-extension/'+f,'browser-wxt/entrypoints/'+f);
-// Always bundle canonical repository dictionary, not a separately maintained copy.
-await copyFile('website/public/lab/multilingual/dictionary.json','browser-wxt/public/dictionary.json');
+import {mkdir,copyFile,readFile,writeFile,rm} from 'node:fs/promises';
+const base='browser-wxt';
+await rm(base+'/entrypoints/popup',{recursive:true,force:true});await rm(base+'/entrypoints/sidepanel',{recursive:true,force:true});
+for(const f of ['popup.html','sidepanel.html','popup.js','sidepanel.js','popup.css','sidepanel.css','lookup.mjs'])await rm(base+'/entrypoints/'+f,{force:true});
+await mkdir(base+'/public',{recursive:true});
+for(const name of ['popup','sidepanel']){
+ const dir=base+'/entrypoints/'+name;await mkdir(dir,{recursive:true});
+ const html=await readFile('browser-extension/'+name+'.html','utf8');
+ await writeFile(dir+'/index.html',html.replace('src="'+name+'.js"','src="./main.js"'));
+ await copyFile('browser-extension/'+name+'.js',dir+'/main.js');
+ for(const f of ['popup.css','lookup.mjs'])await copyFile('browser-extension/'+f,dir+'/'+f);
+ if(name==='sidepanel')await copyFile('browser-extension/sidepanel.css',dir+'/sidepanel.css');
+}
+await copyFile('website/public/lab/multilingual/dictionary.json',base+'/public/dictionary.json');

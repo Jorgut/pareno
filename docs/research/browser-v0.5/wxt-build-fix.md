@@ -1,0 +1,2 @@
+# WXT build failure and repair
+Observed run 47783909936, job 146509262467: WXT 0.21.5 prepare failed with `Multiple entrypoints with the same name detected`. Flat popup.html and popup.js, sidepanel.html and sidepanel.js were both discovered as entrypoints. Replace generated layout with popup/index.html and sidepanel/index.html plus nested main.js and styles; remove stale generated flat files. Original native source retained. Await actual build regression evidence. No release claims.
