@@ -1,4 +1,4 @@
-import {languagePackCatalog,languagePackStatus,importLanguagePack,removeLanguagePack,lookupLanguagePack} from './offline-language-v04d.mjs';
+import {languagePackCatalog,languagePackStatus,importLanguagePack,removeLanguagePack,lookupLanguagePack,offlineStorageEstimate,requestOfflinePersistence} from './offline-language-v04d.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter,enableOfflineShell,disableOfflineShell} from './offline-starter-v04d.mjs';
 import {rankContext} from './contextual-v04d.mjs';
 import {lookupDomain,DOMAINS,DOMAIN_VERSION} from './domain-lexicon-v04d.mjs';
@@ -54,13 +54,17 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  const languageInfo=n('p','Locally generated, pinned starter subsets. Not full dictionaries or CEFR grades. Import independently for each language.');
  const languageFile=n('input');languageFile.type='file';languageFile.accept='.json,application/json';languageFile.setAttribute('aria-label','Local language pack JSON');
  const languageState=n('small');languageState.setAttribute('role','status');languageState.setAttribute('aria-label','Offline language pack status');
+ const storageState=n('small');storageState.setAttribute('role','status');storageState.setAttribute('aria-label','Offline storage status');
+ const storageRefresh=async()=>{const e=await offlineStorageEstimate();storageState.textContent=e.available?'Browser origin usage: '+Math.ceil(e.usage/1024)+' KiB / estimated quota '+Math.ceil(e.quota/1024)+' KiB. '+(e.persistent===true?'Persistent storage granted.':e.persistent===false?'Storage subject to eviction.':'Persistence status unknown.'):'Storage estimate unavailable.'};
  const languageActions=n('div');languageActions.className='actions';let packGeneration=0;
  const refreshLanguage=async()=>{const g=++packGeneration,l=packLocale.value,p=languageCatalog.find(x=>x.manifest.locale===l);if(!p){languageState.textContent='No verified language pack available.';return}try{const list=await languagePackStatus(l);if(g!==packGeneration)return;languageState.textContent=l+(list.length?' installed · '+list[0].senses+' sense records.':' not installed.')+' '+p.manifest.license+' · '+p.attribution}catch(e){if(g===packGeneration)languageState.textContent=l+' unavailable: '+e.message}};
  const performLanguage=async(action)=>{const l=packLocale.value;try{await action(l);languageFile.value='';await refreshLanguage();search()}catch(e){languageState.textContent=l+' · '+e.message}};
  button('Import language pack',()=>performLanguage(l=>importLanguagePack(l,languageFile.files?.[0],true)),languageActions);
  button('Remove language pack',()=>performLanguage(l=>removeLanguagePack(l,true)),languageActions);
+ button('Check offline storage',storageRefresh,languageActions);
+ button('Request persistent storage',async()=>{try{const r=await requestOfflinePersistence(true);await storageRefresh();storageState.textContent+=' '+(r.granted?'Persistence granted by browser.':r.supported?'Persistence not granted.':'Persistence request unsupported.')}catch{storageState.textContent='Storage permission request failed.'}},languageActions);
  packLocale.onchange=()=>{languageFile.value='';refreshLanguage()};languagePacks.addEventListener('toggle',()=>{if(languagePacks.open)refreshLanguage()});
- languagePacks.append(languageInfo,packLocale,languageFile,languageActions,languageState);if(!languageCatalog.length){packLocale.disabled=true;languageFile.disabled=true;for(const b of languageActions.querySelectorAll('button'))b.disabled=true;}
+ languagePacks.append(languageInfo,packLocale,languageFile,languageActions,languageState,storageState);if(!languageCatalog.length){packLocale.disabled=true;languageFile.disabled=true;for(const b of languageActions.querySelectorAll('button'))b.disabled=true;}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
