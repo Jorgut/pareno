@@ -55,3 +55,38 @@ export async function lookupFullLanguage(locale,term){
  if(!Array.isArray(rows)||rows.some(r=>!Number.isInteger(r.source)||!m.sources[r.source]||typeof r.id!=='string'||!Array.isArray(r.definitions)||!r.definitions.length||!r.definitions.every(d=>typeof d==='string')))throw Error('Invalid dictionary rows');
  return rows.map(r=>{const source=m.sources[r.source];return {...r,term:key,locale,source:source.id,version:source.version,digest:source.digest,license:source.license,attribution:source.attribution,packDigest:p.manifestSHA256}})
 }
+
+async function verifiedBlob(blob,shard){
+ return !!blob&&blob.size===shard.bytes&&await hash(await blob.arrayBuffer())===shard.sha256;
+}
+// Exact approved manifest only. Reuse previously stored bytes by content hash; never trust filenames alone.
+export async function planFullLanguageRepair(locale,manifestFile){
+ const p=record(locale);
+ if(!manifestFile||manifestFile.size>2_000_000)throw Error('Select the approved target manifest');
+ const m=await verifyManifest(await manifestFile.arrayBuffer(),p);
+ const required=[];let reusableBytes=0;
+ for(const shard of m.shards){
+  const old=await get(locale,shard.file);
+  if(await verifiedBlob(old,shard))reusableBytes+=shard.bytes;
+  else required.push({file:shard.file,bytes:shard.bytes});
+ }
+ return {locale,manifestSHA256:p.manifestSHA256,required,reusableBytes,requiredBytes:required.reduce((n,s)=>n+s.bytes,0),totalBytes:p.totalShardBytes};
+}
+export async function repairFullLanguage(locale,files,consent){
+ if(consent!==true)throw Error('Explicit repair required');
+ const p=record(locale),all=Array.from(files||[]),provided=new Map(all.map(f=>[f.name,f])),mf=provided.get('manifest.json');
+ if(!mf||all.length!==provided.size||mf.size>2_000_000)throw Error('Select the approved target manifest and required shards');
+ const m=await verifyManifest(await mf.arrayBuffer(),p);
+ const names=new Set(['manifest.json',...m.shards.map(s=>s.file)]);
+ if(all.some(f=>!names.has(f.name)))throw Error('Unexpected repair file');
+ const verified=[['manifest.json',mf]];
+ for(const shard of m.shards){
+  const fresh=provided.get(shard.file);
+  const blob=fresh||await get(locale,shard.file);
+  if(!await verifiedBlob(blob,shard))throw Error('Missing or invalid repair shard: '+shard.file);
+  verified.push([shard.file,blob]);
+ }
+ // Keep the prior inventory on any verification or quota failure.
+ await tx(locale,'readwrite',store=>{store.clear();for(const [name,blob] of verified)store.put(blob,name)});
+ return fullLanguageStatus(locale);
+}
