@@ -17,7 +17,7 @@ The existing Reader import engine still owns the original `Blob`, sanitized text
 
 ## Anchor contract and limitations
 
-- Source segmentation recognizes blank-line-separated paragraphs including CRLF. Hidden DOM separators preserve the exact extracted chapter text in `textContent`.
+- Source-aware segmentation uses blank-line-separated paragraphs for TXT/Markdown and single line breaks for extracted EPUB, MOBI/AZW3, FB2 and HTML text editions, including CRLF. Hidden DOM separators preserve the exact extracted chapter text in `textContent`.
 - Paragraph fingerprints use normalized text and a non-cryptographic hash to avoid drifting solely with paragraph indices. A short, local-only quote assists recovery when paragraph numbers change. Both are hints, not a cryptographically verifiable identifier.
 - Imported publications are rendered as a safe text edition. This is **not** EPUB CFI, a visual page coordinate, a word-level anchor, image/footnote position, or a native ebook paginator.
 - Chapters without blank-line separators yield one paragraph. Different ebook source layouts and font/pagination changes may affect restored positions.
