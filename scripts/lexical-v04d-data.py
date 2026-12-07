@@ -7,17 +7,28 @@ SOURCES={
  "oewn":("https://github.com/globalwordnet/english-wordnet/releases/download/2025-edition/english-wordnet-2025.xml.gz","CC-BY-4.0","Open English WordNet Community; derived from Princeton WordNet","https://en-word.net/downloads"),
  "cedict":("https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz","CC-BY-SA-4.0","CC-CEDICT contributors / MDBG","https://www.mdbg.net/chinese/dictionary?page=cc-cedict")
 }
-def download(name):
- url,*_=SOURCES[name]; path=ROOT/(name+(".zip" if name=="jmdict" else ".gz")); h=hashlib.sha256(); n=0
- with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PARENO-Research/0.4d"}),timeout=90) as r,path.open("wb") as f:
-  if not r.geturl().startswith("https://"): raise ValueError("Non-HTTPS redirect")
-  while b:=r.read(1024*1024):
-   n+=len(b)
-   if n>40_000_000: raise ValueError("Compressed size limit")
-   h.update(b); f.write(b)
- if name=='oewn' and h.hexdigest()!='9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe': raise ValueError('Upstream release digest mismatch')
- if name=="jmdict" and h.hexdigest()!="2fcb30973bd818c0202c445f8206901375a1f574a829a350a27c1d5c7688fc3f": raise ValueError("JMdict snapshot digest mismatch")
- return path,h.hexdigest(),n
+PINS={"oewn":"9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe","jmdict":"2fcb30973bd818c0202c445f8206901375a1f574a829a350a27c1d5c7688fc3f","cedict":"464fc64fbd78ce9f8b0278451ff009530f64a88a9171f533921c5f48473dd77b"}
+def download(name,local=None):
+ url,*_=SOURCES[name]; path=ROOT/(name+(".zip" if name=="jmdict" else ".gz"))
+ def inspect(p):
+  if p.suffix!=path.suffix or p.stat().st_size>40_000_000:raise ValueError("Invalid source archive")
+  with p.open("rb") as f:digest=hashlib.file_digest(f,"sha256").hexdigest()
+  if digest!=PINS[name]:raise ValueError("Unrecognized source snapshot; use the exact pinned archive")
+  return p,digest,p.stat().st_size
+ if local is not None:return inspect(local)
+ if path.is_file():return inspect(path)
+ part=path.with_name(path.name+".part");h=hashlib.sha256();n=0
+ try:
+  with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"PARENO-Research/0.4d"}),timeout=90) as r,part.open("wb") as f:
+   if not r.geturl().startswith("https://"):raise ValueError("Non-HTTPS redirect")
+   while b:=r.read(1024*1024):
+    n+=len(b)
+    if n>40_000_000:raise ValueError("Compressed size limit")
+    h.update(b);f.write(b)
+  if h.hexdigest()!=PINS[name]:raise ValueError("Upstream snapshot changed; supply the pinned local archive")
+  part.replace(path)
+  return path,h.hexdigest(),n
+ finally:part.unlink(missing_ok=True)
 def expand(path):
  if path.suffix==".zip":
   with zipfile.ZipFile(path) as z:
@@ -102,10 +113,10 @@ def build(name,path,digest,size):
 def main():
  ROOT.mkdir(parents=True,exist_ok=True)
  report=[]
- parser=argparse.ArgumentParser(); parser.add_argument('--source',choices=list(SOURCES),required=True); args=parser.parse_args()
+ parser=argparse.ArgumentParser(); parser.add_argument('--source',choices=list(SOURCES),required=True); parser.add_argument('--archive',type=pathlib.Path,help='Exact pinned local archive; no download'); args=parser.parse_args()
  for name in [args.source]:
-  path,digest,size=download(name)
+  path,digest,size=download(name,args.archive)
   report.append(build(name,path,digest,size))
-  (ROOT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+  (ROOT/(name+"-aggregate.json")).write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
