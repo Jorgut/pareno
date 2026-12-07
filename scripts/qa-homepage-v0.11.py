@@ -32,7 +32,13 @@ def no_horizontal_overflow(page, label):
     return metrics
 
 def loaded(page, selector):
-    return page.locator(selector).evaluate("(e) => e.complete && e.naturalWidth > 0 && e.naturalHeight > 0")
+    # CSS lazy-load visibility can precede image decoding; wait for the real loaded pixels.
+    page.wait_for_function(
+        "(selector) => { const e = document.querySelector(selector); return Boolean(e && e.complete && e.naturalWidth > 0 && e.naturalHeight > 0); }",
+        arg=selector,
+        timeout=15000,
+    )
+    return True
 
 def color_close(observed, expected, threshold=12):
     return all(abs(int(a) - int(b)) <= threshold for a, b in zip(observed[:3], expected))
@@ -105,7 +111,7 @@ with sync_playwright() as p:
     html += '</div></body></html>'
     page.set_content(html)
     page.locator("img").last.wait_for(state="visible")
-    require(page.locator("img").evaluate_all("(items) => items.every((i) => i.complete && i.naturalWidth > 0)"), "An icon scale failed to load")
+    page.wait_for_function("() => Array.from(document.images).every((i) => i.complete && i.naturalWidth > 0)", timeout=15000)
     page.screenshot(path=str(OUT / "reader-icon-scale-review.png"), full_page=True, animations="disabled")
 
     # Verify actual navigation and Reader header identity, then exercise its six browser layouts.
