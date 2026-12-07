@@ -18,3 +18,9 @@ Open http://127.0.0.1:8765/writer/index.html or /reader/index.html or /conversat
 - Actual native Reader/Writer integrations, real AI host adaptation, five physical-device environments, human audible audio evidence.
 - Data distribution terms, compact on-device resource management and production security/privacy review.
 - Keep PR #23 draft, no merge, no deployment; main and earlier baselines unchanged.
+
+## 2026-12-07 observed integration follow-up
+
+CI run 47750402409, job 146401672783: real pinned OEWN and CEFR-J data successfully queried on three Chromium web prototypes. bank returned 18 dictionary senses and 2 headword/POS grading rows. Cross-origin POST rejection, unknown query and opt-in behavior passed. No physical-device evidence.
+
+Reconciled historical split digests against run 47684096368 actual logs; the earlier bridge constants were not the observed split values. Source metadata remains a provenance record, not a cryptographic verification of the SQLite file itself. Added real-index smoke tests for all 11 locale variants, three product pages each, plus unknown queries and source metadata. Standard sources (en, zh-Hans, zh-Hant, ja) and seven-language corpus groups run separately; results pending. Tests use a single fixed positive lookup per locale, not independent coverage or WSD evaluation. Only aggregate results may be uploaded. Prior corpus rebuild and new smoke matrix are separate runs; the latter rebuilds the pinned archive to test the actual databases within the same runner. Release remains blocked.
