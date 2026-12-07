@@ -4,8 +4,13 @@ on:
     branches: ['feat/lexical-v0.4e']
     paths:
       - 'website/public/lab/multilingual/full-pack*.mjs'
+      - 'website/public/lab/multilingual/lexical-panel-v04d.mjs'
+      - 'website/public/lab/offline-v04d-sw.js'
       - 'scripts/test-lexical-v04e-full.mjs'
       - '.github/workflows/lexical-v04e-browser.yml'
+concurrency:
+  group: v04e-full-browser-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
