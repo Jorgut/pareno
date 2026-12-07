@@ -1,4 +1,4 @@
-// Observed deterministic payloads from actual CI 47790093296, local research only.
+// Observed deterministic payloads: standard job 146529902161; corpus job 146528511020. Local research only.
 export const LANGUAGE_PACKS=Object.freeze([
   {
     "manifest": {
@@ -61,6 +61,153 @@ export const LANGUAGE_PACKS=Object.freeze([
     "truncatedTerms": [],
     "senses": 91,
     "bytes": 10180,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "es-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "es",
+      "sha256": "2dce0e38e127e0c2d973e7fc14e0b534c39f883bcbd073a3c942235ec3e0aeb2",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 30,
+    "requestedTerms": 30,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 120,
+    "bytes": 17476,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "fr-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "fr",
+      "sha256": "3d70da8d3631b617753cfd4b686310c919c6731e3112bf73b0cc75b5ffb03ba4",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 30,
+    "requestedTerms": 30,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 97,
+    "bytes": 13821,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "de-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "de",
+      "sha256": "ba6cc99314a16c52dde21a352e92b1232b9ae8c3336d4b4b4151e7ac9ebf3611",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 30,
+    "requestedTerms": 30,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 103,
+    "bytes": 14850,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "ru-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "ru",
+      "sha256": "b05c2abd9cecae36a61eaf3ca5d79485a5cf62c9fbd812fba4bd8ca1998bd40b",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 30,
+    "requestedTerms": 30,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 79,
+    "bytes": 11003,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "ko-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "ko",
+      "sha256": "4b14f44f6d7b5e6d332fa7dc5200df8e15627a1c325976b5e4c30d3a2cbac38c",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 30,
+    "requestedTerms": 30,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 97,
+    "bytes": 36014,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "ar-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "ar",
+      "sha256": "db4e692021ac88e14e9af950d5b5157819167b7c527d70613d8e1f50c3a7b363",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 30,
+    "requestedTerms": 30,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 175,
+    "bytes": 24933,
+    "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
+  },
+  {
+    "manifest": {
+      "source": "he-starter-v1",
+      "version": "2026-12-07.1",
+      "locale": "he",
+      "sha256": "ae38729fb8bd94f5e108305a2304c5e8418c65769430866d990c72cad29c30bc",
+      "license": "CC BY-SA / GFDL; exact terms require distribution review"
+    },
+    "upstreamSource": "wiktionary-research",
+    "upstreamVersion": "2026-10-01",
+    "sourceArchiveSHA256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract",
+    "licenseUrl": "https://kaikki.org/dictionary/",
+    "terms": 29,
+    "requestedTerms": 29,
+    "missingTerms": [],
+    "truncatedTerms": [],
+    "senses": 92,
+    "bytes": 13205,
     "scope": "fixed authored exact-form subset; local research only; no frequency, CEFR or coverage claim"
   }
 ]);
