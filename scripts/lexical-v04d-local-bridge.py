@@ -1,5 +1,5 @@
 """Explicit loopback-only research bridge. No network requests, telemetry or data redistribution."""
-import argparse, json, os, pathlib, re, sqlite3, unicodedata
+import argparse, json, os, pathlib, re, sqlite3, unicodedata, threading, socket
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from lexical_v04d_morphology import expand
 from lexical_v04d_advanced import advanced
@@ -120,11 +120,43 @@ def query(term,locale,root=ROOT):
    result["sensesTruncated"]=result.get("sensesTruncated",False) or truncated
    result["resources"].append(source)
  return result
+LOCALES=frozenset(("en","zh-Hans","zh-Hant","ja","es","fr","de","ru","ko","ar","he"))
+def validate_request(request):
+ if not isinstance(request,dict) or set(request)-{"term","locale","expand","advanced","semantic","semanticContext"}:raise ValueError("Invalid request fields")
+ term,locale=request.get("term"),request.get("locale")
+ if not isinstance(term,str) or not term.strip() or len(term)>256 or not isinstance(locale,str) or locale not in LOCALES or any(0xD800<=ord(c)<=0xDFFF for c in term):raise ValueError("Invalid query")
+ for flag in ("expand","advanced","semantic"):
+  if flag in request and not isinstance(request[flag],bool):raise ValueError("Invalid opt-in")
+ if "semanticContext" in request:
+  context=request["semanticContext"]
+  if request.get("semantic") is not True or not isinstance(context,str) or not context.strip() or len(context)>2000 or any(0xD800<=ord(c)<=0xDFFF for c in context):raise ValueError("Explicit valid semantic context required")
+ elif request.get("semantic") is True:raise ValueError("Missing semantic context")
+ return term,locale
+class BoundedServer(ThreadingHTTPServer):
+ daemon_threads=True
+ def __init__(self,*args,**kwargs):
+  self.slots=threading.BoundedSemaphore(8);super().__init__(*args,**kwargs)
+ def process_request(self,request,client_address):
+  if not self.slots.acquire(blocking=False):
+   try:request.sendall(b"HTTP/1.0 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+   except OSError:pass
+   self.shutdown_request(request);return
+  try:super().process_request(request,client_address)
+  except BaseException:self.slots.release();raise
+ def process_request_thread(self,request,client_address):
+  try:super().process_request_thread(request,client_address)
+  finally:self.slots.release()
 class Handler(SimpleHTTPRequestHandler):
+ def setup(self):
+  self.request.settimeout(15);super().setup()
+ def list_directory(self,path):
+  self.send_error(403);return None
+ def handle_expect_100(self):
+  self.send_error(417);return False
  def __init__(self,*a,**kw): super().__init__(*a,directory=str(LAB),**kw)
  def log_message(self,*a): pass
  def end_headers(self):
-  self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");super().end_headers()
+  self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","no-referrer");self.send_header("Cross-Origin-Resource-Policy","same-origin");self.send_header("X-Frame-Options","DENY");super().end_headers()
  def allowed(self):
   return self.headers.get("Host")==f"127.0.0.1:{self.server.server_port}"
  def do_GET(self):
@@ -138,12 +170,11 @@ class Handler(SimpleHTTPRequestHandler):
   if not self.allowed() or self.headers.get("Origin")!=f"http://127.0.0.1:{self.server.server_port}": self.send_error(403);return
   if self.path!="/api/lexical" or self.headers.get("Content-Type")!="application/json": self.send_error(400);return
   try:
+   if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length") or [])!=1:raise ValueError("Invalid body framing")
    size=int(self.headers.get("Content-Length","0"))
    if not 0<size<=12000: raise ValueError("Invalid size")
    request=json.loads(self.rfile.read(size))
-   term,locale=request.get("term"),request.get("locale")
-   # Validate request before invoking an optional model; model and expansion are independent opt-ins.
-   if not isinstance(term,str) or not term.strip() or len(term)>256 or not isinstance(locale,str):raise ValueError("Invalid query")
+   term,locale=validate_request(request)
    model_rows=[];model_status='not enabled or unsupported locale'
    if request.get('advanced') is True and os.environ.get('PARENO_ADVANCED_MORPHOLOGY')=='1' and locale in {'ko','ar'}:
     try:
@@ -167,9 +198,9 @@ class Handler(SimpleHTTPRequestHandler):
      except (ImportError,ValueError,OSError,RuntimeError):result["semanticStatus"]="local model unavailable or candidate limit exceeded"
    body=json.dumps(result,ensure_ascii=False).encode()
    if len(body)>2_000_000: raise ValueError("Response limit")
-  except (ValueError,TypeError,AttributeError,KeyError,sqlite3.Error): self.send_error(422,"Local resource unavailable or invalid");return
+  except (ValueError,TypeError,AttributeError,KeyError,sqlite3.Error,UnicodeError,RecursionError,socket.timeout): self.send_error(422,"Local resource unavailable or invalid");return
   self.send_response(200);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
 if __name__=="__main__":
  p=argparse.ArgumentParser();p.add_argument("--port",type=int,default=8765);a=p.parse_args()
- with ThreadingHTTPServer(("127.0.0.1",a.port),Handler) as server:
+ with BoundedServer(("127.0.0.1",a.port),Handler) as server:
   print(f"Local research only: http://127.0.0.1:{server.server_port}/",flush=True);server.serve_forever()
