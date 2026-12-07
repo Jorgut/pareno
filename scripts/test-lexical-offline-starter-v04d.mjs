@@ -40,15 +40,50 @@ try{
   assert.ok(await panel.evaluate(e=>{const p=e.shadowRoot.querySelector('.panel');return p.scrollWidth<=p.clientWidth+1}));
   result.push({channel,records:18,offline:true});
  }
+ await panel.getByText('Learning feedback backup',{exact:true}).click();
+ const storageKey='pareno.lexical.v04d.feedback.v1';
+ const original=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),storageKey);
+ assert.equal(original.items.length,1);
+ const downloaded=page.waitForEvent('download');await panel.getByRole('button',{name:'Export learning feedback'}).click();
+ const download=await downloaded;assert.equal(download.suggestedFilename(),'pareno-learning-feedback-v1.json');
+ assert.deepEqual(JSON.parse(await readFile(await download.path(),'utf8')),original);
+ const incoming={schemaVersion:1,items:[{...original.items[0],state:'known'},{...original.items[0],version:'fixture-other-version',digest:'f'.repeat(64),state:'unsure'}]};
+ await panel.getByLabel('Learning backup JSON').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incoming))});
+ await panel.getByRole('button',{name:'Preview backup merge'}).click();
+ await panel.getByLabel('Learning backup status').filter({hasText:'1 new, 0 unchanged, 1 conflicts'}).waitFor();
+ assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),storageKey),original);
+ await panel.getByRole('button',{name:'Merge reviewed backup'}).click();
+ await panel.getByLabel('Learning backup status').filter({hasText:'Merged 1 new records; 1 conflicts kept unchanged'}).waitFor();
+ const merged=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),storageKey);assert.equal(merged.items.length,2);assert.equal(merged.items[0].state,'unfamiliar');
+ // Deliberately corrupt the installed test pack, then explicitly repair it with the pinned file.
+ await page.evaluate(()=>new Promise((resolve,reject)=>{
+  const req=indexedDB.open('pareno-lexical-offline-starter-v04d',1);
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{const db=req.result,tx=db.transaction('packs','readwrite'),store=tx.objectStore('packs'),key=JSON.stringify(['en','oewn-starter-v1']),get=store.get(key);
+   get.onsuccess=()=>{const record=get.result;record.bytes[0]^=255;store.put(record,key)};
+   tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)};
+  };
+ }));
  await panel.getByText('Optional offline English starter',{exact:true}).click();
+ await panel.getByLabel('Local starter JSON').setInputFiles({name:'oewn-starter-v1.json',mimeType:'application/json',buffer:pack});
+ await panel.getByRole('button',{name:'Import local starter'}).click();
+ await panel.getByLabel('Offline starter status').filter({hasText:'1632 sense records'}).waitFor();
+ const repaired=panel.locator('article').filter({hasText:'Offline starter · oewn-starter-v1'});
+ await repaired.first().getByText('Feedback: unfamiliar',{exact:true}).waitFor();
+ assert.equal(await repaired.count(),18);
  await panel.getByRole('button',{name:'Remove local starter'}).click();
  await panel.getByLabel('Offline starter status').filter({hasText:'not installed'}).waitFor();
  await panel.getByRole('button',{name:'Look up',exact:true}).click();
  await panel.getByRole('status').filter({hasText:'2 candidate senses'}).waitFor();
  assert.equal(await panel.locator('article').filter({hasText:'Offline starter · oewn-starter-v1'}).count(),0);
+ assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),storageKey),merged);
+ await panel.getByRole('checkbox',{name:'Confirm deletion of all shared dictionary learning feedback'}).check();
+ await panel.getByRole('button',{name:'Clear all learning feedback'}).click();
+ await panel.getByLabel('Learning backup status').filter({hasText:'feedback cleared'}).waitFor();
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),storageKey),null);
  await panel.getByRole('button',{name:'Remove offline page cache'}).click();
  await panel.getByLabel('Offline starter status').filter({hasText:'cache removed'}).waitFor();
  assert.equal(await page.evaluate(()=>caches.has('pareno-v04d-offline-shell-1')),false);
  assert.deepEqual(api,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({scope:'real pinned starter, actual browser offline mode, not physical mobile device',result,packBytes:pack.length,invalidDigestRejected:true,removed:true,apiRequests:0}));
+ console.log(JSON.stringify({scope:'real pinned starter, actual browser offline mode, not physical mobile device',result,packBytes:pack.length,invalidDigestRejected:true,corruptedPackRepaired:true,backupExported:true,conflictsPreserved:true,feedbackCleared:true,removed:true,apiRequests:0}));
 }finally{await browser?.close();server.kill()}
