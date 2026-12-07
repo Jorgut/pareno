@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizeChapter,restorePositions,chapterLabel,matchesBook,paragraphSegments,paragraphFingerprint,makeReadingLocator,resolveReadingLocator,restoreReadingAnchors,restoreBookmarks} from '../examples/reader-import/reading-state.js';
+import {normalizeChapter,restorePositions,chapterLabel,matchesBook,paragraphSegments,paragraphFingerprint,makeReadingLocator,resolveReadingLocator,restoreReadingAnchors,restoreBookmarks,paragraphMode} from '../examples/reader-import/reading-state.js';
 for (const [value,expected] of [[-1,0],[99,2],[1,1],[1.5,0],['1',0],[null,0]]) assert.equal(normalizeChapter(value,3),expected);
 const books=[{id:'a',title:'Design',author:'Melville',format:'EPUB',chapters:['a','b']},{id:'b',title:'Other',chapters:['c']}];
 const restored=restorePositions(books,{a:99,b:-1,removed:2});
@@ -38,5 +38,17 @@ const restoredBookmarks=restoreBookmarks([localBook],savedBookmarks);
 assert.deepEqual(restoredBookmarks.map(b=>b.id),['bookmark-1','bookmark-2']);
 assert.equal(restoredBookmarks[1].paragraphIndex,1);
 assert.equal(restoreBookmarks([localBook],null).length,0);
+
+const extracted={id:'book-epub',format:'EPUB 3.0',chapters:['Chapter title\nFirst section\nSecond section']};
+assert.equal(paragraphMode(extracted),'line');
+assert.equal(paragraphMode({format:'TXT'}),'blank');
+const lines=paragraphSegments(extracted.chapters[0],paragraphMode(extracted));
+assert.equal(lines.length,3,'EPUB text-edition line boundaries are paragraphs');
+assert.equal(lines.map(p=>p.text+p.separator).join(''),extracted.chapters[0]);
+const lineAnchor=makeReadingLocator(extracted.id,0,2,extracted.chapters[0],paragraphMode(extracted));
+const extractedAnchors=restoreReadingAnchors([extracted],{[extracted.id]:lineAnchor});
+assert.equal(extractedAnchors[extracted.id].paragraphIndex,2);
+assert.equal(extractedAnchors[extracted.id].mode,'line');
+
 console.log('Reader paragraph-locator, bookmark migration and fidelity checks passed');
 
