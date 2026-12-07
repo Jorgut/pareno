@@ -7,7 +7,6 @@ Screenshots are browser evidence, not native macOS/iOS device captures.
 import json
 import os
 import shutil
-from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
@@ -98,7 +97,7 @@ with sync_playwright() as p:
         require(color_close(rgb, expected), f"{name} rendered color {rgb} differs from {expected}")
 
     # Render actual 16/32/64/112px SVGs in Chrome for review, without changing the master.
-    page.set_viewport_size({"width": 560, "height": 350})
+    page.set_viewport_size({"width": 880, "height": 350})
     page.goto(BASE)
     html = '<html><head><style>body{background:#282522;color:white;font:14px sans-serif;padding:18px}.row{display:flex;gap:30px;align-items:end}.item{text-align:center}img{display:block;margin:0 auto 15px} </style></head><body><h2>Reader V1.0 scale inspection</h2><div class="row">'
     for s in (16, 32, 64, 112, 256):
