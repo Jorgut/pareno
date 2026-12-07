@@ -24,11 +24,12 @@ def validate(rows):
   if r.get("target") not in {"sense","abstain"} or not isinstance(r.get("expected"),list):raise ValueError("Invalid gold target")
   if any(not isinstance(k,list) or len(k)!=4 or not all(isinstance(x,str) and x for x in k) for k in r["expected"]):raise ValueError("Expected source/version/digest/id keys")
   if bool(r["expected"])!=(r["target"]=="sense"):raise ValueError("Explicit abstain cases must have empty gold")
+  if len({tuple(k) for k in r["expected"]})!=len(r["expected"]):raise ValueError("Duplicate gold sense keys")
   f=fp(r)
   if r["id"] in ids or f in fingerprints:raise ValueError("Duplicate gold case")
   ids.add(r["id"]);fingerprints.add(f)
 def ensure_disjoint(dev,val):
- if {r["group"] for r in dev}&{r["group"] for r in val} or {fp(r) for r in dev}&{fp(r) for r in val}:raise ValueError("Development / validation leakage")
+ if {r["id"] for r in dev}&{r["id"] for r in val} or {norm(r["group"]) for r in dev}&{norm(r["group"]) for r in val} or {fp(r) for r in dev}&{fp(r) for r in val}:raise ValueError("Development / validation leakage")
 def tokens(s):return {w for w in re.findall(r"[a-z]+",unicodedata.normalize("NFC",s).lower()) if len(w)>=3 and w not in STOP}
 def lexical_top(senses,context,term):
  ctx=tokens(context)-tokens(term)
@@ -39,10 +40,10 @@ def lexical_top(senses,context,term):
 def evaluate_rows(rows,lookup,ranker=rank):
  results=[]
  for r in rows:
-  senses=lookup(r["term"],r["locale"],ROOT)["senses"];keys=[key(s) for s in senses];gold={tuple(k) for k in r["expected"]}
+  data=lookup(r["term"],r["locale"],ROOT);senses=data["senses"];keys=[key(s) for s in senses];gold={tuple(k) for k in r["expected"]}
   lex=lexical_top(senses,r["context"],r["term"])
-  row={"locale":r["locale"],"target":r["target"],"retrieved":bool(gold&set(keys)),"baselineAccepted":lex is not None,"baselineCorrect":lex is not None and keys[lex] in gold,"semanticCorrect":False,"margin":None}
-  if 2<=len(senses)<=100:
+  row={"locale":r["locale"],"target":r["target"],"retrieved":bool(gold&set(keys)),"baselineAccepted":lex is not None,"baselineCorrect":lex is not None and keys[lex] in gold,"semanticCorrect":False,"margin":None,"inventoryIncomplete":bool(data.get("sensesTruncated") or data.get("rejected") or data.get("unavailable"))}
+  if 2<=len(senses)<=100 and not row["inventoryIncomplete"]:
    pred=ranker(r["term"],r["context"],senses);order=pred["order"];scores=pred["scores"]
    if len(order)==len(senses) and sorted(order)==list(range(len(senses))) and len(scores)==len(senses) and all(math.isfinite(x) for x in scores):
     row["margin"]=scores[order[0]]-scores[order[1]];row["semanticCorrect"]=keys[order[0]] in gold
@@ -53,9 +54,9 @@ def summarize(rows,threshold):
  accepted=[r for r in rows if threshold is not None and r["margin"] is not None and r["margin"]>0 and r["margin"]>=threshold]
  correct=sum(r["semanticCorrect"] for r in accepted);false_abstain=sum(r["target"]=="abstain" for r in accepted)
  lex_accepted=sum(r["baselineAccepted"] for r in rows);lex_correct=sum(r["baselineCorrect"] for r in rows)
- return {"n":n,"positive":positive,"abstainGold":negative,"retrievalRecall":sum(r["retrieved"] for r in rows)/positive if positive else None,"accepted":len(accepted),"correct":correct,"selectivePrecision":correct/len(accepted) if accepted else None,"coverage":len(accepted)/n if n else 0,"falseAcceptOnAbstain":false_abstain/negative if negative else None,"lexicalBaseline":{"accepted":lex_accepted,"correct":lex_correct,"coverage":lex_accepted/n if n else 0,"selectivePrecision":lex_correct/lex_accepted if lex_accepted else None}}
+ return {"n":n,"incompleteInventory":sum(r.get("inventoryIncomplete",False) for r in rows),"positive":positive,"abstainGold":negative,"retrievalRecall":sum(r["retrieved"] for r in rows)/positive if positive else None,"accepted":len(accepted),"correct":correct,"selectivePrecision":correct/len(accepted) if accepted else None,"coverage":len(accepted)/n if n else 0,"falseAcceptOnAbstain":false_abstain/negative if negative else None,"lexicalBaseline":{"accepted":lex_accepted,"correct":lex_correct,"coverage":lex_accepted/n if n else 0,"selectivePrecision":lex_correct/lex_accepted if lex_accepted else None}}
 def gate(m):
- return m["positive"]>=30 and m["abstainGold"]>=10 and m["accepted"]>=20 and m["selectivePrecision"] is not None and m["selectivePrecision"]>=.95 and m["falseAcceptOnAbstain"] is not None and m["falseAcceptOnAbstain"]<=.05
+ return m["incompleteInventory"]==0 and m["retrievalRecall"] is not None and m["retrievalRecall"]>=.90 and m["positive"]>=30 and m["abstainGold"]>=10 and m["accepted"]>=20 and m["selectivePrecision"] is not None and m["selectivePrecision"]>=.95 and m["falseAcceptOnAbstain"] is not None and m["falseAcceptOnAbstain"]<=.05
 def calibrate(rows):
  groups=defaultdict(list)
  for r in rows:groups[r["locale"]].append(r)
@@ -68,6 +69,7 @@ def calibrate(rows):
 def main():
  p=argparse.ArgumentParser();p.add_argument("--development",required=True);p.add_argument("--validation");p.add_argument("--calibration",required=True);p.add_argument("--out",required=True);a=p.parse_args()
  commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+ if subprocess.check_output(["git","status","--porcelain","--untracked-files=no"],text=True).strip():raise ValueError("Tracked source tree must match frozen commit")
  _,dev,dev_sha=load_manifest(a.development,"development",commit)
  spec=importlib.util.spec_from_file_location("bridge",pathlib.Path(__file__).with_name("lexical-v04d-local-bridge.py"));bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
  if not a.validation:
