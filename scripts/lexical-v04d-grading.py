@@ -47,10 +47,13 @@ def cefr(b,db):
  if set(counts)!={"A1","A2","B1","B2"} or sum(counts.values())<4000: raise ValueError("Workbook schema/coverage not accepted")
  return {"levels":counts,"entries":sum(counts.values()),"scheme":"CEFR-J 1.6","attribution":"The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies.","terms": "https://cefr-j.org/download.html"}
 def main():
- p=argparse.ArgumentParser();p.add_argument("--source",choices=["spa","cefr"],required=True);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument("--source",choices=["spa","cefr"],required=True);p.add_argument("--archive",type=pathlib.Path,help="Exact pinned local source file; no download");a=p.parse_args()
  ROOT.mkdir(parents=True,exist_ok=True)
  url=SPA if a.source=="spa" else CEFR
- b=fetch(url,65_000_000)
+ if a.archive:
+  if not a.archive.is_file() or a.archive.stat().st_size>65_000_000:raise ValueError("Invalid local source file")
+  b=a.archive.read_bytes()
+ else:b=fetch(url,65_000_000)
  if a.source=="cefr" and hashlib.sha256(b).hexdigest()!=CEFR_SHA256: raise ValueError("CEFR-J archive digest changed; review source before regrading")
  dest=ROOT/(a.source+".sqlite");tmp=dest.with_suffix(".tmp");tmp.unlink(missing_ok=True)
  with sqlite3.connect(tmp) as db:
@@ -61,6 +64,6 @@ def main():
   if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok": raise ValueError("Integrity failure")
  tmp.replace(dest)
  report.update(meta);report["databaseBytes"]=dest.stat().st_size
- (ROOT/"grading-report.json").write_text(json.dumps(report,indent=2))
+ (ROOT/(a.source+"-grading-aggregate.json")).write_text(json.dumps(report,indent=2))
  print(json.dumps(report,indent=2))
 if __name__=="__main__": main()
