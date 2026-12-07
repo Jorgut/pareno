@@ -1,5 +1,5 @@
 """Explicit loopback-only research bridge. No network requests, telemetry or data redistribution."""
-import argparse, json, pathlib, sqlite3, unicodedata
+import argparse, json, pathlib, re, sqlite3, unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 ROOT=pathlib.Path("artifacts/lexical-v04d").resolve()
 LAB=pathlib.Path("website/public/lab").resolve()
@@ -10,13 +10,13 @@ PINNED={
  "cefr":("c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a",("en",))
 }
 CORPUS={
- "es":"4f4f6e4b9001aa08095ab9dda0fc979114cb14492f23e17f8a54850bbc9c3475",
- "fr":"035f3d05d1c3d71c5930e17d2ba88ff56e1fe37638949a1733173cc9d3b665e0",
- "de":"b441ec66fca7514b626595f46341dc0e31e71009c13b4a599aa4869486a73103",
- "ru":"de4e226916158dcf1e81927211dcaec2344ba199867d847c33e49decaf10ac98",
- "ko":"8ebd1818b3903e344476200a2aa3e27be644091adde4dfa318af1b8fb73e515c",
- "ar":"237317302ff535842addd54b0ffd1ffb343d1252c3feafae8473210b1e17d621",
- "he":"84b552118a6789bf0483b7e014ac51a200714b02f659eb3e28e844c8d665f2e9"
+ "es":"deb8170155ad25bfe254ec12c43e1a7c4642152c826f9774587c2c8d8892c4e4",
+ "fr":"ec7c1271929f2dde43934f334a967a3a27b8b56707713af007efbe7d38be74b7",
+ "de":"06dd6c6b44bcef84ef46ec8bdf039464798b21e3a2d34be5ad01121cb9cb607a",
+ "ru":"d044b7143dbb59691f116ddd1b42d13206b07cf298e652172c345e2feec3fdeb",
+ "ko":"eeb74b2852ac13a3aa6c6394906fb649c3be07c5cf67e576abba94d49801d029",
+ "ar":"0db3b23a335a2ee261e59abb3cb2e7136d4247ea33c65f4a298768f10229badc",
+ "he":"2741d2680209fd5200dc5447eaaedbe6f3b2eec4d7b6155238096ed5ee424100"
 }
 # Accept the historically observed split digest or importer-recorded pinned archive
 # provenance; gzip split headers can differ across reproducible source acquisitions.
@@ -26,7 +26,7 @@ def corpus_query(term,locale,root):
  db=sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)
  try:
   meta=dict(db.execute("SELECT key,value FROM metadata"))
-  if meta.get("locale")!=locale or meta.get("snapshot")!="2026-10-01" or meta.get("source")!="English Wiktionary via Kaikki/Wiktextract" or not (meta.get("sha256")==CORPUS[locale] or (meta.get("archive_sha256")=="5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291" and len(meta.get("sha256",""))==64)): raise ValueError("Unrecognized research split; explicit review required")
+  if meta.get("locale")!=locale or meta.get("snapshot")!="2026-10-01" or meta.get("source")!="English Wiktionary via Kaikki/Wiktextract" or not (meta.get("sha256")==CORPUS[locale] or (meta.get("archive_sha256")=="5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291" and re.fullmatch(r"[a-f0-9]{64}",meta.get("sha256","")) is not None)): raise ValueError("Unrecognized research split; explicit review required")
   rows=db.execute("SELECT id,gloss FROM senses WHERE word=? ORDER BY id LIMIT 101",(term,)).fetchall()
   return [{"id":ident,"term":term,"locale":locale,"definitions":json.loads(payload)[2],"reading":"","source":"wiktionary-research","version":meta["snapshot"],"digest":meta["sha256"],"license":meta["license"],"attribution":"English Wiktionary contributors via Kaikki/Wiktextract"} for ident,payload in rows[:100]],len(rows)>100
  finally: db.close()
