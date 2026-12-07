@@ -5,13 +5,17 @@ on:
     paths:
       - 'scripts/lexical_v04d_semantic.py'
       - 'scripts/test-lexical-v04d-semantic.py'
+      - 'scripts/test-lexical-semantic-bridge-v04d.mjs'
+      - 'scripts/lexical-v04d-local-bridge.py'
+      - 'scripts/lexical-v04d-semantic-evaluate.py'
+      - 'tests/test_lexical_v04d_semantic_evaluate.py'
       - '.github/workflows/multilingual-semantic-v04d.yml'
 permissions:
   contents: read
 jobs:
   model-smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,3 +31,10 @@ jobs:
           with open(os.environ['GITHUB_ENV'],'a') as f:f.write('PARENO_E5_DIR='+str(path)+'\n')
           PY
       - run: HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python3 scripts/test-lexical-v04d-semantic.py
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-semantic-bridge-v04d.mjs
