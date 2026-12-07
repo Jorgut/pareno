@@ -25,5 +25,5 @@ jobs:
         if: always()
         with:
           name: grading-audit-${{ matrix.source }}
-          path: artifacts/lexical-v04d/grading-report.json
+          path: artifacts/lexical-v04d/${{ matrix.source }}-grading-aggregate.json
           if-no-files-found: warn
