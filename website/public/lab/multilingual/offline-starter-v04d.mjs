@@ -5,16 +5,17 @@ const KEY=JSON.stringify(['en',STARTER_MANIFEST.source]);
 const CACHE='pareno-v04d-offline-shell-1';
 const workerUrl=new URL('../offline-v04d-sw.js',import.meta.url);
 let runtime;
-async function current(){
+async function instance(){
  if(!runtime)runtime=IndexedPackStore.open('pareno-lexical-offline-starter-v04d').then(store=>new PackRuntime(registry,store)).catch(e=>{runtime=null;throw e});
- const r=await runtime;await r.restore();return r;
+ return runtime;
 }
+async function current(){const r=await instance();await r.restore();return r}
 export async function offlineStarterStatus(){return (await current()).list()}
 export async function importStarter(file,consent){
  if(consent!==true||!file||file.size!==193722)throw Error('Select the exact locally generated starter JSON file.');
- const r=await current();return r.install(new Uint8Array(await file.arrayBuffer()),STARTER_MANIFEST,true);
+ const r=await instance();return r.install(new Uint8Array(await file.arrayBuffer()),STARTER_MANIFEST,true);
 }
-export async function removeStarter(consent){if(consent!==true)throw Error('Explicit removal required');const r=await runtime||new PackRuntime(registry,await IndexedPackStore.open('pareno-lexical-offline-starter-v04d'));return r.remove(KEY,true)}
+export async function removeStarter(consent){if(consent!==true)throw Error('Explicit removal required');const r=await instance();return r.remove(KEY,true)}
 export async function lookupStarter(channel,locale,term){const r=await current();return productLexicalAdapter(r,channel).lookup(locale,term)}
 export async function enableOfflineShell(consent){
  if(consent!==true||!isSecureContext||!navigator.serviceWorker||!globalThis.caches)throw Error('Secure-context offline cache unavailable.');
