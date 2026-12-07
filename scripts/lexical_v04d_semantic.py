@@ -11,7 +11,10 @@ def acquire():
  path=pathlib.Path(snapshot_download(repo_id=MODEL,revision=REVISION,allow_patterns=FILES))
  verify(path)
  print("Pinned E5 snapshot verified:",path)
+ print("E5 file SHA256:",{name: file_digest(path/name) for name in FILES})
  return path
+def file_digest(path):
+ with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def verify(path):
  for name in FILES:
   if not (path/name).is_file():raise ValueError("Incomplete local model")
