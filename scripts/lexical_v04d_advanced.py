@@ -1,6 +1,7 @@
 """Optional research analyzers; explicitly installed models only, no runtime downloads."""
 from importlib.metadata import version
 from functools import lru_cache
+import os,hashlib,pathlib
 import re,unicodedata,threading
 LOCK=threading.RLock()
 @lru_cache(maxsize=1)
@@ -13,12 +14,13 @@ def kiwi():
 @lru_cache(maxsize=1)
 def camel():
  if version("camel-tools")!="1.6.0":raise ValueError("Unreviewed CAMeL Tools version")
- from camel_tools.data import CATALOGUE
  from camel_tools.morphology.database import MorphologyDB
  from camel_tools.morphology.analyzer import Analyzer
- package=CATALOGUE.get_package("morphology-db-msa-r13")
- if package.version!="0.4.0":raise ValueError("Unreviewed Arabic database version")
- return Analyzer(MorphologyDB.builtin_db("calima-msa-r13"))
+ path=pathlib.Path(os.environ.get("PARENO_CAMEL_DB",""))
+ digest=os.environ.get("PARENO_CAMEL_DB_SHA256","")
+ if not path.is_file() or not re.fullmatch(r"[a-f0-9]{64}",digest):raise ValueError("Explicit local database and digest required")
+ if hashlib.file_digest(path.open("rb"),"sha256").hexdigest()!=digest:raise ValueError("Arabic database digest mismatch")
+ return Analyzer(MorphologyDB(str(path)))
 def analyze_ko(text):
  with LOCK:
   engine,model=kiwi();tokens=engine.tokenize(text)
