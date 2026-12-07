@@ -42,3 +42,34 @@ jobs:
         run: |
           python3 scripts/lexical-v04d-starter-pack.py
           node scripts/test-lexical-offline-starter-v04d.mjs
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 scripts/lexical-v04d-corpus.py
+      - run: python3 scripts/lexical-v04d-supplement.py --source krdict
+      - run: python3 scripts/lexical-v04d-supplement.py --source freedict
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: |
+          for locale in es fr de ru ko ar he; do
+            python3 scripts/lexical-v04e-pack.py --locale "$locale"
+            node scripts/test-lexical-v04e-full.mjs "$locale"
+          done
+      - run: python3 -m pip install wordfreq==3.1.1
+      - run: |
+          for locale in es fr de ru ko ar he; do
+            python3 scripts/lexical-v04e-frequency.py --locale "$locale"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corpus-v04e-aggregate-only
+          path: artifacts/lexical-v04d/v04e/*-aggregate.json
+          retention-days: 7
