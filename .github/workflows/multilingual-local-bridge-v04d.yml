@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/lexical-v04d-local-bridge.py'
       - 'scripts/test-lexical-local-bridge-v04d.mjs'
+      - 'scripts/test-lexical-all-locales-v04d.mjs'
       - 'scripts/lexical-v04d-data.py'
       - 'scripts/lexical-v04d-grading.py'
       - 'website/public/lab/multilingual/lexical-panel-v04d.mjs'
@@ -14,7 +15,7 @@ permissions:
 jobs:
   real-local-integration:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +27,17 @@ jobs:
       - run: pip install openpyxl==3.1.5 et-xmlfile==2.0.0
       - run: python3 scripts/lexical-v04d-data.py --source oewn
       - run: python3 scripts/lexical-v04d-grading.py --source cefr
+      - run: python3 scripts/lexical-v04d-data.py --source cedict
+      - run: python3 scripts/lexical-v04d-data.py --source jmdict
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-lexical-local-bridge-v04d.mjs
+
+      - run: node scripts/test-lexical-all-locales-v04d.mjs standard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: standard-locales-lookup-aggregate
+          path: artifacts/lexical-v04d/lookup-standard-aggregate.json
+          if-no-files-found: warn
+          retention-days: 7
