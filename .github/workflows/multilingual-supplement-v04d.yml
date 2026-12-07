@@ -4,6 +4,8 @@ on:
     branches: ['feat/multilingual-v0.4d']
     paths:
       - 'scripts/lexical-v04d-supplement.py'
+      - 'tests/test_lexical_v04d_supplement_bridge.py'
+      - 'scripts/lexical-v04d-local-bridge.py'
       - '.github/workflows/multilingual-supplement-v04d.yml'
 permissions:
   contents: read
@@ -20,6 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p test_lexical_v04d_supplement_bridge.py -v
       - run: python3 scripts/lexical-v04d-supplement.py --source ${{ matrix.source }}
       - uses: actions/upload-artifact@v4
         if: always()
