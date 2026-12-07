@@ -89,7 +89,10 @@ with sync_playwright() as p:
 
     # Confirm SVG colors after Chromium rasterization at the actual homepage icon size.
     image = Image.open(OUT / "reader-icon-112.png").convert("RGB")
-    require(image.size == (112, 112), f"Reader icon screenshot should be 112px, got {image.size}")
+    # Element screenshot bounds round fractional CSS pixels independently; allow 1px rounding.
+    require(all(abs(dim - 112) <= 1 for dim in image.size),
+            f"Reader icon screenshot must be within 1px of 112px, got {image.size}")
+    image = image.crop((0, 0, 112, 112))
     samples = {
         "background": ((10, 10), (15, 14, 12)),
         "ivory_stem": ((41, 53), (244, 239, 228)),
