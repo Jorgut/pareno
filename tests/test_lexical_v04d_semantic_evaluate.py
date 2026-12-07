@@ -1,10 +1,17 @@
-import importlib.util,pathlib,sys,unittest
+import importlib.util,pathlib,sys,tempfile,unittest
 scripts=pathlib.Path(__file__).resolve().parents[1]/"scripts";sys.path.insert(0,str(scripts))
 spec=importlib.util.spec_from_file_location("evaluation",scripts/"lexical-v04d-semantic-evaluate.py")
 e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e)
 class EvaluationTest(unittest.TestCase):
  def gold(self,group="dev",context="A financial institution holds deposits.",expected=None):
   return {"id":group,"group":group,"locale":"en","term":"bank","context":context,"target":"sense","expected":expected or [["fixture","1","digest","finance"]]}
+ def test_inventory_byte_lock(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);file=root/"oewn.sqlite";file.write_bytes(b"fixture A")
+   a=e.inventory_lock(root);self.assertIsNone(a["jmdict.sqlite"])
+   file.write_bytes(b"fixture B");self.assertNotEqual(a,e.inventory_lock(root))
+   (root/"oewn.sqlite-wal").write_bytes(b"fixture")
+   with self.assertRaises(ValueError):e.inventory_lock(root)
  def test_split_leakage(self):
   dev=[self.gold()]
   for val in [[self.gold("dev","other context")],[self.gold("validation"," A FINANCIAL INSTITUTION HOLDS DEPOSITS. " )]]:
