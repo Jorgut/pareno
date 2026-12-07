@@ -1,3 +1,4 @@
+import {localVoices,speakLocal} from './speech.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter} from './shared/offline-starter-v04d.mjs';
 import {lookupDomain} from './shared/domain-lexicon-v04d.mjs';
@@ -34,3 +35,8 @@ el('backup').onchange=()=>{pending=null;el('merge').disabled=true};
 el('preview').onclick=()=>serial(async()=>{pending=null;el('merge').disabled=true;try{const file=el('backup').files?.[0];if(!file||file.size>12_000_000)throw Error('Select backup under 12 MB.');const incoming=parseLearningBackup(await file.text()),current=await load(),p=previewLearningMerge(current,incoming);pending={incoming,base:exportLearning(current,true)};el('merge').disabled=false;el('backup-status').textContent=p.added+' new, '+p.conflicts+' conflicts (existing kept).'}catch(e){el('backup-status').textContent=e.message}});
 el('merge').onclick=()=>serial(async()=>{try{const current=await load();if(!pending||exportLearning(current,true)!==pending.base)throw Error('Preview again; feedback changed.');await save(mergeLearning(current,pending.incoming,true).merged);el('backup-status').textContent='Reviewed backup merged.'}catch(e){el('backup-status').textContent=e.message}finally{pending=null;el('merge').disabled=true}});
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.selections||changes.languagePrefs))refresh().catch(()=>{})});refresh().catch(()=>{el('results').textContent='Storage unavailable.'});packStatus().catch(e=>{el('pack-status').textContent=e.message});
+
+function refreshVoices(){const list=localVoices(globalThis.speechSynthesis,el('target').value),prior=el('voice').value;el('voice').replaceChildren(...list.map(v=>{const o=n('option',v.name+' · '+v.lang);o.value=v.voiceURI;return o}));if(list.some(v=>v.voiceURI===prior))el('voice').value=prior;el('speak').disabled=!list.length;el('speech-status').textContent=list.length?'Local system voices only.':'No compatible local voice available.'}
+globalThis.speechSynthesis?.addEventListener('voiceschanged',refreshVoices);el('target').addEventListener('change',refreshVoices);refreshVoices();
+el('speak').onclick=()=>{try{const u=speakLocal(el('term').value,el('target').value,el('voice').value);u.onstart=()=>el('speech-status').textContent='Playing local voice.';u.onend=()=>el('speech-status').textContent='Finished.';u.onerror=()=>el('speech-status').textContent='System voice could not play.'}catch(e){el('speech-status').textContent=e.message}};
+el('stop-speech').onclick=()=>{globalThis.speechSynthesis?.cancel();el('speech-status').textContent='Stopped.'};
