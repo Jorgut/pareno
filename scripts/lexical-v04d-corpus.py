@@ -1,5 +1,5 @@
 """Research-only acquisition and streaming split. Never upload corpus or derived dictionaries."""
-import contextlib, gzip, hashlib, json, pathlib, re, shutil, subprocess, sys, urllib.parse, urllib.request
+import contextlib, gzip, hashlib, json, pathlib, re, shutil, sqlite3, subprocess, sys, urllib.parse, urllib.request
 from html.parser import HTMLParser
 ROOT=pathlib.Path("artifacts/lexical-v04d/corpus")
 PAGE="https://kaikki.org/dictionary/rawdata.html"
@@ -57,7 +57,10 @@ def main():
    while b:=f.read(1024*1024): h.update(b)
   result=subprocess.run([sys.executable,"scripts/lexical-v04d-wiktionary.py","--locale",locale,"--input",str(p),"--sha256",h.hexdigest(),"--snapshot",source["snapshot"],"--output",str(ROOT/(locale+".sqlite"))],capture_output=True,text=True)
   if result.returncode: report["results"][locale]={"status":"failed","exitCode":result.returncode}; print(locale,"import failed",result.stderr[-1000:],flush=True)
-  else: report["results"][locale]={"status":"passed",**json.loads(result.stdout)}
+  else:
+   with sqlite3.connect(ROOT/(locale+".sqlite")) as db:
+    db.execute("INSERT INTO metadata VALUES (?,?)",("archive_sha256",source["sha256"]))
+   report["results"][locale]={"status":"passed",**json.loads(result.stdout),"archiveSHA256":source["sha256"],"databaseBytes":(ROOT/(locale+".sqlite")).stat().st_size}
   (ROOT/"aggregate.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
  print(json.dumps(report,ensure_ascii=False,indent=2))
  if any(r["status"]!="passed" for r in report["results"].values()): raise SystemExit(1)
