@@ -14,7 +14,7 @@ def prepare(cases,lookup):
    candidates.append({"key":[s[k] for k in ("source","version","digest","id")],"term":s["term"],"definitions":s["definitions"],"kind":s.get("kind","dictionary candidate"),"license":s["license"],"attribution":s["attribution"]})
   # Stable blinded ordering, independent of either ranker; no scores or suggested gold.
   candidates.sort(key=lambda s:hashlib.sha256(json.dumps([r["id"],s["key"]],ensure_ascii=False).encode()).hexdigest())
-  result.append({k:r[k] for k in ("id","group","locale","term","context")}|{"candidates":candidates,"truncated":bool(data.get("sensesTruncated")),"review":{"target":None,"expected":[],"notes":""}})
+  result.append({k:r[k] for k in ("id","group","locale","term","context")}|{"candidates":candidates,"truncated":bool(data.get("sensesTruncated")),"inventoryIncomplete":bool(data.get("rejected") or set(data.get("unavailable",[]))-{"cefr"}),"review":{"target":None,"expected":[],"notes":""}})
  return result
 if __name__=="__main__":
  p=argparse.ArgumentParser();p.add_argument("--cases",required=True);p.add_argument("--out",required=True);a=p.parse_args()
