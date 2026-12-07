@@ -141,15 +141,18 @@ class Handler(SimpleHTTPRequestHandler):
    if not 0<size<=4096: raise ValueError("Invalid size")
    request=json.loads(self.rfile.read(size))
    term,locale=request.get("term"),request.get("locale")
+   # Validate request before invoking an optional model; model and expansion are independent opt-ins.
+   if not isinstance(term,str) or not term.strip() or len(term)>256 or not isinstance(locale,str):raise ValueError("Invalid query")
+   model_rows=[];model_status='not enabled or unsupported locale'
+   if request.get('advanced') is True and os.environ.get('PARENO_ADVANCED_MORPHOLOGY')=='1' and locale in {'ko','ar'}:
+    try:
+     model_rows=advanced(term,locale);model_status='candidate-only'
+    except (ImportError,ValueError,OSError,RuntimeError):model_status='local analyzer unavailable'
    if request.get("expand") is True:
-    result=expand(term,locale,ROOT,query,relation_lookup)
+    result=expand(term,locale,ROOT,query,relation_lookup,model_rows=model_rows)
    else:result=query(term,locale)
    if request.get('advanced') is True:
-    result['advancedAnalysis']=[];result['advancedStatus']='not enabled or unsupported locale'
-    if os.environ.get('PARENO_ADVANCED_MORPHOLOGY')=='1' and locale in {'ko','ar'}:
-     try:
-      result['advancedAnalysis']=advanced(term,locale);result['advancedStatus']='candidate-only'
-     except (ImportError,ValueError,OSError,RuntimeError):result['advancedStatus']='local analyzer unavailable'
+    result['advancedAnalysis']=model_rows;result['advancedStatus']=model_status
    body=json.dumps(result,ensure_ascii=False).encode()
    if len(body)>2_000_000: raise ValueError("Response limit")
   except (ValueError,TypeError,AttributeError,KeyError,sqlite3.Error): self.send_error(422,"Local resource unavailable or invalid");return
