@@ -57,7 +57,11 @@ def command(source,archive_dir=None):
   args=["scripts/lexical-v04d-data.py","--source",source]
   if archive_dir and (archive_dir/name).is_file():args+=["--archive",str(archive_dir/name)]
   return args
- if source in ("cefr","spa"):return ["scripts/lexical-v04d-grading.py","--source",source]
+ if source in ("cefr","spa"):
+  name="cefr.zip" if source=="cefr" else "spa.tsv"
+  args=["scripts/lexical-v04d-grading.py","--source",source]
+  if archive_dir and (archive_dir/name).is_file():args+=["--archive",str(archive_dir/name)]
+  return args
  if source=="corpus":
   args=["scripts/lexical-v04d-corpus.py"]
   if archive_dir and (archive_dir/"raw.jsonl.gz").is_file():args+=["--archive",str(archive_dir/"raw.jsonl.gz")]
