@@ -1,0 +1,47 @@
+name: V0.4d local runtime acceptance
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/pareno-local-v04d.py'
+      - 'scripts/lexical-v04d-data.py'
+      - 'scripts/lexical-v04d-corpus.py'
+      - 'tests/test_lexical_v04d_runtime.py'
+      - '.github/workflows/multilingual-runtime-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p test_lexical_v04d_runtime.py -v
+      - run: pip install openpyxl==3.1.5 et-xmlfile==2.0.0
+      - run: python3 scripts/pareno-local-v04d.py prepare --profile standard --allow-download
+      - run: |
+          python3 scripts/pareno-local-v04d.py status --profile standard > /tmp/before.json
+          python3 scripts/pareno-local-v04d.py prepare --profile standard --allow-download
+          python3 scripts/pareno-local-v04d.py status --profile standard > /tmp/after.json
+          cmp /tmp/before.json /tmp/after.json
+          python3 -c 'import json; assert json.load(open("/tmp/after.json"))["allReady"]'
+      - run: |
+          python3 scripts/pareno-local-v04d.py serve --profile standard --port 8770 > /tmp/runtime.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8770/ > /dev/null; then break; fi
+            sleep 1
+          done
+          python3 - <<'PY'
+          import json,urllib.request
+          base="http://127.0.0.1:8770"
+          for term,locale in [("bank","en"),("电脑","zh-Hans"),("電腦","zh-Hant"),("日本","ja")]:
+           req=urllib.request.Request(base+"/api/lexical",data=json.dumps({"term":term,"locale":locale}).encode(),headers={"Content-Type":"application/json","Origin":base})
+           with urllib.request.urlopen(req,timeout=10) as r:data=json.load(r)
+           assert data["senses"],locale
+           print(locale,len(data["senses"]),"real candidates")
+          PY
