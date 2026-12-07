@@ -3,6 +3,7 @@ import argparse, json, os, pathlib, re, sqlite3, unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from lexical_v04d_morphology import expand
 from lexical_v04d_advanced import advanced
+from lexical_v04d_semantic import rank as semantic_rank
 ROOT=pathlib.Path("artifacts/lexical-v04d").resolve()
 LAB=pathlib.Path("website/public/lab").resolve()
 PINNED={
@@ -138,7 +139,7 @@ class Handler(SimpleHTTPRequestHandler):
   if self.path!="/api/lexical" or self.headers.get("Content-Type")!="application/json": self.send_error(400);return
   try:
    size=int(self.headers.get("Content-Length","0"))
-   if not 0<size<=4096: raise ValueError("Invalid size")
+   if not 0<size<=12000: raise ValueError("Invalid size")
    request=json.loads(self.rfile.read(size))
    term,locale=request.get("term"),request.get("locale")
    # Validate request before invoking an optional model; model and expansion are independent opt-ins.
@@ -153,6 +154,17 @@ class Handler(SimpleHTTPRequestHandler):
    else:result=query(term,locale)
    if request.get('advanced') is True:
     result['advancedAnalysis']=model_rows;result['advancedStatus']=model_status
+   if request.get("semantic") is True:
+    result["semanticStatus"]="local semantic model disabled"
+    context=request.get("semanticContext")
+    if not isinstance(context,str) or not context.strip() or len(context)>2000:raise ValueError("Invalid semantic context")
+    if os.environ.get("PARENO_LOCAL_SEMANTIC")=="1":
+     try:
+      ranking=semantic_rank(term,context,result["senses"])
+      result["semanticStatus"]=ranking["status"]
+      result["semanticOrder"]=ranking["order"]
+      result["semanticModel"]=ranking.get("model")
+     except (ImportError,ValueError,OSError,RuntimeError):result["semanticStatus"]="local model unavailable or candidate limit exceeded"
    body=json.dumps(result,ensure_ascii=False).encode()
    if len(body)>2_000_000: raise ValueError("Response limit")
   except (ValueError,TypeError,AttributeError,KeyError,sqlite3.Error): self.send_error(422,"Local resource unavailable or invalid");return
