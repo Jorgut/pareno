@@ -10,6 +10,7 @@ import {
   validateSelection
 } from './core';
 import { createInlineReview } from './inline-review';
+import { LocalLexicalModal } from './local-lexical-modal';
 import { createTranslationPreview } from './translation-preview';
 import {
   appendixTranslation, canInsertAfter, TranslationSegment, translationNote,
@@ -201,6 +202,10 @@ export default class ParenoPlugin extends Plugin {
         new Notice('Local heuristic: ' + labels.join(', ') + '. No edits or learning profile changes.');
       } catch (error) { new Notice((error as Error).message); }
     } });
+    this.addCommand({id:'lookup-local-dictionary',name:'Look up selected word in local dictionary (research)',editorCallback:(editor)=>{
+      if(!Platform.isDesktopApp){new Notice('Local dictionary research service is desktop only.');return;}
+      new LocalLexicalModal(this.app,editor.getSelection()).open();
+    }});
     this.addCommand({ id: 'open-sidebar', name: 'Open PARENO sidebar', callback: () => { void this.openPanel(); } });
     this.addCommand({ id: 'review-document', name: 'Review current article', editorCallback: (editor, view) => {
       if (view instanceof MarkdownView) void this.reviewDocument(editor, view);
