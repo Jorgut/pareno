@@ -59,6 +59,41 @@ try{
   results.push({vocabulary:'opt-in, sense feedback, persistence, withdrawal and local deletion verified',preferences:'restore verified'});
 
  }
+ // V0.12 Reading Continuity: real TXT paragraphs, bookmarks and persisted resume.
+ await page.setViewportSize({width:1440,height:1000});
+ await page.locator('button[data-device="mac"]').click();
+ const continuityText=Array.from({length:12},(_,i)=>'Paragraph '+(i+1)+': '+('Original reading-flow text with stable paragraph anchors. '.repeat(9))).join('\n\n');
+ await page.locator('#file').setInputFiles({name:'continuity.txt',mimeType:'text/plain',buffer:Buffer.from(continuityText)});
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.reading-paragraph').count(),12,'twelve independently addressable paragraphs');
+ const sourceText=await page.locator('.chapter').evaluate(e=>{const clone=e.cloneNode(true);clone.querySelectorAll('rt').forEach(n=>n.remove());return clone.textContent});
+ assert.equal(sourceText,continuityText,'paragraph rendering retains all source characters and separators');
+ const readSaved=()=>page.evaluate(async()=>{
+  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('pareno-reader-v011',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  try{
+   return await new Promise((resolve,reject)=>{const t=db.transaction('state','readonly');const r=t.objectStore('state').get('reading');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  } finally {db.close()}
+ });
+ const untilSaved=async check=>{for(let attempt=0;attempt<100;attempt++){const v=await readSaved();if(check(v))return v;await new Promise(r=>setTimeout(r,100))}throw Error('Reader persisted state did not reach expected value')};
+ await page.locator('.reading-paragraph').nth(3).click();
+ await untilSaved(v=>v?.anchors?.[v.lastId]?.paragraphIndex===3);
+ await page.getByRole('button',{name:'Bookmark paragraph',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===1&&v.bookmarks[0].paragraphIndex===3);
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.reading-paragraph').count(),12);
+ assert.equal(await page.locator('.bookmark-item').count(),1,'bookmarks restored from local IndexedDB');
+ await page.waitForFunction(()=>{const e=document.querySelector('.reading-paragraph[data-paragraph-index="3"]');return e&&e.getBoundingClientRect().top>=-50&&e.getBoundingClientRect().top<300},{timeout:15000});
+ const resumed=await readSaved();assert.equal(resumed.anchors[resumed.lastId].paragraphIndex,3);
+ await page.locator('.bookmark-open').first().click();
+ assert.equal(await page.locator('#reader h1').innerText(),'continuity');
+ await page.getByRole('button',{name:'Delete bookmark',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===0);
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.bookmark-item').count(),0,'deleted bookmarks do not return after reload');
+ results.push({continuity:'12 real paragraphs, preserved source text, paragraph-level resume, bookmark add/jump/delete, reload persistence verified'});
+
  assert.equal(await page.evaluate(()=>window.PARENO_INJECTION),undefined,'Imported script never ran');assert.deepEqual(external,[],'No external publication requests');assert.deepEqual(errors,[],'No unhandled browser errors');
  await mkdir('reader-captures',{recursive:true});await page.screenshot({path:'reader-captures/reader-mobile-import.png',fullPage:true});await writeFile('reader-captures/report.json',JSON.stringify({results,externalRequests:external,layouts:6,storage:'chapter restore and dedup verified',note:'synthetic fixtures unless named published; native and audio not tested'},null,2));
  console.log('Reader import browser acceptance passed.');
