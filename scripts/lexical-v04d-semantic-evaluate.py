@@ -1,11 +1,21 @@
 """Offline development calibration and frozen held-out evaluation. Never upload gold text."""
 import argparse, hashlib, importlib.util, json, math, pathlib, re, subprocess, unicodedata
 from collections import defaultdict
-from lexical_v04d_semantic import rank, REVISION
+from lexical_v04d_semantic import rank, REVISION, PINS
 ROOT=pathlib.Path("artifacts/lexical-v04d").resolve()
 LOCALES={"en","zh-Hans","zh-Hant","ja","ko","ru","es","fr","de","ar","he"}
 STOP=set("a an and are as at be been being by for from had has have in into is it its of on or that the their them these they this to was were will with you your can could should would not than then there which who what when where".split())
 def sha(b):return hashlib.sha256(b).hexdigest()
+INVENTORY_FILES=["oewn.sqlite","cedict.sqlite","jmdict.sqlite","cefr.sqlite","krdict.sqlite","freedict.sqlite"]+["corpus/"+l+".sqlite" for l in ("es","fr","de","ru","ko","ar","he")]
+def inventory_lock(root=ROOT):
+ result={}
+ for name in INVENTORY_FILES:
+  path=root/name
+  if not path.is_file():result[name]=None;continue
+  # Read the exact compiled database bytes, not only importer metadata.
+  if any(path.with_name(path.name+s).exists() for s in ("-wal","-journal","-shm")):raise ValueError("Mutable database sidecar present")
+  with path.open("rb") as f:result[name]=hashlib.file_digest(f,"sha256").hexdigest()
+ return result
 def norm(s):return " ".join(unicodedata.normalize("NFKC",s).casefold().split())
 def fp(r):return sha(json.dumps([r["locale"],norm(r["term"]),norm(r["context"])],ensure_ascii=False).encode())
 def key(row):return tuple(row[k] for k in ("source","version","digest","id"))
@@ -71,21 +81,24 @@ def main():
  commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
  if subprocess.check_output(["git","status","--porcelain","--untracked-files=no"],text=True).strip():raise ValueError("Tracked source tree must match frozen commit")
  _,dev,dev_sha=load_manifest(a.development,"development",commit)
+ inventory=inventory_lock()
  spec=importlib.util.spec_from_file_location("bridge",pathlib.Path(__file__).with_name("lexical-v04d-local-bridge.py"));bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
  if not a.validation:
   thresholds=calibrate(evaluate_rows(dev,bridge.query))
-  report={"scope":"development-only margin thresholds, not calibrated probabilities","commit":commit,"modelRevision":REVISION,"developmentManifestSHA256":dev_sha,"thresholds":thresholds,"releaseApproved":False}
+  report={"scope":"development-only margin thresholds, not calibrated probabilities","commit":commit,"modelRevision":REVISION,"developmentManifestSHA256":dev_sha,"inventory":inventory,"modelFiles":PINS,"thresholds":thresholds,"releaseApproved":False}
+  if inventory_lock()!=inventory:raise ValueError("Inventory changed during calibration")
   pathlib.Path(a.calibration).write_text(json.dumps(report,indent=2))
  else:
   _,val,val_sha=load_manifest(a.validation,"validation",commit);ensure_disjoint(dev,val)
   c=json.loads(pathlib.Path(a.calibration).read_text())
-  if c.get("commit")!=commit or c.get("modelRevision")!=REVISION or c.get("developmentManifestSHA256")!=dev_sha:raise ValueError("Calibration provenance mismatch")
+  if c.get("commit")!=commit or c.get("modelRevision")!=REVISION or c.get("developmentManifestSHA256")!=dev_sha or c.get("inventory")!=inventory or c.get("modelFiles")!=PINS:raise ValueError("Calibration provenance mismatch")
   # Recompute the development-only thresholds before evaluating holdout; do not trust an edited threshold file.
   thresholds=calibrate(evaluate_rows(dev,bridge.query))
   if c.get("thresholds")!=thresholds:raise ValueError("Calibration thresholds mismatch")
   groups=defaultdict(list)
   for r in evaluate_rows(val,bridge.query):groups[r["locale"]].append(r)
   metrics={l:summarize(rs,thresholds.get(l)) for l,rs in groups.items()}
-  report={"scope":"held-out exact-inventory sense ranking; model margin is not probability","commit":commit,"modelRevision":REVISION,"developmentManifestSHA256":dev_sha,"validationManifestSHA256":val_sha,"thresholds":thresholds,"metrics":metrics,"passedLocales":[l for l,m in metrics.items() if gate(m)],"releaseApproved":False}
+  report={"scope":"held-out exact-inventory sense ranking; model margin is not probability","commit":commit,"modelRevision":REVISION,"developmentManifestSHA256":dev_sha,"validationManifestSHA256":val_sha,"inventory":inventory,"modelFiles":PINS,"thresholds":thresholds,"metrics":metrics,"passedLocales":[l for l,m in metrics.items() if gate(m)],"releaseApproved":False}
+ if inventory_lock()!=inventory:raise ValueError("Inventory changed during evaluation")
  pathlib.Path(a.out).write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 if __name__=="__main__":main()
