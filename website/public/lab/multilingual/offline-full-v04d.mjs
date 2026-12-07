@@ -1,5 +1,5 @@
 // Local research only. Manifest pin is populated only from actual deterministic export evidence.
-export const FULL_PACK_PIN=null;
+export const FULL_PACK_PIN='03de3e91eb64ed3fbb4158341e01b9f4ae4defa9dba93697720a7c022c74d09e';
 const DB='pareno-offline-full-en-v04d',STORE='files',META='manifest.json';
 const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 const parse=b=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));
