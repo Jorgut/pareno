@@ -30,6 +30,26 @@ def corpus_query(term,locale,root):
   rows=db.execute("SELECT id,gloss FROM senses WHERE word=? ORDER BY id LIMIT 101",(term,)).fetchall()
   return [{"id":ident,"term":term,"locale":locale,"definitions":json.loads(payload)[2],"reading":"","source":"wiktionary-research","version":meta["snapshot"],"digest":meta["sha256"],"license":meta["license"],"attribution":"English Wiktionary contributors via Kaikki/Wiktextract"} for ident,payload in rows[:100]],len(rows)>100
  finally: db.close()
+SUPPLEMENTS={
+ "ko":("krdict","2019-08-02","bd3d9843e12d870c181c4a170c4cc56760eaeb1e2f6c01f4c88a3ffe3adcf7ed","CC-BY-SA-2.0-KR","definition"),
+ "ar":("freedict","0.6.3","a491b5f6651d8909069f74f613bdc9cf45733506d3bd0add5bc8389be6490582","GPL-2.0-or-later","translation")
+}
+def supplement_query(term,locale,root):
+ source,version,digest,license,kind=SUPPLEMENTS[locale]
+ path=root/(source+".sqlite")
+ if not path.is_file(): return None
+ db=sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)
+ try:
+  meta=dict(db.execute("SELECT key,value FROM metadata"))
+  if any(meta.get(k)!=v for k,v in {"source":source,"locale":locale,"version":version,"sha256":digest,"license":license,"scope":"research only"}.items()) or not meta.get("attribution"): raise ValueError("Unrecognized supplemental snapshot")
+  rows=db.execute("SELECT id,definitions,gloss,kind FROM senses WHERE word=? ORDER BY id LIMIT 101",(term,)).fetchall()
+  result=[]
+  for ident,raw,gloss,row_kind in rows[:100]:
+   values=json.loads(raw)
+   if row_kind!=kind or not isinstance(values,list) or not values or not all(isinstance(x,str) and x.strip() for x in values): raise ValueError("Invalid supplemental sense")
+   result.append({"id":ident,"term":term,"locale":locale,"definitions":values,"reading":"","gloss":gloss,"kind":kind,"source":source,"version":version,"digest":digest,"license":license,"attribution":meta["attribution"]})
+  return result,len(rows)>100
+ finally: db.close()
 def open_index(source,root=ROOT):
  path=root/(source+".sqlite")
  if not path.is_file(): return None
@@ -67,6 +87,20 @@ def query(term,locale,root=ROOT):
   else:
    result["senses"],result["sensesTruncated"]=data
    result["resources"].append("wiktionary-research")
+ if locale in SUPPLEMENTS:
+  source=SUPPLEMENTS[locale][0]
+  try:
+   supplemental=supplement_query(term,locale,root)
+  except (ValueError,sqlite3.Error):
+   result.setdefault("rejected",[]).append(source)
+   supplemental=None
+  if supplemental is None:
+   result["unavailable"].append(source)
+  else:
+   rows,truncated=supplemental
+   result["senses"].extend(rows)
+   result["sensesTruncated"]=result.get("sensesTruncated",False) or truncated
+   result["resources"].append(source)
  return result
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw): super().__init__(*a,directory=str(LAB),**kw)
