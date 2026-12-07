@@ -1,5 +1,5 @@
 import {importPublication} from './import.js';
-import {restorePositions,restoreReadingAnchors,restoreBookmarks,paragraphSegments,makeReadingLocator,resolveReadingLocator,chapterLabel,matchesBook} from './reading-state.js';
+import {restorePositions,restoreReadingAnchors,restoreBookmarks,paragraphMode,paragraphSegments,makeReadingLocator,resolveReadingLocator,chapterLabel,matchesBook} from './reading-state.js';
 import {listBooks,saveBook,removeBook,loadState,saveState,loadPrefs,savePrefs,loadVocabulary,saveVocabulary} from './storage.js';
 
 const $=s=>document.querySelector(s), dev=$('#device'), reader=$('#reader'), lib=$('#library'), inspector=$('#inspector'), status=$('#status');
@@ -37,14 +37,14 @@ function currentReadingLocator(){
  if(!visible.length)return null;
  const threshold=Math.min(250,window.innerHeight*0.4);
  const closest=visible.find(p=>p.getBoundingClientRect().bottom>threshold)??visible.at(-1);
- return makeReadingLocator(book.id,chapterIndex,Number(closest.dataset.paragraphIndex),book.chapters[chapterIndex]);
+ return makeReadingLocator(book.id,chapterIndex,Number(closest.dataset.paragraphIndex),book.chapters[chapterIndex],paragraphMode(book));
 }
 function scheduleRestore(locator){
  if(!book.original||!locator||locator.bookId!==book.id||locator.chapterIndex!==(positions[book.id]||0))return;
  const bookId=book.id, chapterIndex=positions[book.id];
  requestAnimationFrame(()=>{
   if(book.id!==bookId||positions[bookId]!==chapterIndex||view!=='reader')return;
-  const index=resolveReadingLocator(book.chapters[chapterIndex],locator);
+  const index=resolveReadingLocator(book.chapters[chapterIndex],locator,paragraphMode(book));
   const target=reader.querySelector('.reading-paragraph[data-paragraph-index="'+index+'"]');
   if(!target)return;
   suppressScrollUntil=Date.now()+650;
@@ -54,13 +54,13 @@ function scheduleRestore(locator){
 function rememberParagraph(index){
  if(!book.original)return;
  const ix=positions[book.id]||0;
- anchors[book.id]=makeReadingLocator(book.id,ix,index,book.chapters[ix]);
+ anchors[book.id]=makeReadingLocator(book.id,ix,index,book.chapters[ix],paragraphMode(book));
  saveProgress();
 }
 function navigateChapter(index){
  const ix=Math.max(0,Math.min(book.chapters.length-1,index));
  positions[book.id]=ix;
- if(book.original)anchors[book.id]=makeReadingLocator(book.id,ix,0,book.chapters[ix]);
+ if(book.original)anchors[book.id]=makeReadingLocator(book.id,ix,0,book.chapters[ix],paragraphMode(book));
  render();
  scheduleRestore(anchors[book.id]);
  saveProgress();
@@ -75,7 +75,7 @@ function selectBook(b){
 function addBookmark(){
  if(!book.original)return;
  const ix=positions[book.id]||0;
- const locator=anchors[book.id]||currentReadingLocator()||makeReadingLocator(book.id,ix,0,book.chapters[ix]);
+ const locator=anchors[book.id]||currentReadingLocator()||makeReadingLocator(book.id,ix,0,book.chapters[ix],paragraphMode(book));
  const key=String(locator.bookId)+':'+locator.chapterIndex+':'+locator.paragraphIndex;
  if(bookmarks.some(v=>String(v.bookId)+':'+v.chapterIndex+':'+v.paragraphIndex===key)){
   status.textContent='This paragraph is already bookmarked';return;
@@ -92,7 +92,7 @@ function jumpToBookmark(item){
  if(!target)return;
  book=target;view='reader';dev.dataset.view='reader';activeFull=null;
  positions[book.id]=item.chapterIndex;
- anchors[book.id]=makeReadingLocator(book.id,item.chapterIndex,resolveReadingLocator(book.chapters[item.chapterIndex],item),book.chapters[item.chapterIndex]);
+ anchors[book.id]=makeReadingLocator(book.id,item.chapterIndex,resolveReadingLocator(book.chapters[item.chapterIndex],item,paragraphMode(book)),book.chapters[item.chapterIndex],paragraphMode(book));
  render();scheduleRestore(anchors[book.id]);saveProgress();
 }
 function deleteBookmark(id){
@@ -123,7 +123,7 @@ function importedBlock(text,marks){
  const root=el('div','chapter');root.dataset.mark=markStyle;
  root.style.fontSize=font+'px';root.style.lineHeight=annotationPosition==='Hybrid'?'2.6':'2.2';
  root.style.setProperty('--highlight',theme==='light'?'#f4e5b1':'#514121');
- for(const part of paragraphSegments(text)){
+ for(const part of paragraphSegments(text,paragraphMode(book))){
   const node=el('div','reading-paragraph');
   node.setAttribute('role','paragraph');node.dataset.paragraphIndex=String(part.index);
   node.dataset.paragraphStart=String(part.start);
