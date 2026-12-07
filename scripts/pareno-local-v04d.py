@@ -71,6 +71,7 @@ def main():
  p.add_argument("--profile",default="english",choices=PROFILES);p.add_argument("--advanced",action="store_true");p.add_argument("--semantic",action="store_true")
  p.add_argument("--archive-dir",type=pathlib.Path);p.add_argument("--allow-download",action="store_true")
  p.add_argument("--port",type=int,default=8765);a=p.parse_args()
+ if not 1024<=a.port<=65535:p.error("Port must be between 1024 and 65535")
  os.chdir(REPO)
  archive=a.archive_dir.resolve() if a.archive_dir else None
  if a.advanced:os.environ.setdefault("PARENO_CAMEL_DB",str(ROOT/"camel/morphology.db"))
@@ -98,6 +99,7 @@ def main():
   if not all(r["state"]=="ready" for r in status.values()):raise SystemExit("Selected profile incomplete; run status or prepare")
   os.environ["PARENO_ADVANCED_MORPHOLOGY"]="1" if a.advanced else "0"
   os.environ["PARENO_LOCAL_SEMANTIC"]="1" if a.semantic else "0"
-  subprocess.run([sys.executable,"scripts/lexical-v04d-local-bridge.py","--port",str(a.port)],check=True,cwd=REPO)
+  # Replace launcher, so Ctrl+C and service termination reach the actual server.
+  os.execv(sys.executable,[sys.executable,"scripts/lexical-v04d-local-bridge.py","--port",str(a.port)])
  elif a.action=="prepare" and not all(r["state"]=="ready" for r in status.values()):raise SystemExit(1)
 if __name__=="__main__":main()
