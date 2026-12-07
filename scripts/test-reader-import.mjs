@@ -12,6 +12,9 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});const external=[],errors=[];page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))external.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
  const until=async(fn,_unused={},opts={})=>{const deadline=Date.now()+(opts.timeout||30000);while(Date.now()<deadline){if(await page.evaluate(fn))return;await new Promise(r=>setTimeout(r,150))}throw Error('Timed out: '+fn.toString().slice(0,300))};
  await page.goto(base+'/index.html');await until(()=>document.querySelector('#status').textContent.includes('Local library ready')||document.querySelector('#status').textContent.includes('storage unavailable'));
+ const logo=await page.locator('.apphead .brand img').evaluate(e=>({src:e.getAttribute('src'),complete:e.complete,width:e.naturalWidth,height:e.naturalHeight}));
+ console.log('READER_BRAND_ICON',JSON.stringify(logo));
+ assert.ok(logo.complete&&logo.width>0&&logo.height>0,'Reader V1.0 icon must load successfully in the real browser');
  assert.match(await page.locator('#status').innerText(),/Local library ready/);
  if(process.env.REQUIRE_PUBLISHED==='1')await stat(join(fixtures,'published.epub'));
  const names=['epub2.epub','epub3.epub','sample.fb2','sample.txt','sample.md','sample.html',...((await readdir(fixtures)).filter(n=>/^(?:sample\.(mobi|azw3)|published\.epub)$/.test(n)))];
