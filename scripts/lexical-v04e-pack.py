@@ -86,6 +86,10 @@ def build(locale,root=ROOT,out=OUT):
   if current is not None:add(current,values)
   flush()
   if sum(s["forms"] for s in shards)!=forms or sum(s["senseLinks"] for s in shards)!=links:raise ValueError("Export parity failure")
+  # Remove stale shards left by a prior build only after all current output is verified.
+  expected_files={s["file"] for s in shards}
+  for path in dest.glob("shard-*.json"):
+   if path.name not in expected_files:path.unlink()
   manifest={"schemaVersion":2,"source":"pareno-full-"+locale,"locale":locale,"version":"v04e-1","algorithm":"nfc-utf8-ordered-ranges","sources":meta,"forms":forms,"senseLinks":links,"shards":shards}
   raw=encode(manifest);(dest/"manifest.json").write_bytes(raw)
   report={"locale":locale,"manifestSHA256":sha(raw),"manifestBytes":len(raw),"forms":forms,"senseLinks":links,"shards":len(shards),"totalShardBytes":sum(s["bytes"] for s in shards),"largestShardBytes":max(s["bytes"] for s in shards),"sources":meta,"scope":"full exact-form inventory; local research only"}
