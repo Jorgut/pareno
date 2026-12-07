@@ -11,3 +11,6 @@ Runs 47751042549 and 47751076104 both passed. Fixed probe counts: en 18 (bank), 
 - The Arabic missing-definition gap cannot be assumed fixed by translation equivalents; independent bilingual review and a separately sourced coverage set remain necessary.
 
 Keep PR #23 draft, no merge, no deploy.
+
+## First actual import (run 47752225277)
+FreeDict job 146407466324 passed: 85113 translation records, 52632 distinct exact forms, 9113600 SQLite bytes, one probe hit for كتاب. Aggregate digest a491b5f6651d8909069f74f613bdc9cf45733506d3bd0add5bc8389be6490582. KRDict job 146407466497 failed on invalid XML token at line 312482 column 48. Commit b6583ed78a3cac6deccb970f7170bdabfe9b59b5 adds bounded per-entry quarantine on malformed historical exports, with exact source digest retained, entry boundary checks and quarantine counts; rerun not yet observed. No claim of successful Korean import or additional unique coverage against Wiktionary.
