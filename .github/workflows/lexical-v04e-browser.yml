@@ -1,0 +1,44 @@
+name: V0.4e complete pack browser acceptance
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths:
+      - 'website/public/lab/multilingual/full-pack*.mjs'
+      - 'scripts/test-lexical-v04e-full.mjs'
+      - '.github/workflows/lexical-v04e-browser.yml'
+permissions:
+  contents: read
+jobs:
+  standard:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [english, japanese, chinese]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          case "${{ matrix.group }}" in
+            english) python3 scripts/lexical-v04d-data.py --source oewn && python3 scripts/lexical-v04e-pack.py --locale en ;;
+            japanese) python3 scripts/lexical-v04d-data.py --source jmdict && python3 scripts/lexical-v04e-pack.py --locale ja ;;
+            chinese) python3 scripts/lexical-v04e-chinese.py ;;
+          esac
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: |
+          case "${{ matrix.group }}" in
+            english) node scripts/test-lexical-v04e-full.mjs en ;;
+            japanese) node scripts/test-lexical-v04e-full.mjs ja ;;
+            chinese) node scripts/test-lexical-v04e-full.mjs zh-Hans zh-Hant ;;
+          esac
+      - if: matrix.group == 'english'
+        run: |
+          python3 scripts/lexical-v04d-starter-pack.py
+          node scripts/test-lexical-offline-starter-v04d.mjs
