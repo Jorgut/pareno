@@ -12,7 +12,7 @@ try{
  browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));let requests=0;page.on('request',r=>{if(r.url().endsWith('/api/lexical'))requests++});
  for(const [channel,path]of [['writer','/writer/index.html'],['reader','/reader/index.html'],['conversation','/conversation/v03.html']]){
   await page.goto(origin+path);const panel=page.locator('[data-lexical-channel="'+channel+'"]');await panel.getByRole('status').filter({hasText:'2 candidate senses'}).waitFor();
-  const before=requests;await panel.getByRole('textbox',{name:'Term'}).fill('bank');await panel.getByRole('button',{name:'Look up'}).click();await panel.getByRole('status').filter({hasText:'0 candidate senses'}).waitFor();assert.equal(requests,before);
+  const before=requests;await panel.getByRole('textbox',{name:'Term'}).fill('bank');await panel.getByRole('button',{name:'Look up'}).click();await panel.getByRole('status').filter({hasText:'2 candidate senses'}).waitFor();await panel.getByRole('heading',{name:/bank/}).first().waitFor();assert.equal(requests,before);
   await panel.getByRole('checkbox',{name:'Use locally built dictionary and CEFR resources (optional)'}).check();
   await panel.getByText('CEFR-J 1.6 · headword/POS records',{exact:true}).waitFor();
   assert.ok(await panel.getByText(/Local research · oewn · CC-BY-4.0/).count()>1);
