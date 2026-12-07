@@ -16,7 +16,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 scripts/lexical-v04d-data.py --source cedict
       - run: python3 scripts/lexical-v04d-data.py --source jmdict
       - run: python3 scripts/lexical-v04d-language-packs.py --group standard
       - run: |
