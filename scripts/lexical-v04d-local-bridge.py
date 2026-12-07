@@ -1,7 +1,8 @@
 """Explicit loopback-only research bridge. No network requests, telemetry or data redistribution."""
-import argparse, json, pathlib, re, sqlite3, unicodedata
+import argparse, json, os, pathlib, re, sqlite3, unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from lexical_v04d_morphology import expand
+from lexical_v04d_advanced import advanced
 ROOT=pathlib.Path("artifacts/lexical-v04d").resolve()
 LAB=pathlib.Path("website/public/lab").resolve()
 PINNED={
@@ -143,6 +144,12 @@ class Handler(SimpleHTTPRequestHandler):
    if request.get("expand") is True:
     result=expand(term,locale,ROOT,query,relation_lookup)
    else:result=query(term,locale)
+   if request.get('advanced') is True:
+    result['advancedAnalysis']=[];result['advancedStatus']='not enabled or unsupported locale'
+    if os.environ.get('PARENO_ADVANCED_MORPHOLOGY')=='1' and locale in {'ko','ar'}:
+     try:
+      result['advancedAnalysis']=advanced(term,locale);result['advancedStatus']='candidate-only'
+     except (ImportError,ValueError,OSError,RuntimeError):result['advancedStatus']='local analyzer unavailable'
    body=json.dumps(result,ensure_ascii=False).encode()
    if len(body)>2_000_000: raise ValueError("Response limit")
   except (ValueError,TypeError,AttributeError,KeyError,sqlite3.Error): self.send_error(422,"Local resource unavailable or invalid");return
