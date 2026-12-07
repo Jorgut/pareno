@@ -34,9 +34,9 @@ const savedBookmarks=[
  {...locator,id:'outside',chapterIndex:900},
  {...makeReadingLocator('a',1,1,localBook.chapters[1]),id:'bookmark-2'}
 ];
-const restored=restoreBookmarks([localBook],savedBookmarks);
-assert.deepEqual(restored.map(b=>b.id),['bookmark-1','bookmark-2']);
-assert.equal(restored[1].paragraphIndex,1);
+const restoredBookmarks=restoreBookmarks([localBook],savedBookmarks);
+assert.deepEqual(restoredBookmarks.map(b=>b.id),['bookmark-1','bookmark-2']);
+assert.equal(restoredBookmarks[1].paragraphIndex,1);
 assert.equal(restoreBookmarks([localBook],null).length,0);
 console.log('Reader paragraph-locator, bookmark migration and fidelity checks passed');
 
