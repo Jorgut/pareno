@@ -2,7 +2,7 @@ import {offlineStarterStatus,importStarter,removeStarter,lookupStarter,enableOff
 import {rankContext} from './contextual-v04d.mjs';
 import {lookupDomain,DOMAINS,DOMAIN_VERSION} from './domain-lexicon-v04d.mjs';
 import {PACK_LOCALES} from './lexical-v04d.mjs';
-import {emptyLearning,validateLearning,recordLearning,deleteLearning} from './learning-v04d.mjs';
+import {emptyLearning,validateLearning,recordLearning,deleteLearning,exportLearning,parseLearningBackup,previewLearningMerge,mergeLearning} from './learning-v04d.mjs';
 const storageKey='pareno.lexical.v04d.feedback.v1';
 const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
 const n=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
@@ -47,6 +47,21 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Remove offline page cache',async()=>{try{await disableOfflineShell(true);offlineState.textContent='Offline page cache removed; reload online.'}catch(e){offlineState.textContent=e.message}},offlineActions);
  offline.append(offlineInfo,packFile,offlineActions,offlineState);
  offline.addEventListener('toggle',()=>{if(offline.open)refreshOffline().catch(()=>{offlineState.textContent='Offline storage unavailable.'})});
+ const backup=n('details');backup.append(n('summary','Learning feedback backup'));
+ const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
+ const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
+ const backupState=n('small');backupState.setAttribute('role','status');backupState.setAttribute('aria-label','Learning backup status');
+ const backupActions=n('div');backupActions.className='actions';
+ let pendingBackup=null,previewBase=null,previewGeneration=0;
+ const resetPreview=()=>{previewGeneration++;pendingBackup=null;previewBase=null;commitBackup.disabled=true};
+ button('Export learning feedback',()=>{try{const raw=exportLearning(load(),true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=n('a');a.href=url;a.download='pareno-learning-feedback-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);backupState.textContent='Local backup export requested.'}catch(e){backupState.textContent=e.message}},backupActions);
+ button('Preview backup merge',async()=>{resetPreview();const generation=previewGeneration;try{const file=backupFile.files?.[0];if(!file||file.size>12_000_000)throw Error('Select a valid learning backup JSON under 12 MB.');const incoming=parseLearningBackup(await file.text());if(generation!==previewGeneration)return;const current=load();const preview=previewLearningMerge(current,incoming);pendingBackup=incoming;previewBase=exportLearning(current,true);commitBackup.disabled=false;backupState.textContent='Preview: '+preview.added+' new, '+preview.unchanged+' unchanged, '+preview.conflicts+' conflicts (existing decisions kept).'}catch(e){if(generation===previewGeneration)backupState.textContent=e.message}},backupActions);
+ const commitBackup=button('Merge reviewed backup',()=>{try{if(!pendingBackup)throw Error('Preview a backup first.');const current=load();if(exportLearning(current,true)!==previewBase){resetPreview();throw Error('Local feedback changed. Preview again.')}const merged=mergeLearning(current,pendingBackup,true);save(merged.merged);resetPreview();backupFile.value='';backupState.textContent='Merged '+merged.added+' new records; '+merged.conflicts+' conflicts kept unchanged.';search()}catch(e){backupState.textContent=e.message}},backupActions);commitBackup.disabled=true;
+ backupFile.onchange=()=>{resetPreview();backupState.textContent='Preview the selected backup before merging.'};
+ const clearConsent=n('input');clearConsent.type='checkbox';clearConsent.style.width='auto';clearConsent.style.minHeight='0';
+ const clearLabel=n('label','Confirm deletion of all shared dictionary learning feedback');clearLabel.style.display='flex';clearLabel.style.alignItems='center';clearLabel.prepend(clearConsent);
+ const clearButton=button('Clear all learning feedback',()=>{if(!clearConsent.checked)return;try{localStorage.removeItem(storageKey);resetPreview();clearConsent.checked=false;clearButton.disabled=true;backupState.textContent='Shared dictionary learning feedback cleared on this browser origin.';search()}catch(e){backupState.textContent=e.message}},backupActions);clearButton.disabled=true;clearConsent.onchange=()=>{clearButton.disabled=!clearConsent.checked};
+ backup.append(backupInfo,backupFile,clearLabel,backupActions,backupState);
  const status=n('p');status.setAttribute('role','status');const results=n('div');results.setAttribute('aria-live','polite');let generation=0;
  function renderRow(row,ref){
   const card=n('article');card.className='result';const title=n('h3',row.term+' · '+row.gloss);title.dir='auto';card.append(title,n('small',row.scope),n('p',row.definition),n('small','Sense-specific CEFR: not assigned'));
@@ -94,5 +109,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
