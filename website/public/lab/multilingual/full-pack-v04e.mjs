@@ -1,0 +1,57 @@
+import {FULL_PACKS} from './full-pack-registry-v04e.mjs';
+const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+const parse=b=>JSON.parse(decoder.decode(b));
+const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const locales=new Set(['en','zh-Hans','zh-Hant','ja','es','fr','de','ru','ko','ar','he']);
+export const fullPackCatalog=()=>structuredClone(FULL_PACKS);
+const record=locale=>{const p=FULL_PACKS.find(x=>x.locale===locale);if(!p)throw Error('No pinned full dictionary for this language');return p};
+// SQLite BINARY collation on UTF-8 is byte ordering, not JavaScript UTF-16 ordering.
+export function compareUTF8(a,b){const x=encoder.encode(a),y=encoder.encode(b);for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length}
+export function findShard(shards,term){
+ let low=0,high=shards.length-1;
+ while(low<=high){const mid=(low+high)>>1,s=shards[mid];if(compareUTF8(term,s.first)<0)high=mid-1;else if(compareUTF8(term,s.last)>0)low=mid+1;else return s}
+ return null;
+}
+export async function verifyManifest(bytes,pin){
+ if(!pin||!digest(pin.manifestSHA256)||bytes.byteLength>2_000_000||await hash(bytes)!==pin.manifestSHA256)throw Error('Manifest checksum mismatch');
+ const m=parse(bytes);
+ if(m.schemaVersion!==2||m.locale!==pin.locale||!locales.has(m.locale)||m.source!=='pareno-full-'+m.locale||m.version!=='v04e-1'||m.algorithm!=='nfc-utf8-ordered-ranges'||!Array.isArray(m.shards)||!m.shards.length||m.shards.length>2500||!Array.isArray(m.sources)||!m.sources.length||m.sources.length>8)throw Error('Invalid full pack manifest');
+ if(m.sources.some(s=>!digest(s.digest)||!['id','version','license','attribution'].every(k=>typeof s[k]==='string'&&s[k].trim())))throw Error('Invalid source identity');
+ let forms=0,links=0,total=0,last=null;
+ for(const [i,s] of m.shards.entries()){
+  if(s.file!=='shard-'+String(i).padStart(5,'0')+'.json'||!digest(s.sha256)||!Number.isInteger(s.bytes)||s.bytes<1||s.bytes>4_000_000||!Number.isInteger(s.forms)||s.forms<1||!Number.isInteger(s.senseLinks)||s.senseLinks<s.forms||typeof s.first!=='string'||typeof s.last!=='string'||compareUTF8(s.first,s.last)>0||(last!==null&&compareUTF8(last,s.first)>=0))throw Error('Invalid shard range');
+  last=s.last;forms+=s.forms;links+=s.senseLinks;total+=s.bytes;
+ }
+ if(forms!==m.forms||forms!==pin.forms||links!==m.senseLinks||links!==pin.senseLinks||total!==pin.totalShardBytes||total>1_500_000_000)throw Error('Invalid inventory totals');
+ return m;
+}
+function open(locale){if(!locales.has(locale))throw Error('Invalid locale');return new Promise((resolve,reject)=>{const r=indexedDB.open('pareno-full-v04e-'+locale,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function tx(locale,mode,fn){const db=await open(locale);try{return await new Promise((resolve,reject)=>{const t=db.transaction('files',mode),s=t.objectStore('files');let value;t.oncomplete=()=>resolve(value);t.onabort=t.onerror=()=>reject(t.error||Error('Storage transaction failed'));try{fn(s,v=>{value=v})}catch(e){t.abort();reject(e)}})}finally{db.close()}}
+async function get(locale,key){return tx(locale,'readonly',(s,done)=>{const r=s.get(key);r.onsuccess=()=>done(r.result)})}
+export async function fullLanguageStatus(locale){const p=record(locale),f=await get(locale,'manifest.json');if(!f)return {state:'missing'};const m=await verifyManifest(await f.arrayBuffer(),p);return {state:'manifest installed',forms:m.forms,senseLinks:m.senseLinks,bytes:p.totalShardBytes,shards:m.shards.length}}
+export async function importFullLanguage(locale,files,consent){
+ if(consent!==true)throw Error('Explicit import required');
+ const p=record(locale),all=Array.from(files||[]),byName=new Map(all.map(f=>[f.name,f])),mf=byName.get('manifest.json');
+ if(!mf||all.length!==p.shards+1||byName.size!==all.length||mf.size>2_000_000)throw Error('Select exactly the matching manifest and all shards');
+ const m=await verifyManifest(await mf.arrayBuffer(),p);
+ for(const s of m.shards){const f=byName.get(s.file);if(!f||f.size!==s.bytes||await hash(await f.arrayBuffer())!==s.sha256)throw Error('Shard checksum mismatch: '+s.file)}
+ await tx(locale,'readwrite',store=>{store.clear();for(const f of all)store.put(f,f.name)});
+ return fullLanguageStatus(locale);
+}
+export async function removeFullLanguage(locale,consent){if(consent!==true)throw Error('Explicit removal required');record(locale);await tx(locale,'readwrite',s=>s.clear())}
+export async function lookupFullLanguage(locale,term){
+ if(!FULL_PACKS.some(p=>p.locale===locale))return [];
+ if(typeof term!=='string'||!term.trim()||term.length>256)throw Error('Invalid term');
+ const p=record(locale),key=term.normalize('NFC'),mf=await get(locale,'manifest.json');
+ if(!mf)return [];
+ const m=await verifyManifest(await mf.arrayBuffer(),p),s=findShard(m.shards,key);
+ if(!s)return [];
+ const f=await get(locale,s.file);
+ if(!f||f.size!==s.bytes)throw Error('Missing dictionary shard');
+ const bytes=await f.arrayBuffer();if(await hash(bytes)!==s.sha256)throw Error('Dictionary shard checksum mismatch');
+ const index=parse(bytes);if(!Object.hasOwn(index,key))return [];
+ const rows=index[key];
+ if(!Array.isArray(rows)||rows.some(r=>!Number.isInteger(r.source)||!m.sources[r.source]||typeof r.id!=='string'||!Array.isArray(r.definitions)||!r.definitions.length||!r.definitions.every(d=>typeof d==='string')))throw Error('Invalid dictionary rows');
+ return rows.map(r=>{const source=m.sources[r.source];return {...r,term:key,locale,source:source.id,version:source.version,digest:source.digest,license:source.license,attribution:source.attribution,packDigest:p.manifestSHA256}})
+}
