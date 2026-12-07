@@ -22,7 +22,7 @@ try{
   await page.goto(origin+path,{waitUntil:'domcontentloaded'});panel=page.locator('[data-lexical-channel="'+channel+'"]');
   for(const item of [term,ungraded]){
    await panel.getByRole('textbox',{name:'Term'}).fill(item.term);await panel.getByRole('button',{name:'Look up',exact:true}).click();
-   const card=panel.locator('article').filter({has:panel.getByRole('heading',{name:'English study list',exact:true})});
+   const card=panel.locator('article').filter({hasText:'English study list'});
    await card.getByText('Matched frequency rank: '+item.rank+' · Zipf frequency: '+item.zipf,{exact:true}).waitFor();
    if(item.grades.length)for(const g of item.grades)await card.getByText('CEFR-J 1.6 · '+g.pos+' · '+g.level,{exact:true}).waitFor();else await card.getByText('No exact CEFR-J grade record.',{exact:true}).waitFor();
   }
