@@ -29,7 +29,7 @@ jobs:
         with:
           name: lexical-aggregate-report-${{ matrix.source }}
           path: |
-            artifacts/lexical-v04d/report.json
+            artifacts/lexical-v04d/${{ matrix.source }}-aggregate.json
             artifacts/lexical-v04d/compact-report.json
           if-no-files-found: warn
           retention-days: 7
