@@ -40,6 +40,12 @@ jobs:
       - run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
+      - name: Install CJK fonts for faithful Chinese page rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-list :lang=zh | grep -m 1 -i 'Noto' >/dev/null
+        working-directory: .
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
