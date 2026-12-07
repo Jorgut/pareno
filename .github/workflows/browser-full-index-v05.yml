@@ -1,0 +1,21 @@
+name: Browser full English index research
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-extension/full-index.mjs','scripts/export-browser-oewn-v05.py','scripts/test-browser-full-index-v05.mjs','.github/workflows/browser-full-index-v05.yml']
+permissions:
+  contents: read
+jobs:
+  full-index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python scripts/lexical-v04d-data.py --source oewn
+      - run: python scripts/export-browser-oewn-v05.py
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-full-index-v05.mjs
