@@ -8,3 +8,27 @@ export function recordLearning(state,sense,decision,consent){if(consent!==true)t
 export function deleteLearning(state,sense,consent){if(consent!==true)throw Error('Explicit deletion required');const s=clean(sense);return {schemaVersion:1,items:validateLearning(state).items.filter(r=>key(r)!==key(s))}}
 export function exportLearning(state,consent){if(consent!==true)throw Error('Explicit export required');return JSON.stringify(validateLearning(state))}
 export function domainLookup(records,locale,term,domain){return records.filter(r=>r.locale===locale&&r.term===term&&r.domain===domain&&typeof r.source==='string'&&typeof r.version==='string'&&typeof r.license==='string').map(r=>structuredClone(r))}
+
+export function parseLearningBackup(raw){
+ if(typeof raw!=='string'||raw.length>12_000_000)throw Error('Learning backup exceeds size limit');
+ const value=JSON.parse(raw);
+ // Backups contain only this schema, never source text or dictionary definitions.
+ if(!value||Object.keys(value).some(k=>!['schemaVersion','items'].includes(k))||!Array.isArray(value.items)||value.items.some(r=>!r||Object.keys(r).some(k=>![...fields,'state'].includes(k))))throw Error('Unexpected backup fields');
+ return validateLearning(value);
+}
+export function previewLearningMerge(current,incoming){
+ const old=validateLearning(current),next=validateLearning(incoming),index=new Map(old.items.map(r=>[key(r),r]));
+ let added=0,unchanged=0,conflicts=0;
+ for(const row of next.items){
+  const found=index.get(key(row));
+  if(!found){index.set(key(row),row);added++}
+  else if(found.state===row.state)unchanged++;
+  else conflicts++;
+ }
+ const merged=validateLearning({schemaVersion:1,items:[...index.values()]});
+ return {merged,added,unchanged,conflicts};
+}
+export function mergeLearning(current,incoming,consent){
+ if(consent!==true)throw Error('Explicit import required');
+ return previewLearningMerge(current,incoming);
+}
