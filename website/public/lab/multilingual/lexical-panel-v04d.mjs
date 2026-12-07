@@ -18,7 +18,7 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  const host=n('div');host.dataset.lexicalChannel=channel;anchor.append(host);
  const shadow=host.attachShadow({mode:'open'}),style=n('style');
  style.textContent=':host{display:block;min-width:0;margin:16px 0;font:15px/1.5 system-ui;color:inherit}*{box-sizing:border-box}.panel{border:1px solid #8f795980;border-radius:12px;padding:16px;background:transparent;overflow-wrap:anywhere}h2,h3,p{margin:0 0 8px}h2{font:600 22px Georgia}h3{font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}label{display:grid;gap:4px;min-width:0}input,select,button{font:inherit;color:inherit;background:transparent;border:1px solid #8f7959;border-radius:6px;padding:8px;min-width:0;max-width:100%;min-height:44px}select option{color:#222;background:#fff}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b39a66}.actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.result{border-top:1px solid #8f795980;padding:12px 0}small{display:block;opacity:.8}input{width:100%}';
- const panel=n('section');panel.className='panel';panel.append(n('h2','Shared dictionary'),n('small','Local research preview · sample dictionary and professional drafts · no verified CEFR pack loaded'));
+ const panel=n('section');panel.className='panel';panel.append(n('h2','Shared dictionary'),n('small','Local research preview · sample dictionary and professional drafts'));
  const grid=n('div');grid.className='grid';
  const field=(title,control)=>{const l=n('label',title);l.append(control);grid.append(l);return control};
  const query=field('Term',n('input'));query.value=defaultTerm;query.maxLength=256;query.dir='auto';
@@ -27,6 +27,7 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  const domain=select('Professional domain',[['','All domains'],...DOMAINS.map(d=>[d,d])]);
  const actions=n('div');actions.className='actions';
  const button=(label,fn,where=actions)=>{const b=n('button',label);b.type='button';b.onclick=fn;where.append(b);return b};
+ const local=n('input');local.type='checkbox';local.style.width='auto';local.style.minHeight='0';const localLabel=n('label','Use locally built dictionary and CEFR resources (optional)');localLabel.style.display='flex';localLabel.style.alignItems='center';localLabel.prepend(local);local.disabled=location.hostname!=='127.0.0.1'||location.protocol!=='http:';
  const status=n('p');status.setAttribute('role','status');const results=n('div');results.setAttribute('aria-live','polite');let generation=0;
  function renderRow(row,ref){
   const card=n('article');card.className='result';const title=n('h3',row.term+' · '+row.gloss);title.dir='auto';card.append(title,n('small',row.scope),n('p',row.definition),n('small','Verified CEFR: unavailable'));
@@ -45,9 +46,18 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
    for(const e of matches)renderRow({term:e.term,gloss:e.glosses['zh-Hans']||e.glosses.en||e.term,definition:e.definition,scope:'Original general sample · unreviewed'}, {locale:e.lang,source:general.id,version:general.version,digest:general.digest,id:e.senseId});
    for(const {row,ref}of prepared)renderRow(row,ref);
    status.textContent=(matches.length+prepared.length)+' candidate senses. '+(!general?'General sample unavailable. ':'')+'No automatic sense selection or proficiency inference.';
+   if(local.checked&&!local.disabled){
+    try{
+     const response=await fetch('/api/lexical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,locale:lang}),credentials:'omit',cache:'no-store',redirect:'error'});
+     if(!response.ok)throw Error('Local index unavailable or rejected');const data=await response.json();if(g!==generation)return;
+     if(!selected)for(const s of data.senses)renderRow({term:s.term,gloss:s.reading||'English definitions',definition:s.definitions.join(' / '),scope:'Local research · '+s.source+' · '+s.license+' · '+s.attribution},{locale:s.locale,source:s.source,version:s.version,digest:s.digest,id:s.id});
+     if(data.grades.length){const grades=n('article');grades.className='result';grades.append(n('h3','CEFR-J 1.6 · headword/POS records'));for(const v of data.grades)grades.append(n('p',v.term+' · '+v.pos+' · '+v.level),n('small',v.attribution));grades.append(n('small','Wordlist levels, not a sense grade or learner proficiency.'));results.append(grades)}
+     status.textContent+=' Local sources: '+(data.resources.join(', ')||'none')+'. '+(data.unavailable.length?'Unavailable: '+data.unavailable.join(', ')+'. ':'')+(data.sensesTruncated||data.gradesTruncated?'Results limited to 100 per source. ':'');
+    }catch(e){if(g===generation)status.textContent+=' Local research resources unavailable; samples retained.'}
+   }
   }catch(e){if(g===generation)status.textContent=e.message}
  }
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
- query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});locale.onchange=domain.onchange=search;
- panel.append(grid,actions,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});locale.onchange=domain.onchange=local.onchange=search;
+ panel.append(grid,actions,localLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
