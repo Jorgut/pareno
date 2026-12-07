@@ -1,0 +1,36 @@
+name: V0.4d morphology and contextual contracts
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/lexical_v04d_morphology.py'
+      - 'scripts/lexical-v04d-local-bridge.py'
+      - 'tests/test_lexical_v04d_morphology.py'
+      - 'tests/contextual-v04d.test.mjs'
+      - 'website/public/lab/multilingual/contextual-v04d.mjs'
+      - '.github/workflows/multilingual-morphology-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 -m unittest discover -s tests -p 'test_lexical_v04d_morphology.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_lexical_v04d_supplement_bridge.py' -v
+      - run: node --test tests/contextual-v04d.test.mjs
+      - run: python3 scripts/lexical-v04d-grading.py --source spa
+      - run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          import pathlib,json
+          from lexical_v04d_morphology import candidates
+          rows=candidates('hablo','es',pathlib.Path('artifacts/lexical-v04d'),lambda *args:[])
+          assert any(r['form']=='hablar' and r['source']=='unimorph-spa' for r in rows),rows
+          print(json.dumps({'scope':'actual Spanish morphology provider smoke query','candidateRecords':len(rows),'verifiedLemma':'hablar'}))
+          PY
