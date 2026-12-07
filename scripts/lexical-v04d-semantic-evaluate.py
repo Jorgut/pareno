@@ -42,7 +42,7 @@ def evaluate_rows(rows,lookup,ranker=rank):
  for r in rows:
   data=lookup(r["term"],r["locale"],ROOT);senses=data["senses"];keys=[key(s) for s in senses];gold={tuple(k) for k in r["expected"]}
   lex=lexical_top(senses,r["context"],r["term"])
-  row={"locale":r["locale"],"target":r["target"],"retrieved":bool(gold&set(keys)),"baselineAccepted":lex is not None,"baselineCorrect":lex is not None and keys[lex] in gold,"semanticCorrect":False,"margin":None,"inventoryIncomplete":bool(data.get("sensesTruncated") or data.get("rejected") or data.get("unavailable"))}
+  row={"locale":r["locale"],"target":r["target"],"retrieved":bool(gold&set(keys)),"baselineAccepted":lex is not None,"baselineCorrect":lex is not None and keys[lex] in gold,"semanticCorrect":False,"margin":None,"inventoryIncomplete":bool(data.get("sensesTruncated") or data.get("rejected") or set(data.get("unavailable",[]))-{"cefr"})}
   if 2<=len(senses)<=100 and not row["inventoryIncomplete"]:
    pred=ranker(r["term"],r["context"],senses);order=pred["order"];scores=pred["scores"]
    if len(order)==len(senses) and sorted(order)==list(range(len(senses))) and len(scores)==len(senses) and all(math.isfinite(x) for x in scores):
