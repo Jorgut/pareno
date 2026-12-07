@@ -1,0 +1,27 @@
+name: V0.4e professional vocabulary candidate audit
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['scripts/lexical-v04e-professional.py','.github/workflows/lexical-v04e-professional.yml']
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: python3 scripts/lexical-v04e-professional.py
+      - run: |
+          cp artifacts/lexical-v04d/v04e/professional-candidate-aggregate.json /tmp/first.json
+          python3 scripts/lexical-v04e-professional.py
+          cmp /tmp/first.json artifacts/lexical-v04d/v04e/professional-candidate-aggregate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: professional-candidate-aggregate-only
+          path: artifacts/lexical-v04d/v04e/professional-candidate-aggregate.json
+          retention-days: 7
