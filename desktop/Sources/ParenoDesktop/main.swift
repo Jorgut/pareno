@@ -70,6 +70,26 @@ func runSelfTest() {
 
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments.contains("--selftest") { runSelfTest() }
+if arguments.contains("--lexical-selftest") {
+    let semaphore = DispatchSemaphore(value: 0)
+    Task {
+        do {
+            let result = try await LocalLexicalService.lookup("bank", locale: "en", expand: false, advanced: false)
+            guard result.resources.contains("oewn"), result.senses.count > 1,
+                  result.senses.allSatisfy({ $0.source == "oewn" && !$0.definitions.isEmpty }) else {
+                throw NSError(domain: "PARENO.LocalLexical", code: 3, userInfo: [NSLocalizedDescriptionKey: "Expected real WordNet candidates"])
+            }
+            let unknown = try await LocalLexicalService.lookup("zzzznonwordzzzz", locale: "en", expand: false, advanced: false)
+            guard unknown.senses.isEmpty else { throw NSError(domain: "PARENO.LocalLexical", code: 4) }
+            print("LOCAL LEXICAL SELFTEST PASS: \(result.senses.count) WordNet candidates, unknown query empty")
+            exit(0)
+        } catch {
+            print("LOCAL LEXICAL SELFTEST FAIL: \(error.localizedDescription)")
+            exit(1)
+        }
+    }
+    semaphore.wait()
+}
 if arguments.contains("--cloud-models") {
     let semaphore = DispatchSemaphore(value: 0)
     Task {
