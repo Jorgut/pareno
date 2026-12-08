@@ -1,7 +1,7 @@
 import {importPublication} from './import.js';
 import {restorePositions,restoreReadingAnchors,restoreBookmarks,paragraphMode,paragraphSegments,makeReadingLocator,makeTextLocator,repairTextLocator,resolveReadingLocator,chapterLabel,matchesBook} from './reading-state.js';
 import {readSourceSelection,focusSourceSelection} from './reading-selection.js';
-import {parseReaderLexicon,lookupReaderLexicon} from './reader-lexicon.js';
+import {parseReaderLexicon,mergeReaderLexiconPacks,lookupReaderLexicon} from './reader-lexicon.js';
 import {listBooks,saveBook,removeBook,loadState,saveState,loadPrefs,savePrefs,loadVocabulary,saveVocabulary} from './storage.js';
 
 const $=s=>document.querySelector(s), dev=$('#device'), reader=$('#reader'), lib=$('#library'), inspector=$('#inspector'), status=$('#status');
