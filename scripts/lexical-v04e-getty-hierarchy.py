@@ -2,7 +2,7 @@
 import datetime,hashlib,json,pathlib,re,urllib.parse,urllib.request
 ROOT=pathlib.Path("artifacts/lexical-v04d/v04e")
 ENDPOINT="https://data.getty.edu/vocab/sparql"
-ROOTS={"architecture-elements":"300003217","landscape-site-elements":"300139081"}
+ROOTS={"architecture-elements":"300003217","landscape-site-elements":"300139081","architectural-components":"300000885","single-built-works":"300004790","site-elements":"300078073","furniture":"300037867"}
 # Separate source labels from dictionary definitions; no claim of reviewed terminology.
 def query(q):
  url=ENDPOINT+"?"+urllib.parse.urlencode({"query":q})
