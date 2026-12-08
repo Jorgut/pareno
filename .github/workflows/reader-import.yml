@@ -1,7 +1,7 @@
 name: Reader import engine
 on:
   pull_request:
-    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13]
+    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14]
   workflow_dispatch:
 permissions:
   contents: read
