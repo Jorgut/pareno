@@ -262,5 +262,26 @@ export const FULL_PACK_REVISIONS=Object.freeze([
     "requiredShards": 2,
     "requiredBytes": 989285,
     "scope": "same frozen lexical inventory, independently verified packaging revision; not upstream source update"
+  },
+  {
+    "locale": "en",
+    "manifestSHA256": "475fde8565ada2a77106cc2bac7eae27c00aa9d45842a2a00d25c105728f950d",
+    "manifestBytes": 6529,
+    "forms": 157513,
+    "senseLinks": 223775,
+    "shards": 32,
+    "totalShardBytes": 31345646,
+    "largestShardBytes": 990999,
+    "sources": [
+      {
+        "id": "oewn",
+        "version": "e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875",
+        "digest": "e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875",
+        "license": "CC-BY-4.0",
+        "attribution": "Open English WordNet Community; derived from Princeton WordNet"
+      }
+    ],
+    "scope": "historical official OEWN 2024 research pack, no feedback alias",
+    "version": "v04e-oewn-2024"
   }
 ]);
