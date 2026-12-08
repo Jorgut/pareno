@@ -1,6 +1,7 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
 import {readFile,stat,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,join} from 'node:path';
 const root=resolve('examples/reader-import/dist'),fixtures=resolve('reader-fixtures');
@@ -198,18 +199,25 @@ try{
   {form:'設計',senseId:'1:1',definition:'Design (original fixture).',reading:'she4 ji4'},
   {form:'設計',senseId:'1:2',definition:'Plan (original fixture).',reading:'she4 ji4'}]};
  const asUpload=(part,name)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(part))});
- await page.locator('#dict-pack-file').setInputFiles([asUpload(part1,'cedict-001.json'),asUpload(part2,'cedict-002.json')]);
- await until(()=>document.querySelector('#status')?.textContent.includes('2 checked shards'));
+ const firstShard=asUpload(part1,'cc-cedict-001.json'),secondShard=asUpload(part2,'cc-cedict-002.json');
+ const descriptors=[firstShard,secondShard].map(f=>({name:f.name,bytes:f.buffer.length,entries:2,sha256:createHash('sha256').update(f.buffer).digest('hex')}));
+ const manifestFile=asUpload({format:'PARENO-Reader-v0.14-CC-CEDICT-v1-shards',source,entries:4,shards:descriptors},'manifest.json');
+ await page.locator('#dict-pack-file').setInputFiles([firstShard,secondShard,manifestFile]);
+ await until(()=>document.querySelector('#status')?.textContent.includes('2 SHA-256-checked shard(s)'));
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('設計');
  await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
  assert.equal(await page.locator('#inspector .dict-result').count(),2,'traditional form indexed without guessing conversion');
  assert.match(await page.locator('#inspector').innerText(),/SHA-256 aaaaaaaaaaaaaaaa/,'source digest visible');
- await page.locator('#dict-pack-file').setInputFiles([asUpload(part1,'incomplete.json')]);
+ await page.locator('#dict-pack-file').setInputFiles([firstShard,manifestFile]);
  await until(()=>document.querySelector('#status')?.textContent.includes('Lexicon rejected'));
+ // Corruption with unchanged source metadata must be caught by the per-shard byte digest.
+ const alteredShard={...secondShard,buffer:Buffer.from(JSON.stringify({...part2,entries:[{...part2.entries[0],definition:'Tampered locally'},part2.entries[1]]}))};
+ await page.locator('#dict-pack-file').setInputFiles([firstShard,alteredShard,manifestFile]);
+ await until(()=>document.querySelector('#status')?.textContent.includes('SHA-256 mismatch'));
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('設計');
  await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
  assert.equal(await page.locator('#inspector .dict-result').count(),2,'incomplete conversion must not replace complete pack');
- results.push({cedictShards:'source digest, simplified and traditional forms, two-shard atomic load and rejection verified'});
+ results.push({cedictShards:'source digest metadata, two checked shard SHA-256 values, traditional/simplified forms and atomic rejection verified'});
  await page.reload();
  await until(()=>document.querySelector('#reader h1')?.textContent==='zh-reader');
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
