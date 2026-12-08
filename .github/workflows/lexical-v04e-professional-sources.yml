@@ -1,0 +1,36 @@
+name: V0.4e professional external sources
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['scripts/lexical-v04e-mdn.py','scripts/lexical-v04e-getty-probe.py','.github/workflows/lexical-v04e-professional-sources.yml']
+permissions:
+  contents: read
+jobs:
+  mdn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04e-mdn.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mdn-professional-aggregate-only
+          path: artifacts/lexical-v04d/v04e/mdn-professional-aggregate.json
+          retention-days: 7
+  getty:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04e-getty-probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: getty-probe-aggregate-only
+          path: artifacts/lexical-v04d/v04e/getty-probe-aggregate.json
+          retention-days: 7
