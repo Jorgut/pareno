@@ -21,7 +21,7 @@ def build():
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT DISTINCT ?concept ?label WHERE {
  VALUES ?root { """+roots+""" }
- ?concept crm:P127_has_broader_term+ ?root ; rdfs:label ?label .
+ ?concept crm:P127_has_broader_term+ ?root ; (rdfs:label|<http://www.w3.org/2004/02/skos/core#prefLabel>|<http://www.w3.org/2008/05/skos-xl#prefLabel>/<http://www.w3.org/2008/05/skos-xl#literalForm>) ?label .
  FILTER(isIRI(?concept))
 } ORDER BY STR(?concept) STR(?label) LIMIT 5001"""
   rows=query(q)
@@ -32,12 +32,12 @@ SELECT DISTINCT ?concept ?label WHERE {
    verified=[x["p"]["value"] for x in diagnostic if x["p"]["value"].rsplit("/",1)[-1] in {"P127_has_broader_term","broader"} or x["p"]["value"].endswith("#broader")]
    if len(verified)!=1:raise ValueError("No uniquely verified broader predicate for "+domain)
    predicate=verified[0]
-   if not re.fullmatch(r"https?://[^<>\\s]+",predicate):raise ValueError("Invalid predicate URI")
+   if predicate not in {"http://www.cidoc-crm.org/cidoc-crm/P127_has_broader_term","https://www.cidoc-crm.org/cidoc-crm/P127_has_broader_term","http://www.w3.org/2004/02/skos/core#broader"}:raise ValueError("Unsupported broader predicate")
    q="""PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT DISTINCT ?concept ?label WHERE {
  VALUES ?root { """+roots+""" }
- { ?concept <"""+predicate+""">+ ?root ; rdfs:label ?label . }
- UNION { GRAPH ?g { ?concept <"""+predicate+""">+ ?root ; rdfs:label ?label . } }
+ { ?concept <"""+predicate+""">+ ?root ; (rdfs:label|<http://www.w3.org/2004/02/skos/core#prefLabel>|<http://www.w3.org/2008/05/skos-xl#prefLabel>/<http://www.w3.org/2008/05/skos-xl#literalForm>) ?label . }
+ UNION { GRAPH ?g { ?concept <"""+predicate+""">+ ?root ; (rdfs:label|<http://www.w3.org/2004/02/skos/core#prefLabel>|<http://www.w3.org/2008/05/skos-xl#prefLabel>/<http://www.w3.org/2008/05/skos-xl#literalForm>) ?label . } }
  FILTER(isIRI(?concept))
 } ORDER BY STR(?concept) STR(?label) LIMIT 5001"""
    rows=query(q)
