@@ -184,6 +184,29 @@ try{
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
  await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
  assert.equal(await page.locator('#inspector .dict-result').count(),2,'rejected import must preserve prior valid pack');
+ // V0.14 local corpus shards: all or nothing; preserve source digest, attribution and both Han scripts.
+ const d='a'.repeat(64),source={id:'original-synthetic-cedict',version:'2026-test',license:'CC-BY-SA-4.0',
+  attribution:'Original synthetic entries by ArchIntera',sourceLanguage:'zh',supportLanguage:'en',
+  sourceDigest:d,shards:2,sourceUrl:'https://www.mdbg.net/chinese/dictionary?page=cc-cedict'};
+ const part1={schemaVersion:1,source:{...source,shardIndex:1},entries:[
+  {form:'设计',senseId:'1:1',definition:'Design (original fixture).',reading:'she4 ji4'},
+  {form:'设计',senseId:'1:2',definition:'Plan (original fixture).',reading:'she4 ji4'}]};
+ const part2={schemaVersion:1,source:{...source,shardIndex:2},entries:[
+  {form:'設計',senseId:'1:1',definition:'Design (original fixture).',reading:'she4 ji4'},
+  {form:'設計',senseId:'1:2',definition:'Plan (original fixture).',reading:'she4 ji4'}]};
+ const asUpload=(part,name)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(part))});
+ await page.locator('#dict-pack-file').setInputFiles([asUpload(part1,'cedict-001.json'),asUpload(part2,'cedict-002.json')]);
+ await until(()=>document.querySelector('#status')?.textContent.includes('2 checked shards'));
+ await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('設計');
+ await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ assert.equal(await page.locator('#inspector .dict-result').count(),2,'traditional form indexed without guessing conversion');
+ assert.match(await page.locator('#inspector').innerText(),/SHA-256 aaaaaaaaaaaaaaaa/,'source digest visible');
+ await page.locator('#dict-pack-file').setInputFiles([asUpload(part1,'incomplete.json')]);
+ await until(()=>document.querySelector('#status')?.textContent.includes('Lexicon rejected'));
+ await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('設計');
+ await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ assert.equal(await page.locator('#inspector .dict-result').count(),2,'incomplete conversion must not replace complete pack');
+ results.push({cedictShards:'source digest, simplified and traditional forms, two-shard atomic load and rejection verified'});
  await page.reload();
  await until(()=>document.querySelector('#reader h1')?.textContent==='zh-reader');
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
