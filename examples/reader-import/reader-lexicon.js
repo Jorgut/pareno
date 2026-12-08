@@ -45,13 +45,21 @@ export function parseReaderLexicon(raw){
   const definition=text(item.definition,800,'definition');
   const pos=item.pos==null?'':text(item.pos,36,'part of speech');
   const reading=item.reading==null?'':text(item.reading,120,'reading');
-  const key=JSON.stringify([form,senseId]);
-  if(ids.has(key))throw Error('Repeated form and sense ID');
-  ids.add(key);
-  const hit={form,senseId,definition,pos,reading};
-  const list=index.get(form)||[];
-  list.push(hit);
-  index.set(form,list);
+  // These are source-asserted written forms, not inferred inflections or script conversion.
+  if(item.forms!==undefined && (!Array.isArray(item.forms)||item.forms.length>16))throw Error('Invalid explicit written forms');
+  const forms=[...new Set([form,...(item.forms||[]).map(v=>text(v,100,'written form').normalize('NFC'))])];
+  if(item.contextCues!==undefined && (!Array.isArray(item.contextCues)||item.contextCues.length>12))
+   throw Error('Invalid source-provided context cues');
+  const contextCues=[...new Set((item.contextCues||[]).map(v=>text(v,64,'context cue').normalize('NFC')))];
+  const hit={form,senseId,definition,pos,reading,forms,contextCues};
+  for(const written of forms){
+   const key=JSON.stringify([written,senseId]);
+   if(ids.has(key))throw Error('Repeated form and sense ID');
+   ids.add(key);
+   const list=index.get(written)||[];
+   list.push(hit);
+   index.set(written,list);
+  }
  }
  return {source,entries:data.entries.length,index};
 }
@@ -60,7 +68,7 @@ export function lookupReaderLexicon(pack,term){
  if(typeof term!=='string'||!term.trim()||term.length>100)return [];
  const form=term.trim().normalize('NFC');
  // Exact-form match only: no morphological claims, script conversion, spelling correction or WSD.
- return (pack.index.get(form)||[]).slice(0,30);
+ return (pack.index.get(form)||[]).slice(0,30).map(hit=>({...hit,matchedForm:form,matchKind:hit.form===form?'exact':'source-asserted-form'}));
 }
 
 
@@ -70,7 +78,7 @@ export function mergeReaderLexiconPacks(packs){
  if(packs.length===1&&packs[0]?.source?.shards===undefined)return packs[0];
  const first=packs[0];
  if(!first?.source?.sourceDigest||first.source.shards!==packs.length)throw Error('Incomplete or unsigned shard collection');
- const all=new Map(), seen=new Set(), shardIndexes=new Set();let entries=0;
+ const all=new Map(), seen=new Set(), shardIndexes=new Set();let entries=0,indexedForms=0;
  const identity=source=>JSON.stringify(['id','version','license','attribution','sourceLanguage','supportLanguage','sourceDigest','shards','sourceUrl','licenseUrl','conversion'].map(k=>source[k]??null));
  const expected=identity(first.source);
  for(const pack of packs){
@@ -83,11 +91,12 @@ export function mergeReaderLexiconPacks(packs){
    for(const entry of list){
     const key=JSON.stringify([form,entry.senseId]);
     if(seen.has(key))throw Error('Duplicate form and sense ID across shards');
-    seen.add(key);target.push(entry);entries++;
+    seen.add(key);target.push(entry);indexedForms++;
    }
    all.set(form,target);
   }
-  if(entries>600000)throw Error('Combined lexicon exceeds 600000 entries');
+  entries+=pack.entries;
+  if(entries>600000||indexedForms>2_000_000)throw Error('Combined lexicon exceeds resource limits');
  }
  for(let i=1;i<=packs.length;i++)if(!shardIndexes.has(i))throw Error('Missing lexicon shard '+i);
  const source={...first.source};delete source.shardIndex;
