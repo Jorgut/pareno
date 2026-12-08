@@ -18,5 +18,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: getty-hierarchy-aggregate-only
-          path: artifacts/lexical-v04d/v04e/getty-hierarchy-aggregate.json
+          path: |
+            artifacts/lexical-v04d/v04e/getty-hierarchy-aggregate.json
+            artifacts/lexical-v04d/v04e/getty-union-aggregate.json
           retention-days: 7
