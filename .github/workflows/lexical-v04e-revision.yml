@@ -2,7 +2,7 @@ name: V0.4e actual package revision acceptance
 on:
   push:
     branches: ['feat/lexical-v0.4e']
-    paths: ['scripts/lexical-v04e-revision.py','scripts/test-lexical-v04e-revision.mjs','website/public/lab/multilingual/full-pack*.mjs','.github/workflows/lexical-v04e-revision.yml']
+    paths: ['scripts/lexical-v04e-revision.py','scripts/test-lexical-v04e-revision.mjs','scripts/test-lexical-v04e-concurrency.mjs','website/public/lab/multilingual/full-pack*.mjs','.github/workflows/lexical-v04e-revision.yml']
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,7 @@ jobs:
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-lexical-v04e-revision.mjs
+      - run: node scripts/test-lexical-v04e-concurrency.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: revision-aggregate-only
