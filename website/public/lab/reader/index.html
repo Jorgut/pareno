@@ -141,4 +141,32 @@ run.onclick=async()=>{
   status.textContent=p.suggestions.length+' review suggestions · '+p.scanned+' distinct forms checked. '+(!study?'No installed CEFR-J study list; feedback only. ':'')+ratingNotice+'Original passage unchanged. No proficiency inference.';
  }catch(e){if(g===generation)status.textContent=e.message}finally{if(g===generation)run.disabled=false}
 };
+</script><script type="module">
+import {planProfessionalPassage,professionalCatalog,professionalStatus} from '../multilingual/professional-index-v04e.mjs';
+const n=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
+const box=n('section');box.className='annotation-controls';box.style.margin='12px 18px';
+const run=n('button','Find professional names in passage');run.type='button';
+const status=n('p');status.setAttribute('role','status');status.setAttribute('aria-label','Professional passage status');
+const results=n('div');results.setAttribute('aria-live','polite');
+box.append(n('h2','Professional terminology evidence'),n('p','Optional local research. Exact English names from installed source indexes, not contextual definitions, translations or proficiency assessments.'),run,status,results);document.querySelector('.footer').before(box);
+let generation=0;
+new MutationObserver(()=>{generation++;results.replaceChildren();status.textContent='Analyze the current passage to refresh professional names.';run.disabled=false}).observe(document.querySelector('#reader'),{childList:true,subtree:true});
+run.onclick=async()=>{
+ const g=++generation;results.replaceChildren();run.disabled=true;
+ try{
+  const chapter=document.querySelector('#reader .chapter');if(!chapter)throw Error('Open a reading passage first.');
+  const clone=chapter.cloneNode(true);clone.querySelectorAll('rt,rp').forEach(e=>e.remove());
+  const installed=await Promise.all(professionalCatalog().map(p=>professionalStatus(p.source)));
+  if(!installed.some(Boolean))throw Error('Import at least one professional index in the shared dictionary first.');
+  const p=await planProfessionalPassage(clone.textContent||'');
+  if(g!==generation||!chapter.isConnected)return;
+  for(const item of p.suggestions){
+   const card=n('article');card.className='annotation-controls';card.append(n('h3',item.term),n('p',item.candidates.length+' attested concept/name candidates; intended meaning unconfirmed.'));
+   for(const c of item.candidates.slice(0,8)){const link=n('a',c.source.toUpperCase()+' source record');link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';const row=n('p');row.append(link,n('small',' · '+c.domains.join(' / ')+' · unreviewed'));card.append(row)}
+   if(item.candidates.length>8)card.append(n('small','First eight source records shown.'));
+   results.append(card);
+  }
+  status.textContent=p.suggestions.length+' professional name suggestions · '+p.scanned+' exact phrases checked. Original passage unchanged; no definitions inferred.';
+ }catch(e){if(g===generation)status.textContent=e.message}finally{if(g===generation)run.disabled=false}
+};
 </script></body></html>
