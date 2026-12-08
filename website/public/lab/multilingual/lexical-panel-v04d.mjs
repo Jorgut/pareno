@@ -1,3 +1,4 @@
+import {migrationAvailable,previewEditionMigration,applyEditionMigration} from './feedback-migration-v04e.mjs';
 import {frequencyCatalog,frequencyStatus,importFrequency,lookupFrequency,removeFrequency} from './frequency-pack-v04e.mjs';
 import {importStudyList,studyListStatus,lookupStudyTerm,removeStudyList} from './study-lists-v04e.mjs';
 import {fullPackCatalog,fullLanguageStatus,importFullLanguage,removeFullLanguage,lookupFullLanguage,planFullLanguageRepair,repairFullLanguage} from './full-pack-v04e.mjs';
@@ -116,6 +117,29 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  freqLocale.onchange=()=>{freqFile.value='';refreshFreq()};freqBox.addEventListener('toggle',()=>{if(freqBox.open)refreshFreq()});
  freqBox.append(n('p','Exact forms matched to an existing dictionary. Choose up to 5k, 20k or 50k per language. No inferred CEFR levels; Chinese scripts share a source frequency list.'),freqLocale,freqTier,freqFile,freqActions,freqStatus);
  if(!freqCatalog.length){freqLocale.disabled=true;freqTier.disabled=true;freqFile.disabled=true;freqImport.disabled=true;freqRemove.disabled=true}
+ const migration=n('details');migration.append(n('summary','English edition feedback migration (2024 → 2025)'));
+ const migrationFile=n('input');migrationFile.type='file';migrationFile.accept='.json,application/json';migrationFile.setAttribute('aria-label','Verified edition difference JSON');
+ const migrationState=n('small');migrationState.setAttribute('role','status');migrationState.setAttribute('aria-label','Edition migration status');
+ const migrationActions=n('div');migrationActions.className='actions';let migrationBytes=null,migrationBase=null,migrationGeneration=0;
+ const resetMigration=()=>{migrationGeneration++;migrationBytes=null;migrationBase=null;migrate.disabled=true};
+ const previewMigration=button('Preview edition migration',async()=>{resetMigration();const g=migrationGeneration;try{
+  const file=migrationFile.files?.[0];if(!file||file.size>8000000)throw Error('Select the pinned edition difference JSON');
+  const target=await fullLanguageStatus('en');if(!['v04e-1','v04e-2'].includes(target.version))throw Error('Install the verified 2025 target dictionary first');
+  const bytes=await file.arrayBuffer(),current=load(),base=exportLearning(current,true),p=await previewEditionMigration(current,bytes);
+  if(g!==migrationGeneration)return;migrationBytes=bytes;migrationBase=base;
+  migrationState.textContent='Eligible '+p.eligible+' · add '+p.added+' · existing '+p.unchanged+' · conflicts kept '+p.conflicts+' · changed '+p.changed+' · old-only '+p.oldOnly+' · unknown '+p.unknown+'. Old records retained.';
+  migrate.disabled=p.added===0;
+ }catch(e){if(g===migrationGeneration)migrationState.textContent=e.message}},migrationActions);
+ const migrate=button('Apply reviewed edition migration',async()=>{const g=migrationGeneration,bytes=migrationBytes,base=migrationBase;migrate.disabled=true;try{
+  if(!bytes||exportLearning(load(),true)!==base)throw Error('Feedback changed; preview again');
+  const target=await fullLanguageStatus('en');if(!['v04e-1','v04e-2'].includes(target.version))throw Error('Install the verified 2025 target dictionary first');
+  const p=await applyEditionMigration(load(),bytes,true);
+  if(g!==migrationGeneration||exportLearning(load(),true)!==base)throw Error('Feedback changed; preview again');
+  save(p.merged);resetMigration();migrationFile.value='';migrationState.textContent='Migrated '+p.added+' unchanged senses; old records and conflicts retained.';search();
+ }catch(e){if(g===migrationGeneration){resetMigration();migrationState.textContent=e.message}}},migrationActions);
+ migrate.disabled=true;migrationFile.onchange=()=>{resetMigration();migrationState.textContent='Preview required.'};
+ migration.append(n('p','Explicit local migration only. Same source sense ID and exact definitions, forms and metadata required. Changed and old-only senses remain in the original feedback history. No proficiency inference.'),migrationFile,migrationActions,migrationState);
+ if(!migrationAvailable()){migrationFile.disabled=true;previewMigration.disabled=true}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -205,5 +229,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
