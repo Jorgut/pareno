@@ -26,7 +26,7 @@ try{
   for(const size of [5000,20000,50000]){
    await panel.getByLabel('Frequency list size').selectOption(String(size));
    await input.setInputFiles(root+'/'+locale+'-frequency.json');await panel.getByRole('button',{name:'Import frequency list',exact:true}).click();
-   await status.filter({hasText:Math.min(size,rows.length)+' frequency-ranked forms installed'}).waitFor({timeout:90000});
+   await status.filter({hasText:Math.min(size,rows.length)+' frequency-ranked forms installed. Selected tier: '+size+'.'}).waitFor({timeout:90000});
   }
   probes.push({locale,item:term,forms:rows.length});
  }
