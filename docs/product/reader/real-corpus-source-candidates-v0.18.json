@@ -61,5 +61,72 @@
     "Third-party content embedded in articles needs separate review",
     "Validation labels must be independently produced by two humans and remain source-document disjoint",
     "Synthetic examples, unverified journal policies and machine-generated labels cannot satisfy release gate"
-  ]
+  ],
+  "articleProspects": [
+    {
+      "id": "plos-cc0-2026-restoration",
+      "language": "en",
+      "title": "Improving restoration heuristics to support anadromous fish passage",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0348150",
+      "doi": "10.1371/journal.pone.0348150",
+      "publicationDate": "2026-06-03",
+      "licenseClaim": "CC0-1.0",
+      "licenseOnArticlePage": "visible",
+      "rightsReview": "article-license-visible; independent excerpt and embedded material audit pending",
+      "passagesCopied": 0,
+      "labelsCollected": 0
+    },
+    {
+      "id": "plos-ccby-2025-watersheds",
+      "language": "en",
+      "title": "From fragmentation to resilience: Connectivity and habitat diversity as drivers of fish persistence in California watersheds",
+      "sourceUrl": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0339212",
+      "doi": "10.1371/journal.pone.0339212",
+      "publicationDate": "2025-12-23",
+      "licenseClaim": "CC-BY-4.0",
+      "licenseOnArticlePage": "visible",
+      "rightsReview": "article-license-visible; independent excerpt and embedded material audit pending",
+      "passagesCopied": 0,
+      "labelsCollected": 0
+    },
+    {
+      "id": "jid-2026-ai-learning",
+      "language": "zh-Hans",
+      "title": "生成式人工智能辅助学习中的能力替代风险与评价机制重构",
+      "sourceUrl": "https://journal.apsiri.com/JID/en/article/view/99",
+      "publicationDate": "2026-11-01",
+      "licenseClaim": "CC-BY-4.0",
+      "licenseOnArticlePage": "visible",
+      "rightsReview": "article-license-visible; Chinese PDF text, edition, attribution and third-party references need independent review",
+      "passagesCopied": 0,
+      "labelsCollected": 0
+    },
+    {
+      "id": "jid-2026-sme-processes",
+      "language": "zh-Hans",
+      "title": "中小企业数字化转型中的流程互补与收益形成",
+      "sourceUrl": "https://journal.apsiri.com/JID/en/article/view/100",
+      "publicationDate": "2026-11-01",
+      "licenseClaim": "CC-BY-4.0",
+      "licenseOnArticlePage": "visible",
+      "rightsReview": "article-license-visible; Chinese PDF text, edition, attribution and third-party references need independent review",
+      "passagesCopied": 0,
+      "labelsCollected": 0
+    },
+    {
+      "id": "hainanu-2025-typhoon-buildings",
+      "language": "zh-Hans",
+      "title": "台风“剑鱼”致典型建筑与农业温室结构破坏调查与分析",
+      "sourceUrl": "https://nshu.hainanu.edu.cn/cn/article/doi/10.65658/j.hndk.2025092801",
+      "doi": "10.65658/j.hndk.2025092801",
+      "licenseClaim": "CC-BY-4.0-at-journal-policy-level-only",
+      "licenseOnArticlePage": "not confirmed",
+      "rightsReview": "hold; article-specific license not verified",
+      "passagesCopied": 0,
+      "labelsCollected": 0
+    }
+  ],
+  "actualArticlePagesReviewed": 5,
+  "actualArticlePagesWithVisibleLicense": 4,
+  "candidatePassagesCollected": 0
 }
