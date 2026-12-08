@@ -108,7 +108,8 @@ try{
  assert.notEqual(invalidSense.status,0);assert.match(invalidSense.stderr,/unknown sense ID/);
  const overwrite=exec('scripts/compile-reader-annotations.mjs',[...base,'--output',out]);
  assert.notEqual(overwrite.status,0,'Compiler must not overwrite existing review outputs');
- assert.throws(()=>parseAnnotationTasks(taskSource.replace('"split":"development"','"split":"validation"').replace('"split":"validation"','"split":"development"'),parsedLexicon),/Source document|Duplicate|Invalid|split/i);
+ const crossed=[...tasks];crossed[2]={...tasks[2],sourceDocumentId:tasks[0].sourceDocumentId};
+ assert.throws(()=>parseAnnotationTasks(crossed.map(x=>JSON.stringify(x)).join('\n')+'\n',parsedLexicon),/Source document assigned across/);
  const leaked=[{...tasks[0],goldSenseId:'finance'},...tasks.slice(1)].map(JSON.stringify).join('\n')+'\n';
  assert.throws(()=>parseAnnotationTasks(leaked,parsedLexicon),/answer leakage/);
  await mkdir(join(root,'reader-captures/v017'),{recursive:true});
