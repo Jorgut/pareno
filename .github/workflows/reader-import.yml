@@ -24,6 +24,11 @@ jobs:
       - run: node scripts/test-reader-real-eval.mjs
       - run: node scripts/test-reader-annotations.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - name: Install Chinese font fallback for annotation visual QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+          fc-list :lang=zh | grep -m 1 -i 'Noto' >/dev/null
       - run: node scripts/test-reader-annotation-ui.mjs
       - name: Fetch official dictionary archive and record digest
         run: |
@@ -70,6 +75,11 @@ jobs:
       - run: node scripts/test-reader-real-eval.mjs
       - run: node scripts/test-reader-annotations.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - name: Install Chinese font fallback for annotation visual QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+          fc-list :lang=zh | grep -m 1 -i 'Noto' >/dev/null
       - run: node scripts/test-reader-annotation-ui.mjs
       - run: node scripts/build-reader-import.mjs
       - run: python3 scripts/create-reader-import-fixtures.py
