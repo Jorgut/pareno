@@ -13,7 +13,7 @@ def query(q):
  if len(raw)>12_000_000:raise ValueError("Result limit")
  return json.loads(raw)["results"]["bindings"]
 def build():
- ROOT.mkdir(parents=True,exist_ok=True);reports=[]
+ ROOT.mkdir(parents=True,exist_ok=True);reports=[];union={}
  for domain,ident in ROOTS.items():
   # Linked Art CRM P127 is the broader-concept relationship. Accept canonical HTTPS/HTTP variants.
   roots=" ".join("<"+base+ident+">" for base in ("https://data.getty.edu/vocab/aat/","http://vocab.getty.edu/aat/","https://vocab.getty.edu/aat/"))
@@ -48,10 +48,21 @@ SELECT DISTINCT ?concept ?label WHERE {
    if not re.fullmatch(r"https?://(?:vocab\.getty\.edu/aat|data\.getty\.edu/vocab/aat)/[0-9]+",uri) or not label.strip():raise ValueError("Unexpected concept identity")
    items.setdefault(uri,[]).append({"label":label,"language":lang})
   records=[{"id":uri,"labels":items[uri]} for uri in sorted(items)]
+  for r in records:
+   ident_key=r["id"].rstrip("/").rsplit("/",1)[-1]
+   entry=union.setdefault(ident_key,{"id":"https://data.getty.edu/vocab/aat/"+ident_key,"domains":set(),"labels":set()})
+   entry["domains"].add(domain)
+   for label in r["labels"]:entry["labels"].add((label["label"],label["language"] or ""))
   payload={"domain":domain,"rootId":ident,"source":"Getty AAT Linked Art SPARQL","license":"CC0 per API usage guidelines","consulted":datetime.date.today().isoformat(),"query":q,"scope":"bounded hierarchy-linked concept labels; not definitions, not complete inventory","records":records}
   b=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
   (ROOT/(domain+"-getty-candidates.json")).write_bytes(b)
   reports.append({"domain":domain,"rootId":ident,"concepts":len(records),"labelRows":sum(len(r["labels"]) for r in records),"limitReached":len(rows)>5000,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b),"reviewStatus":"unreviewed"})
   print(json.dumps(reports[-1],ensure_ascii=False),flush=True)
  (ROOT/"getty-hierarchy-aggregate.json").write_text(json.dumps(reports,indent=2));print(json.dumps(reports,indent=2))
+ combined=[{"id":r["id"],"domains":sorted(r["domains"]),"labels":[{"label":label,"language":lang or None} for label,lang in sorted(r["labels"])]} for _,r in sorted(union.items())]
+ payload={"source":"Getty AAT","consulted":datetime.date.today().isoformat(),"license":"CC0 per API usage guidelines","sourceQueries":reports,"records":combined,"reviewStatus":"unreviewed","scope":"canonical concept ID union; source labels, not reviewed definitions or translations"}
+ raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+ (ROOT/"getty-professional-union.json").write_bytes(raw)
+ audit={"uniqueConcepts":len(combined),"domainMemberships":sum(len(r["domains"]) for r in combined),"sourceBranchCounts":sum(r["concepts"] for r in reports),"labelRows":sum(len(r["labels"]) for r in combined),"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"reviewStatus":"unreviewed","distributionApproved":False}
+ (ROOT/"getty-union-aggregate.json").write_text(json.dumps(audit,indent=2));print(json.dumps(audit,indent=2))
 if __name__=="__main__":build()
