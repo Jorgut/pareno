@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-08",
+  "status": "source-policy-research-only",
+  "actualArticlesCollected": 0,
+  "independentlyVerifiedArticleRights": 0,
+  "annotationCasesCollected": 0,
+  "candidates": [
+    {
+      "id": "plos-journals-en",
+      "targetLanguage": "en",
+      "publisher": "PLOS",
+      "policyUrl": "https://journals.plos.org/plosone/s/licenses-and-copyright",
+      "statedLicense": "CC-BY-4.0-or-equivalent",
+      "publicationScope": "PLOS articles; license and exceptions vary per work",
+      "priority": "high",
+      "actualArticleStatus": "not-selected",
+      "rightsStatus": "journal-policy-reviewed; each article and embedded third-party material still requires independent rights check",
+      "nextAction": "Identify individual English articles with exact CC BY 4.0 notices, authors, DOI, edition and suitable multi-sense terms."
+    },
+    {
+      "id": "donghua-journal-en",
+      "targetLanguage": "en",
+      "publisher": "Journal of Donghua University (English Edition)",
+      "policyUrl": "https://dhdy.cbpt.cnki.net/portal/journal/portal/client/news/8edb69a96fa512075abff0d698ee469a",
+      "statedLicense": "CC-BY-4.0",
+      "publicationScope": "Open access papers from 2024 onward according to publisher",
+      "priority": "high",
+      "actualArticleStatus": "not-selected",
+      "rightsStatus": "journal-policy-reviewed; individual work license and third-party material still pending",
+      "nextAction": "Select current articles published since 2024, check article notice and author attribution; do not treat older content as automatically CC BY."
+    },
+    {
+      "id": "hainanu-journal-zh",
+      "targetLanguage": "zh-Hans",
+      "publisher": "《海南大学学报（自然科学版中英文）》",
+      "policyUrl": "https://nshu.hainanu.edu.cn/open-access-and-copyright",
+      "statedLicense": "CC-BY-4.0",
+      "publicationScope": "Publisher reports transition in 2025; older digitized articles require separate verification",
+      "priority": "high",
+      "actualArticleStatus": "not-selected",
+      "rightsStatus": "journal-policy-reviewed; individual work and date verification pending",
+      "nextAction": "Select 2025+ Chinese articles with visible CC BY 4.0 notices, record DOI, author and publisher permissions before extracting a short passage."
+    },
+    {
+      "id": "jid-journal-zh",
+      "targetLanguage": "zh-Hans",
+      "publisher": "《创新与发展学报》",
+      "policyUrl": "https://journal.apsiri.com/JID/zh_Hans/OpenAccess/index",
+      "statedLicense": "CC-BY-4.0",
+      "publicationScope": "Publisher states published articles are CC BY 4.0",
+      "priority": "review",
+      "actualArticleStatus": "not-selected",
+      "rightsStatus": "journal-policy-reviewed; assess publication integrity and specific article license before intake",
+      "nextAction": "Identify articles with verifiable author, publication date, permanent URL, visible CC BY notice and natural polysemous-language examples."
+    }
+  ],
+  "failClosedRules": [
+    "Policy-level license never substitutes for a specific article license",
+    "No source text, sentence, abstract, figures, quotations or author information harvested in this research registry",
+    "Third-party content embedded in articles needs separate review",
+    "Validation labels must be independently produced by two humans and remain source-document disjoint",
+    "Synthetic examples, unverified journal policies and machine-generated labels cannot satisfy release gate"
+  ]
+}
