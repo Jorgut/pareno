@@ -29,6 +29,7 @@ for line in raw.decode("utf-8-sig").splitlines():
  hans.add(s);hant.add(t)
 assert (len(rows),len(hans),len(hant))==(125557,121781,122976)
 payload=json.dumps([rows[k] for k in sorted(rows)],ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
-assert len(payload)<150_000_000
+assert len(payload)==27239996
+assert hashlib.sha256(payload).hexdigest()=="ac996228a3407a7e3c59cfa94d0175a53346602c9c600eece928fa52b170322d"
 (root/"cedict-20261207.json").write_bytes(payload)
 print(json.dumps(dict(records=len(rows),bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest(),sourceArchiveSHA256=archive_sha,license="CC-BY-SA-4.0",attribution="CC-CEDICT contributors / MDBG",scope="local research only")))

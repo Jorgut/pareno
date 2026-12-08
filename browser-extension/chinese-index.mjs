@@ -1,12 +1,15 @@
+export const CHINESE_DIGEST='ac996228a3407a7e3c59cfa94d0175a53346602c9c600eece928fa52b170322d';
+export const CHINESE_BYTES=27239996;
 // Research-only shared sense store. The digest must be pinned independently before product installation.
 const locales=['zh-Hans','zh-Hant'];
 export class ChineseIndex{
  constructor(db){this.db=db}
  static open(name='pareno-cedict-20261207-research-v05'){return new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{const db=r.result,s=db.createObjectStore('senses',{keyPath:'id'});s.createIndex('hans','hans',{multiEntry:true});s.createIndex('hant','hant',{multiEntry:true});db.createObjectStore('meta')};r.onsuccess=()=>resolve(new ChineseIndex(r.result));r.onerror=()=>reject(r.error)})}
  async install(bytes,digest,consent,onProgress=()=>{}){
-  if(consent!==true||!(bytes instanceof Uint8Array)||bytes.length>150000000||!/^[a-f0-9]{64}$/.test(digest))throw Error('Explicit approved local resource required');
+  if(consent!==true||!(bytes instanceof Uint8Array)||bytes.length>150000000||digest!==CHINESE_DIGEST||bytes.length!==CHINESE_BYTES)throw Error('Explicit approved local resource required');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(hash!==digest)throw Error('Resource digest mismatch');
+  const previous=await this.status();if(previous?.digest===hash&&previous.records===125557){onProgress(125557,125557);return 125557}
   const rows=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
   if(!Array.isArray(rows)||rows.length!==125557)throw Error('Unexpected CC-CEDICT record count');
   const ids=new Set(),valid=a=>Array.isArray(a)&&a.length>0&&a.every(v=>typeof v==='string'&&v.trim());
