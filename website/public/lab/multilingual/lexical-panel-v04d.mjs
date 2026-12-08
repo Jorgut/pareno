@@ -1,3 +1,4 @@
+import {loadDifficulty,setDifficulty,clearDifficulty,senseKey} from './difficulty-v04e.mjs';
 import {professionalCatalog,professionalStatus,importProfessionalIndex,lookupProfessional,removeProfessionalIndex} from './professional-index-v04e.mjs';
 import {organizeReview,reviewSummary} from './adaptive-review-v04e.mjs';
 import {migrationAvailable,previewEditionMigration,applyEditionMigration} from './feedback-migration-v04e.mjs';
@@ -174,6 +175,18 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  const reviewState=n('small');reviewState.setAttribute('role','status');reviewState.setAttribute('aria-label','Review summary');
  const refreshReview=()=>{try{const r=reviewSummary(load(),locale.value);reviewState.textContent='Saved decisions: '+r.unfamiliar+' unfamiliar · '+r.unsure+' unsure · '+r.known+' known. Includes historical senses; not a proficiency score.'}catch{reviewState.textContent='Learning feedback unavailable.'}};
  adaptive.append(n('p','Optional review ordering changes presentation only. All candidates remain visible, including known senses. No assumed mastery or automatic sense selection.'),reviewMode,reviewState);
+ const difficulty=n('details');difficulty.append(n('summary','Personal difficulty ratings'));
+ const difficultyEnabled=n('input');difficultyEnabled.type='checkbox';difficultyEnabled.setAttribute('aria-label','Show personal difficulty controls');
+ const difficultyLabel=n('label','Show optional difficulty controls on dictionary senses ');difficultyLabel.append(difficultyEnabled);
+ const difficultyStatus=n('small');difficultyStatus.setAttribute('role','status');difficultyStatus.setAttribute('aria-label','Personal difficulty status');
+ const difficultyActions=n('div');difficultyActions.className='actions';
+ const difficultyConsent=n('input');difficultyConsent.type='checkbox';difficultyConsent.setAttribute('aria-label','Confirm deletion of all difficulty ratings');
+ const consentLabel=n('label','Delete all difficulty ratings on this browser origin ');consentLabel.append(difficultyConsent);
+ const clearRatings=button('Clear difficulty ratings',async()=>{if(!difficultyConsent.checked)return;try{await clearDifficulty(true);difficultyConsent.checked=false;clearRatings.disabled=true;await search();difficultyStatus.textContent='Difficulty ratings cleared. Familiarity feedback retained.'}catch(e){difficultyStatus.textContent=e.message}},difficultyActions);
+ clearRatings.disabled=true;difficultyConsent.onchange=()=>{clearRatings.disabled=!difficultyConsent.checked};
+ let currentRatings=new Map();let ratingsAvailable=false;
+ difficultyEnabled.onchange=()=>search();
+ difficulty.append(n('p','Optional self-reported effort, separate from familiarity and CEFR. Stored on this browser origin only. Not included in familiarity backup or source-edition migration.'),difficultyLabel,consentLabel,difficultyActions,difficultyStatus);
  const status=n('p');status.setAttribute('role','status');const results=n('div');results.setAttribute('aria-live','polite');let generation=0;
  let reviewCards=[];
  function applyReview(){
@@ -192,11 +205,20 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
   const card=n('article');card.className='result';const title=n('h3',row.term+' · '+row.gloss);title.dir='auto';card.append(title,n('small',row.scope),n('p',row.definition),n('small','Sense-specific CEFR: not assigned'));
   const state=n('small');const refresh=()=>{try{state.textContent='Feedback: '+(load().items.find(x=>same(x,ref))?.state??'not recorded')}catch{state.textContent='Local storage unavailable; feedback not saved'}};refresh();card.append(state);
   const buttons=n('div');buttons.className='actions';for(const [label,value]of [['Save as known','known'],['Save as unfamiliar','unfamiliar'],['Save as unsure','unsure'],['Remove feedback',null]])button(label,()=>{try{const old=load();save(value?recordLearning(old,ref,value,true):deleteLearning(old,ref,true));refresh();applyReview();status.textContent='Explicit feedback saved on this browser origin only.'}catch{status.textContent='Feedback could not be saved.'}},buttons);
-  card.append(buttons);results.append(card);reviewCards.push({card,ref});
+  card.append(buttons);
+  if(difficultyEnabled.checked){
+   const rating=n('select');rating.setAttribute('aria-label','Experienced difficulty for this sense');
+   for(const [value,label]of [['','Not rated'],['easy','Easy'],['effortful','Effortful'],['hard','Hard']]){const option=n('option',label);option.value=value;rating.append(option)}
+   const k=senseKey(ref);rating.value=currentRatings.get(k)||'';rating.disabled=!ratingsAvailable;
+   rating.onchange=async()=>{const value=rating.value,previous=currentRatings.get(k)||'';rating.disabled=true;try{await setDifficulty(ref,value||null,true);if(value)currentRatings.set(k,value);else currentRatings.delete(k);difficultyStatus.textContent='Explicit difficulty rating saved. Familiarity unchanged.'}catch(e){rating.value=previous;difficultyStatus.textContent=e.message}finally{rating.disabled=!ratingsAvailable}};
+   const label=n('label','Experienced difficulty ');label.append(rating);card.append(label);
+  }
+  results.append(card);reviewCards.push({card,ref});
  }
  async function search(){
   const g=++generation,term=query.value.trim(),lang=locale.value,selected=domain.value;results.replaceChildren();reviewCards=[];refreshReview();status.textContent='';if(!term){status.textContent='Enter a word or phrase.';return}
   try{
+   if(difficultyEnabled.checked){try{const r=await loadDifficulty();if(g!==generation)return;currentRatings=r;ratingsAvailable=true;difficultyStatus.textContent=r.size+' saved sense difficulty ratings.'}catch(e){if(g!==generation)return;currentRatings=new Map();ratingsAvailable=false;difficultyStatus.textContent='Difficulty ratings unavailable.'}}
    let general=null;try{general=await generalPack()}catch{}
    const professional=['en','zh-Hans'].includes(lang)?lookupDomain({term,locale:lang,domain:selected||null}):[];
    const matches=selected||!general?[]:general.entries.filter(e=>e.lang===lang&&normalized(e.term,lang)===normalized(term,lang));
@@ -268,5 +290,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,adaptive,proBox,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,adaptive,difficulty,proBox,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
