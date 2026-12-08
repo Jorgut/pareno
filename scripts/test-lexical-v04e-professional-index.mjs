@@ -27,6 +27,15 @@ try{
  }
  await panel.getByText('Optional offline English starter',{exact:true}).click();await panel.getByRole('button',{name:'Cache three lab pages offline'}).click();await panel.getByLabel('Offline starter status').filter({hasText:'Offline lab pages cached'}).waitFor({timeout:40000});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await context.setOffline(true);
  const results=[];
+ // Reader passage evidence uses actual imported names; no dictionary sense or learning record is fabricated.
+ const passage=probes.map(p=>p.term).join('. ')+'.';
+ await page.locator('#file').setInputFiles({name:'professional-passage.txt',mimeType:'text/plain',buffer:Buffer.from(passage)});
+ await page.locator('#reader .chapter').waitFor();
+ const sourceBefore=await page.locator('#reader .chapter').textContent();
+ await page.getByRole('button',{name:'Find professional names in passage',exact:true}).click();
+ await page.getByLabel('Professional passage status').filter({hasText:'Original passage unchanged; no definitions inferred.'}).waitFor();
+ assert.equal(await page.locator('#reader .chapter').textContent(),sourceBefore);
+ for(const p of probes)await page.getByRole('heading',{name:p.term,exact:true}).first().waitFor();
  for(const [channel,path]of routes){
   await page.goto(origin+path,{waitUntil:'domcontentloaded'});panel=page.locator('[data-lexical-channel="'+channel+'"]');
   for(const p of probes){
@@ -42,5 +51,5 @@ try{
  await panel.getByLabel('Professional terminology source').selectOption('mdn');await panel.getByLabel('Professional index status').filter({hasText:'mdn · 614 candidate concepts installed'}).waitFor();
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),before);
  assert.deepEqual(errors,[]);assert.deepEqual(api,[]);
- console.log(JSON.stringify({scope:'actual professional source-name indexes offline, not reviewed definitions',results,checksumRejected:true,independentRemoval:true,feedbackUnchanged:true,apiRequests:0}));
+ console.log(JSON.stringify({scope:'actual professional source-name indexes offline, not reviewed definitions',results,checksumRejected:true,independentRemoval:true,feedbackUnchanged:true,passageUnchanged:true,apiRequests:0}));
 }finally{await browser?.close();server.kill()}
