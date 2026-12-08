@@ -109,6 +109,50 @@ try{
  assert.equal(await page.locator('.bookmark-item').count(),0,'deleted bookmarks do not return after reload');
  results.push({continuity:'12 real paragraphs, preserved source text, paragraph-level resume, bookmark add/jump/delete, reload persistence verified'});
 
+ // V0.12 selected-text anchors: measure UTF-16 offsets in actual browser DOM.
+ await page.setViewportSize({width:1440,height:1000});
+ await page.locator('button[data-device="mac"]').click();
+ const wanted='stable paragraph anchors';
+ const wordOffset=await page.evaluate((wanted)=>{
+  const paragraph=document.querySelector('.reading-paragraph[data-paragraph-index="5"]');
+  if(!paragraph)throw Error('Missing paragraph 6');
+  const node=[...paragraph.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.includes(wanted));
+  if(!node)throw Error('Original source text node missing');
+  const offset=node.textContent.indexOf(wanted);
+  const range=document.createRange();range.setStart(node,offset);range.setEnd(node,offset+wanted.length);
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  return offset;
+ },wanted);
+ await until(()=>window.getSelection()?.toString()==='stable paragraph anchors');
+ await page.getByRole('button',{name:'Bookmark selected text',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===1&&v.bookmarks[0].paragraphIndex===5
+   &&v.bookmarks[0].selectionQuote==='stable paragraph anchors'&&v.bookmarks[0].charOffset===wordOffset);
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.bookmark-item').count(),1,'selected text bookmark restored');
+ await until(()=>window.getSelection()?.toString()==='stable paragraph anchors',{},{timeout:15000});
+ await page.locator('.bookmark-open').first().click();
+ await until(()=>window.getSelection()?.toString()==='stable paragraph anchors',{},{timeout:15000});
+ await page.getByRole('button',{name:'Delete bookmark',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===0);
+ results.push({selectedText:'exact UTF-16 source offset saved, selected quote and bookmark recovered after reload'});
+
+ // Existing EPUB3 supports distinct chapter bookmarks with the same local state.
+ await page.locator('#booklist').getByRole('button',{name:/Reader Fixture 3.0/}).click();
+ await page.getByRole('button',{name:'Previous',exact:true}).click();
+ await until(()=>document.querySelector('#reader .chapter')?.textContent.includes('Architects evaluate design options'));
+ await page.getByRole('button',{name:'Bookmark paragraph',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===1&&v.bookmarks[0].chapterIndex===0);
+ await page.getByRole('button',{name:'Next chapter',exact:true}).click();
+ await page.getByRole('button',{name:'Bookmark paragraph',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===2&&v.bookmarks[0].chapterIndex===1);
+ await page.locator('.bookmark-open').nth(1).click();
+ assert.match(await page.locator('#reader .chapter').innerText(),/Architects evaluate design options/,'cross-chapter bookmark 1');
+ await page.locator('.bookmark-open').first().click();
+ assert.match(await page.locator('#reader .chapter').innerText(),/Second original chapter/,'cross-chapter bookmark 2');
+ results.push({crossChapter:'two EPUB3 bookmarks navigate between separate chapters'});
+
+
  assert.equal(await page.evaluate(()=>window.PARENO_INJECTION),undefined,'Imported script never ran');assert.deepEqual(external,[],'No external publication requests');assert.deepEqual(errors,[],'No unhandled browser errors');
  await mkdir('reader-captures',{recursive:true});await page.screenshot({path:'reader-captures/reader-mobile-import.png',fullPage:true});await writeFile('reader-captures/report.json',JSON.stringify({results,externalRequests:external,layouts:6,storage:'chapter restore and dedup verified',note:'synthetic fixtures unless named published; native and audio not tested'},null,2));
  console.log('Reader import browser acceptance passed.');
