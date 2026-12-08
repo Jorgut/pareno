@@ -25,7 +25,23 @@ SELECT DISTINCT ?concept ?label WHERE {
  FILTER(isIRI(?concept))
 } ORDER BY STR(?concept) STR(?label) LIMIT 5001"""
   rows=query(q)
-  if not rows:raise ValueError("No verified descendants for "+domain)
+  if not rows:
+   # Diagnose the new endpoint's actual graph and predicate layout before assuming a mapping.
+   diagnostic=query("SELECT DISTINCT ?p WHERE { VALUES ?root { "+roots+" } { ?s ?p ?root } UNION { GRAPH ?g { ?s ?p ?root } } } LIMIT 100")
+   print(json.dumps({"domain":domain,"incomingPredicates":[x["p"]["value"] for x in diagnostic]}),flush=True)
+   verified=[x["p"]["value"] for x in diagnostic if x["p"]["value"].rsplit("/",1)[-1] in {"P127_has_broader_term","broader"} or x["p"]["value"].endswith("#broader")]
+   if len(verified)!=1:raise ValueError("No uniquely verified broader predicate for "+domain)
+   predicate=verified[0]
+   if not re.fullmatch(r"https?://[^<>\\s]+",predicate):raise ValueError("Invalid predicate URI")
+   q="""PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?concept ?label WHERE {
+ VALUES ?root { """+roots+""" }
+ { ?concept <"""+predicate+""">+ ?root ; rdfs:label ?label . }
+ UNION { GRAPH ?g { ?concept <"""+predicate+""">+ ?root ; rdfs:label ?label . } }
+ FILTER(isIRI(?concept))
+} ORDER BY STR(?concept) STR(?label) LIMIT 5001"""
+   rows=query(q)
+   if not rows:raise ValueError("No verified labeled descendants for "+domain)
   items={}
   for row in rows[:5000]:
    uri=row["concept"]["value"];label=row["label"]["value"];lang=row["label"].get("xml:lang")
