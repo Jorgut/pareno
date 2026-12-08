@@ -1,0 +1,29 @@
+name: V0.4e multilingual frequency browser acceptance
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['website/public/lab/multilingual/frequency-*.mjs','scripts/test-lexical-v04e-frequency.mjs','.github/workflows/lexical-v04e-frequency-browser.yml']
+permissions:
+  contents: read
+jobs:
+  east-asia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 -m pip install wordfreq==3.1.1
+      - run: python3 scripts/lexical-v04d-data.py --source jmdict
+      - run: python3 scripts/lexical-v04e-chinese.py
+      - run: |
+          for locale in ja zh-Hans zh-Hant; do
+            python3 scripts/lexical-v04e-frequency.py --locale "$locale"
+          done
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-frequency.mjs ja zh-Hans zh-Hant
