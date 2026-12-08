@@ -1,10 +1,12 @@
-import {FULL_PACKS} from './full-pack-registry-v04e.mjs';
+import {FULL_PACKS,FULL_PACK_REVISIONS} from './full-pack-registry-v04e.mjs';
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 const parse=b=>JSON.parse(decoder.decode(b));
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const locales=new Set(['en','zh-Hans','zh-Hant','ja','es','fr','de','ru','ko','ar','he']);
 export const fullPackCatalog=()=>structuredClone(FULL_PACKS);
+export const fullPackRevisions=locale=>structuredClone([...FULL_PACKS,...FULL_PACK_REVISIONS].filter(p=>p.locale===locale));
+async function identify(locale,bytes){const h=await hash(bytes),p=[...FULL_PACKS,...FULL_PACK_REVISIONS].find(p=>p.locale===locale&&p.manifestSHA256===h);if(!p)throw Error('Manifest checksum mismatch');return {p,m:await verifyManifest(bytes,p)}}
 const record=locale=>{const p=FULL_PACKS.find(x=>x.locale===locale);if(!p)throw Error('No pinned full dictionary for this language');return p};
 // SQLite BINARY collation on UTF-8 is byte ordering, not JavaScript UTF-16 ordering.
 export function compareUTF8(a,b){const x=encoder.encode(a),y=encoder.encode(b);for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length}
@@ -16,7 +18,7 @@ export function findShard(shards,term){
 export async function verifyManifest(bytes,pin){
  if(!pin||!digest(pin.manifestSHA256)||bytes.byteLength>2_000_000||await hash(bytes)!==pin.manifestSHA256)throw Error('Manifest checksum mismatch');
  const m=parse(bytes);
- if(m.schemaVersion!==2||m.locale!==pin.locale||!locales.has(m.locale)||m.source!=='pareno-full-'+m.locale||m.version!=='v04e-1'||m.algorithm!=='nfc-utf8-ordered-ranges'||!Array.isArray(m.shards)||!m.shards.length||m.shards.length>2500||!Array.isArray(m.sources)||!m.sources.length||m.sources.length>8)throw Error('Invalid full pack manifest');
+ if(m.schemaVersion!==2||m.locale!==pin.locale||!locales.has(m.locale)||m.source!=='pareno-full-'+m.locale||m.version!==(pin.version||'v04e-1')||m.algorithm!=='nfc-utf8-ordered-ranges'||!Array.isArray(m.shards)||!m.shards.length||m.shards.length>2500||!Array.isArray(m.sources)||!m.sources.length||m.sources.length>8)throw Error('Invalid full pack manifest');
  if(m.sources.some(s=>!digest(s.digest)||!['id','version','license','attribution'].every(k=>typeof s[k]==='string'&&s[k].trim())))throw Error('Invalid source identity');
  let forms=0,links=0,total=0,last=null;
  for(const [i,s] of m.shards.entries()){
@@ -29,12 +31,12 @@ export async function verifyManifest(bytes,pin){
 function open(locale){if(!locales.has(locale))throw Error('Invalid locale');return new Promise((resolve,reject)=>{const r=indexedDB.open('pareno-full-v04e-'+locale,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function tx(locale,mode,fn){const db=await open(locale);try{return await new Promise((resolve,reject)=>{const t=db.transaction('files',mode),s=t.objectStore('files');let value;t.oncomplete=()=>resolve(value);t.onabort=t.onerror=()=>reject(t.error||Error('Storage transaction failed'));try{fn(s,v=>{value=v})}catch(e){t.abort();reject(e)}})}finally{db.close()}}
 async function get(locale,key){return tx(locale,'readonly',(s,done)=>{const r=s.get(key);r.onsuccess=()=>done(r.result)})}
-export async function fullLanguageStatus(locale){const p=record(locale),f=await get(locale,'manifest.json');if(!f)return {state:'missing'};const m=await verifyManifest(await f.arrayBuffer(),p);return {state:'manifest installed',forms:m.forms,senseLinks:m.senseLinks,bytes:p.totalShardBytes,shards:m.shards.length}}
+export async function fullLanguageStatus(locale){record(locale);const f=await get(locale,'manifest.json');if(!f)return {state:'missing'};const {p,m}=await identify(locale,await f.arrayBuffer());return {state:'manifest installed',version:m.version,forms:m.forms,senseLinks:m.senseLinks,bytes:p.totalShardBytes,shards:m.shards.length}}
 export async function importFullLanguage(locale,files,consent){
  if(consent!==true)throw Error('Explicit import required');
- const p=record(locale),all=Array.from(files||[]),byName=new Map(all.map(f=>[f.name,f])),mf=byName.get('manifest.json');
- if(!mf||all.length!==p.shards+1||byName.size!==all.length||mf.size>2_000_000)throw Error('Select exactly the matching manifest and all shards');
- const m=await verifyManifest(await mf.arrayBuffer(),p);
+ record(locale);const all=Array.from(files||[]),byName=new Map(all.map(f=>[f.name,f])),mf=byName.get('manifest.json');
+ if(!mf||byName.size!==all.length||mf.size>2_000_000)throw Error('Select exactly the matching manifest and all shards');
+ const {p,m}=await identify(locale,await mf.arrayBuffer());if(all.length!==p.shards+1)throw Error('Select exactly the matching manifest and all shards');
  for(const s of m.shards){const f=byName.get(s.file);if(!f||f.size!==s.bytes||await hash(await f.arrayBuffer())!==s.sha256)throw Error('Shard checksum mismatch: '+s.file)}
  await tx(locale,'readwrite',store=>{store.clear();for(const f of all)store.put(f,f.name)});
  return fullLanguageStatus(locale);
@@ -43,9 +45,9 @@ export async function removeFullLanguage(locale,consent){if(consent!==true)throw
 export async function lookupFullLanguage(locale,term){
  if(!FULL_PACKS.some(p=>p.locale===locale))return [];
  if(typeof term!=='string'||!term.trim()||term.length>256)throw Error('Invalid term');
- const p=record(locale),key=term.normalize('NFC'),mf=await get(locale,'manifest.json');
+ const key=term.normalize('NFC'),mf=await get(locale,'manifest.json');
  if(!mf)return [];
- const m=await verifyManifest(await mf.arrayBuffer(),p),s=findShard(m.shards,key);
+ const {p,m}=await identify(locale,await mf.arrayBuffer()),s=findShard(m.shards,key);
  if(!s)return [];
  const f=await get(locale,s.file);
  if(!f||f.size!==s.bytes)throw Error('Missing dictionary shard');
@@ -53,20 +55,27 @@ export async function lookupFullLanguage(locale,term){
  const index=parse(bytes);if(!Object.hasOwn(index,key))return [];
  const rows=index[key];
  if(!Array.isArray(rows)||rows.some(r=>!Number.isInteger(r.source)||!m.sources[r.source]||typeof r.id!=='string'||!Array.isArray(r.definitions)||!r.definitions.length||!r.definitions.every(d=>typeof d==='string')))throw Error('Invalid dictionary rows');
- return rows.map(r=>{const source=m.sources[r.source];return {...r,term:key,locale,source:source.id,version:source.version,digest:source.digest,license:source.license,attribution:source.attribution,packDigest:p.manifestSHA256}})
+ return rows.map(r=>{const source=m.sources[r.source];return {...r,term:key,locale,source:source.id,version:source.version,digest:source.digest,license:source.license,attribution:source.attribution,packDigest:p.manifestSHA256,feedbackDigest:p.feedbackBaseDigest||p.manifestSHA256}})
 }
 
 async function verifiedBlob(blob,shard){
  return !!blob&&blob.size===shard.bytes&&await hash(await blob.arrayBuffer())===shard.sha256;
 }
+// Reuse renamed files by verified content, using only a recognized installed manifest.
+async function reusableShards(locale){
+ const mf=await get(locale,'manifest.json'),index=new Map();
+ if(mf){try{const {m}=await identify(locale,await mf.arrayBuffer());for(const s of m.shards)index.set(s.sha256,s.file)}catch{}}
+ return async s=>{const name=index.get(s.sha256)||s.file;return get(locale,name)};
+}
 // Exact approved manifest only. Reuse previously stored bytes by content hash; never trust filenames alone.
 export async function planFullLanguageRepair(locale,manifestFile){
- const p=record(locale);
+ record(locale);
  if(!manifestFile||manifestFile.size>2_000_000)throw Error('Select the approved target manifest');
- const m=await verifyManifest(await manifestFile.arrayBuffer(),p);
+ const {p,m}=await identify(locale,await manifestFile.arrayBuffer());
+ const reusable=await reusableShards(locale);
  const required=[];let reusableBytes=0;
  for(const shard of m.shards){
-  const old=await get(locale,shard.file);
+  const old=await reusable(shard);
   if(await verifiedBlob(old,shard))reusableBytes+=shard.bytes;
   else required.push({file:shard.file,bytes:shard.bytes});
  }
@@ -74,15 +83,16 @@ export async function planFullLanguageRepair(locale,manifestFile){
 }
 export async function repairFullLanguage(locale,files,consent){
  if(consent!==true)throw Error('Explicit repair required');
- const p=record(locale),all=Array.from(files||[]),provided=new Map(all.map(f=>[f.name,f])),mf=provided.get('manifest.json');
+ record(locale);const all=Array.from(files||[]),provided=new Map(all.map(f=>[f.name,f])),mf=provided.get('manifest.json');
  if(!mf||all.length!==provided.size||mf.size>2_000_000)throw Error('Select the approved target manifest and required shards');
- const m=await verifyManifest(await mf.arrayBuffer(),p);
+ const {m}=await identify(locale,await mf.arrayBuffer());
+ const reusable=await reusableShards(locale);
  const names=new Set(['manifest.json',...m.shards.map(s=>s.file)]);
  if(all.some(f=>!names.has(f.name)))throw Error('Unexpected repair file');
  const verified=[['manifest.json',mf]];
  for(const shard of m.shards){
   const fresh=provided.get(shard.file);
-  const blob=fresh||await get(locale,shard.file);
+  const blob=fresh||await reusable(shard);
   if(!await verifiedBlob(blob,shard))throw Error('Missing or invalid repair shard: '+shard.file);
   verified.push([shard.file,blob]);
  }
