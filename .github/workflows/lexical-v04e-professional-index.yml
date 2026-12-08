@@ -2,7 +2,7 @@ name: V0.4e local professional name index
 on:
   push:
     branches: ['feat/lexical-v0.4e']
-    paths: ['scripts/lexical-v04e-professional-index.py','.github/workflows/lexical-v04e-professional-index.yml','website/public/lab/multilingual/professional-index-v04e.mjs','scripts/test-lexical-v04e-professional-index.mjs']
+    paths: ['scripts/lexical-v04e-professional-index.py','.github/workflows/lexical-v04e-professional-index.yml','website/public/lab/multilingual/professional-index-v04e.mjs','scripts/test-lexical-v04e-professional-index.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,12 @@ jobs:
       - run: |
           python3 scripts/lexical-v04e-professional-index.py --source getty
           python3 scripts/lexical-v04e-professional-index.py --source mdn
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-professional-index.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: professional-index-aggregate-only
