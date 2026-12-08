@@ -12,7 +12,7 @@ CC-CEDICT is maintained and distributed through MDBG and the CC-CEDICT community
 
 The PARENO converter retains the source URL, CC-BY-SA-4.0 identifier, attribution to CC-CEDICT community contributors/MDBG, source SHA-256 digest, and an explicit adaptation notice. **Converted packs are adaptations:** redistribution of adapted material requires compliance with attribution, license, and share-alike conditions. This development PR does **not** commit the original dictionary, converted packs, or a packaged dictionary release.
 
-The user-provided SHA-256 is an **integrity pin for local input**, not an official signed-source authenticity proof. Compare the downloaded file's source and provenance independently; no claim of independent source authentication is made.
+The user-provided source SHA-256 is an **integrity pin for local input**, not an official signed-source authenticity proof. The generated manifest is also unsigned: its per-shard hashes detect accidental or isolated file modification but cannot prove that the pack was derived from an authentic upstream release. Compare the downloaded file's source and provenance independently; no claim of independent source authentication is made.
 
 ## How to run locally
 
@@ -27,10 +27,10 @@ node scripts/convert-reader-cedict.mjs \
 
 The output directory **must not already exist**. The converter refuses overwrites and does not access the network. Output:
 
-- `manifest.json`: source identity, observed digest, number of skipped lines, total entries, shard file names and bytes
+- `manifest.json`: source identity, observed source digest, number of skipped lines, total entries, shard file names, sizes and **individual shard SHA-256 checksums**
 - `cc-cedict-001.json` through `cc-cedict-NNN.json`: bounded local Reader source packs (no more than 2 MB each, at most 8,000 records per shard)
 
-In Reader, select **Import lexicon JSON pack(s)**, then select **all `cc-cedict-NNN.json` files**, **not** `manifest.json`. The browser checks matching source metadata, identical digest, a complete 1..N sequence and unique sense IDs before activating the pack. All uploaded files stay in the browser session's memory. The Reader does not transmit source text, save dictionary shards to IndexedDB, or fetch dictionary content remotely. The import limit is 80 files and 80 MB total; full-source compatibility with specific official releases must be validated, not presumed.
+In Reader, select **Import lexicon JSON pack(s)**, then select **`manifest.json` together with all `cc-cedict-NNN.json` files**. The browser checks matching source metadata, complete 1..N sequence, unique sense IDs, byte sizes and each shard's SHA-256 digest against the supplied manifest before activating the pack. All uploaded files stay in the browser session's memory. The Reader does not transmit source text, save dictionary shards to IndexedDB, or fetch dictionary content remotely. The import limit is 80 files and 80 MB total; full-source compatibility with specific official releases must be validated, not presumed.
 
 ## What the converter preserves
 
