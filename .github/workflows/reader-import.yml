@@ -1,7 +1,7 @@
 name: Reader import engine
 on:
   pull_request:
-    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14]
+    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14, feat/reader-evidence-lexicon-v0.15]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,7 @@ jobs:
       - run: node scripts/test-reader-lexicon.mjs
       - run: node scripts/test-reader-cedict.mjs
       - run: node scripts/test-reader-sense-evidence.mjs
+      - run: node scripts/test-reader-real-eval.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
       - name: Fetch official dictionary archive and record digest
         run: |
@@ -64,6 +65,7 @@ jobs:
       - run: node scripts/test-reader-lexicon.mjs
       - run: node scripts/test-reader-cedict.mjs
       - run: node scripts/test-reader-sense-evidence.mjs
+      - run: node scripts/test-reader-real-eval.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
       - run: node scripts/build-reader-import.mjs
       - run: python3 scripts/create-reader-import-fixtures.py
