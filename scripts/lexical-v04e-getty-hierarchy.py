@@ -2,7 +2,7 @@
 import datetime,hashlib,json,pathlib,re,urllib.parse,urllib.request
 ROOT=pathlib.Path("artifacts/lexical-v04d/v04e")
 ENDPOINT="https://data.getty.edu/vocab/sparql"
-ROOTS={"architecture-elements":"300003217","landscape-site-elements":"300139081","architectural-components":"300000885","single-built-works":"300004790","site-elements":"300078073","furniture":"300037867"}
+ROOTS={"architecture-elements":"300003217","landscape-site-elements":"300139081","architectural-components":"300000885","single-built-works":"300004790","site-elements":"300078073","furniture":"300037680"}
 # Separate source labels from dictionary definitions; no claim of reviewed terminology.
 def query(q):
  url=ENDPOINT+"?"+urllib.parse.urlencode({"query":q})
@@ -52,5 +52,6 @@ SELECT DISTINCT ?concept ?label WHERE {
   b=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
   (ROOT/(domain+"-getty-candidates.json")).write_bytes(b)
   reports.append({"domain":domain,"rootId":ident,"concepts":len(records),"labelRows":sum(len(r["labels"]) for r in records),"limitReached":len(rows)>5000,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b),"reviewStatus":"unreviewed"})
+  print(json.dumps(reports[-1],ensure_ascii=False),flush=True)
  (ROOT/"getty-hierarchy-aggregate.json").write_text(json.dumps(reports,indent=2));print(json.dumps(reports,indent=2))
 if __name__=="__main__":build()
