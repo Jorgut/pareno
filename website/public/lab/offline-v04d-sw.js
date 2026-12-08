@@ -9,7 +9,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  catch(e){await caches.delete(CACHE);throw e}
  await self.skipWaiting();
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await caches.delete('pareno-v04d-offline-shell-1');await caches.delete('pareno-v04d-offline-shell-2');await caches.delete('pareno-v04d-offline-shell-3');await caches.delete('pareno-v04d-offline-shell-4');await caches.delete('pareno-v04d-offline-shell-5');await caches.delete('pareno-v04d-offline-shell-6');await caches.delete('pareno-v04d-offline-shell-7');await caches.delete('pareno-v04d-offline-shell-8');await caches.delete('pareno-v04d-offline-shell-9');await caches.delete('pareno-v04d-offline-shell-11');await self.clients.claim()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await caches.delete('pareno-v04d-offline-shell-1');await caches.delete('pareno-v04d-offline-shell-2');await caches.delete('pareno-v04d-offline-shell-3');await caches.delete('pareno-v04d-offline-shell-4');await caches.delete('pareno-v04d-offline-shell-5');await caches.delete('pareno-v04d-offline-shell-6');await caches.delete('pareno-v04d-offline-shell-7');await caches.delete('pareno-v04d-offline-shell-8');await caches.delete('pareno-v04d-offline-shell-9');await caches.delete('pareno-v04d-offline-shell-10');await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||!allowed.has(event.request.url))return;
  // Only fallback on network failure; never intercept POST, external requests, or other lab routes.
