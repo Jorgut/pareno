@@ -164,6 +164,9 @@ try{
  await until(()=>document.querySelector('#status')?.textContent.includes('Local lexicon loaded for this session'));
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
  await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ const baseline=await page.locator('#inspector').innerText();
+ console.log('LEXICON_SINGLE_DIAGNOSTIC',JSON.stringify({status:await page.locator('#status').innerText(),inspector:baseline.slice(0,1100)}));
+ await until(()=>document.querySelectorAll('#inspector .dict-result').length===2,{},{timeout:15000});
  assert.equal(await page.locator('#inspector .dict-result').count(),2,'do not collapse ambiguous senses');
  assert.match(await page.locator('#inspector').innerText(),/Original test definitions, ArchIntera/,'show required attribution');
  assert.match(await page.locator('#inspector').innerText(),/CC-BY-4.0/,'show imported pack license');
