@@ -1,7 +1,7 @@
 import {importPublication} from './import.js';
 import {restorePositions,restoreReadingAnchors,restoreBookmarks,paragraphMode,paragraphSegments,makeReadingLocator,makeTextLocator,repairTextLocator,resolveReadingLocator,chapterLabel,matchesBook} from './reading-state.js';
 import {readSourceSelection,focusSourceSelection} from './reading-selection.js';
-import {parseReaderLexicon,mergeReaderLexiconPacks,lookupReaderLexicon} from './reader-lexicon.js';
+import {parseReaderLexicon,mergeReaderLexiconPacks,verifyReaderLexiconManifest,lookupReaderLexicon} from './reader-lexicon.js';
 import {listBooks,saveBook,removeBook,loadState,saveState,loadPrefs,savePrefs,loadVocabulary,saveVocabulary} from './storage.js';
 
 const $=s=>document.querySelector(s), dev=$('#device'), reader=$('#reader'), lib=$('#library'), inspector=$('#inspector'), status=$('#status');
@@ -168,7 +168,7 @@ function importedBlock(text,marks){
  }
  return root;
 }
-function fullDictionary(target){target.replaceChildren(el('div','label','OFFLINE DICTIONARY'),el('p','note',dictStatus));const input=el('input');input.placeholder='Exact word or phrase';input.setAttribute('aria-label','Offline dictionary lookup');input.style.maxWidth='100%';const row=el('div','row');row.append(input,btn('Look up',()=>lookupFull(input.value,null)));target.append(row,btn('Import CEFR-J CSV',()=>$('#lexical-file').click()),btn('Import lexicon JSON pack(s)',()=>$('#dict-pack-file').click()),el('p','note','English OEWN remains separate. Optional local lexicon requires source, license and attribution. Exact-form manual lookup only; no automatic sense ranking or cloud upload.'));
+function fullDictionary(target){target.replaceChildren(el('div','label','OFFLINE DICTIONARY'),el('p','note',dictStatus));const input=el('input');input.placeholder='Exact word or phrase';input.setAttribute('aria-label','Offline dictionary lookup');input.style.maxWidth='100%';const row=el('div','row');row.append(input,btn('Look up',()=>lookupFull(input.value,null)));target.append(row,btn('Import CEFR-J CSV',()=>$('#lexical-file').click()),btn('Import lexicon JSON pack(s)',()=>$('#dict-pack-file').click()),el('p','note','English OEWN remains separate. Optional local lexicon requires source, license and attribution. Exact-form manual lookup only. Converter shards require manifest.json plus every shard. No automatic sense ranking, upstream source authentication or cloud upload.'));
 if(localLexicon){target.append(el('p','note','Local session pack: '+localLexicon.source.id+' · '+localLexicon.source.version+' · '+localLexicon.source.sourceLanguage+' → '+localLexicon.source.supportLanguage+' · '+localLexicon.source.license+' · '+localLexicon.source.attribution+' · '+localLexicon.entries+' sense records'+(localLexicon.source.sourceDigest?' · SHA-256 '+localLexicon.source.sourceDigest.slice(0,16)+'… · '+localLexicon.source.shards+' source shard(s)':'')),btn('Unload local lexicon',()=>{localLexicon=null;activeFull=null;drawDict(inspector);if($('#sheet').open)drawDict($('#sheetContent'));status.textContent='Local lexicon unloaded'}))}
 if(!activeFull){target.append(el('p','note','Select text and use Look up selection, or enter a word.'));return}
 if(activeFull.kind==='local-lexicon'){
@@ -221,16 +221,24 @@ $('#close').onclick=()=>$('#sheet').close();$('#sheet').onclose=()=>{if('speechS
 $('#dict-pack-file').onchange=async()=>{
  const input=$('#dict-pack-file'),files=[...input.files];if(!files.length)return;
  try{
-  if(files.length>80||files.some(f=>f.size<=0||f.size>2_000_000)||files.reduce((n,f)=>n+f.size,0)>80_000_000)
-   throw Error('Use up to 80 JSON shards, each at most 2 MB, total at most 80 MB');
-  // All parts are parsed and checked before swapping the session pack. Rejection is atomic.
+  if(files.length>81||files.some(f=>f.size<=0||f.size>2_000_000)||files.reduce((n,f)=>n+f.size,0)>80_000_000)
+   throw Error('Use at most 80 JSON shards plus one manifest, each file at most 2 MB, total at most 80 MB');
+  const manifests=files.filter(f=>f.name==='manifest.json');
+  if(manifests.length>1)throw Error('Choose only one converter manifest');
+  const dataFiles=files.filter(f=>f.name!=='manifest.json');
+  if(!dataFiles.length)throw Error('Choose dictionary JSON shards');
+  // Parse, merge and independently verify all selected bytes before changing the active pack.
   const parts=[];
-  for(const f of files)parts.push(parseReaderLexicon(await f.text()));
+  for(const f of dataFiles)parts.push(parseReaderLexicon(await f.text()));
   const parsed=mergeReaderLexiconPacks(parts);
+  if(parsed.source.sourceDigest){
+   if(manifests.length!==1)throw Error('Digest-bound shards require converter manifest.json');
+   await verifyReaderLexiconManifest(await manifests[0].text(),dataFiles,parsed);
+  }else if(manifests.length)throw Error('Manifest supplied for an unsharded legacy pack');
   localLexicon=parsed;activeFull=null;
   drawDict(inspector);if($('#sheet').open)drawDict($('#sheetContent'));
   status.textContent='Local lexicon loaded for this session · '+parsed.entries+' entries · '+parsed.source.id+
-    (parsed.source.shards?' · '+parsed.source.shards+' checked shards':'');
+    (parsed.source.shards?' · '+parsed.source.shards+' SHA-256-checked shard(s)':'');
  }catch(e){status.textContent='Lexicon rejected: '+e.message}
  finally{input.value=''}
 };
