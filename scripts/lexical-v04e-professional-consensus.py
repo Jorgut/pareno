@@ -15,17 +15,22 @@ def consensus(packet,a,b):
   return mapped
  if str(a.get("reviewerRef","")).strip().casefold()==str(b.get("reviewerRef","")).strip().casefold():raise ValueError("Distinct reviewer references required")
  da,db=decisions(a),decisions(b)
- def label(r):
+ def label(r,candidate):
   status=r.get("status")
-  if status in {"reject","defer"}:return (status,None,None,None)
+  if status in {"reject","defer"}:return (status,None,None,None,None)
   if status!="accept" or r.get("domain") not in DOMAINS or not all(isinstance(r.get(k),str) and norm(r[k]) for k in ("definition","glossZhHans")):raise ValueError("Accepted term requires domain, definition and Chinese gloss")
-  return status,r["domain"],norm(r["definition"]),norm(r["glossZhHans"])
+  options=candidate.get("termOptions")
+  if options is not None:
+   if not isinstance(options,list) or not options or any(not isinstance(t,str) or not t.strip() for t in options) or r.get("term") not in options:raise ValueError("Select an exact source-attested term")
+   term=r["term"]
+  else:term=candidate["term"]
+  return status,r["domain"],norm(r["definition"]),norm(r["glossZhHans"]),term
  accepted=[];excluded=[]
  for r in records:
-  x,y=label(da[r["candidateId"]]),label(db[r["candidateId"]])
+  x,y=label(da[r["candidateId"]],r),label(db[r["candidateId"]],r)
   if x!=y or x[0]!="accept":excluded.append({"candidateId":r["candidateId"],"reason":"disagreement" if x!=y else x[0]});continue
   # No grades or rights approval inferred; preserve the exact source evidence.
-  accepted.append({"candidateId":r["candidateId"],"term":r["term"],"locale":r["locale"],"domain":x[1],"definition":x[2],"glossZhHans":x[3],"sourceEvidence":r["sourceEvidence"],"reviewStatus":"two-reviewer-exact-agreement","distributionApproved":False,"grade":None})
+  accepted.append({"candidateId":r["candidateId"],"term":x[4],"locale":r["locale"],"domain":x[1],"definition":x[2],"glossZhHans":x[3],"sourceEvidence":r["sourceEvidence"],"reviewStatus":"two-reviewer-exact-agreement","distributionApproved":False,"grade":None})
  return accepted,{"packetSHA256":pin,"reviewers":[a["reviewerRef"],b["reviewerRef"]],"total":len(records),"accepted":len(accepted),"excluded":excluded,"scope":"agreement of supplied decisions only; reviewer credentials, independence and rights require human verification","distributionApproved":False}
 def main():
  p=argparse.ArgumentParser()
