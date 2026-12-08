@@ -21,7 +21,7 @@ try{
  for(const operation of ['importFullLanguage','repairFullLanguage']){
   await input.setInputFiles(v2);
   await a.evaluate(async op=>{
-   const runtime=await import('/lab/multilingual/full-pack-v04e.mjs');
+   const runtime=await import('/multilingual/full-pack-v04e.mjs');
    const files=Array.from(document.querySelector('[data-lexical-channel="reader"]').shadowRoot.querySelector('[aria-label="Complete language manifest and shards"]').files);
    const manifest=files.find(f=>f.name==='manifest.json'),original=manifest.arrayBuffer.bind(manifest);
    let release;const gate=new Promise(r=>{release=r});window.releaseManifest=release;window.pausedManifest=false;
@@ -29,14 +29,14 @@ try{
    window.pendingMutation=runtime[op]('en',files,true).then(()=>({ok:true}),e=>({ok:false,message:e.message}));
   },operation);
   await a.waitForFunction(()=>window.pausedManifest===true);
-  await b.evaluate(async()=>{const m=await import('/lab/multilingual/full-pack-v04e.mjs');await m.removeFullLanguage('en',true)});
+  await b.evaluate(async()=>{const m=await import('/multilingual/full-pack-v04e.mjs');await m.removeFullLanguage('en',true)});
   await a.evaluate(()=>window.releaseManifest());const result=await a.evaluate(()=>window.pendingMutation);
   assert.equal(result.ok,false);assert.match(result.message,/changed in another tab/);
-  assert.equal(await b.evaluate(async()=>{const m=await import('/lab/multilingual/full-pack-v04e.mjs');return (await m.fullLanguageStatus('en')).state}),'missing');
+  assert.equal(await b.evaluate(async()=>{const m=await import('/multilingual/full-pack-v04e.mjs');return (await m.fullLanguageStatus('en')).state}),'missing');
   // Explicit fresh import is still allowed, and lookup remains available.
   await input.setInputFiles(v1);await manager.getByRole('button',{name:'Import complete dictionary'}).click();
   await manager.getByLabel('Complete dictionary status').filter({hasText:'v04e-1'}).waitFor({timeout:90000});
-  assert.ok(await b.evaluate(async()=>{const m=await import('/lab/multilingual/full-pack-v04e.mjs');return (await m.lookupFullLanguage('en','bank')).length>1}));
+  assert.ok(await b.evaluate(async()=>{const m=await import('/multilingual/full-pack-v04e.mjs');return (await m.lookupFullLanguage('en','bank')).length>1}));
  }
  console.log(JSON.stringify({scope:'actual two-tab WordNet revision race; deterministic paused import and repair',staleImportRejected:true,staleRepairRejected:true,removedPackNotResurrected:true,freshImportWorks:true}));
 }finally{await browser?.close();server.kill()}
