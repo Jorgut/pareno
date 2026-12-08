@@ -22,4 +22,13 @@ class TestConsensus(unittest.TestCase):
  def test_invalid_grade_and_missing_definition(self):
   b=self.review("b");b["decisions"][0]["definition"]=""
   with self.assertRaises(ValueError):c.consensus(self.packet,self.review("a"),b)
+ def test_attested_name_choice_and_disagreement(self):
+  candidate=self.packet["records"][0];del candidate["term"];candidate["termOptions"]=["one","two"]
+  a,b=self.review("a"),self.review("b")
+  a["decisions"][0]["term"]=b["decisions"][0]["term"]="one"
+  rows,_=c.consensus(self.packet,a,b);self.assertEqual(rows[0]["term"],"one")
+  b["decisions"][0]["term"]="two"
+  rows,audit=c.consensus(self.packet,a,b);self.assertEqual(rows,[]);self.assertEqual(audit["excluded"][0]["reason"],"disagreement")
+  b["decisions"][0]["term"]="invented"
+  with self.assertRaises(ValueError):c.consensus(self.packet,a,b)
 if __name__=="__main__":unittest.main()
