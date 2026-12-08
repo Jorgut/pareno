@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parseReaderLexicon,lookupReaderLexicon} from '../examples/reader-import/reader-lexicon.js';
+import {parseReaderLexicon,mergeReaderLexiconPacks,lookupReaderLexicon} from '../examples/reader-import/reader-lexicon.js';
 const fixture={
  schemaVersion:1,
  source:{id:'original-zh-mini',version:'1.0.0',license:'CC-BY-4.0',attribution:'Original test material by ArchIntera',sourceLanguage:'zh-Hans',supportLanguage:'en'},
@@ -22,3 +22,6 @@ assert.throws(()=>parseReaderLexicon(JSON.stringify({...fixture,source:{...fixtu
 assert.throws(()=>parseReaderLexicon(JSON.stringify({...fixture,entries:[fixture.entries[0],fixture.entries[0]]})),/Repeated form and sense ID/);
 assert.throws(()=>parseReaderLexicon(JSON.stringify({...fixture,entries:[{form:'设计',senseId:'a',definition:'x'.repeat(801)}]})),/definition/);
 console.log('Local multilingual lexicon import, exact lookup, provenance and rejection checks passed');
+
+const legacyMerged=mergeReaderLexiconPacks([pack]);
+assert.equal(lookupReaderLexicon(legacyMerged,'设计').length,2,'Single-file V0.13 packs remain compatible');
