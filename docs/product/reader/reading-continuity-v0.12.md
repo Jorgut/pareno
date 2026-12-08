@@ -19,7 +19,10 @@ The existing Reader import engine still owns the original `Blob`, sanitized text
 
 - Source-aware segmentation uses blank-line-separated paragraphs for TXT/Markdown and single line breaks for extracted EPUB, MOBI/AZW3, FB2 and HTML text editions, including CRLF. Hidden DOM separators preserve the exact extracted chapter text in `textContent`.
 - Paragraph fingerprints use normalized text and a non-cryptographic hash to avoid drifting solely with paragraph indices. A short, local-only quote assists recovery when paragraph numbers change. Both are hints, not a cryptographically verifiable identifier.
-- Imported publications are rendered as a safe text edition. This is **not** EPUB CFI, a visual page coordinate, a word-level anchor, image/footnote position, or a native ebook paginator.
+- **Selected-text anchors (experimental):** within one paragraph, the user selects up to 80 UTF-16 code units, then chooses **Bookmark selected text**. The saved record retains an exact short quote and a source-text offset. Annotation `rt` elements are excluded when computing positions. A word selection is restored using the browser's native `Selection`, without modifying the publication.
+- **Recovery:** an exact old offset is checked first. If the text moved inside the paragraph, the nearest matching quote is used. When no match exists, the bookmark safely reverts to its paragraph anchor rather than guessing a word. Multiple identical quotes are inherently ambiguous.
+- Bookmarks can jump between chapters of the same local publication. Multiple word bookmarks in one paragraph remain separate. The browser preview does not yet support EPUB CFI, page-accurate typography or matching spans that cross paragraph boundaries.
+- Imported publications are rendered as a safe text edition. This is **not** EPUB CFI, a visual page coordinate, image/footnote position, or a native ebook paginator. Selected-text anchors are valid only within the extracted text edition.
 - Chapters without blank-line separators yield one paragraph. Different ebook source layouts and font/pagination changes may affect restored positions.
 - Maximum 100 local bookmarks, with unknown books / invalid chapter indices discarded. Removing a book removes associated local bookmarks and anchor metadata.
 - Local reading state includes short excerpts. The user's browser profile/storage controls access; no account or cross-device synchronization is claimed.
@@ -42,8 +45,14 @@ The existing Reader import engine still owns the original `Blob`, sanitized text
 ## Release gates that remain open
 
 - Real iPhone, iPad and macOS device acceptance including keyboard/VoiceOver and alternate input.
-- Native paginated format fidelity and exact in-paragraph/word-level positioning.
+- Native paginated format fidelity, cross-paragraph selections, Unicode grapheme-based caret positioning, and EPUB CFI / independently verified native word-level positioning.
 - Larger-file and adversarial performance measurements, robust write-on-unload behavior and independent privacy audit.
 - Contextual multilingual dictionary evaluation and real device pronunciation.
 
 A passing CI run proves the specifically tested browser scenarios only, not end-user native device readiness.
+
+## Extended V0.12 acceptance
+
+- Browser test selects real source characters inside a TXT paragraph, creates a word bookmark, reloads, and checks the restored selection and local state.
+- Bookmarks are exercised across two separate EPUB chapters. The offline dictionary remains independent and does not affect original source offsets.
+- Visual browser screenshots, CI jobs and tests must be reviewed before merge. These are experimental in-browser text-edition features, not native-device release claims.
