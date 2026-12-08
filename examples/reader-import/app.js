@@ -219,13 +219,18 @@ const ix=positions[book.id]||0;reader.append(el('div','meta','READING / '+book.t
 function render(){const location=currentReadingLocator();annotationEpoch++;dev.dataset.theme=theme;$('#sheet').dataset.theme=theme;drawLibrary();drawReader();drawDict(inspector);const mobile=$('#mobile');mobile.replaceChildren();for(const [v,t] of [['library','Library'],['reader','Reader'],['vocabulary','Words'],['profile','Profile']])mobile.append(btn(t,()=>openView(v),view===v));if(dev.clientWidth>600&&view==='library'&&!dev.dataset.device.startsWith('duo-')){view='reader';dev.dataset.view=view;drawReader()}updateAnnotations();const saved=anchors[book.id];const candidate=saved||location;if(candidate?.chapterIndex===(positions[book.id]||0))scheduleRestore(candidate)}
 $('#close').onclick=()=>$('#sheet').close();$('#sheet').onclose=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();if(trigger?.isConnected)trigger.focus()};$('#devices').onclick=e=>{const d=e.target.dataset.device;if(!d)return;dev.dataset.device=d;for(const b of $('#devices').children)b.setAttribute('aria-pressed',String(b.dataset.device===d));render()};$('#file').onchange=async()=>{const input=$('#file'),f=input.files[0];if(!f)return;input.disabled=true;status.textContent='Importing local book…';try{if(!storageReady)throw Error('Local storage unavailable. Open the served app in a normal browser tab.');const b=await importPublication(f);const existing=books.find(x=>x.id===b.id);if(existing){selectBook(existing);status.textContent='Book already in library';return}await saveBook(b);books.push(b);selectBook(b);status.textContent='Saved local book · '+b.format+' · '+b.chapters.length+' sections'}catch(e){status.textContent='Import rejected: '+e.message}finally{input.value='';input.disabled=false}};
 $('#dict-pack-file').onchange=async()=>{
- const input=$('#dict-pack-file'),file=input.files[0];if(!file)return;
+ const input=$('#dict-pack-file'),files=[...input.files];if(!files.length)return;
  try{
-  if(file.size>2_000_000)throw Error('Lexicon file exceeds 2 MB');
-  const parsed=parseReaderLexicon(await file.text());
+  if(files.length>80||files.some(f=>f.size<=0||f.size>2_000_000)||files.reduce((n,f)=>n+f.size,0)>80_000_000)
+   throw Error('Use up to 80 JSON shards, each at most 2 MB, total at most 80 MB');
+  // All parts are parsed and checked before swapping the session pack. Rejection is atomic.
+  const parts=[];
+  for(const f of files)parts.push(parseReaderLexicon(await f.text()));
+  const parsed=mergeReaderLexiconPacks(parts);
   localLexicon=parsed;activeFull=null;
   drawDict(inspector);if($('#sheet').open)drawDict($('#sheetContent'));
-  status.textContent='Local lexicon loaded for this session · '+parsed.entries+' entries · '+parsed.source.id;
+  status.textContent='Local lexicon loaded for this session · '+parsed.entries+' entries · '+parsed.source.id+
+    (parsed.source.shards?' · '+parsed.source.shards+' checked shards':'');
  }catch(e){status.textContent='Lexicon rejected: '+e.message}
  finally{input.value=''}
 };
