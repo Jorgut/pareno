@@ -18,6 +18,8 @@ python3 -m http.server 8767 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8767/examples/reader-annotation/` in your browser. This local HTTP origin is preferred to a `file://` URL because ES modules and Web Crypto can be restricted by browser file-origin rules.
 
+**Immediately usable demo:** Load `examples/reader-annotation/demo-lexicon.synthetic.json` as the sense inventory and `examples/reader-annotation/demo-tasks.synthetic.jsonl` as tasks. The four records contain **original English and Chinese synthetic passages with no answers**. They are for UI demonstrations only, not real-language evaluation or product release.
+
 1. The coordinator prepares one compatible Reader lexicon (JSON) and a tasks JSONL file **without labels or model suggestions**.
 2. Reviewer A imports both files, enters a declared reviewer ID, reads each passage, chooses one sense or **Abstain**, and exports the completed private review JSON. The page does not store work between refreshes.
 3. Reviewer B independently repeats the same steps using the **identical original task bytes**, without viewing Reviewer A's exported file. Do not share the other reviewer's choices during the first pass.
