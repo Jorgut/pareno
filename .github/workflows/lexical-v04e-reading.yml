@@ -2,7 +2,7 @@ name: V0.4e verified reading assistance
 on:
   push:
     branches: ['feat/lexical-v0.4e']
-    paths: ['website/public/lab/multilingual/reading-support-v04e.mjs','website/public/lab/reader/index.html','tests/reading-support-v04e.test.mjs','scripts/test-lexical-v04e-reading.mjs','.github/workflows/lexical-v04e-reading.yml']
+    paths: ['website/public/lab/multilingual/reading-support-v04e.mjs','website/public/lab/multilingual/difficulty-v04e.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js','tests/difficulty-v04e.test.mjs','scripts/test-lexical-v04e-difficulty.mjs','website/public/lab/reader/index.html','tests/reading-support-v04e.test.mjs','scripts/test-lexical-v04e-reading.mjs','.github/workflows/lexical-v04e-reading.yml']
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/reading-support-v04e.test.mjs
+      - run: node --test tests/reading-support-v04e.test.mjs tests/difficulty-v04e.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,3 +27,4 @@ jobs:
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-lexical-v04e-reading.mjs
+      - run: node scripts/test-lexical-v04e-difficulty.mjs
