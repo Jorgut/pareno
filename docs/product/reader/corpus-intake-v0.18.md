@@ -27,6 +27,14 @@ Primary rights pages reviewed 2026-12-08:
 
 Do not infer that an open webpage is a licensed evaluation dataset. Never commit bulk source passages or private reviewer output to the repo. Seek permission when rights, jurisdiction, or privacy are uncertain.
 
+### Higher-priority source-policy leads
+
+A separately maintained, text-free source candidate register now records four named sources for article-level rights review: **PLOS** and **Journal of Donghua University (English Edition)** for English, and **《海南大学学报（自然科学版中英文）》** plus **《创新与发展学报》** for Chinese. Their sites state CC BY 4.0 policies for some or all recent publications; publication dates, legal provenance and third-party materials still need **per-article verification**.
+
+See `docs/product/reader/real-corpus-source-candidates-v0.18.json`. Every entry remains `actualArticleStatus: not-selected`, with zero corpus passages or human annotations collected by this branch.
+
+Official policy links: https://journals.plos.org/plosone/s/licenses-and-copyright ; https://dhdy.cbpt.cnki.net/portal/journal/portal/client/news/8edb69a96fa512075abff0d698ee469a ; https://nshu.hainanu.edu.cn/open-access-and-copyright ; https://journal.apsiri.com/JID/zh_Hans/OpenAccess/index .
+
 ## Input format
 
 Each line is an individual selected passage with one exact UTF-16 text span. Keep **source documents** separate from passages so assignments cannot leak between development and validation.
