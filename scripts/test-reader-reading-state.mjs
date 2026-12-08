@@ -62,7 +62,7 @@ assert.equal(precise.charOffset,charOffset);
 assert.equal(precise.selectionQuote,'river bank');
 assert.equal(resolveTextOffset(selected,precise),charOffset);
 assert.equal(makeTextLocator('book',0,0,selected,'blank',-1,'river bank').version,1,'bad offset degrades to paragraph');
-assert.equal(resolveTextOffset(selected,{charOffset:9999,selectionQuote:'river bank'}),charOffset,'nearest exact text recovery');
+assert.equal(resolveTextOffset(selected,{charOffset:9999,selectionQuote:'river bank'}),selected.lastIndexOf('river bank'),'nearest repeated quote recovery');
 assert.equal(resolveTextOffset(selected,{charOffset:0,selectionQuote:'absent'}),null,'never guess another word');
 const shifted='Café beside the river bank. The river bank is quiet.';
 assert.equal(repairTextLocator('book',0,shifted,'blank',precise).charOffset,shifted.indexOf('river bank'));
