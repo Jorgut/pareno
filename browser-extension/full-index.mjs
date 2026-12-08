@@ -1,3 +1,5 @@
+export const FULL_DIGEST='05a98ea6bc76a45a533edbb31d0b37d8607fdf45dc9fec404a4024e7ec69d1be';
+export const FULL_BYTES=25858876;
 // Experimental full-pack storage; caller supplies an independently approved digest.
 export class FullIndex {
  constructor(db){this.db=db}
@@ -5,7 +7,7 @@ export class FullIndex {
   return new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('senses',{keyPath:'id'});s.createIndex('forms','forms',{multiEntry:true});r.result.createObjectStore('meta')};r.onsuccess=()=>resolve(new FullIndex(r.result));r.onerror=()=>reject(r.error)})
  }
  async install(bytes,approvedDigest,consent){
-  if(consent!==true||!(bytes instanceof Uint8Array)||bytes.length>150_000_000||!/^[a-f0-9]{64}$/.test(approvedDigest))throw Error('Explicit approved resource required');
+  if(consent!==true||!(bytes instanceof Uint8Array)||bytes.length>150_000_000||approvedDigest!==FULL_DIGEST||bytes.length!==FULL_BYTES)throw Error('Explicit approved resource required');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(hash!==approvedDigest)throw Error('Resource digest mismatch');
   const rows=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));

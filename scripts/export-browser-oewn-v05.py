@@ -10,6 +10,7 @@ with sqlite3.connect((root/"oewn.sqlite").resolve().as_uri()+"?mode=ro",uri=True
   rows.append(dict(id=ident,definitions=json.loads(defs),forms=sorted(set(json.loads(forms)))))
  assert len(rows)==185129
  payload=json.dumps(rows,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
- assert len(payload)<150_000_000
+ assert len(payload)==25858876
+ assert hashlib.sha256(payload).hexdigest()=='05a98ea6bc76a45a533edbb31d0b37d8607fdf45dc9fec404a4024e7ec69d1be'
  (root/"oewn-full-v05.json").write_bytes(payload)
  print(json.dumps(dict(senses=len(rows),bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest(),sourceArchiveSHA256=meta["sha256"])))

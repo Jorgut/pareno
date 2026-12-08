@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,10 +22,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: python scripts/lexical-v04d-data.py --source oewn
       - run: python scripts/lexical-v04d-starter-pack.py
+      - run: python scripts/export-browser-oewn-v05.py
       - run: xvfb-run -a node scripts/test-browser-extension-v05.mjs
         env:
           PARENO_EXTENSION_ROOT: browser-wxt/.output/chrome-mv3
           PARENO_STARTER_PACK: artifacts/lexical-v04d/oewn-starter-v1.json
+          PARENO_FULL_PACK: artifacts/lexical-v04d/oewn-full-v05.json
       - uses: actions/upload-artifact@v4
         with:
           name: pareno-wxt-chrome-development

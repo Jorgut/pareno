@@ -10,6 +10,6 @@ for(const name of ['popup','sidepanel']){
  await copyFile('browser-extension/'+name+'.js',dir+'/main.js');
  for(const f of ['popup.css','lookup.mjs'])await copyFile('browser-extension/'+f,dir+'/'+f);
  if(name==='popup')await copyFile('browser-extension/reading.mjs',dir+'/reading.mjs');
- if(name==='sidepanel'){await copyFile('browser-extension/sidepanel.css',dir+'/sidepanel.css');await cp('browser-extension/shared',dir+'/shared',{recursive:true});await copyFile('browser-extension/speech.mjs',dir+'/speech.mjs');}
+ if(name==='sidepanel'){await copyFile('browser-extension/sidepanel.css',dir+'/sidepanel.css');await cp('browser-extension/shared',dir+'/shared',{recursive:true});await copyFile('browser-extension/speech.mjs',dir+'/speech.mjs');await copyFile('browser-extension/full-index.mjs',dir+'/full-index.mjs');}
 }
 await copyFile('website/public/lab/multilingual/dictionary.json',base+'/public/dictionary.json');
