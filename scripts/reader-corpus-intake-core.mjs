@@ -37,6 +37,7 @@ function cleanProvenance(p){
     p.rightsReview!=='self-attested-commercial-evaluation'||
     p.personalDataReview!=='manually-screened')
   throw Error('Missing source rights evidence, attribution or manual privacy attestation');
+ canonicalSourceUrl(p.sourceUrl);canonicalSourceUrl(p.rightsEvidenceUrl);
  return {
   sourceUrl:p.sourceUrl,rightsEvidenceUrl:p.rightsEvidenceUrl,attribution:p.attribution,
   author:p.author,license:p.license,rightsReviewerId:p.rightsReviewerId,
