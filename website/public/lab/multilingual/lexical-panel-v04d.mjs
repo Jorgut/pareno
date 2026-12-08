@@ -244,6 +244,7 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
     }catch(e){if(g===generation)status.textContent+=' Local research resources unavailable; samples retained.'}
    }
   }catch(e){if(g===generation)status.textContent=e.message}
+  finally{if(g===generation)applyReview()}
  }
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
