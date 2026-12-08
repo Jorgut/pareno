@@ -1,7 +1,7 @@
 name: Reader import engine
 on:
   pull_request:
-    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14, feat/reader-evidence-lexicon-v0.15, feat/reader-real-language-validation-v0.16]
+    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14, feat/reader-evidence-lexicon-v0.15, feat/reader-real-language-validation-v0.16, feat/reader-annotation-workflow-v0.17]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,7 @@ jobs:
       - run: node scripts/test-reader-sense-evidence.mjs
       - run: node scripts/test-reader-real-eval.mjs
       - run: node scripts/test-reader-annotations.mjs
+      - run: node scripts/test-reader-corpus-intake.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
       - name: Install Chinese font fallback for annotation visual QA
         run: |
@@ -74,6 +75,7 @@ jobs:
       - run: node scripts/test-reader-sense-evidence.mjs
       - run: node scripts/test-reader-real-eval.mjs
       - run: node scripts/test-reader-annotations.mjs
+      - run: node scripts/test-reader-corpus-intake.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
       - name: Install Chinese font fallback for annotation visual QA
         run: |
