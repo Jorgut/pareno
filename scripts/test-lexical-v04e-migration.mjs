@@ -40,16 +40,26 @@ try{
  await mInput.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await panel.getByRole('button',{name:'Preview edition migration'}).click();await mStatus.filter({hasText:'checksum mismatch'}).waitFor();
  await mInput.setInputFiles(mapPath);await panel.getByRole('button',{name:'Preview edition migration'}).click();await mStatus.filter({hasText:'Eligible 2 · add 1 · existing 0 · conflicts kept 1 · changed 1 · old-only 1'}).waitFor({timeout:90000});
+ // A changed learning record after preview must invalidate the previous decision.
+ await page.evaluate(({key,id})=>{const s=JSON.parse(localStorage.getItem(key));s.items.find(r=>r.id===id).state='unsure';localStorage.setItem(key,JSON.stringify(s))},{key:storageKey,id:map.changedSameID[0].id});
+ await panel.getByRole('button',{name:'Apply reviewed edition migration'}).click();
+ await mStatus.filter({hasText:'Feedback changed; preview again'}).waitFor();
  const before=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);assert.equal(before.items.length,5);
+ await panel.getByRole('button',{name:'Preview edition migration'}).click();await mStatus.filter({hasText:'Eligible 2 · add 1 · existing 0 · conflicts kept 1 · changed 1 · old-only 1'}).waitFor({timeout:90000});
  await panel.getByRole('button',{name:'Apply reviewed edition migration'}).click();await mStatus.filter({hasText:'Migrated 1 unchanged senses'}).waitFor({timeout:90000});
  const after=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
  assert.equal(after.items.length,6);assert.deepEqual(after.items.slice(0,5),before.items);
  assert.deepEqual(after.items[5],ref(b,rawB,id,'unfamiliar'));
+ // A second import of the same migration map must be idempotent.
+ await mInput.setInputFiles(mapPath);await panel.getByRole('button',{name:'Preview edition migration'}).click();
+ await mStatus.filter({hasText:'Eligible 2 · add 0 · existing 1 · conflicts kept 1'}).waitFor({timeout:90000});
+ assert.equal(await panel.getByRole('button',{name:'Apply reviewed edition migration'}).isDisabled(),true);
+ assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey),after);
  const channels=[];
  for(const [channel,path]of [['reader','/reader/index.html'],['writer','/writer/index.html'],['conversation','/conversation/v03.html']]){
   await page.goto(origin+path,{waitUntil:'domcontentloaded'});panel=page.locator('[data-lexical-channel="'+channel+'"]');
   await panel.getByRole('textbox',{name:'Term'}).fill('bank');await panel.getByRole('button',{name:'Look up',exact:true}).click();await cards().nth(newIndex).getByText('Feedback: unfamiliar',{exact:true}).waitFor();channels.push(channel);
  }
  assert.deepEqual(errors,[]);assert.deepEqual(api,[]);
- console.log(JSON.stringify({scope:'real 2024-to-2025 OEWN offline edition transition with test feedback',channels,eligible:2,migrated:1,conflictsPreserved:1,changedDeferred:1,oldOnlyDeferred:1,oldRecordsPreserved:true,checksumRejected:true,requiredShards:required.length,requiredBytes:required.reduce((n,s)=>n+s.bytes,0),apiRequests:0}));
+ console.log(JSON.stringify({scope:'real 2024-to-2025 OEWN offline edition transition with test feedback',channels,eligible:2,migrated:1,conflictsPreserved:1,changedDeferred:1,oldOnlyDeferred:1,oldRecordsPreserved:true,stalePreviewRejected:true,idempotent:true,checksumRejected:true,requiredShards:required.length,requiredBytes:required.reduce((n,s)=>n+s.bytes,0),apiRequests:0}));
 }finally{await browser?.close();server.kill()}
