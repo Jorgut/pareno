@@ -1,0 +1,23 @@
+name: V0.4e Getty language evidence pilot
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['scripts/lexical-v04e-getty-language-audit.py','.github/workflows/lexical-v04e-getty-language.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04e-getty-hierarchy.py
+      - run: python3 scripts/lexical-v04e-getty-language-audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: getty-language-evidence-aggregate
+          path: artifacts/lexical-v04d/v04e/getty-language-audit-aggregate.json
+          retention-days: 7
