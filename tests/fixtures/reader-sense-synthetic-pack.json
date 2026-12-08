@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "pareno-original-polysemy-fixture",
+    "version": "0.15-test",
+    "license": "CC0-1.0",
+    "attribution": "Original PARENO synthetic test data",
+    "sourceLanguage": "en",
+    "supportLanguage": "en-US"
+  },
+  "entries": [
+    {
+      "form": "bank",
+      "forms": [
+        "banks"
+      ],
+      "senseId": "finance",
+      "definition": "A financial institution.",
+      "contextCues": [
+        "deposit",
+        "account",
+        "loan"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "bank",
+      "forms": [
+        "banks"
+      ],
+      "senseId": "riverside",
+      "definition": "The edge of a river.",
+      "contextCues": [
+        "shore",
+        "water",
+        "stream"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "bat",
+      "forms": [
+        "bats"
+      ],
+      "senseId": "animal",
+      "definition": "A flying mammal.",
+      "contextCues": [
+        "cave",
+        "wing",
+        "mammal"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "bat",
+      "forms": [
+        "bats"
+      ],
+      "senseId": "sport",
+      "definition": "A stick used in baseball.",
+      "contextCues": [
+        "baseball",
+        "pitch",
+        "swing"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "spring",
+      "forms": [
+        "springs"
+      ],
+      "senseId": "season",
+      "definition": "A season of the year.",
+      "contextCues": [
+        "flowers",
+        "warm",
+        "march"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "spring",
+      "forms": [
+        "springs"
+      ],
+      "senseId": "device",
+      "definition": "An elastic mechanical component.",
+      "contextCues": [
+        "metal",
+        "coil",
+        "compress"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "crane",
+      "forms": [
+        "cranes"
+      ],
+      "senseId": "bird",
+      "definition": "A tall wetland bird.",
+      "contextCues": [
+        "feathers",
+        "wetland",
+        "nest"
+      ],
+      "pos": "noun"
+    },
+    {
+      "form": "crane",
+      "forms": [
+        "cranes"
+      ],
+      "senseId": "machine",
+      "definition": "A machine for lifting heavy loads.",
+      "contextCues": [
+        "construction",
+        "steel",
+        "lift"
+      ],
+      "pos": "noun"
+    }
+  ]
+}
