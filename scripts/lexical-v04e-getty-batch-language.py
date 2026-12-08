@@ -1,4 +1,4 @@
-"""Bounded Getty SKOS-XL language extraction pilot. No per-concept bulk crawling."""
+"""Bounded Getty CIDOC CRM language extraction pilot. No per-concept bulk crawling."""
 import hashlib,importlib.util,json,pathlib,re
 ROOT=pathlib.Path("artifacts/lexical-v04d/v04e")
 PIN="34a0709461851d806bcfd447ce82ad3adaffbc8aea4109adf25734128549d3ba"
@@ -16,11 +16,10 @@ def main():
  if len(selected)>112 or not pilot<=set(selected):raise ValueError("Pilot inventory mismatch")
  ids=sorted(selected)
  if not all(re.fullmatch(r"[0-9]+",i) for i in selected):raise ValueError("Invalid identifier")
- pattern="""?concept (xl:prefLabel|xl:altLabel) ?name .
- ?name xl:literalForm ?label ; dct:language ?language .
+ pattern="""?concept crm:P1_is_identified_by ?name .
+ ?name crm:P190_has_symbolic_content ?label ; crm:P72_has_language ?language .
  FILTER(?language IN (<http://vocab.getty.edu/aat/300388277>,<https://data.getty.edu/vocab/aat/300388277>))"""
- template="""PREFIX xl: <http://www.w3.org/2008/05/skos-xl#>
-PREFIX dct: <http://purl.org/dc/terms/>
+ template="""PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 SELECT DISTINCT ?concept ?label ?language WHERE {
  VALUES ?concept { __VALUES__ }
  { """+pattern+""" } UNION { GRAPH ?g { """+pattern+""" } }
