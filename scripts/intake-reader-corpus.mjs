@@ -30,7 +30,7 @@ const intake=assignCorpusSplits(parsed,{seed:args['--split-seed']??'pareno-v018-
 const report=candidateReport(intake,sha(sourceBytes),sha(lexiconBytes));
 const taskText=intake.tasks.map(x=>JSON.stringify(x)).join('\n')+'\n';
 const folder=resolve(args['--output']);
-await mkdir(folder); // Fails if folder already exists. No accidental overwrite of prior evidence.
+await mkdir(folder,{mode:0o700}); // Private by default; fail if folder already exists.
 await writeFile(join(folder,'blind-tasks.jsonl'),taskText,{mode:0o600});
 await writeFile(join(folder,'intake-report.json'),JSON.stringify(report,null,2)+'\n',{mode:0o600});
 await writeFile(join(folder,'TASKS_ARE_PRIVATE.txt'),
