@@ -8,6 +8,20 @@ const hasText=(x,max)=>typeof x==='string'&&x.trim().length>0&&x.length<=max;
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const sha=value=>createHash('sha256').update(value,'utf8').digest('hex');
 const normalized=x=>x.normalize('NFC').replace(/\s+/gu,' ').trim().toLocaleLowerCase('und');
+function canonicalSourceUrl(value){
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:'||!u.hostname||u.username||u.password)throw Error('Invalid source URL');
+  u.hash='';
+  for(const key of [...u.searchParams.keys()]){
+   if(/^utm_/i.test(key)||['gclid','fbclid','mc_cid','mc_eid'].includes(key.toLowerCase()))
+    u.searchParams.delete(key);
+  }
+  u.searchParams.sort();
+  if(u.pathname!=='/')u.pathname=u.pathname.replace(/\/+$/u,'');
+  return u.href;
+ }catch{throw Error('Invalid source URL; HTTPS publication page required');}
+}
 function strictDate(x){
  if(!/^\d{4}-\d\d-\d\d$/.test(x??''))return false;
  const t=new Date(x+'T00:00:00Z');
@@ -47,7 +61,7 @@ export function parseCorpusCandidates(raw,lexicon,{mode='smoke'}={}){
  if(!lexicon?.source||!(lexicon.index instanceof Map))throw Error('Compatible Reader lexicon required');
  const lines=raw.trim().split(/\r?\n/u);
  if(lines.length>5000)throw Error('Corpus intake limit is 5000 candidates');
- const result=[],ids=new Set(),contexts=new Map(),docs=new Map();
+ const result=[],ids=new Set(),contexts=new Map(),docs=new Map(),sourceUrls=new Map();
  let datasetId=null,origin=null;
  for(const [i,line] of lines.entries()){
   let x;try{x=JSON.parse(line)}catch{throw Error('Corpus line '+(i+1)+': invalid JSON')}
@@ -72,7 +86,12 @@ export function parseCorpusCandidates(raw,lexicon,{mode='smoke'}={}){
   const digest=sha(normalized(x.context));
   if(contexts.has(digest))throw Error('Duplicated normalized source passage');
   contexts.set(digest,x.sourceDocumentId);
-  const docKey=JSON.stringify([x.language,provenance.sourceUrl,provenance.license,
+  const canonicalUrl=canonicalSourceUrl(provenance.sourceUrl);
+  const recordedId=sourceUrls.get(canonicalUrl);
+  if(recordedId&&recordedId!==x.sourceDocumentId)
+   throw Error('The same canonical publication URL has multiple source document IDs');
+  sourceUrls.set(canonicalUrl,x.sourceDocumentId);
+  const docKey=JSON.stringify([x.language,canonicalUrl,provenance.license,
     provenance.attribution,provenance.rightsEvidenceUrl,provenance.author]);
   const earlier=docs.get(x.sourceDocumentId);
   if(earlier&&earlier!==docKey)throw Error('Source document provenance changed across passages');
