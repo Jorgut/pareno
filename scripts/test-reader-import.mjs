@@ -211,7 +211,7 @@ try{
  await page.locator('#dict-pack-file').setInputFiles([firstShard,manifestFile]);
  await until(()=>document.querySelector('#status')?.textContent.includes('Lexicon rejected'));
  // Corruption with unchanged source metadata must be caught by the per-shard byte digest.
- const alteredShard={...secondShard,buffer:Buffer.from(JSON.stringify({...part2,entries:[{...part2.entries[0],definition:'Tampered locally'},part2.entries[1]]}))};
+ const alteredShard={...secondShard,buffer:Buffer.from(JSON.stringify({...part2,entries:[{...part2.entries[0],definition:'Xesign (original fixture).'},part2.entries[1]]}))};
  await page.locator('#dict-pack-file').setInputFiles([firstShard,alteredShard,manifestFile]);
  await until(()=>document.querySelector('#status')?.textContent.includes('SHA-256 mismatch'));
  await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('設計');
