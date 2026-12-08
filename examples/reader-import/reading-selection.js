@@ -54,6 +54,6 @@ export function focusSourceSelection(paragraph, charOffset, selectionQuote) {
   if (!selection) return false;
   selection.removeAllRanges();selection.addRange(range);
   const rect=range.getBoundingClientRect();
-  if (rect.height) paragraph.ownerDocument.defaultView.scrollBy({top:rect.top-160,behavior:'instant'});
+  if (rect.height) paragraph.ownerDocument.defaultView.scrollBy({top:rect.top-160,behavior:'auto'});
   return true;
 }
