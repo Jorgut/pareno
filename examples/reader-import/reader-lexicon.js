@@ -93,3 +93,40 @@ export function mergeReaderLexiconPacks(packs){
  const source={...first.source};delete source.shardIndex;
  return {source,entries,index:all};
 }
+
+
+/** Check every source pack's bytes against the local converter manifest. Manifest is unsigned. */
+export async function verifyReaderLexiconManifest(raw, files, combined){
+ if(typeof raw!=='string'||raw.length>50_000)throw Error('Invalid or oversized lexicon manifest');
+ let m;
+ try{m=JSON.parse(raw)}catch{throw Error('Invalid lexicon manifest JSON')}
+ if(!m||m.format!=='PARENO-Reader-v0.14-CC-CEDICT-v1-shards'||
+    !Array.isArray(m.shards)||m.shards.length<1||m.shards.length>80||
+    m.shards.length!==files.length||m.shards.length!==combined.source.shards||
+    m.entries!==combined.entries || m.source?.sourceDigest!==combined.source.sourceDigest)
+    throw Error('Manifest source, shard count or entry count mismatch');
+ for(const key of ['id','version','license','attribution','sourceLanguage','supportLanguage']){
+  if(m.source?.[key]!==combined.source[key])throw Error('Manifest source attribution mismatch');
+ }
+ const descriptors=new Map();
+ for(const row of m.shards){
+  if(!row||typeof row.name!=='string'||!/^cc-cedict-\d{3}\.json$/.test(row.name)||
+     !Number.isSafeInteger(row.bytes)||row.bytes<1||row.bytes>2_000_000||
+     !Number.isSafeInteger(row.entries)||row.entries<1||row.entries>10000||
+     typeof row.sha256!=='string'||!/^[a-f0-9]{64}$/.test(row.sha256)||descriptors.has(row.name))
+   throw Error('Invalid manifest shard descriptor');
+  descriptors.set(row.name,row);
+ }
+ for(const file of files){
+  const entry=descriptors.get(file.name);
+  if(!entry||file.size!==entry.bytes)throw Error('Missing shard or mismatched shard byte size');
+  const bytes=await file.arrayBuffer();
+  const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))]
+    .map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(digest!==entry.sha256)throw Error('Shard SHA-256 mismatch');
+  descriptors.delete(file.name);
+ }
+ if(descriptors.size)throw Error('Incomplete lexicon shard collection');
+ if(m.shards.reduce((sum,row)=>sum+row.entries,0)!==m.entries)throw Error('Manifest record count mismatch');
+ return true;
+}
