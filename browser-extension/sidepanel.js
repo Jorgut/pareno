@@ -1,5 +1,5 @@
-import {ChineseIndex,CHINESE_DIGEST,CHINESE_BYTES} from './chinese-index.mjs';
-import {FullIndex,FULL_DIGEST,FULL_BYTES} from './full-index.mjs';
+import {createBrowserRegistry,ENGLISH_ID,CHINESE_ID} from './resource-adapters.mjs';
+const resources=createBrowserRegistry();
 import {localVoices,speakLocal} from './speech.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter} from './shared/offline-starter-v04d.mjs';
@@ -24,7 +24,7 @@ el('remove').onclick=()=>packAction(()=>removeStarter(true));
 const same=(a,b)=>['locale','source','version','digest','id'].every(k=>a[k]===b[k]);
 async function search(){const g=++generation,term=el('term').value.trim(),locale=el('target').value,support=el('support').value;el('results').replaceChildren();if(!term){el('results').textContent='Enter a word or phrase.';return}try{const {d,hash}=await ready;
 const demo=lookup(d,term,locale,support).map(r=>({definitions:[r.definition],gloss:r.gloss,scope:'Original demo dictionary',ref:{locale,source:d.id,version:d.version,digest:hash,id:r.senseId}}));
-const full=locale==='en'?await fullLookup(term):['zh-Hans','zh-Hant'].includes(locale)?await chineseLookup(locale,term):[];const offline=term&&!full.length?await lookupStarter('reader',locale,term):[];const rows=[...demo,...full,...offline.map(r=>({...r,scope:'Open English WordNet · local starter · English definitions · '+r.license,ref:{locale,source:r.source,version:r.version,digest:r.digest,id:r.id}}))];
+const full=await resources.lookup({locale,term});const offline=term&&!full.length?await lookupStarter('reader',locale,term):[];const rows=[...demo,...full,...offline.map(r=>({...r,scope:'Open English WordNet · local starter · English definitions · '+r.license,ref:{locale,source:r.source,version:r.version,digest:r.digest,id:r.id}}))];
 const professional=term&&['en','zh-Hans'].includes(locale)?lookupDomain({term,locale}):[];const ranked=rankContext(rows,el('context').value,term);const state=await load();if(g!==generation)return;
 for(const {sense:r} of ranked.ranked){const a=n('article');a.className='sense';a.dir='auto';a.append(n('strong',r.gloss||term));if(r.reading)a.append(n('p',r.reading));a.append(n('p',r.definitions.join(' · ')),n('small',r.scope));const status=n('p','Feedback: '+(state.items.find(x=>same(x,r.ref))?.state??'not recorded'));a.append(status);for(const v of ['known','unfamiliar','unsure','remove']){const b=n('button',v);b.onclick=()=>serial(async()=>{try{const old=await load();await save(v==='remove'?deleteLearning(old,r.ref,true):recordLearning(old,r.ref,v,true));status.textContent='Feedback: '+(v==='remove'?'not recorded':v)}catch(e){status.textContent=e.message}});a.append(b)}el('results').append(a)}
 for(const r of professional){const a=n('article');a.className='sense';a.append(n('strong',r.term),n('p',r.gloss||''),n('p',r.definition||''),n('small','Professional editorial draft · unreviewed'));el('results').append(a)}
@@ -43,20 +43,13 @@ globalThis.speechSynthesis?.addEventListener('voiceschanged',refreshVoices);el('
 el('speak').onclick=()=>{try{const u=speakLocal(el('term').value,el('target').value,el('voice').value);u.onstart=()=>el('speech-status').textContent='Playing local voice.';u.onend=()=>el('speech-status').textContent='Finished.';u.onerror=()=>el('speech-status').textContent='System voice could not play.'}catch(e){el('speech-status').textContent=e.message}};
 el('stop-speech').onclick=()=>{globalThis.speechSynthesis?.cancel();el('speech-status').textContent='Stopped.'};
 
-let fullDb;
-function getFull(){return fullDb??=(FullIndex.open().catch(e=>{fullDb=null;throw e}))}
-async function fullLookup(term){const db=await getFull(),meta=await db.status();if(!meta||meta.digest!==FULL_DIGEST)return [];return (await db.query(term)).map(r=>({...r,scope:'Open English WordNet · full English · CC BY 4.0',ref:{locale:'en',source:'oewn-full-v05',version:'2025-1',digest:FULL_DIGEST,id:r.id}}))}
-async function fullStatus(){const m=await (await getFull()).status();el('full-status').textContent=m?'Full English dictionary installed · '+m.senses+' sense records.':'Full English dictionary not installed.'}
-function fullAction(fn){return serial(async()=>{el('full-install').disabled=el('full-remove').disabled=true;try{await fn();await fullStatus()}catch(e){el('full-status').textContent=e.message}finally{el('full-install').disabled=el('full-remove').disabled=false}})}
-el('full-install').onclick=()=>fullAction(async()=>{const f=el('full-pack').files?.[0];if(!f||f.size!==FULL_BYTES)throw Error('Select the exact pinned full English JSON.');el('full-status').textContent='Verifying and indexing; keep this panel open.';const progress=el('full-progress');progress.hidden=false;progress.value=0;try{await (await getFull()).install(new Uint8Array(await f.arrayBuffer()),FULL_DIGEST,true,(done,total)=>{progress.max=total;progress.value=done;el('full-status').textContent='Indexing '+Math.floor(done/total*100)+'% · saving locally.'});el('full-pack').value=''}finally{progress.hidden=true}});
-el('full-remove').onclick=()=>fullAction(async()=>{await (await getFull()).remove(true);generation++;el('results').replaceChildren()});
-fullStatus().catch(e=>{el('full-status').textContent=e.message});
-
-let chineseDb;
-function getChinese(){return chineseDb??=(ChineseIndex.open().catch(e=>{chineseDb=null;throw e}))}
-async function chineseLookup(locale,term){const db=await getChinese(),meta=await db.status();if(!meta||meta.digest!==CHINESE_DIGEST)return [];return (await db.query(locale,term)).map(r=>({...r,scope:'CC-CEDICT · English definitions · CC BY-SA 4.0',ref:{locale,source:'cedict-20261207-v05',version:'2026-12-07',digest:CHINESE_DIGEST,id:r.id}}))}
-async function chineseStatus(){const m=await (await getChinese()).status();el('chinese-status').textContent=m?'Chinese dictionary installed · '+m.records+' shared records.':'Chinese dictionary not installed.'}
-function chineseAction(fn){return serial(async()=>{el('chinese-install').disabled=el('chinese-remove').disabled=true;try{await fn();await chineseStatus()}catch(e){el('chinese-status').textContent=e.message}finally{el('chinese-install').disabled=el('chinese-remove').disabled=false}})}
-el('chinese-install').onclick=()=>chineseAction(async()=>{const f=el('chinese-pack').files?.[0];if(!f||f.size!==CHINESE_BYTES)throw Error('Select the exact pinned Chinese JSON.');const p=el('chinese-progress');p.hidden=false;p.value=0;el('chinese-status').textContent='Verifying local resource.';try{await (await getChinese()).install(new Uint8Array(await f.arrayBuffer()),CHINESE_DIGEST,true,(done,total)=>{p.max=total;p.value=done;el('chinese-status').textContent='Indexing '+Math.floor(done/total*100)+'% · saving locally.'});el('chinese-pack').value=''}finally{p.hidden=true}});
-el('chinese-remove').onclick=()=>chineseAction(async()=>{await (await getChinese()).remove(true);generation++;el('results').replaceChildren()});
-chineseStatus().catch(e=>{el('chinese-status').textContent=e.message});
+function bindResource(prefix,id,installedText,missingText){
+ const manifest=resources.catalog().find(r=>r.id===id);
+ const status=async()=>{const m=await resources.status(id);el(prefix+'-status').textContent=m?installedText(m.count):missingText};
+ const action=fn=>serial(async()=>{el(prefix+'-install').disabled=el(prefix+'-remove').disabled=true;try{await fn();await status()}catch(e){el(prefix+'-status').textContent=e.message}finally{el(prefix+'-install').disabled=el(prefix+'-remove').disabled=false}});
+ el(prefix+'-install').onclick=()=>action(async()=>{const input=el(prefix+'-pack'),f=input.files?.[0];if(!f||f.size!==manifest.bytes)throw Error('Select the exact pinned resource JSON.');const p=el(prefix+'-progress');p.hidden=false;p.value=0;el(prefix+'-status').textContent='Verifying local resource.';try{await resources.install(id,new Uint8Array(await f.arrayBuffer()),true,(done,total)=>{p.max=total;p.value=done;el(prefix+'-status').textContent='Indexing '+Math.floor(done/total*100)+'% · saving locally.'});input.value=''}finally{p.hidden=true}});
+ el(prefix+'-remove').onclick=()=>action(async()=>{await resources.remove(id,true);generation++;el('results').replaceChildren()});
+ status().catch(e=>{el(prefix+'-status').textContent=e.message});
+}
+bindResource('full',ENGLISH_ID,n=>'Full English dictionary installed · '+n+' sense records.','Full English dictionary not installed.');
+bindResource('chinese',CHINESE_ID,n=>'Chinese dictionary installed · '+n+' shared records.','Chinese dictionary not installed.');
