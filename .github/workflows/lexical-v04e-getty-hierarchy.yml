@@ -2,7 +2,7 @@ name: V0.4e Getty hierarchy candidate audit
 on:
   push:
     branches: ['feat/lexical-v0.4e']
-    paths: ['scripts/lexical-v04e-getty-hierarchy.py','.github/workflows/lexical-v04e-getty-hierarchy.yml']
+    paths: ['scripts/lexical-v04e-getty-hierarchy.py','scripts/lexical-v04e-getty-review.py','.github/workflows/lexical-v04e-getty-hierarchy.yml']
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 scripts/lexical-v04e-getty-hierarchy.py
+      - run: python3 scripts/lexical-v04e-getty-review.py --out /tmp/getty-review-packet.json
       - uses: actions/upload-artifact@v4
         with:
           name: getty-hierarchy-aggregate-only
