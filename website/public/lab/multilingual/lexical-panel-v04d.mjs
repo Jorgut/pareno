@@ -1,3 +1,4 @@
+import {professionalCatalog,professionalStatus,importProfessionalIndex,lookupProfessional,removeProfessionalIndex} from './professional-index-v04e.mjs';
 import {organizeReview,reviewSummary} from './adaptive-review-v04e.mjs';
 import {migrationAvailable,previewEditionMigration,applyEditionMigration} from './feedback-migration-v04e.mjs';
 import {frequencyCatalog,frequencyStatus,importFrequency,lookupFrequency,removeFrequency} from './frequency-pack-v04e.mjs';
@@ -141,6 +142,18 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  migrate.disabled=true;migrationFile.onchange=()=>{resetMigration();migrationState.textContent='Preview required.'};
  migration.append(n('p','Explicit local migration only. Same source sense ID and exact definitions, forms and metadata required. Changed and old-only senses remain in the original feedback history. No proficiency inference.'),migrationFile,migrationActions,migrationState);
  if(!migrationAvailable()){migrationFile.disabled=true;previewMigration.disabled=true}
+ const proBox=n('details');proBox.append(n('summary','Professional terminology sources (research)'));
+ const proCatalog=professionalCatalog(),proSource=n('select');proSource.setAttribute('aria-label','Professional terminology source');
+ for(const p of proCatalog){const o=n('option',p.source.toUpperCase()+' · '+p.concepts.toLocaleString('en-US')+' candidates');o.value=p.source;proSource.append(o)}
+ const proFile=n('input');proFile.type='file';proFile.accept='.json,application/json';proFile.setAttribute('aria-label','Local professional index JSON');
+ const proState=n('small');proState.setAttribute('role','status');proState.setAttribute('aria-label','Professional index status');
+ const proActions=n('div');proActions.className='actions';let proGeneration=0;
+ const refreshPro=async()=>{const g=++proGeneration,s=proSource.value;if(!s){proState.textContent='No verified index available.';return}try{const p=await professionalStatus(s);if(g===proGeneration)proState.textContent=s+(p?' · '+p.concepts+' candidate concepts installed.':' · not installed.')}catch(e){if(g===proGeneration)proState.textContent=e.message}};
+ const proImport=button('Import professional index',async()=>{const s=proSource.value;proImport.disabled=true;proRemove.disabled=true;proSource.disabled=true;try{await importProfessionalIndex(s,proFile.files?.[0],true);proFile.value='';await refreshPro();search()}catch(e){proState.textContent=e.message}finally{proImport.disabled=false;proRemove.disabled=false;proSource.disabled=false}},proActions);
+ const proRemove=button('Remove professional index',async()=>{try{await removeProfessionalIndex(proSource.value,true);await refreshPro();search()}catch(e){proState.textContent=e.message}},proActions);
+ proSource.onchange=()=>{proFile.value='';refreshPro()};proBox.addEventListener('toggle',()=>{if(proBox.open)refreshPro()});
+ proBox.append(n('p','Exact source-attested English names only. These are unreviewed terminology candidates, not bilingual definitions or learning grades. Source links require a connection.'),proSource,proFile,proActions,proState);
+ if(!proCatalog.length){proSource.disabled=true;proFile.disabled=true;proImport.disabled=true;proRemove.disabled=true}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -226,6 +239,12 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
    if(lang!=='en'&&!selected){
     try{const item=await lookupFrequency(lang,term);if(g!==generation)return;if(item){const info=n('article');info.className='result';info.append(n('h3','Multilingual frequency list'),n('p','Matched frequency rank: '+item.rank+' · Zipf frequency: '+item.zipf),n('small',item.source+' '+item.version+' · Robyn Speer · CC BY-SA 4.0'),n('small',item.scriptScope+' · Not a CEFR level.'));results.append(info)}}catch(e){if(g!==generation)return;status.textContent+=' Frequency list storage unavailable.'}
    }
+   if(lang==='en'&&!selected){
+    try{const candidates=await lookupProfessional(term);if(g!==generation)return;
+     for(const item of candidates.slice(0,50)){const card=n('article');card.className='result';const link=n('a','Source record');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';card.append(n('h3',item.term),n('p','Source-attested professional name · '+item.source.toUpperCase()),n('small',item.domains.join(' / ')+' · Unreviewed; no definition or CEFR grade assigned.'),link);results.append(card)}
+     if(candidates.length)status.textContent+=' Professional name candidates: '+candidates.length+(candidates.length>50?' (first 50 displayed).':'.');
+    }catch(e){if(g!==generation)return;status.textContent+=' Professional index unavailable.'}
+   }
    if(local.checked&&!local.disabled){
     try{
      const response=await fetch('/api/lexical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,locale:lang,expand:morph.checked&&!morph.disabled,...(advancedControl.checked&&!advancedControl.disabled?{advanced:true}:{}),...(semanticControl.checked&&!semanticControl.disabled&&context.value.trim()?{semantic:true,semanticContext:context.value}:{})}),credentials:'omit',cache:'no-store',redirect:'error'});
@@ -249,5 +268,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,adaptive,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,adaptive,proBox,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
