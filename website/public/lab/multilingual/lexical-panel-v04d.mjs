@@ -1,3 +1,4 @@
+import {frequencyCatalog,frequencyStatus,importFrequency,lookupFrequency,removeFrequency} from './frequency-pack-v04e.mjs';
 import {importStudyList,studyListStatus,lookupStudyTerm,removeStudyList} from './study-lists-v04e.mjs';
 import {fullPackCatalog,fullLanguageStatus,importFullLanguage,removeFullLanguage,lookupFullLanguage,planFullLanguageRepair,repairFullLanguage} from './full-pack-v04e.mjs';
 import {FULL_PACK_PIN,fullPackStatus,importFullPack,removeFullPack,lookupFullPack} from './offline-full-v04d.mjs';
@@ -101,6 +102,20 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  const studyRemove=button('Remove study list',async()=>{try{await removeStudyList(true);await refreshStudy();search()}catch(e){studyState.textContent=e.message}},studyActions);
  study.append(n('p','Frequency-ranked forms matched to WordNet; optional exact CEFR-J headword/POS records. Frequency rank is not a proficiency level. This list supplements a dictionary and contains no definitions.'),studyFile,studyActions,studyState);
  study.addEventListener('toggle',()=>{if(study.open)refreshStudy()});
+ const freqBox=n('details');freqBox.append(n('summary','Multilingual frequency learning lists'));
+ const freqCatalog=frequencyCatalog(),freqLocale=n('select');freqLocale.setAttribute('aria-label','Frequency list language');
+ for(const p of freqCatalog){const option=n('option',p.locale+' · '+p.matchedForms.toLocaleString('en-US')+' available forms');option.value=p.locale;freqLocale.append(option)}
+ const freqTier=n('select');freqTier.setAttribute('aria-label','Frequency list size');
+ for(const t of [5000,20000,50000]){const option=n('option',t.toLocaleString('en-US')+' forms (up to available)');option.value=String(t);freqTier.append(option)}
+ const freqFile=n('input');freqFile.type='file';freqFile.accept='.json,application/json';freqFile.setAttribute('aria-label','Local frequency list JSON');
+ const freqStatus=n('small');freqStatus.setAttribute('role','status');freqStatus.setAttribute('aria-label','Frequency list status');
+ const freqActions=n('div');freqActions.className='actions';let freqGeneration=0;
+ const refreshFreq=async()=>{const g=++freqGeneration,l=freqLocale.value;if(!l){freqStatus.textContent='No verified frequency list available.';return}try{const r=await frequencyStatus(l);if(g!==freqGeneration)return;freqStatus.textContent=l+(r?' · '+r.forms+' frequency-ranked forms installed.':' · not installed.')}catch(e){if(g===freqGeneration)freqStatus.textContent=e.message}};
+ const freqImport=button('Import frequency list',async()=>{const l=freqLocale.value;freqImport.disabled=true;freqRemove.disabled=true;freqLocale.disabled=true;freqTier.disabled=true;try{await importFrequency(l,freqFile.files?.[0],Number(freqTier.value),true);freqFile.value='';await refreshFreq();search()}catch(e){freqStatus.textContent=e.message}finally{freqImport.disabled=false;freqRemove.disabled=false;freqLocale.disabled=false;freqTier.disabled=false}},freqActions);
+ const freqRemove=button('Remove frequency list',async()=>{try{await removeFrequency(freqLocale.value,true);await refreshFreq();search()}catch(e){freqStatus.textContent=e.message}},freqActions);
+ freqLocale.onchange=()=>{freqFile.value='';refreshFreq()};freqBox.addEventListener('toggle',()=>{if(freqBox.open)refreshFreq()});
+ freqBox.append(n('p','Exact forms matched to an existing dictionary. Choose up to 5k, 20k or 50k per language. No inferred CEFR levels; Chinese scripts share a source frequency list.'),freqLocale,freqTier,freqFile,freqActions,freqStatus);
+ if(!freqCatalog.length){freqLocale.disabled=true;freqTier.disabled=true;freqFile.disabled=true;freqImport.disabled=true;freqRemove.disabled=true}
  const backup=n('details');backup.append(n('summary','Learning feedback backup'));
  const backupInfo=n('p','Export or merge sense-specific feedback on this device. Imports preserve existing decisions when they conflict. No text, dictionary definitions, account data or automatic cross-version migration.');
  const backupFile=n('input');backupFile.type='file';backupFile.accept='.json,application/json';backupFile.setAttribute('aria-label','Learning backup JSON');
@@ -165,6 +180,9 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
    if(lang==='en'&&!selected){
     try{const item=await lookupStudyTerm(term);if(g!==generation)return;if(item){const info=n('article');info.className='result';info.append(n('h3','English study list'),n('p','Matched frequency rank: '+item.rank+' · Zipf frequency: '+item.zipf),n('small','wordfreq 3.1.1 · Robyn Speer · CC BY-SA 4.0'));if(item.grades.length){for(const grade of item.grades)info.append(n('p','CEFR-J 1.6 · '+grade.pos+' · '+grade.level));info.append(n('small','The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Headword/POS records only.'))}else info.append(n('small','No exact CEFR-J grade record.'));results.append(info)}}catch(e){if(g===generation)status.textContent+=' Study list storage unavailable.'}
    }
+   if(lang!=='en'&&!selected){
+    try{const item=await lookupFrequency(lang,term);if(g!==generation)return;if(item){const info=n('article');info.className='result';info.append(n('h3','Multilingual frequency list'),n('p','Matched frequency rank: '+item.rank+' · Zipf frequency: '+item.zipf),n('small',item.source+' '+item.version+' · Robyn Speer · CC BY-SA 4.0'),n('small',item.scriptScope+' · Not a CEFR level.'));results.append(info)}}catch(e){if(g!==generation)return;status.textContent+=' Frequency list storage unavailable.'}
+   }
    if(local.checked&&!local.disabled){
     try{
      const response=await fetch('/api/lexical',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({term,locale:lang,expand:morph.checked&&!morph.disabled,...(advancedControl.checked&&!advancedControl.disabled?{advanced:true}:{}),...(semanticControl.checked&&!semanticControl.disabled&&context.value.trim()?{semantic:true,semanticContext:context.value}:{})}),credentials:'omit',cache:'no-store',redirect:'error'});
@@ -187,5 +205,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }
