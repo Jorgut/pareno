@@ -77,7 +77,7 @@ try{
  bad(0,x=>({...x,termStart:x.termStart+1}),/Term offset/);
  bad(0,x=>({...x,provenance:{...x.provenance,license:'CC-BY-NC-4.0'}}),/source rights evidence/);
  bad(0,x=>({...x,provenance:{...x.provenance,rightsEvidenceUrl:''}}),/source rights evidence/);
- bad(0,x=>({...x,context:'Reach me at reviewer@example.org. This bank is open.',termStart:42}),/Term offset|privacy/);
+ bad(0,x=>{const context='Reach me at reviewer@example.org. This bank is open.';return {...x,context,termStart:context.indexOf('bank')}},/Manual privacy screening required: email/);
  bad(0,x=>({...x,goldSenseId:'financial'}),/labels, suggestions/);
  bad(0,x=>({...x,id:tasks[1].id}),/Duplicate corpus candidate/);
  bad(0,x=>({...x,context:tasks[1].context,termStart:tasks[1].termStart}),/Duplicated normalized source passage/);
