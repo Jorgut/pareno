@@ -38,9 +38,9 @@ Each line is an individual selected passage with one exact UTF-16 text span. Kee
   "sourceDocumentId": "publisher-work-001",
   "language": "en",
   "term": "bank",
-  "termStart": 26,
-  "context": "A passage acquired with verified use rights and the selected term.",
-  "origin": "natural",
+  "termStart": 4,
+  "context": "The bank reviewed the account request.",
+  "origin": "synthetic",
   "provenance": {
     "sourceUrl": "https://publisher.example.org/article-001",
     "rightsEvidenceUrl": "https://publisher.example.org/licenses",
@@ -56,7 +56,7 @@ Each line is an individual selected passage with one exact UTF-16 text span. Kee
 }
 ```
 
-This example is **schema illustration**, not a real passage and not an instruction to copy a named publisher. A selected term's `termStart` must match its exact UTF-16 character offset in `context`. Multiple word occurrences require the collector to choose an explicit occurrence. The form must exist in the compatible Reader sense inventory.
+This example is **an original synthetic schema illustration**, not a real passage and not an instruction to copy a named publisher. Replace `origin: synthetic` with `origin: natural` only for independently verified, naturally occurring excerpts. A selected term's `termStart` must match its exact UTF-16 character offset in `context`. Multiple word occurrences require the collector to choose an explicit occurrence. The form must exist in the compatible Reader sense inventory.
 
 Current source languages: `en`, `zh-Hans`, `zh-Hant`. Maximum 5,000 candidate passages and 8 MB per local input, with a maximum 4,000 characters per excerpt. **CC0-1.0, CC-BY-4.0, PDM-1.0** are the intentionally narrow provisional allowlist. Works under CC BY-SA, CC BY-NC, CC BY 2.0 France, unclear jurisdictional public-domain status or contract restrictions require a separate reviewed intake policy, not a guessed license relabel.
 
