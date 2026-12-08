@@ -82,6 +82,8 @@ try{
  bad(0,x=>({...x,id:tasks[1].id}),/Duplicate corpus candidate/);
  bad(0,x=>({...x,context:tasks[1].context,termStart:tasks[1].termStart}),/Duplicated normalized source passage/);
  bad(1,x=>({...x,sourceDocumentId:tasks[0].sourceDocumentId}),/provenance changed/);
+ bad(1,x=>({...x,provenance:{...x.provenance,sourceUrl:tasks[0].provenance.sourceUrl+'?utm_source=duplicate'}}),/same canonical publication URL/);
+ bad(0,x=>({...x,provenance:{...x.provenance,sourceUrl:'https://'}}),/Invalid source URL/);
  assert.throws(()=>assignCorpusSplits(parseCorpusCandidates(jsonl(tasks.filter(x=>x.language==='en').slice(0,1)),pack)),/two independent source documents/);
  assert.throws(()=>parseCorpusCandidates(original,pack,{mode:'intake'}),/rejects synthetic/);
  const corpusPath=join(tmp,'synthetic-candidates.jsonl'),lexiconPath=join(tmp,'lexicon.json');
@@ -109,7 +111,7 @@ try{
   agreementLabelsCollected:0,actualNaturalSourcesCollected:0,licenseIndependentAudit:false,
   checks:['deterministic source-level holdout','input SHA-256','exact UTF-16 offsets',
   'V0.17 task compatibility','privacy tripwire rejection','licensing metadata required',
-  'answer leakage blocked','synthetic real-mode refusal','no overwrites']};
+  'answer leakage blocked','canonical URL-based source isolation','synthetic real-mode refusal','no overwrites']};
  await writeFile(join(cwd,'reader-captures/v018/intake-smoke-report.json'),JSON.stringify(summary,null,2)+'\n');
  console.log(JSON.stringify(summary));
 }finally{await rm(tmp,{recursive:true,force:true});}
