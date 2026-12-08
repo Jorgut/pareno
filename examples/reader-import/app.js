@@ -1,12 +1,13 @@
 import {importPublication} from './import.js';
-import {restorePositions,restoreReadingAnchors,restoreBookmarks,paragraphMode,paragraphSegments,makeReadingLocator,resolveReadingLocator,chapterLabel,matchesBook} from './reading-state.js';
+import {restorePositions,restoreReadingAnchors,restoreBookmarks,paragraphMode,paragraphSegments,makeReadingLocator,makeTextLocator,repairTextLocator,resolveReadingLocator,chapterLabel,matchesBook} from './reading-state.js';
+import {readSourceSelection,focusSourceSelection} from './reading-selection.js';
 import {listBooks,saveBook,removeBook,loadState,saveState,loadPrefs,savePrefs,loadVocabulary,saveVocabulary} from './storage.js';
 
 const $=s=>document.querySelector(s), dev=$('#device'), reader=$('#reader'), lib=$('#library'), inspector=$('#inspector'), status=$('#status');
 const ranks=['A1','A2','B1','B2','C1','C2'], modes=['Off','Light','Adaptive','Intensive'];
 const entries={evaluate:{zh:'评估',level:3,def:'To study something and decide how good or useful it is.',ex:'Architects evaluate different design options.'},surroundings:{zh:'周围环境',level:3,def:'The places and things around a person.',ex:'People respond to their surroundings.'},autonomy:{zh:'自主权',level:4,def:'The ability to make your own choices.',ex:'Design should protect user autonomy.'},occupants:{zh:'使用者',level:3,def:'People who use or occupy a building.',ex:'Occupants need comfortable rooms.'},empirical:{zh:'实证的',level:4,def:'Based on observation or experience.',ex:'Empirical research uses observations.'},design:{zh:'设计',level:1,def:'To plan the form or function of something.',ex:'We design spaces for people.'},resources:{zh:'资源',level:2,def:'Things available for use.',ex:'The team shares its resources.'}};
 const books=[{id:1,title:'Human-centred architecture',type:'Original sample · Research',chapters:['Architects evaluate design options to understand how people interact with their surroundings. The goal is to improve the experience of occupants while protecting their autonomy.\n\nEmpirical research helps designers study real behavior. A good building should support people in different situations without forcing them to use a space in one particular way.','Design decisions should respond to evidence. Architects evaluate resources, comfort and accessibility before selecting a proposal.\n\nA useful evaluation considers the experience of occupants over time.']},{id:2,title:'Design and everyday life',type:'Original sample · Essay',chapters:['Good design helps people use their surroundings with less effort. Designers evaluate everyday problems before making changes.\n\nPeople need autonomy in the places where they live and work.']},{id:3,title:'A note on research methods',type:'Original sample · Article',chapters:['Empirical research requires careful observation. Researchers evaluate resources and explain the limits of their evidence.']}];
-let book=books[0],positions={},anchors=Object.create(null),bookmarks=[],scrollSaveTimer=null,suppressScrollUntil=0,known=new Set(),feedback={},mode='Adaptive',level='B1',font=21,theme='dark',query='',view='reader',active='evaluate',trigger=null,annotationPosition='Above',glossLanguage='Chinese',markStyle='Underline',showPOS='Off',preset='Custom',settingsOpen=false;
+let book=books[0],positions={},anchors=Object.create(null),bookmarks=[],scrollSaveTimer=null,suppressScrollUntil=0,selectedAnchor=null,known=new Set(),feedback={},mode='Adaptive',level='B1',font=21,theme='dark',query='',view='reader',active='evaluate',trigger=null,annotationPosition='Above',glossLanguage='Chinese',markStyle='Underline',showPOS='Off',preset='Custom',settingsOpen=false;
 const el=(tag,cls,t)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(t!==undefined)n.textContent=t;return n};
 function btn(t,fn,pressed){const b=el('button','',t);b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
 function select(values,val,fn,label){const s=el('select');s.setAttribute('aria-label',label);for(const v of values){const o=el('option','',v);o.value=v;s.append(o)}s.value=val;s.onchange=()=>fn(s.value);return s}
@@ -49,6 +50,9 @@ function scheduleRestore(locator){
   if(!target)return;
   suppressScrollUntil=Date.now()+650;
   target.scrollIntoView({block:'start',behavior:'auto'});
+  if(Number.isSafeInteger(locator.charOffset)&&locator.selectionQuote){
+    requestAnimationFrame(()=>focusSourceSelection(target,locator.charOffset,locator.selectionQuote));
+  }
  });
 }
 function rememberParagraph(index){
@@ -59,6 +63,7 @@ function rememberParagraph(index){
 }
 function navigateChapter(index){
  const ix=Math.max(0,Math.min(book.chapters.length-1,index));
+ selectedAnchor=null;
  positions[book.id]=ix;
  if(book.original)anchors[book.id]=makeReadingLocator(book.id,ix,0,book.chapters[ix],paragraphMode(book));
  render();
@@ -66,33 +71,38 @@ function navigateChapter(index){
  saveProgress();
 }
 function selectBook(b){
- lookupEpoch++;book=b;activeFull=null;
+ lookupEpoch++;book=b;activeFull=null;selectedAnchor=null;
  if(book.original&&anchors[book.id])positions[book.id]=anchors[book.id].chapterIndex;
  openView('reader');
  scheduleRestore(anchors[book.id]);
  saveProgress();
 }
-function addBookmark(){
+function addBookmark(precise=false){
  if(!book.original)return;
  const ix=positions[book.id]||0;
- const locator=anchors[book.id]||currentReadingLocator()||makeReadingLocator(book.id,ix,0,book.chapters[ix],paragraphMode(book));
- const key=String(locator.bookId)+':'+locator.chapterIndex+':'+locator.paragraphIndex;
- if(bookmarks.some(v=>String(v.bookId)+':'+v.chapterIndex+':'+v.paragraphIndex===key)){
-  status.textContent='This paragraph is already bookmarked';return;
+ if(precise&&(!selectedAnchor||selectedAnchor.bookId!==book.id||selectedAnchor.chapterIndex!==ix)){
+  status.textContent='Select text within one paragraph first (up to 80 characters).';
+  return;
+ }
+ const locator=precise?selectedAnchor:(anchors[book.id]||currentReadingLocator()||makeReadingLocator(book.id,ix,0,book.chapters[ix],paragraphMode(book)));
+ const key=item=>String(item.bookId)+':'+item.chapterIndex+':'+item.paragraphIndex+':'+(item.charOffset??'paragraph');
+ if(bookmarks.some(item=>key(item)===key(locator))){
+  status.textContent='This location is already bookmarked';return;
  }
  bookmarks.unshift({...locator,id:crypto.randomUUID(),createdAt:new Date().toISOString()});
  bookmarks=bookmarks.slice(0,100);
- rememberParagraph(locator.paragraphIndex);
+ anchors[book.id]=locator;
+ saveProgress();
  render();
  scheduleRestore(locator);
- status.textContent='Bookmark added; saving to this device';
+ status.textContent=precise?'Selected text bookmarked on this device':'Paragraph bookmarked on this device';
 }
 function jumpToBookmark(item){
  const target=books.find(b=>b.id===item.bookId);
  if(!target)return;
- book=target;view='reader';dev.dataset.view='reader';activeFull=null;
+ book=target;view='reader';dev.dataset.view='reader';activeFull=null;selectedAnchor=null;
  positions[book.id]=item.chapterIndex;
- anchors[book.id]=makeReadingLocator(book.id,item.chapterIndex,resolveReadingLocator(book.chapters[item.chapterIndex],item,paragraphMode(book)),book.chapters[item.chapterIndex],paragraphMode(book));
+ anchors[book.id]=repairTextLocator(book.id,item.chapterIndex,book.chapters[item.chapterIndex],paragraphMode(book),item);
  render();scheduleRestore(anchors[book.id]);saveProgress();
 }
 function deleteBookmark(id){
@@ -109,7 +119,7 @@ function drawBookmarks(){
   const row=el('div','bookmark-item');
   const open=btn(target.title+' · '+chapterLabel(item.chapterIndex,target.chapters.length)+' · §'+(item.paragraphIndex+1),()=>jumpToBookmark(item));
   open.className='bookmark-open';
-  const snippet=el('small','',item.quote);
+  const snippet=el('small','',item.selectionQuote?'Selected: “'+item.selectionQuote+'”':'Paragraph: '+item.quote);
   row.append(open,snippet,btn('Delete bookmark',()=>deleteBookmark(item.id)));
   list.append(row);
  }
@@ -178,7 +188,7 @@ if(annotationPosition==='Hybrid'){gloss(glossLanguage==='English'?b.en:d.zh,'abo
 else gloss(prefix+hint,annotationPosition==='Below'?'below':'above');
 p.append(r)}return p}
 function drawReader(){reader.replaceChildren();reader.dataset.bookId=String(book.id);reader.dataset.chapterIndex=String(positions[book.id]||0);if(view==='vocabulary'){reader.append(el('div','meta','VOCABULARY'),el('h1','','Your words'),el('p','note','Real dictionary sense feedback. Original sample-demo feedback is separate.'),vocabularySettings());const ul=el('ul','wordlist');for(const v of vocab.values()){const li=el('li');li.dataset.senseKey=v.key;li.append(el('strong','',v.term+' · '+v.pos+' · '+v.state),el('p','definition',v.definition),el('p','note',v.source),btn('Details',()=>lookupFull(v.term,null)));ul.append(li)}if(!ul.children.length)ul.append(el('li','','No saved dictionary senses yet.'));reader.append(ul,btn('Export JSON',exportVocabulary),btn('Clear vocabulary',clearVocabulary));return}if(view==='profile'){reader.append(el('div','meta','LANGUAGE PROFILE'),el('h1','','Reading preferences'),el('p','note','Manual support setting, not a measured CEFR level. Listening, speaking and writing remain unassessed.'));const row=el('div','field');row.append(el('label','','Reading support'),select(ranks,level,v=>{level=v;render();saveReadingPrefs()},'Reading support level'));reader.append(row,el('p','definition','Known dictionary senses: '+[...vocab.values()].filter(v=>v.state==='known').length),vocabularySettings(),btn('Reset feedback',clearVocabulary));return}
-const ix=positions[book.id]||0;reader.append(el('div','meta','READING / '+book.type.toUpperCase()),el('h1','',book.title),el('p','note','Chapter '+(ix+1)+' of '+book.chapters.length+' · Original text'));if(book.original){reader.append(el('p','note',book.author||'Author not supplied'));const tools=el('div','import-tools');const toc=el('select');toc.setAttribute('aria-label','Table of contents');book.chapterTitles.forEach((title,i)=>{const o=el('option','',title);o.value=String(i);toc.append(o)});toc.value=String(ix);toc.onchange=()=>navigateChapter(Number(toc.value));toc.style.maxWidth='100%';tools.append(toc,btn('Bookmark paragraph',addBookmark),btn('Look up selection',()=>lookupFull(window.getSelection()?.toString()||'',null)),btn('Dictionary',()=>{if(getComputedStyle(inspector).display==='none'){drawDict($('#sheetContent'));$('#sheet').showModal()}else inspector.querySelector('input')?.focus()}),btn('Export original',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(book.original);a.download=book.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn('Remove book',async()=>{if(!confirm('Remove this local book and its saved position?'))return;const id=book.id;try{await removeBook(id);const i=books.findIndex(b=>b.id===id);books.splice(i,1);delete positions[id];delete anchors[id];bookmarks=bookmarks.filter(item=>item.bookId!==id);if(coverURLs.has(id)){URL.revokeObjectURL(coverURLs.get(id));coverURLs.delete(id)}selectBook(books[0])}catch(e){status.textContent=e.message}}));reader.append(tools)}if(book.original)reader.append(el('p','note','English dictionary only. Chinese glosses require an authorized bilingual pack. Click a paragraph to mark your position; use Bookmark paragraph to save it.'));const t=el('div','toolbar');t.append(select(modes,mode,v=>changeSetting(()=>mode=v),'Assistance density'),select(ranks,level,v=>{level=v;render();saveReadingPrefs()},'Reading support level'),btn('A−',()=>{font=Math.max(16,font-1);render();saveReadingPrefs()}),btn('A+',()=>{font=Math.min(28,font+1);render();saveReadingPrefs()}));reader.append(t,annotationSettings(),book.original?importedBlock(book.chapters[ix],[]):textBlock(book.chapters[ix]));const p=el('div','progress'),i=el('i');i.style.width=(ix+1)/book.chapters.length*100+'%';p.append(i);reader.append(p);const nav=el('div','row');const prev=btn('Previous',()=>navigateChapter(ix-1)),next=btn('Next chapter',()=>navigateChapter(ix+1));prev.disabled=ix===0;next.disabled=ix===book.chapters.length-1;nav.append(prev,el('small','',chapterLabel(ix,book.chapters.length)+' · chapter position'),next);reader.append(nav,el('p','note',book.original?'Extracted text edition. Original file remains unchanged; complex formatting and exact positions are not yet supported.':'Word hints are illustrative and selected from a small sample dictionary. Original text is unchanged.'))}
+const ix=positions[book.id]||0;reader.append(el('div','meta','READING / '+book.type.toUpperCase()),el('h1','',book.title),el('p','note','Chapter '+(ix+1)+' of '+book.chapters.length+' · Original text'));if(book.original){reader.append(el('p','note',book.author||'Author not supplied'));const tools=el('div','import-tools');const toc=el('select');toc.setAttribute('aria-label','Table of contents');book.chapterTitles.forEach((title,i)=>{const o=el('option','',title);o.value=String(i);toc.append(o)});toc.value=String(ix);toc.onchange=()=>navigateChapter(Number(toc.value));toc.style.maxWidth='100%';tools.append(toc,btn('Bookmark paragraph',()=>addBookmark()),btn('Bookmark selected text',()=>addBookmark(true)),btn('Look up selection',()=>lookupFull(window.getSelection()?.toString()||'',null)),btn('Dictionary',()=>{if(getComputedStyle(inspector).display==='none'){drawDict($('#sheetContent'));$('#sheet').showModal()}else inspector.querySelector('input')?.focus()}),btn('Export original',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(book.original);a.download=book.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn('Remove book',async()=>{if(!confirm('Remove this local book and its saved position?'))return;const id=book.id;try{await removeBook(id);const i=books.findIndex(b=>b.id===id);books.splice(i,1);delete positions[id];delete anchors[id];bookmarks=bookmarks.filter(item=>item.bookId!==id);if(coverURLs.has(id)){URL.revokeObjectURL(coverURLs.get(id));coverURLs.delete(id)}selectBook(books[0])}catch(e){status.textContent=e.message}}));reader.append(tools)}if(book.original)reader.append(el('p','note','English dictionary only. Chinese glosses require an authorized bilingual pack. Click a paragraph to mark progress or select up to 80 characters and choose Bookmark selected text.'));const t=el('div','toolbar');t.append(select(modes,mode,v=>changeSetting(()=>mode=v),'Assistance density'),select(ranks,level,v=>{level=v;render();saveReadingPrefs()},'Reading support level'),btn('A−',()=>{font=Math.max(16,font-1);render();saveReadingPrefs()}),btn('A+',()=>{font=Math.min(28,font+1);render();saveReadingPrefs()}));reader.append(t,annotationSettings(),book.original?importedBlock(book.chapters[ix],[]):textBlock(book.chapters[ix]));const p=el('div','progress'),i=el('i');i.style.width=(ix+1)/book.chapters.length*100+'%';p.append(i);reader.append(p);const nav=el('div','row');const prev=btn('Previous',()=>navigateChapter(ix-1)),next=btn('Next chapter',()=>navigateChapter(ix+1));prev.disabled=ix===0;next.disabled=ix===book.chapters.length-1;nav.append(prev,el('small','',chapterLabel(ix,book.chapters.length)+' · chapter position'),next);reader.append(nav,el('p','note',book.original?'Extracted text edition. Original file remains unchanged; complex formatting and exact positions are not yet supported.':'Word hints are illustrative and selected from a small sample dictionary. Original text is unchanged.'))}
 function render(){const location=currentReadingLocator();annotationEpoch++;dev.dataset.theme=theme;$('#sheet').dataset.theme=theme;drawLibrary();drawReader();drawDict(inspector);const mobile=$('#mobile');mobile.replaceChildren();for(const [v,t] of [['library','Library'],['reader','Reader'],['vocabulary','Words'],['profile','Profile']])mobile.append(btn(t,()=>openView(v),view===v));if(dev.clientWidth>600&&view==='library'&&!dev.dataset.device.startsWith('duo-')){view='reader';dev.dataset.view=view;drawReader()}updateAnnotations();const candidate=location||anchors[book.id];if(candidate?.chapterIndex===(positions[book.id]||0))scheduleRestore(candidate)}
 $('#close').onclick=()=>$('#sheet').close();$('#sheet').onclose=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();if(trigger?.isConnected)trigger.focus()};$('#devices').onclick=e=>{const d=e.target.dataset.device;if(!d)return;dev.dataset.device=d;for(const b of $('#devices').children)b.setAttribute('aria-pressed',String(b.dataset.device===d));render()};$('#file').onchange=async()=>{const input=$('#file'),f=input.files[0];if(!f)return;input.disabled=true;status.textContent='Importing local book…';try{if(!storageReady)throw Error('Local storage unavailable. Open the served app in a normal browser tab.');const b=await importPublication(f);const existing=books.find(x=>x.id===b.id);if(existing){selectBook(existing);status.textContent='Book already in library';return}await saveBook(b);books.push(b);selectBook(b);status.textContent='Saved local book · '+b.format+' · '+b.chapters.length+' sections'}catch(e){status.textContent='Import rejected: '+e.message}finally{input.value='';input.disabled=false}};
 $('#lexical-file').onchange=async()=>{const f=$('#lexical-file').files[0];if(!f)return;try{if(f.size>5_000_000)throw Error('CSV too large');const version=prompt('Enter verified CEFR-J Wordlist version (1.5 or 1.6). Confirm you are authorized to import this CSV.');if(!['1.5','1.6'].includes(version))return;const r=await rpc('lexical',{csv:await f.text(),version});status.textContent='Lexical list imported: '+r.keys+' keys (session only)';updateAnnotations()}catch(e){status.textContent=e.message}finally{$('#lexical-file').value=''}};
@@ -197,6 +207,19 @@ document.addEventListener('visibilitychange',()=>{
   const location=currentReadingLocator();
   if(location){anchors[book.id]=location;saveProgress()}
  }
+});
+document.addEventListener('selectionchange',()=>{
+ if(!book.original||view!=='reader')return;
+ const selection=window.getSelection();
+ if(!selection||!selection.rangeCount||selection.isCollapsed)return;
+ const range=selection.getRangeAt(0);
+ const paragraph=range.startContainer.parentElement?.closest('.reading-paragraph');
+ if(!paragraph||!reader.contains(paragraph))return;
+ const picked=readSourceSelection(range,paragraph);
+ if(!picked)return;
+ const chapterIndex=positions[book.id]||0;
+ selectedAnchor=makeTextLocator(book.id,chapterIndex,Number(paragraph.dataset.paragraphIndex),
+   book.chapters[chapterIndex],paragraphMode(book),picked.charOffset,picked.selectionQuote);
 });
 boot();
 render();
