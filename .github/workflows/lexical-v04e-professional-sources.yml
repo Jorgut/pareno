@@ -2,7 +2,7 @@ name: V0.4e professional external sources
 on:
   push:
     branches: ['feat/lexical-v0.4e']
-    paths: ['scripts/lexical-v04e-mdn.py','scripts/lexical-v04e-getty-probe.py','scripts/lexical-v04e-professional-review.py','.github/workflows/lexical-v04e-professional-sources.yml']
+    paths: ['scripts/lexical-v04e-mdn.py','scripts/lexical-v04e-getty-probe.py','scripts/lexical-v04e-professional-review.py','scripts/lexical-v04e-professional-consensus.py','tests/test_lexical_v04e_professional_consensus.py','.github/workflows/lexical-v04e-professional-sources.yml']
 permissions:
   contents: read
 jobs:
@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p test_lexical_v04e_professional_consensus.py -v
       - run: python3 scripts/lexical-v04e-mdn.py
       - run: python3 scripts/lexical-v04e-professional-review.py --out /tmp/mdn-review-packet.json
       - uses: actions/upload-artifact@v4
