@@ -1,0 +1,49 @@
+name: V0.4e multilingual exact-token frequency audit
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['scripts/lexical-v04e-frequency.py','.github/workflows/lexical-v04e-frequency-multilingual.yml']
+permissions:
+  contents: read
+jobs:
+  east-asia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install wordfreq==3.1.1
+      - run: python3 scripts/lexical-v04d-data.py --source jmdict
+      - run: python3 scripts/lexical-v04e-chinese.py
+      - run: |
+          for locale in ja zh-Hans zh-Hant; do
+            python3 scripts/lexical-v04e-frequency.py --locale "$locale"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: east-asia-frequency-aggregate-only
+          path: artifacts/lexical-v04d/v04e/*-frequency-aggregate.json
+          retention-days: 7
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install wordfreq==3.1.1
+      - run: python3 scripts/lexical-v04d-corpus.py
+      - run: python3 scripts/lexical-v04d-supplement.py --source krdict
+      - run: python3 scripts/lexical-v04d-supplement.py --source freedict
+      - run: |
+          for locale in es fr de ru ko ar he; do
+            python3 scripts/lexical-v04e-frequency.py --locale "$locale"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corpus-frequency-aggregate-only
+          path: artifacts/lexical-v04d/v04e/*-frequency-aggregate.json
+          retention-days: 7
