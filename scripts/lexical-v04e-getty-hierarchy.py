@@ -1,0 +1,40 @@
+"""Bounded Getty AAT hierarchy candidate export using official Linked Art SPARQL."""
+import datetime,hashlib,json,pathlib,re,urllib.parse,urllib.request
+ROOT=pathlib.Path("artifacts/lexical-v04d/v04e")
+ENDPOINT="https://data.getty.edu/vocab/sparql"
+ROOTS={"architecture-elements":"300003217","landscape-site-elements":"300139081"}
+# Separate source labels from dictionary definitions; no claim of reviewed terminology.
+def query(q):
+ url=ENDPOINT+"?"+urllib.parse.urlencode({"query":q})
+ req=urllib.request.Request(url,headers={"Accept":"application/sparql-results+json","User-Agent":"PARENO-Research/0.4e"})
+ with urllib.request.urlopen(req,timeout=90) as r:
+  if not r.geturl().startswith("https://data.getty.edu/"):raise ValueError("Unexpected endpoint redirect")
+  raw=r.read(12_000_001)
+ if len(raw)>12_000_000:raise ValueError("Result limit")
+ return json.loads(raw)["results"]["bindings"]
+def build():
+ ROOT.mkdir(parents=True,exist_ok=True);reports=[]
+ for domain,ident in ROOTS.items():
+  # Linked Art CRM P127 is the broader-concept relationship. Accept canonical HTTPS/HTTP variants.
+  roots=" ".join("<"+base+ident+">" for base in ("https://data.getty.edu/vocab/aat/","http://vocab.getty.edu/aat/","https://vocab.getty.edu/aat/"))
+  q="""PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?concept ?label WHERE {
+ VALUES ?root { """+roots+""" }
+ ?concept crm:P127_has_broader_term+ ?root ; rdfs:label ?label .
+ FILTER(isIRI(?concept))
+} ORDER BY STR(?concept) STR(?label) LIMIT 5001"""
+  rows=query(q)
+  if not rows:raise ValueError("No verified descendants for "+domain)
+  items={}
+  for row in rows[:5000]:
+   uri=row["concept"]["value"];label=row["label"]["value"];lang=row["label"].get("xml:lang")
+   if not re.fullmatch(r"https?://(?:vocab\.getty\.edu/aat|data\.getty\.edu/vocab/aat)/[0-9]+",uri) or not label.strip():raise ValueError("Unexpected concept identity")
+   items.setdefault(uri,[]).append({"label":label,"language":lang})
+  records=[{"id":uri,"labels":items[uri]} for uri in sorted(items)]
+  payload={"domain":domain,"rootId":ident,"source":"Getty AAT Linked Art SPARQL","license":"CC0 per API usage guidelines","consulted":datetime.date.today().isoformat(),"query":q,"scope":"bounded hierarchy-linked concept labels; not definitions, not complete inventory","records":records}
+  b=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+  (ROOT/(domain+"-getty-candidates.json")).write_bytes(b)
+  reports.append({"domain":domain,"rootId":ident,"concepts":len(records),"labelRows":sum(len(r["labels"]) for r in records),"limitReached":len(rows)>5000,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b),"reviewStatus":"unreviewed"})
+ (ROOT/"getty-hierarchy-aggregate.json").write_text(json.dumps(reports,indent=2));print(json.dumps(reports,indent=2))
+if __name__=="__main__":build()
