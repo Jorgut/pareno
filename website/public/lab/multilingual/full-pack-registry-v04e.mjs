@@ -237,4 +237,30 @@ export const FULL_PACKS=Object.freeze([
 ]);
 
 // Additional verified package revisions; original pins remain valid.
-export const FULL_PACK_REVISIONS=Object.freeze([]);
+export const FULL_PACK_REVISIONS=Object.freeze([
+  {
+    "locale": "en",
+    "version": "v04e-2",
+    "manifestSHA256": "a28632243f2b32ecddf6c2c656b5f801f404b5fe8723bf8a501389ea5610f5a8",
+    "manifestBytes": 6001,
+    "forms": 131798,
+    "senseLinks": 196425,
+    "shards": 29,
+    "totalShardBytes": 26850009,
+    "largestShardBytes": 991312,
+    "sources": [
+      {
+        "attribution": "Open English WordNet Community; derived from Princeton WordNet",
+        "digest": "9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe",
+        "id": "oewn",
+        "license": "CC-BY-4.0",
+        "version": "9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe"
+      }
+    ],
+    "feedbackBaseDigest": "d07585505d40d5cc85af1c77cfa376677cdb9c3b2055f39e04400ff9b85b7225",
+    "reusedShards": 27,
+    "requiredShards": 2,
+    "requiredBytes": 989285,
+    "scope": "same frozen lexical inventory, independently verified packaging revision; not upstream source update"
+  }
+]);
