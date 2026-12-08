@@ -93,7 +93,7 @@ The output directory **must not already exist**. The tool creates:
 - `intake-report.json`: metadata, input and inventory SHA-256 digests, source-document split fingerprints, counts per language, acceptance limitations, no raw passage text.
 - `TASKS_ARE_PRIVATE.txt`: reminder that the raw annotation tasks contain quotations and require restricted access.
 
-The deterministic 25% validation allocation occurs at the **source-document level** within each language, never at the sentence level. Requires at least two distinct source documents per language. All passages from the same source document belong to the same split. This is a *preliminary*, documented split, **not a frozen validation set**. Once human annotations and rights reviews are complete, document the final holdout, freeze hashes and enforce V0.16 release gates independently. Do not tune lexical rules against validation passages.
+The deterministic 25% validation allocation occurs at the **source-document level** within each language, never at the sentence level. Requires at least two distinct source documents per language. All passages from the same source document belong to the same split. The collector also canonicalizes article URLs (removing common tracking parameters) and rejects multiple document IDs for the same canonical publication URL. Different legitimate URLs pointing to the same source may still require independent manual deduplication. This is a *preliminary*, documented split, **not a frozen validation set**. Once human annotations and rights reviews are complete, document the final holdout, freeze hashes and enforce V0.16 release gates independently. Do not tune lexical rules against validation passages.
 
 ## Handoff to V0.17 and V0.16
 
