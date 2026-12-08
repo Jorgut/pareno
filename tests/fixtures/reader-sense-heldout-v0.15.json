@@ -1,0 +1,106 @@
+{
+  "source": "Original independent synthetic test sentences, not an external natural-language corpus",
+  "review": "Built separately from source cue definitions; not evidence of real-world calibrated disambiguation",
+  "examples": [
+    {
+      "term": "bank",
+      "context": "The bank approved my loan after checking my account.",
+      "expect": "finance"
+    },
+    {
+      "term": "banks",
+      "context": "The banks handled the deposit and loan applications.",
+      "expect": "finance"
+    },
+    {
+      "term": "bank",
+      "context": "We stopped at the bank beside the shore and the water.",
+      "expect": "riverside"
+    },
+    {
+      "term": "bank",
+      "context": "The bank is open at nine.",
+      "expect": null
+    },
+    {
+      "term": "bank",
+      "context": "At the bank, a deposit was made while river water rose.",
+      "expect": null
+    },
+    {
+      "term": "bank",
+      "context": "A bank across the shore has a water view and stream nearby.",
+      "expect": "riverside"
+    },
+    {
+      "term": "bank",
+      "context": "The banking system offers an account and deposit.",
+      "expect": null
+    },
+    {
+      "term": "bat",
+      "context": "A bat emerged from the cave with an injured wing.",
+      "expect": "animal"
+    },
+    {
+      "term": "bat",
+      "context": "The baseball bat was used after the pitch.",
+      "expect": "sport"
+    },
+    {
+      "term": "bats",
+      "context": "The bats are in the cave and the mammal exhibit.",
+      "expect": "animal"
+    },
+    {
+      "term": "bat",
+      "context": "A bat moved nearby.",
+      "expect": null
+    },
+    {
+      "term": "bat",
+      "context": "The bat was seen between the cave and the baseball park.",
+      "expect": null
+    },
+    {
+      "term": "spring",
+      "context": "Spring brought warm temperatures and fresh flowers.",
+      "expect": "season"
+    },
+    {
+      "term": "springs",
+      "context": "These springs are made from metal and form a coil.",
+      "expect": "device"
+    },
+    {
+      "term": "spring",
+      "context": "Spring is coming.",
+      "expect": null
+    },
+    {
+      "term": "crane",
+      "context": "The crane was used in construction to lift steel beams.",
+      "expect": "machine"
+    },
+    {
+      "term": "cranes",
+      "context": "The cranes built their nest among the reeds and feathers were nearby.",
+      "expect": "bird"
+    },
+    {
+      "term": "crane",
+      "context": "A crane was outside the window.",
+      "expect": null
+    },
+    {
+      "term": "crane",
+      "context": "The crane rose above the steel structure; feathers floated from a nearby bird.",
+      "expect": null
+    },
+    {
+      "term": "bank",
+      "context": "The Bank stood by the shore, near the stream.",
+      "expect": "riverside"
+    }
+  ]
+}
