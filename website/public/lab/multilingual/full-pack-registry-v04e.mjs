@@ -235,3 +235,6 @@ export const FULL_PACKS=Object.freeze([
     "scope": "full exact-form inventory; local research only"
   }
 ]);
+
+// Additional verified package revisions; original pins remain valid.
+export const FULL_PACK_REVISIONS=Object.freeze([]);
