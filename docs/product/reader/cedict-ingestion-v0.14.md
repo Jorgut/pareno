@@ -4,7 +4,7 @@
 
 ## Verified source and licensing boundary
 
-CC-CEDICT is maintained and distributed through MDBG and the CC-CEDICT community under Creative Commons Attribution-ShareAlike 4.0. Download the dictionary **yourself** from its official page:
+CC-CEDICT is maintained and distributed through MDBG and the CC-CEDICT community under Creative Commons Attribution-ShareAlike 4.0. Download the dictionary **manually in your browser** from its official page. MDBG's website states that automated/scripted access is prohibited. This project does not use an automated MDBG downloader, and CI tests run only on original synthetic rows:
 
 - Official source: https://www.mdbg.net/chinese/dictionary?page=cc-cedict
 - Source/editor information: https://cc-cedict.org/editor/editor.php?handler=Download
