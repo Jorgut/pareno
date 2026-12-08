@@ -24,6 +24,19 @@ export function parseReaderLexicon(raw){
   sourceLanguage:locale(data.source?.sourceLanguage),
   supportLanguage:locale(data.source?.supportLanguage)
  };
+ const digest=data.source?.sourceDigest;
+ const shards=data.source?.shards, shardIndex=data.source?.shardIndex;
+ if(digest!==undefined||shards!==undefined||shardIndex!==undefined){
+  if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest)||
+     !Number.isSafeInteger(shards)||shards<1||shards>80||
+     !Number.isSafeInteger(shardIndex)||shardIndex<1||shardIndex>shards)
+     throw Error('Invalid source digest / shard identity');
+  source.sourceDigest=digest;source.shards=shards;source.shardIndex=shardIndex;
+ }
+ for(const optional of ['sourceUrl','licenseUrl','conversion']){
+  const val=data.source?.[optional];
+  if(val!==undefined)source[optional]=text(val,600,optional);
+ }
  const index=new Map(), ids=new Set();
  for(const [i,item] of data.entries.entries()){
   if(!item||typeof item!=='object')throw Error('Invalid entry '+i);
@@ -48,4 +61,35 @@ export function lookupReaderLexicon(pack,term){
  const form=term.trim().normalize('NFC');
  // Exact-form match only: no morphological claims, script conversion, spelling correction or WSD.
  return (pack.index.get(form)||[]).slice(0,30);
+}
+
+
+/** Atomically joins all bounded shards from one source; mixed licenses/digests are prohibited. */
+export function mergeReaderLexiconPacks(packs){
+ if(!Array.isArray(packs)||!packs.length||packs.length>80)throw Error('Invalid lexicon pack count');
+ if(packs.length===1&&packs[0]?.source?.shards===undefined)return packs[0];
+ const first=packs[0];
+ if(!first?.source?.sourceDigest||first.source.shards!==packs.length)throw Error('Incomplete or unsigned shard collection');
+ const all=new Map(), seen=new Set(), shardIndexes=new Set();let entries=0;
+ const identity=source=>JSON.stringify(['id','version','license','attribution','sourceLanguage','supportLanguage','sourceDigest','shards','sourceUrl','licenseUrl','conversion'].map(k=>source[k]??null));
+ const expected=identity(first.source);
+ for(const pack of packs){
+  if(!pack||identity(pack.source)!==expected||shardIndexes.has(pack.source.shardIndex))
+   throw Error('Mixed source, missing or duplicated lexicon shard');
+  shardIndexes.add(pack.source.shardIndex);
+  if(pack.index.size>10000)throw Error('Oversized pack index');
+  for(const [form,list] of pack.index){
+   const target=all.get(form)||[];
+   for(const entry of list){
+    const key=JSON.stringify([form,entry.senseId]);
+    if(seen.has(key))throw Error('Duplicate form and sense ID across shards');
+    seen.add(key);target.push(entry);entries++;
+   }
+   all.set(form,target);
+  }
+  if(entries>600000)throw Error('Combined lexicon exceeds 600000 entries');
+ }
+ for(let i=1;i<=packs.length;i++)if(!shardIndexes.has(i))throw Error('Missing lexicon shard '+i);
+ const source={...first.source};delete source.shardIndex;
+ return {source,entries,index:all};
 }
