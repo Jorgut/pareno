@@ -1,5 +1,28 @@
 // Source-attested names only; local research, no definitions or automatic feedback.
-export const PROFESSIONAL_INDEXES=Object.freeze([]);
+export const PROFESSIONAL_INDEXES=Object.freeze([
+  {
+    "source": "getty",
+    "sourceDigest": "c933dc054c1391d56be0a3e2738bbd8954ed5b720bbfdbb977fe3aaaf0362ff5",
+    "concepts": 6410,
+    "nameAssociations": 24338,
+    "uniqueExactNames": 24311,
+    "bytes": 1249367,
+    "sha256": "938c32c881dba8ddd0b139b6f373e5946b0e9cfd9a8d80737f8a0411bab12197",
+    "reviewStatus": "unreviewed",
+    "distributionApproved": false
+  },
+  {
+    "source": "mdn",
+    "sourceDigest": "e5019a930f48f27aaf8becc6de3dc034f047af1f56d408a390744e827471f580",
+    "concepts": 614,
+    "nameAssociations": 614,
+    "uniqueExactNames": 614,
+    "bytes": 93614,
+    "sha256": "b666290ead335dde9fe5a2a12fd6900c267fec0c89ac5a884a24050a639ae725",
+    "reviewStatus": "unreviewed",
+    "distributionApproved": false
+  }
+]);
 const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 const sources=new Set(['getty','mdn']),META='\u0000meta';
 const pin=source=>{const p=PROFESSIONAL_INDEXES.find(x=>x.source===source);if(!p)throw Error('No verified professional index available');return p};
