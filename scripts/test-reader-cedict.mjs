@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {parseReaderLexicon,mergeReaderLexiconPacks,lookupReaderLexicon} from '../examples/reader-import/reader-lexicon.js';
+import {parseReaderLexicon,mergeReaderLexiconPacks,verifyReaderLexiconManifest,lookupReaderLexicon} from '../examples/reader-import/reader-lexicon.js';
 
 const tmp=await mkdtemp(join(tmpdir(),'pareno-cedict-test-'));
 try {
@@ -30,16 +30,21 @@ try {
  assert.equal(manifest.source.license,'CC-BY-SA-4.0');
  assert.equal(manifest.skipped,0);
  assert.ok(manifest.shards.length>=2,'large input should split into shards');
- const parts=[];
+ const parts=[],sourceFiles=[];
  for(const f of manifest.shards){
   const bytes=await readFile(join(directory,f.name));
   assert.ok(bytes.length<=2_000_000,'each pack must fit the Reader file-size gate');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256,'manifest must record actual shard digest');
   const parsed=parseReaderLexicon(bytes.toString('utf8'));
   assert.equal(parsed.source.sourceDigest,digest);
   assert.equal(parsed.source.shards,manifest.shards.length);
   parts.push(parsed);
+  sourceFiles.push({name:f.name,size:bytes.length,arrayBuffer:async()=>bytes});
  }
  const merged=mergeReaderLexiconPacks(parts);
+ assert.equal(await verifyReaderLexiconManifest(JSON.stringify(manifest),sourceFiles,merged),true);
+ const modified={...sourceFiles[0],arrayBuffer:async()=>Buffer.from('tampered but identical metadata')};
+ await assert.rejects(verifyReaderLexiconManifest(JSON.stringify(manifest),[modified,...sourceFiles.slice(1)],merged),/SHA-256 mismatch/);
  assert.equal(merged.entries,manifest.entries);
  assert.equal(merged.source.shards,manifest.shards.length);
  assert.equal(lookupReaderLexicon(merged,'设计').length,2,'two unranked senses per simplified form');
