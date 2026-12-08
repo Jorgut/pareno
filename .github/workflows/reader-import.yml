@@ -20,6 +20,7 @@ jobs:
       - run: node scripts/test-reader-reading-state.mjs
       - run: node scripts/test-reader-lexicon.mjs
       - run: node scripts/test-reader-cedict.mjs
+      - run: node scripts/test-reader-sense-evidence.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
       - name: Fetch official dictionary archive and record digest
         run: |
@@ -62,6 +63,7 @@ jobs:
       - run: node scripts/test-reader-reading-state.mjs
       - run: node scripts/test-reader-lexicon.mjs
       - run: node scripts/test-reader-cedict.mjs
+      - run: node scripts/test-reader-sense-evidence.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
       - run: node scripts/build-reader-import.mjs
       - run: python3 scripts/create-reader-import-fixtures.py
