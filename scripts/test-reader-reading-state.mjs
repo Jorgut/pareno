@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizeChapter,restorePositions,chapterLabel,matchesBook,paragraphSegments,paragraphFingerprint,makeReadingLocator,resolveReadingLocator,restoreReadingAnchors,restoreBookmarks,paragraphMode} from '../examples/reader-import/reading-state.js';
+import {normalizeChapter,restorePositions,chapterLabel,matchesBook,paragraphSegments,paragraphFingerprint,makeReadingLocator,resolveReadingLocator,restoreReadingAnchors,restoreBookmarks,paragraphMode,makeTextLocator,resolveTextOffset,repairTextLocator} from '../examples/reader-import/reading-state.js';
 for (const [value,expected] of [[-1,0],[99,2],[1,1],[1.5,0],['1',0],[null,0]]) assert.equal(normalizeChapter(value,3),expected);
 const books=[{id:'a',title:'Design',author:'Melville',format:'EPUB',chapters:['a','b']},{id:'b',title:'Other',chapters:['c']}];
 const restored=restorePositions(books,{a:99,b:-1,removed:2});
@@ -52,3 +52,26 @@ assert.equal(extractedAnchors[extracted.id].mode,'line');
 
 console.log('Reader paragraph-locator, bookmark migration and fidelity checks passed');
 
+
+
+const selected='Café by the river bank. The river bank is quiet.';
+const charOffset=selected.indexOf('river bank');
+const precise=makeTextLocator('book',0,0,selected,'blank',charOffset,'river bank');
+assert.equal(precise.version,2);
+assert.equal(precise.charOffset,charOffset);
+assert.equal(precise.selectionQuote,'river bank');
+assert.equal(resolveTextOffset(selected,precise),charOffset);
+assert.equal(makeTextLocator('book',0,0,selected,'blank',-1,'river bank').version,1,'bad offset degrades to paragraph');
+assert.equal(resolveTextOffset(selected,{charOffset:9999,selectionQuote:'river bank'}),charOffset,'nearest exact text recovery');
+assert.equal(resolveTextOffset(selected,{charOffset:0,selectionQuote:'absent'}),null,'never guess another word');
+const shifted='Café beside the river bank. The river bank is quiet.';
+assert.equal(repairTextLocator('book',0,shifted,'blank',precise).charOffset,shifted.indexOf('river bank'));
+const withPrefix='Intro inserted.\n\n'+selected;
+const relocated=repairTextLocator('book',0,withPrefix,'blank',precise);
+assert.equal(relocated.paragraphIndex,1);
+assert.equal(relocated.charOffset,charOffset);
+const persisted=restoreBookmarks([{id:'book',format:'TXT',chapters:[selected]}],[{...precise,id:'word-bookmark'}]);
+assert.equal(persisted[0].selectionQuote,'river bank');
+assert.equal(restoreReadingAnchors([{id:'book',format:'TXT',chapters:[selected]}],{book:precise}).book.charOffset,charOffset);
+assert.equal(repairTextLocator('book',0,'Completely unrelated text','blank',precise).version,1,'invalid words fall back safely');
+console.log('Selected-text anchors, relocation and legacy fallback passed');
