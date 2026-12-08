@@ -1,0 +1,29 @@
+name: V0.4e verified reading assistance
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['website/public/lab/multilingual/reading-support-v04e.mjs','website/public/lab/reader/index.html','tests/reading-support-v04e.test.mjs','scripts/test-lexical-v04e-reading.mjs','.github/workflows/lexical-v04e-reading.yml']
+permissions:
+  contents: read
+jobs:
+  reading:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/reading-support-v04e.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install wordfreq==3.1.1 openpyxl==3.1.5 et-xmlfile==2.0.0
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: python3 scripts/lexical-v04e-pack.py --locale en
+      - run: python3 scripts/lexical-v04d-grading.py --source cefr
+      - run: python3 scripts/lexical-v04e-frequency.py --locale en
+      - run: python3 scripts/lexical-v04e-study-lists.py
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-reading.mjs
