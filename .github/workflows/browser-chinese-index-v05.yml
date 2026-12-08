@@ -2,7 +2,7 @@ name: Browser shared Chinese index research
 on:
   push:
     branches: ['feat/browser-v0.5']
-    paths: ['browser-extension/chinese-index.mjs','scripts/export-browser-cedict-v05.py','scripts/test-browser-chinese-index-v05.mjs','.github/workflows/browser-chinese-index-v05.yml']
+    paths: ['browser-extension/chinese-index.mjs','scripts/export-browser-cedict-20261207-v05.py','scripts/test-browser-chinese-index-v05.mjs','.github/workflows/browser-chinese-index-v05.yml']
 permissions:
   contents: read
 jobs:
@@ -14,8 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python scripts/lexical-v04d-data.py --source cedict
-      - run: python scripts/export-browser-cedict-v05.py
+      - run: python scripts/export-browser-cedict-20261207-v05.py
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-chinese-index-v05.mjs
