@@ -43,5 +43,11 @@ SELECT DISTINCT ?concept ?label ?language WHERE {
  b=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode();(ROOT/"getty-batch-language-pilot.json").write_bytes(b)
  report={"sampledConcepts":len(selected),"conceptsWithEnglishEvidence":len(found),"previouslyVerifiedConceptsRecovered":len(pilot&set(found)),"nameAssociations":sum(map(len,found.values())),"payloadSHA256":hashlib.sha256(b).hexdigest(),"distributionApproved":False}
  (ROOT/"getty-batch-language-aggregate.json").write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2),flush=True)
- if not pilot<=set(found):raise ValueError("Bulk language path does not recover all previously verified concepts; do not scale")
+ if not pilot<=set(found):
+  # The current endpoint returned no explicit language triples for known-good concepts.
+  # Inspect its graph shape, but never substitute an untagged label for language evidence.
+  root="<http://vocab.getty.edu/aat/300000226> <https://data.getty.edu/vocab/aat/300000226>"
+  diagnostic=h.query("SELECT DISTINCT ?p WHERE { VALUES ?concept { "+root+" } { ?concept ?p ?o } UNION { GRAPH ?g { ?concept ?p ?o } } } LIMIT 100")
+  print(json.dumps({"diagnostic":"concept predicates","predicates":[r["p"]["value"] for r in diagnostic]}),flush=True)
+  raise ValueError("Bulk language path does not recover all previously verified concepts; do not scale")
 if __name__=="__main__":main()
