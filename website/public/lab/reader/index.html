@@ -98,4 +98,43 @@ button.onclick=()=>{try{const selection=window.getSelection();if(!selection?.ran
 import {mountLexicalPanel} from '../multilingual/lexical-panel-v04d.mjs';
 const anchor=document.createElement('div');anchor.style.padding='12px 18px';document.querySelector('.footer').before(anchor);
 mountLexicalPanel(anchor,{channel:'reader',getSelection:()=>{const s=window.getSelection(),pane=document.querySelector('#reader');if(!s?.rangeCount||s.isCollapsed)return '';const r=s.getRangeAt(0);if(!pane?.contains(r.startContainer)||!pane.contains(r.endContainer))return '';const clone=r.cloneContents();clone.querySelectorAll('rt,rp').forEach(e=>e.remove());return clone.textContent||''}});
+</script><script type="module">
+import {planReading} from '../multilingual/reading-support-v04e.mjs';
+import {lookupStudyTerm,studyListStatus} from '../multilingual/study-lists-v04e.mjs';
+import {lookupFullLanguage,fullLanguageStatus} from '../multilingual/full-pack-v04e.mjs';
+import {emptyLearning,validateLearning} from '../multilingual/learning-v04d.mjs';
+const n=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
+const box=n('section');box.className='annotation-controls';box.style.margin='12px 18px';
+box.append(n('h2','Verified reading assistance'),n('p','English research preview. Explicit analysis of the current passage, with manual support preferences. Review suggestions, not inferred meanings or levels.'));
+const controls=n('div');controls.className='row';
+function choice(label,values,initial){const wrapper=n('label',label+' '),select=n('select');select.setAttribute('aria-label',label);for(const value of values){const option=n('option',value);option.value=value;select.append(option)}select.value=initial;wrapper.append(select);controls.append(wrapper);return select}
+const level=choice('Verified reading support',['A1','A2','B1','B2','C1','C2'],'B1'),density=choice('Verified reading density',['Off','Light','Adaptive','Intensive'],'Adaptive');
+const run=n('button','Analyze current English passage');run.type='button';controls.append(run);
+const status=n('p');status.setAttribute('role','status');status.setAttribute('aria-label','Verified reading status');const results=n('div');results.setAttribute('aria-live','polite');
+box.append(controls,status,results);document.querySelector('.footer').before(box);
+let generation=0;
+function source(){const chapter=document.querySelector('#reader .chapter');if(!chapter)return null;const clone=chapter.cloneNode(true);clone.querySelectorAll('rt,rp').forEach(e=>e.remove());return {chapter,text:clone.textContent||''}}
+function reset(){generation++;results.replaceChildren();status.textContent='Analyze the passage to refresh suggestions.';run.disabled=false}
+level.onchange=density.onchange=reset;
+new MutationObserver(()=>{if(results.children.length||run.disabled)reset()}).observe(document.querySelector('#reader'),{childList:true,subtree:true});
+run.onclick=async()=>{
+ const g=++generation,passage=source(),selectedLevel=level.value,selectedDensity=density.value;results.replaceChildren();
+ if(!passage?.text.trim()){status.textContent='Open a reading passage first.';return}
+ if(selectedDensity==='Off'){status.textContent='Verified reading assistance disabled.';return}
+ run.disabled=true;status.textContent='Checking installed local resources…';
+ try{
+  const state=await fullLanguageStatus('en'),study=await studyListStatus();
+  if(state.state!=='manifest installed')throw Error('Import the complete English dictionary in the shared dictionary first.');
+  const raw=localStorage.getItem('pareno.lexical.v04d.feedback.v1'),learning=raw?validateLearning(JSON.parse(raw)):emptyLearning();
+  const p=await planReading({text:passage.text,level:selectedLevel,density:selectedDensity,learning,lookupStudy:study?lookupStudyTerm:async()=>null,lookupSenses:t=>lookupFullLanguage('en',t)});
+  if(g!==generation||!passage.chapter.isConnected)return;
+  for(const item of p.suggestions){
+   const row=n('article');row.className='annotation-controls';row.append(n('h3',item.term),n('p',item.reason),n('small',item.candidateCount+' exact candidate senses · '+(item.requiresSenseChoice?'Choose the intended sense; no automatic definition.':'One retrieved sense; passage meaning still unconfirmed.')));
+   for(const grade of item.grades)row.append(n('small','CEFR-J 1.6 · '+grade.pos+' · '+grade.level+' (headword/POS only)'));
+   const button=n('button','Inspect dictionary candidates');button.type='button';button.onclick=()=>{const shadow=document.querySelector('[data-lexical-channel="reader"]')?.shadowRoot;if(!shadow)return;const field=Array.from(shadow.querySelectorAll('label')).find(l=>l.firstChild?.textContent==='Term')?.querySelector('input');const lang=Array.from(shadow.querySelectorAll('label')).find(l=>l.firstChild?.textContent==='Source language')?.querySelector('select');const domain=Array.from(shadow.querySelectorAll('label')).find(l=>l.firstChild?.textContent==='Professional domain')?.querySelector('select');const lookup=Array.from(shadow.querySelectorAll('button')).find(b=>b.textContent==='Look up');if(field&&lang&&domain&&lookup){lang.value='en';domain.value='';field.value=item.term;lookup.click();field.focus()}};
+   row.append(button);results.append(row);
+  }
+  status.textContent=p.suggestions.length+' review suggestions · '+p.scanned+' distinct forms checked. '+(!study?'No installed CEFR-J study list; feedback only. ':'')+'Original passage unchanged. No proficiency inference.';
+ }catch(e){if(g===generation)status.textContent=e.message}finally{if(g===generation)run.disabled=false}
+};
 </script></body></html>
