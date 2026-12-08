@@ -65,3 +65,36 @@ export async function lookupProfessional(term){
  return results;
 }
 export async function removeProfessionalIndex(source,consent){if(consent!==true)throw Error('Explicit removal required');pin(source);await tx(source,'readwrite',s=>s.clear())}
+
+// Bounded exact phrase evidence. Never infer the passage's intended meaning.
+export function professionalPhrases(text){
+ if(typeof text!=='string'||text.length>20000)throw Error('Passage size limit');
+ const protectedSpans=[...text.matchAll(/https?:\/\/[^\s]+|\x60{3}[\s\S]*?\x60{3}|\x60[^\x60]*\x60/g)].map(m=>[m.index,m.index+m[0].length]);
+ const tokens=[...text.matchAll(/(?<![\p{L}\p{N}_])[A-Za-z]+(?:['’-][A-Za-z]+)*(?![\p{L}\p{N}_])/gu)].slice(0,48);
+ const phrases=[],seen=new Set();
+ for(let i=0;i<tokens.length;i++){
+  for(let j=i;j<Math.min(tokens.length,i+5);j++){
+   if(j>i&&!/^ +$/.test(text.slice(tokens[j-1].index+tokens[j-1][0].length,tokens[j].index)))break;
+   const start=tokens[i].index,end=tokens[j].index+tokens[j][0].length,term=text.slice(start,end);
+   if(term.length<2||term.length>160||protectedSpans.some(([a,b])=>start<b&&end>a)||seen.has(term))continue;
+   seen.add(term);phrases.push({term,start,end});
+  }
+ }
+ return phrases;
+}
+export async function planProfessionalPassage(text){
+ const phrases=professionalPhrases(text),matches=new Map();
+ for(const p of PROFESSIONAL_INDEXES){
+  if(!await professionalStatus(p.source))continue;
+  const found=await tx(p.source,'readonly',(store,done)=>{
+   const rows=[];
+   for(const phrase of phrases){const r=store.get(phrase.term.normalize('NFC'));r.onsuccess=()=>{if(Array.isArray(r.result)&&r.result.length)rows.push({...phrase,candidates:r.result})}}
+   done(rows);
+  });
+  for(const item of found){const previous=matches.get(item.term)||{...item,candidates:[]};previous.candidates.push(...item.candidates);matches.set(item.term,previous)}
+ }
+ const ordered=[...matches.values()].sort((a,b)=>(b.end-b.start)-(a.end-a.start)||a.start-b.start);
+ const selected=[];
+ for(const r of ordered){if(selected.some(x=>r.start<x.end&&r.end>x.start))continue;selected.push(r);if(selected.length===12)break}
+ return {scanned:phrases.length,matched:matches.size,suggestions:selected.sort((a,b)=>a.start-b.start),scope:'Exact case-preserved name candidates from first 48 tokens, up to five-token phrases; not definitions or contextual sense assignment.'};
+}
