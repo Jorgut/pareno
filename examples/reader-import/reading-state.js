@@ -1,4 +1,4 @@
-// Chapter-level navigation only; no claim of exact text-position restoration.
+// Safe extracted-text anchors; not EPUB CFI, print pagination or native layout coordinates.
 export function normalizeChapter(value, count) {
   if (!Number.isSafeInteger(count) || count < 1) return 0;
   return Number.isSafeInteger(value) ? Math.max(0, Math.min(count - 1, value)) : 0;
@@ -73,6 +73,43 @@ export function resolveReadingLocator(text, input, mode='blank') {
   }
   return index;
 }
+
+/** Selection anchors are UTF-16 offsets into the exact extracted paragraph, not DOM annotation text. */
+export function makeTextLocator(bookId, chapterIndex, paragraphIndex, text, mode, charOffset, selectionQuote) {
+  const base = makeReadingLocator(bookId, chapterIndex, paragraphIndex, text, mode);
+  const part = paragraphSegments(text, mode)[base.paragraphIndex].text;
+  const start = Number.isSafeInteger(charOffset) ? charOffset : -1;
+  const quote = typeof selectionQuote === 'string' ? selectionQuote.slice(0, 80) : '';
+  if (start < 0 || !quote || start + quote.length > part.length || part.slice(start, start + quote.length) !== quote) return base;
+  return { ...base, version: 2, charOffset: start, selectionQuote: quote };
+}
+
+/** Exact match wins, then nearest same quote, then paragraph fallback. Never guess a different word. */
+export function resolveTextOffset(text, locator) {
+  if (!locator || typeof locator !== 'object') return null;
+  const quote = typeof locator.selectionQuote === 'string' ? locator.selectionQuote.slice(0, 80) : '';
+  if (!quote || quote.length > 80) return null;
+  const offset = Number.isSafeInteger(locator.charOffset) ? locator.charOffset : -1;
+  if (offset >= 0 && text.slice(offset, offset + quote.length) === quote) return offset;
+  let at = text.indexOf(quote), best = null, distance = Infinity;
+  while (at !== -1) {
+    const d = Math.abs(at - Math.max(0, offset));
+    if (d < distance) { distance = d; best = at; }
+    at = text.indexOf(quote, at + 1);
+  }
+  return best;
+}
+
+/** Rebinds an old word anchor after paragraph reordering, without retaining stale offsets. */
+export function repairTextLocator(bookId, chapterIndex, text, mode, locator) {
+  const paragraphIndex = resolveReadingLocator(text, locator, mode);
+  const part = paragraphSegments(text, mode)[paragraphIndex].text;
+  const offset = resolveTextOffset(part, locator);
+  return offset === null
+    ? makeReadingLocator(bookId, chapterIndex, paragraphIndex, text, mode)
+    : makeTextLocator(bookId, chapterIndex, paragraphIndex, text, mode, offset, locator.selectionQuote);
+}
+
 export function restoreReadingAnchors(books, saved) {
   const result = Object.create(null);
   for (const book of books) {
@@ -80,8 +117,7 @@ export function restoreReadingAnchors(books, saved) {
     if (!entry || typeof entry !== 'object' || entry.bookId !== book.id) continue;
     const chapterIndex = normalizeChapter(entry.chapterIndex, book.chapters.length);
     const mode=paragraphMode(book);
-    const paragraphIndex = resolveReadingLocator(book.chapters[chapterIndex], entry,mode);
-    result[book.id] = makeReadingLocator(book.id, chapterIndex, paragraphIndex, book.chapters[chapterIndex],mode);
+    result[book.id] = repairTextLocator(book.id, chapterIndex, book.chapters[chapterIndex],mode,entry);
   }
   return result;
 }
@@ -95,8 +131,7 @@ export function restoreBookmarks(books, saved) {
     const book = found.get(entry.bookId);
     if (!book || !Number.isSafeInteger(entry.chapterIndex) || entry.chapterIndex < 0 || entry.chapterIndex >= book.chapters.length) continue;
     const mode=paragraphMode(book);
-    const paragraphIndex = resolveReadingLocator(book.chapters[entry.chapterIndex], entry,mode);
-    const locator = makeReadingLocator(book.id, entry.chapterIndex, paragraphIndex, book.chapters[entry.chapterIndex],mode);
+    const locator = repairTextLocator(book.id, entry.chapterIndex, book.chapters[entry.chapterIndex],mode,entry);
     result.push({...locator, id: entry.id, createdAt: typeof entry.createdAt === 'string' ? entry.createdAt.slice(0,32) : ''});
     seen.add(entry.id);
     if (result.length >= 100) break;
