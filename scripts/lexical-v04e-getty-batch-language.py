@@ -14,19 +14,24 @@ def main():
  selected={r["id"].rsplit("/",1)[-1]:r for r in records[:100]}
  selected.update({r["id"].rsplit("/",1)[-1]:r for r in records if r["id"].rsplit("/",1)[-1] in pilot})
  if len(selected)>112 or not pilot<=set(selected):raise ValueError("Pilot inventory mismatch")
- values=" ".join("<http://vocab.getty.edu/aat/"+i+">" for i in sorted(selected))
+ ids=sorted(selected)
  if not all(re.fullmatch(r"[0-9]+",i) for i in selected):raise ValueError("Invalid identifier")
  pattern="""?concept (xl:prefLabel|xl:altLabel) ?name .
  ?name xl:literalForm ?label ; dct:language ?language .
  FILTER(?language IN (<http://vocab.getty.edu/aat/300388277>,<https://data.getty.edu/vocab/aat/300388277>))"""
- q="""PREFIX xl: <http://www.w3.org/2008/05/skos-xl#>
+ template="""PREFIX xl: <http://www.w3.org/2008/05/skos-xl#>
 PREFIX dct: <http://purl.org/dc/terms/>
 SELECT DISTINCT ?concept ?label ?language WHERE {
- VALUES ?concept { """+values+""" }
+ VALUES ?concept { __VALUES__ }
  { """+pattern+""" } UNION { GRAPH ?g { """+pattern+""" } }
 } ORDER BY STR(?concept) STR(?label) LIMIT 5001"""
- rows=h.query(q)
- if len(rows)>5000:raise ValueError("Truncated evidence query")
+ rows=[];queries=[]
+ # Keep encoded GET URLs bounded; the first long request returned HTTP 400.
+ for start in range(0,len(ids),10):
+  values=" ".join("<http://vocab.getty.edu/aat/"+i+">" for i in ids[start:start+10])
+  q=template.replace("__VALUES__",values);batch=h.query(q)
+  if len(batch)>5000:raise ValueError("Truncated evidence query")
+  rows.extend(batch);queries.append(q)
  found={}
  for r in rows:
   ident=r["concept"]["value"].rsplit("/",1)[-1]
@@ -34,7 +39,7 @@ SELECT DISTINCT ?concept ?label ?language WHERE {
   label=r["label"]["value"]
   if ident not in selected or lang not in {"http://vocab.getty.edu/aat/300388277","https://data.getty.edu/vocab/aat/300388277"} or not label.strip():raise ValueError("Invalid returned language evidence")
   found.setdefault(ident,set()).add(label)
- payload={"scope":"bounded source-linked candidate labels; no approved definitions or translations","sourcePayloadSHA256":PIN,"query":q,"records":[{"id":i,"labels":sorted(v),"domains":selected[i]["domains"]} for i,v in sorted(found.items())]}
+ payload={"scope":"bounded source-linked candidate labels; no approved definitions or translations","sourcePayloadSHA256":PIN,"queries":queries,"records":[{"id":i,"labels":sorted(v),"domains":selected[i]["domains"]} for i,v in sorted(found.items())]}
  b=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode();(ROOT/"getty-batch-language-pilot.json").write_bytes(b)
  report={"sampledConcepts":len(selected),"conceptsWithEnglishEvidence":len(found),"previouslyVerifiedConceptsRecovered":len(pilot&set(found)),"nameAssociations":sum(map(len,found.values())),"payloadSHA256":hashlib.sha256(b).hexdigest(),"distributionApproved":False}
  (ROOT/"getty-batch-language-aggregate.json").write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2),flush=True)
