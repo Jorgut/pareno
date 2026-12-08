@@ -60,7 +60,7 @@ for (let i=0; i<chunks.length; i++){
  const text=JSON.stringify(payload);
  if(Buffer.byteLength(text)>2_000_000) throw Error('Generated shard exceeded Reader 2 MB limit');
  await writeFile(join(folder,name),text);
- files.push({name,entries:chunks[i].length,bytes:Buffer.byteLength(text)});
+ files.push({name,entries:chunks[i].length,bytes:Buffer.byteLength(text),sha256:createHash('sha256').update(text,'utf8').digest('hex')});
 }
 const manifest={format:'PARENO-Reader-v0.14-CC-CEDICT-v1-shards',source,sourceLines,skipped,entries:imported,shards:files,
  notes:'Locally derived adaptation; preserve CC BY-SA 4.0 attribution and share-alike obligations when redistributing output. No corpus is bundled in PARENO.'};
