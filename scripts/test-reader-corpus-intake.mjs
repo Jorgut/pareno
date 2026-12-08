@@ -99,6 +99,7 @@ try{
  assert.equal(emitted.taskCount,8);
  assert.equal(emitted.rightsStatus.includes('independently audited'),true);
  assert.equal(emitted.validationFrozen,false);
+ assert.equal((await stat(output)).mode & 0o777,0o700,'Private output directory permissions');
  const overwrite=cli([...base,'--output',output]);
  assert.notEqual(overwrite.status,0,'Output directory must never be overwritten');
  const rejected=cli(['--candidates',corpusPath,'--lexicon',lexiconPath,
