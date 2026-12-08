@@ -22,7 +22,7 @@ for(const [name,license] of [['@zip.js/zip.js','ZIP-JS-LICENSE.txt'],['fflate','
  const path=names.find(n=>/^package\/(?:LICENSE|LICENSE\.txt|LICENSE\.md)$/i.test(n));if(!path)throw Error('Dependency license missing '+name);
  await writeFile(join(dest,license),execFileSync('tar',['-xOf',join(scratch,pack.filename),path]));
 }
-for(const f of ['index.html','app.js','import.js','storage.js','reading-state.js','reading-selection.js','reader-lexicon.js'])await copyFile(join(src,f),join(out,f));
+for(const f of ['index.html','app.js','import.js','storage.js','reading-state.js','reading-selection.js','reader-lexicon.js','reader-sense-evidence.js'])await copyFile(join(src,f),join(out,f));
 await copyFile('brand/pareno-reader-icon.svg',join(out,'pareno-reader-icon.svg'));
 await build({entryPoints:[join(src,'dictionary-worker.ts')],outfile:join(out,'dictionary-worker.js'),bundle:true,platform:'browser',format:'esm',target:'es2022'});
 await mkdir(join(out,'dictionary'),{recursive:true});for(const f of ['LICENSE.md','WNDB_License.txt','SOURCE.md'])await writeFile(join(out,'dictionary',f),git(['show',core+':datasets/dictionary/oewn/'+f]));
