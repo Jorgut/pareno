@@ -1,0 +1,28 @@
+name: V0.4e difficulty lifecycle acceptance
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['website/public/lab/multilingual/difficulty-v04e.mjs','tests/difficulty-v04e.test.mjs','scripts/test-lexical-v04e-difficulty-lifecycle.mjs','.github/workflows/lexical-v04e-difficulty-lifecycle.yml','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js']
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/difficulty-v04e.test.mjs
+      - run: python3 scripts/lexical-v04e-historical-pack.py
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: python3 scripts/lexical-v04e-pack.py --locale en
+      - run: python3 scripts/lexical-v04e-source-diff.py
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-difficulty-lifecycle.mjs
+      - run: node scripts/test-lexical-v04e-difficulty.mjs
