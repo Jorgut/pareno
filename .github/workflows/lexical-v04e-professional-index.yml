@@ -2,7 +2,7 @@ name: V0.4e local professional name index
 on:
   push:
     branches: ['feat/lexical-v0.4e']
-    paths: ['scripts/lexical-v04e-professional-index.py','.github/workflows/lexical-v04e-professional-index.yml','website/public/lab/multilingual/professional-index-v04e.mjs','scripts/test-lexical-v04e-professional-index.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js']
+    paths: ['scripts/lexical-v04e-professional-index.py','scripts/lexical-v04e-getty-hierarchy.py','website/public/lab/multilingual/offline-starter-v04d.mjs','.github/workflows/lexical-v04e-professional-index.yml','website/public/lab/multilingual/professional-index-v04e.mjs','scripts/test-lexical-v04e-professional-index.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js']
 permissions:
   contents: read
 # Explicit rerun after shared offline cache fixes.
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 scripts/lexical-v04e-getty-hierarchy.py
+      - run: python3 scripts/lexical-v04e-getty-hierarchy.py --reproduce-baseline
       - run: python3 scripts/lexical-v04e-getty-full-language.py
       - run: python3 scripts/lexical-v04e-getty-review-packet.py
       - run: python3 scripts/lexical-v04e-mdn.py
