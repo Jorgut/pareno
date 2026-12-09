@@ -15,8 +15,8 @@ export function applyReading(mode,entries=[],limit=30){
  let count=0;const seen=new Set(),max=Math.floor(Math.min(100,Math.max(0,Number(limit)||0)));
  const word=/[\p{L}\p{N}\p{M}_]/u,unspaced=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
  const needsBoundary=ch=>word.test(ch)&&!unspaced.test(ch);
+ const plans=[];
  for(const node of nodes){
-  if(count>=max)break;
   const raw=node.data,candidates=[];
   for(const row of terms){
    if(seen.has(row.term))continue;
@@ -29,11 +29,13 @@ export function applyReading(mode,entries=[],limit=30){
     candidates.push({...row,idx,end});break;
    }
   }
-  candidates.sort((a,b)=>a.idx-b.idx||b.term.length-a.term.length);
-  const selected=[];let end=-1;
-  for(const c of candidates){if(count+selected.length>=max)break;if(c.idx<end||seen.has(c.term))continue;selected.push(c);seen.add(c.term);end=c.end}
+  if(candidates.length)plans.push({node,candidates,selected:[]});
+ }
+ const ranked=plans.flatMap((p,i)=>p.candidates.map(c=>({...c,plan:i}))).sort((a,b)=>(b.priority||1)-(a.priority||1)||a.plan-b.plan||a.idx-b.idx||b.term.length-a.term.length);
+ let chosen=0;for(const c of ranked){if(chosen>=max)break;const p=plans[c.plan];if(seen.has(c.term)||p.selected.some(x=>c.idx<x.end&&x.idx<c.end))continue;p.selected.push(c);seen.add(c.term);chosen++}
+ for(const {node,selected} of plans){
   // Work right-to-left to preserve earlier offsets.
-  for(const c of selected.reverse()){
+  for(const c of selected.sort((a,b)=>b.end-a.end)){
    const tail=node.splitText(c.end),mark=document.createElement('span');mark.setAttribute(attr,'1');mark.textContent=' ('+c.gloss+')';mark.lang=c.support||'';mark.dir='auto';mark.style.cssText='font-size:.78em;color:inherit;opacity:.82;font-weight:normal;';tail.parentNode.insertBefore(mark,tail);count++;
   }
  }
@@ -44,6 +46,6 @@ export function readingEntries(dictionary,target,support,known,hash){
  const groups=new Map();
  for(const r of dictionary.entries){if(r.lang!==target)continue;const key=r.term;const list=groups.get(key)||[];list.push(r);groups.set(key,list)}
  const out=[];
- for(const [term,rows] of groups){if(rows.length!==1)continue;const r=rows[0];if(!r.glosses?.[support])continue;const feedback=known.find(k=>k.locale===target&&k.source===dictionary.id&&k.version===dictionary.version&&k.digest===hash&&k.id===r.senseId);if(feedback?.state==='known')continue;out.push({term,gloss:r.glosses[support],support})}
+ for(const [term,rows] of groups){if(rows.length!==1)continue;const r=rows[0];if(!r.glosses?.[support])continue;const feedback=known.find(k=>k.locale===target&&k.source===dictionary.id&&k.version===dictionary.version&&k.digest===hash&&k.id===r.senseId);if(feedback?.state==='known')continue;out.push({term,gloss:r.glosses[support],support,state:feedback?.state??null,ref:{locale:target,source:dictionary.id,version:dictionary.version,digest:hash,id:r.senseId}})}
  return out;
 }
