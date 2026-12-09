@@ -1,0 +1,2 @@
+# B05.3 reading preference contract
+EN/JA UI lifecycle passed 48261245053; synthetic shard fixture job 148155417324 passed. Full seven-locale corpus run pending. Add host-independent policy for explicit level preference, annotation density, ungraded vocabulary selection and exact sense feedback prioritization. Synthetic test grade evidence only. No verified production CEFR data connected; no proficiency inference. Popup and page integration not yet committed. Existing Chinese source blocker remains. Await CI.

@@ -1,0 +1,16 @@
+name: Browser reading preference contracts
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-extension/shared/reading-policy-v05.mjs','tests/browser-reading-policy-v05.test.mjs','.github/workflows/browser-reading-policy-v05.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/browser-reading-policy-v05.test.mjs
