@@ -1,3 +1,5 @@
+export const JAPANESE_DIGEST='d5d5870bd04878069a132d42184bc11a27fadae6bffb48927364695e60fa55fe';
+export const JAPANESE_BYTES=39779375;
 // Experimental full-pack storage; caller supplies an independently approved digest.
 export class JapaneseResearchIndex {
  constructor(db){this.db=db}
@@ -5,7 +7,7 @@ export class JapaneseResearchIndex {
   return new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('senses',{keyPath:'id'});s.createIndex('forms','forms',{multiEntry:true});r.result.createObjectStore('meta')};r.onsuccess=()=>resolve(new JapaneseResearchIndex(r.result));r.onerror=()=>reject(r.error)})
  }
  async install(bytes,approvedDigest,consent,onProgress=()=>{}){
-  if(consent!==true||!(bytes instanceof Uint8Array)||bytes.length>150_000_000||!/^[a-f0-9]{64}$/.test(approvedDigest))throw Error('Explicit approved resource required');
+  if(consent!==true||!(bytes instanceof Uint8Array)||bytes.length>150_000_000||approvedDigest!==JAPANESE_DIGEST||bytes.length!==JAPANESE_BYTES)throw Error('Explicit approved resource required');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(hash!==approvedDigest)throw Error('Resource digest mismatch');
   const previous=await this.status();if(previous?.digest===hash&&previous.senses===254738){onProgress(254738,254738);return 254738}

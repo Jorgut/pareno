@@ -7,6 +7,7 @@ with sqlite3.connect((root/"jmdict.sqlite").resolve().as_uri()+"?mode=ro",uri=Tr
  rows=[dict(id=i,definitions=json.loads(d),reading=r,forms=sorted(set(json.loads(f)))) for i,d,r,f in db.execute("select s.id,s.definitions,s.reading,json_group_array(f.form) from senses s join forms f on s.locale=f.locale and s.id=f.id where s.locale='ja' group by s.id order by s.id")]
  assert len(rows)==254738
  payload=json.dumps(rows,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
- assert len(payload)<150_000_000
+ assert len(payload)==39779375
+ assert hashlib.sha256(payload).hexdigest()=="d5d5870bd04878069a132d42184bc11a27fadae6bffb48927364695e60fa55fe"
  (root/"jmdict-full-v05.json").write_bytes(payload)
  print(json.dumps(dict(records=len(rows),bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest(),sourceArchiveSHA256=meta["sha256"],license=meta["license"])))

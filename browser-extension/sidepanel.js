@@ -1,4 +1,4 @@
-import {createBrowserRegistry,ENGLISH_ID,CHINESE_ID} from './resource-adapters.mjs';
+import {createBrowserRegistry,ENGLISH_ID,CHINESE_ID,JAPANESE_ID} from './resource-adapters.mjs';
 const resources=createBrowserRegistry();
 import {localVoices,speakLocal} from './speech.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
@@ -53,3 +53,5 @@ function bindResource(prefix,id,installedText,missingText){
 }
 bindResource('full',ENGLISH_ID,n=>'Full English dictionary installed · '+n+' sense records.','Full English dictionary not installed.');
 bindResource('chinese',CHINESE_ID,n=>'Chinese dictionary installed · '+n+' shared records.','Chinese dictionary not installed.');
+
+bindResource('japanese',JAPANESE_ID,n=>'Japanese dictionary installed · '+n+' sense records.','Japanese dictionary not installed.');
