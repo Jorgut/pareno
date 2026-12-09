@@ -1,5 +1,5 @@
 """Bounded Getty AAT hierarchy candidate export using official Linked Art SPARQL."""
-import datetime,hashlib,json,pathlib,re,urllib.parse,urllib.request
+import argparse,datetime,hashlib,json,pathlib,re,urllib.parse,urllib.request
 ROOT=pathlib.Path("artifacts/lexical-v04d/v04e")
 ENDPOINT="https://data.getty.edu/vocab/sparql"
 ROOTS={"architecture-elements":"300003217","landscape-site-elements":"300139081","architectural-components":"300000885","single-built-works":"300004790","site-elements":"300078073","furniture":"300037680"}
@@ -12,7 +12,11 @@ def query(q):
   raw=r.read(12_000_001)
  if len(raw)>12_000_000:raise ValueError("Result limit")
  return json.loads(raw)["results"]["bindings"]
-def build():
+BASELINE_SHA='34a0709461851d806bcfd447ce82ad3adaffbc8aea4109adf25734128549d3ba'
+def build(reproduce_baseline=False):
+ retrieved=datetime.datetime.now(datetime.timezone.utc).isoformat()
+ # Historical date is part of the original serialization, not today's acquisition date.
+ consulted='2026-12-08' if reproduce_baseline else datetime.date.today().isoformat()
  ROOT.mkdir(parents=True,exist_ok=True);reports=[];union={}
  for domain,ident in ROOTS.items():
   # Linked Art CRM P127 is the broader-concept relationship. Accept canonical HTTPS/HTTP variants.
@@ -53,16 +57,18 @@ SELECT DISTINCT ?concept ?label WHERE {
    entry=union.setdefault(ident_key,{"id":"https://data.getty.edu/vocab/aat/"+ident_key,"domains":set(),"labels":set()})
    entry["domains"].add(domain)
    for label in r["labels"]:entry["labels"].add((label["label"],label["language"] or ""))
-  payload={"domain":domain,"rootId":ident,"source":"Getty AAT Linked Art SPARQL","license":"CC0 per API usage guidelines","consulted":datetime.date.today().isoformat(),"query":q,"scope":"bounded hierarchy-linked concept labels; not definitions, not complete inventory","records":records}
+  payload={"domain":domain,"rootId":ident,"source":"Getty AAT Linked Art SPARQL","license":"CC0 per API usage guidelines","consulted":consulted,"query":q,"scope":"bounded hierarchy-linked concept labels; not definitions, not complete inventory","records":records}
   b=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
   (ROOT/(domain+"-getty-candidates.json")).write_bytes(b)
   reports.append({"domain":domain,"rootId":ident,"concepts":len(records),"labelRows":sum(len(r["labels"]) for r in records),"limitReached":len(rows)>5000,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b),"reviewStatus":"unreviewed"})
   print(json.dumps(reports[-1],ensure_ascii=False),flush=True)
  (ROOT/"getty-hierarchy-aggregate.json").write_text(json.dumps(reports,indent=2));print(json.dumps(reports,indent=2))
  combined=[{"id":r["id"],"domains":sorted(r["domains"]),"labels":[{"label":label,"language":lang or None} for label,lang in sorted(r["labels"])]} for _,r in sorted(union.items())]
- payload={"source":"Getty AAT","consulted":datetime.date.today().isoformat(),"license":"CC0 per API usage guidelines","sourceQueries":reports,"records":combined,"reviewStatus":"unreviewed","scope":"canonical concept ID union; source labels, not reviewed definitions or translations"}
+ payload={"source":"Getty AAT","consulted":consulted,"license":"CC0 per API usage guidelines","sourceQueries":reports,"records":combined,"reviewStatus":"unreviewed","scope":"canonical concept ID union; source labels, not reviewed definitions or translations"}
  raw=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+ if reproduce_baseline and hashlib.sha256(raw).hexdigest()!=BASELINE_SHA:raise ValueError("Historical baseline content differs; do not repin automatically")
  (ROOT/"getty-professional-union.json").write_bytes(raw)
- audit={"uniqueConcepts":len(combined),"domainMemberships":sum(len(r["domains"]) for r in combined),"sourceBranchCounts":sum(r["concepts"] for r in reports),"labelRows":sum(len(r["labels"]) for r in combined),"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"reviewStatus":"unreviewed","distributionApproved":False}
+ audit={"retrievedAtUTC":retrieved,"reproducedHistoricalSerialization":reproduce_baseline,"snapshotDate":consulted,"uniqueConcepts":len(combined),"domainMemberships":sum(len(r["domains"]) for r in combined),"sourceBranchCounts":sum(r["concepts"] for r in reports),"labelRows":sum(len(r["labels"]) for r in combined),"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"reviewStatus":"unreviewed","distributionApproved":False}
  (ROOT/"getty-union-aggregate.json").write_text(json.dumps(audit,indent=2));print(json.dumps(audit,indent=2))
-if __name__=="__main__":build()
+if __name__=="__main__":
+ p=argparse.ArgumentParser();p.add_argument("--reproduce-baseline",action="store_true");a=p.parse_args();build(a.reproduce_baseline)
