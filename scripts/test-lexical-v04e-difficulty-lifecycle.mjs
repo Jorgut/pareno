@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {chromium} from 'playwright-core';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const root='artifacts/lexical-v04d/v04e',old=root+'/historical/en',next=root+'/en',mapPath=root+'/source-diff/edition-diff.json';
+const rawA=await readFile(old+'/manifest.json'),rawB=await readFile(next+'/manifest.json'),a=JSON.parse(rawA),b=JSON.parse(rawB),map=JSON.parse(await readFile(mapPath,'utf8'));
+const sha=x=>createHash('sha256').update(x).digest('hex');
+const ref=(m,raw,id,rating)=>({locale:'en',source:'oewn',version:m.sources[0].version,digest:sha(raw),id,rating});
+const one=ref(a,rawA,map.exactUnchanged[0],'hard'),two=ref(a,rawA,map.exactUnchanged[1],'effortful'),conflict=ref(b,rawB,two.id,'easy'),changed=ref(a,rawA,map.changedSameID[0].id,'hard'),removed=ref(a,rawA,map.removedIDs[0],'effortful');
+const origin='http://127.0.0.1:8784',server=spawn('python3',['scripts/lexical-v04d-local-bridge.py','--port','8784'],{stdio:['ignore','pipe','inherit']});let browser;
+try{
+ await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Server timeout')),15000);server.once('error',reject);server.once('exit',()=>reject(Error('Server exited')));server.stdout.once('data',()=>{clearTimeout(t);resolve()})});
+ browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage(),errors=[],api=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/lexical'))api.push(r.url())});
+ await page.goto(origin+'/reader/index.html');const panel=page.locator('[data-lexical-channel="reader"]');
+ await panel.getByText('Complete language dictionaries (V0.4e research)',{exact:true}).click();
+ await panel.getByLabel('Complete dictionary language').selectOption('en');await panel.getByLabel('Complete language manifest and shards').setInputFiles([next+'/manifest.json',...b.shards.map(s=>next+'/'+s.file)]);
+ await panel.getByRole('button',{name:'Import complete dictionary',exact:true}).click();await panel.getByLabel('Complete dictionary status').filter({hasText:'v04e-1'}).waitFor({timeout:90000});
+ const base=[one,two,conflict,changed,removed],storageKey='pareno.lexical.v04d.feedback.v1';
+ await page.evaluate(async ({base,key})=>{const d=await import('/multilingual/difficulty-v04e.mjs');for(const {rating,...r}of base)await d.setDifficulty(r,rating,true);localStorage.setItem(key,JSON.stringify({schemaVersion:1,items:[]}))},{base,key:storageKey});
+ const initial=await page.evaluate(async()=>{const d=await import('/multilingual/difficulty-v04e.mjs');return d.exportDifficulty(await d.difficultyRows(),true)});
+ await panel.getByText('Optional offline English starter',{exact:true}).click();await panel.getByRole('button',{name:'Cache three lab pages offline'}).click();await panel.getByLabel('Offline starter status').filter({hasText:'Offline lab pages cached'}).waitFor({timeout:40000});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);await ctx.setOffline(true);
+ await panel.getByText('Personal difficulty ratings',{exact:true}).click();await panel.getByText('Difficulty backup and edition migration',{exact:true}).click();
+ const input=panel.getByLabel('Difficulty backup or edition map JSON'),status=panel.getByLabel('Difficulty backup status');
+ await input.setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:1,kind:'pareno-difficulty',items:[{...one,rating:'easy'}]}))});
+ await panel.getByRole('button',{name:'Preview difficulty backup',exact:true}).click();await status.filter({hasText:'0 new, 0 unchanged, 1 conflicts kept'}).waitFor();
+ assert.equal(await panel.getByRole('button',{name:'Apply reviewed difficulty changes',exact:true}).isDisabled(),true);
+ await input.setInputFiles(mapPath);await panel.getByRole('button',{name:'Preview difficulty edition migration',exact:true}).click();await status.filter({hasText:'1 new, 0 unchanged, 1 conflicts kept. Changed 1; old-only 1'}).waitFor({timeout:90000});
+ const tab=await ctx.newPage();await tab.goto(origin+'/writer/index.html');await tab.evaluate(async r=>{const d=await import('/multilingual/difficulty-v04e.mjs');await d.setDifficulty(r,'easy',true)},one);
+ await panel.getByRole('button',{name:'Apply reviewed difficulty changes',exact:true}).click();await status.filter({hasText:'Difficulty ratings changed; preview again'}).waitFor();
+ await page.evaluate(async r=>{const d=await import('/multilingual/difficulty-v04e.mjs');await d.setDifficulty(r,'hard',true)},one);
+ await panel.getByRole('button',{name:'Preview difficulty edition migration',exact:true}).click();await status.filter({hasText:'1 new, 0 unchanged, 1 conflicts kept'}).waitFor();
+ await panel.getByRole('button',{name:'Apply reviewed difficulty changes',exact:true}).click();await status.filter({hasText:'Applied 1 ratings'}).waitFor();
+ const result=await page.evaluate(async()=>{const d=await import('/multilingual/difficulty-v04e.mjs');return d.difficultyRows()});
+ assert.equal(result.length,6);for(const item of base)assert.ok(result.some(r=>JSON.stringify(r)===JSON.stringify(item)));assert.ok(result.some(r=>r.id===one.id&&r.version===b.sources[0].version&&r.rating==='hard'));
+ // Clear and restore exported private records, without touching familiarity.
+ await panel.getByLabel('Confirm deletion of all difficulty ratings').check();await panel.getByRole('button',{name:'Clear difficulty ratings',exact:true}).click();await panel.getByLabel('Personal difficulty status').filter({hasText:'Difficulty ratings cleared'}).waitFor();
+ await input.setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(initial)});await panel.getByRole('button',{name:'Preview difficulty backup',exact:true}).click();await status.filter({hasText:'5 new'}).waitFor();await panel.getByRole('button',{name:'Apply reviewed difficulty changes',exact:true}).click();await status.filter({hasText:'Applied 5 ratings'}).waitFor();
+ assert.equal(await page.evaluate(async()=>{const d=await import('/multilingual/difficulty-v04e.mjs');return d.exportDifficulty(await d.difficultyRows(),true)}),initial);
+ assert.equal(await page.evaluate(key=>localStorage.getItem(key),storageKey),JSON.stringify({schemaVersion:1,items:[]}));
+ assert.deepEqual(errors,[]);assert.deepEqual(api,[]);
+ console.log(JSON.stringify({scope:'real OEWN edition map; synthetic explicit difficulty ratings; offline Chromium',backupRestored:5,migrated:1,conflictPreserved:true,changedAndOldOnlyDeferred:true,stalePreviewRejected:true,familiarityUnchanged:true,apiRequests:0}));
+}finally{await browser?.close();server.kill()}
