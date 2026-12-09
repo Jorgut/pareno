@@ -4,7 +4,7 @@ const STORE='state', KEY='review-v1', LIMIT=10000;
 const blank=()=>({schema:1,revision:0,cards:[],history:[]});
 const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<=8640000000000000;
 function checked(state){
- if(!state||state.schema!==1||!Number.isSafeInteger(state.revision)||state.revision<0||!Array.isArray(state.cards)||!Array.isArray(state.history)||state.cards.length>LIMIT||state.history.length>LIMIT)throw new Error('Invalid review state');
+ if(!state||Object.keys(state).length!==4||state.schema!==1||!Number.isSafeInteger(state.revision)||state.revision<0||!Array.isArray(state.cards)||!Array.isArray(state.history)||state.cards.length>LIMIT||state.history.length>LIMIT)throw new Error('Invalid review state');
  const cards=new Map(),ids=new Set(),latest=new Map();
  for(const c of state.cards){
   if(!c||Object.keys(c).length!==2||!validTime(c.enrolledAt))throw new Error('Invalid enrollment');
@@ -16,6 +16,19 @@ function checked(state){
   ids.add(e.eventId);latest.set(k,e.reviewedAt);
  }
  return state;
+}
+export function exportReviewBackup(state){
+ checked(state);
+ const payload={schema:1,revision:0,cards:state.cards,history:state.history};
+ const json=JSON.stringify(payload);
+ if(new TextEncoder().encode(json).length>12000000)throw new Error('Backup exceeds size limit');
+ return json;
+}
+export function parseReviewBackup(json){
+ if(typeof json!=='string'||json.length>12000000||new TextEncoder().encode(json).length>12000000)throw new Error('Invalid backup size');
+ const parsed=checked(JSON.parse(json));
+ if(parsed.revision!==0)throw new Error('Invalid backup revision');
+ return structuredClone(parsed);
 }
 export function openReviewStore(indexedDB,name='pareno-review-v05'){
  return new Promise((resolve,reject)=>{
@@ -60,6 +73,11 @@ export function openReviewStore(indexedDB,name='pareno-review-v05'){
     }),
     clear:(expectedRevision)=>transact(s=>{
      if(s.revision!==expectedRevision)throw new Error('Stale review snapshot');return blank();
+    }),
+    restore:(json,expectedRevision)=>transact(s=>{
+     if(s.revision!==expectedRevision)throw new Error('Stale review snapshot');
+     if(s.cards.length||s.history.length)throw new Error('Restore requires empty review store');
+     return parseReviewBackup(json);
     }),
     close:()=>db.close()
    }));
