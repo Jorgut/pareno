@@ -16,10 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test tests/learning-evidence-v05.test.mjs
+      - run: node --test tests/learning-evidence-v05.test.mjs tests/review-queue-v05.test.mjs
   fsrs-probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -32,4 +33,6 @@ jobs:
           npm init -y
           npm install --ignore-scripts --save-exact --engine-strict ts-fsrs@6.0.1
           node --input-type=module -e "const m = await import('ts-fsrs'); if (!m.DefaultScheduler || !m.Rating) throw Error('Missing expected API'); console.log('FSRS ESM import passed')"
+          cp "$GITHUB_WORKSPACE"/research/adaptive-v0.5/*.mjs .
+          node --test fsrs-probe.test.mjs
           npm audit --omit=dev --audit-level=high
