@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {senseKey,validateRatings,difficultyEvidence} from '../website/public/lab/multilingual/difficulty-v04e.mjs';
+import {senseKey,validateRatings,difficultyEvidence,exportDifficulty,parseDifficultyBackup,previewDifficultyMerge} from '../website/public/lab/multilingual/difficulty-v04e.mjs';
 import {evaluateReadingTerm} from '../website/public/lab/multilingual/reading-support-v04e.mjs';
 const ref=(id,extra={})=>({locale:'en',source:'oewn',version:'fixture',digest:'a'.repeat(64),id,...extra});
 const sense=r=>({...r,packDigest:r.digest});
@@ -27,4 +27,19 @@ test('unrated or easy alone does not imply mastery or grade',()=>{
 test('invalid ratings and duplicate keys rejected',()=>{
  const a=ref('a');
  assert.throws(()=>validateRatings([{...a,rating:'C2'}]));assert.throws(()=>validateRatings([{...a,rating:'easy'},{...a,rating:'hard'}]));assert.throws(()=>senseKey({...a,digest:'bad'}));
+});
+
+test('backup is canonical and contains only exact references and ratings',()=>{
+ const rows=[{...ref('b'),rating:'easy',passage:'private'},{...ref('a'),rating:'hard'}];
+ const raw=exportDifficulty(rows,true);assert.equal(raw,exportDifficulty(rows.reverse(),true));assert.ok(!raw.includes('private'));
+ assert.deepEqual(parseDifficultyBackup(raw),[{...ref('a'),rating:'hard'},{...ref('b'),rating:'easy'}]);
+ assert.throws(()=>exportDifficulty(rows,false));
+});
+test('backup rejects unknown fields, wrong schema, duplicate records',()=>{
+ const item={...ref('a'),rating:'hard'};
+ for(const data of [{schemaVersion:1,kind:'pareno-difficulty',items:[{...item,text:'private'}]},{schemaVersion:1,kind:'pareno-difficulty',items:[item,item]},{schemaVersion:1,items:[item]}])assert.throws(()=>parseDifficultyBackup(JSON.stringify(data)));
+});
+test('merge preserves existing conflicting rating and separates edition identities',()=>{
+ const current=[{...ref('a'),rating:'hard'}],incoming=[{...ref('a'),rating:'easy'},{...ref('a',{version:'other'}),rating:'effortful'}];
+ const p=previewDifficultyMerge(current,incoming);assert.equal(p.conflicts,1);assert.equal(p.added,1);assert.deepEqual(p.merged,[...current,incoming[1]]);
 });
