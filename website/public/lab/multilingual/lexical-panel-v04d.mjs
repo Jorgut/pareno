@@ -1,4 +1,4 @@
-import {loadDifficulty,setDifficulty,clearDifficulty,senseKey} from './difficulty-v04e.mjs';
+import {loadDifficulty,setDifficulty,clearDifficulty,senseKey,difficultyRows,exportDifficulty,parseDifficultyBackup,previewDifficultyMerge,commitDifficultyPreview,previewDifficultyMigration} from './difficulty-v04e.mjs';
 import {professionalCatalog,professionalStatus,importProfessionalIndex,lookupProfessional,removeProfessionalIndex} from './professional-index-v04e.mjs';
 import {organizeReview,reviewSummary} from './adaptive-review-v04e.mjs';
 import {migrationAvailable,previewEditionMigration,applyEditionMigration} from './feedback-migration-v04e.mjs';
@@ -186,7 +186,30 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  clearRatings.disabled=true;difficultyConsent.onchange=()=>{clearRatings.disabled=!difficultyConsent.checked};
  let currentRatings=new Map();let ratingsAvailable=false;
  difficultyEnabled.onchange=()=>search();
- difficulty.append(n('p','Optional self-reported effort, separate from familiarity and CEFR. Stored on this browser origin only. Not included in familiarity backup or source-edition migration.'),difficultyLabel,consentLabel,difficultyActions,difficultyStatus);
+ const difficultyBackup=n('details');difficultyBackup.append(n('summary','Difficulty backup and edition migration'));
+ const dbFile=n('input');dbFile.type='file';dbFile.accept='.json,application/json';dbFile.setAttribute('aria-label','Difficulty backup or edition map JSON');
+ const dbStatus=n('small');dbStatus.setAttribute('role','status');dbStatus.setAttribute('aria-label','Difficulty backup status');
+ const dbActions=n('div');dbActions.className='actions';let dbPending=null,dbGeneration=0;
+ const resetDB=()=>{dbGeneration++;dbPending=null;dbApply.disabled=true};
+ button('Export difficulty backup',async()=>{try{const raw=exportDifficulty(await difficultyRows(),true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=n('a');a.href=url;a.download='pareno-difficulty-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);dbStatus.textContent='Local difficulty export requested.'}catch(e){dbStatus.textContent=e.message}},dbActions);
+ const previewDB=async(migrateEdition)=>{resetDB();const g=dbGeneration;try{
+  const file=dbFile.files?.[0];if(!file||file.size>12000000)throw Error('Select a valid local JSON file');
+  if(migrateEdition){const target=await fullLanguageStatus('en');if(!['v04e-1','v04e-2'].includes(target.version))throw Error('Install the verified 2025 target dictionary first')}
+  const current=await difficultyRows(),p=migrateEdition?await previewDifficultyMigration(current,await file.arrayBuffer()):previewDifficultyMerge(current,parseDifficultyBackup(await file.text()));
+  if(g!==dbGeneration)return;dbPending={current,merged:p.merged,migrateEdition,added:p.added};
+  dbStatus.textContent='Preview: '+p.added+' new, '+p.unchanged+' unchanged, '+p.conflicts+' conflicts kept.'+(migrateEdition?' Changed '+p.changed+'; old-only '+p.oldOnly+'; unknown '+p.unknown+'.':'');
+  dbApply.disabled=p.added===0;
+ }catch(e){if(g===dbGeneration)dbStatus.textContent=e.message}};
+ button('Preview difficulty backup',()=>previewDB(false),dbActions);
+ button('Preview difficulty edition migration',()=>previewDB(true),dbActions);
+ const dbApply=button('Apply reviewed difficulty changes',async()=>{const p=dbPending;if(!p)return;dbApply.disabled=true;try{
+  if(p.migrateEdition){const target=await fullLanguageStatus('en');if(!['v04e-1','v04e-2'].includes(target.version))throw Error('Install the verified 2025 target dictionary first')}
+  if(p!==dbPending)throw Error('Preview changed; preview again');
+  await commitDifficultyPreview(p.current,p.merged,true);resetDB();dbFile.value='';await search();dbStatus.textContent='Applied '+p.added+' ratings; familiarity and existing decisions retained.';
+ }catch(e){resetDB();dbStatus.textContent=e.message}},dbActions);
+ dbApply.disabled=true;dbFile.onchange=()=>{resetDB();dbStatus.textContent='Preview required.'};
+ difficultyBackup.append(n('p','Separate local backup; conflicts retain current ratings. Edition migration requires the pinned WordNet comparison and only copies unchanged senses.'),dbFile,dbActions,dbStatus);
+ difficulty.append(n('p','Optional self-reported effort, separate from familiarity and CEFR. Stored on this browser origin only.'),difficultyLabel,consentLabel,difficultyActions,difficultyStatus,difficultyBackup);
  const status=n('p');status.setAttribute('role','status');const results=n('div');results.setAttribute('aria-live','polite');let generation=0;
  let reviewCards=[];
  function applyReview(){
