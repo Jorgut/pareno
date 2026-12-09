@@ -1,0 +1,35 @@
+name: Adaptive V0.5 validation
+on:
+  push:
+    branches: [feat/adaptive-review-v0.5]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test tests/learning-evidence-v05.test.mjs
+  fsrs-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Inspect pinned candidate metadata without production install
+        run: npm view ts-fsrs@6.0.1 version engines license dist.integrity --json
+      - name: Isolated install and ESM smoke check
+        run: |
+          mkdir -p "$RUNNER_TEMP/pareno-fsrs"
+          cd "$RUNNER_TEMP/pareno-fsrs"
+          npm init -y
+          npm install --ignore-scripts --save-exact --engine-strict ts-fsrs@6.0.1
+          node --input-type=module -e "const m = await import('ts-fsrs'); if (!m.DefaultScheduler || !m.Rating) throw Error('Missing expected API'); console.log('FSRS ESM import passed')"
+          npm audit --omit=dev --audit-level=high
