@@ -1,5 +1,6 @@
 // Current explicit experienced-difficulty rating, separate from familiarity and CEFR.
 // No passage, context, clock, hidden history, or automatic proficiency measurement.
+import {previewEditionMigration} from './feedback-migration-v04e.mjs';
 import {validateLearning} from './learning-v04d.mjs';
 export const RATINGS=Object.freeze(['easy','effortful','hard']);
 export const DIFFICULTY_EVENT='pareno:difficulty-changed';
@@ -35,3 +36,41 @@ export async function setDifficulty(ref,rating,consent){
  globalThis.dispatchEvent?.(new Event(DIFFICULTY_EVENT));
 }
 export async function clearDifficulty(consent){if(consent!==true)throw Error('Explicit deletion required');await tx('readwrite',s=>s.clear());globalThis.dispatchEvent?.(new Event(DIFFICULTY_EVENT))}
+
+const canonical=rows=>{const map=validateRatings(rows);return [...map.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([key,rating])=>({...Object.fromEntries(fields.map((k,i)=>[k,JSON.parse(key)[i]])),rating}))};
+export function exportDifficulty(rows,consent){
+ if(consent!==true)throw Error('Explicit difficulty export required');
+ return JSON.stringify({schemaVersion:1,kind:'pareno-difficulty',items:canonical(rows)});
+}
+export function parseDifficultyBackup(raw){
+ if(typeof raw!=='string'||raw.length>12_000_000)throw Error('Invalid difficulty backup size');
+ const data=JSON.parse(raw);
+ if(!data||data.schemaVersion!==1||data.kind!=='pareno-difficulty'||Object.keys(data).some(k=>!['schemaVersion','kind','items'].includes(k))||!Array.isArray(data.items)||data.items.some(r=>!r||Object.keys(r).some(k=>![...fields,'rating'].includes(k))))throw Error('Invalid difficulty backup schema');
+ return canonical(data.items);
+}
+export function previewDifficultyMerge(current,incoming){
+ const rows=canonical(current),index=new Map(rows.map(r=>[senseKey(r),r]));
+ let added=0,unchanged=0,conflicts=0;
+ for(const r of canonical(incoming)){const key=senseKey(r),old=index.get(key);if(!old){index.set(key,r);added++}else if(old.rating===r.rating)unchanged++;else conflicts++}
+ return {added,unchanged,conflicts,merged:canonical([...index.values()])};
+}
+export async function difficultyRows(){return canonical(await tx('readonly',(s,done)=>{const r=s.getAll(undefined,10001);r.onsuccess=()=>done(r.result)}))}
+export async function commitDifficultyPreview(expected,merged,consent){
+ if(consent!==true)throw Error('Explicit difficulty merge required');
+ const baseline=exportDifficulty(expected,true),next=canonical(merged);
+ // The comparison and write occur in one IndexedDB transaction; no stale preview overwrites a concurrent rating.
+ await tx('readwrite',(s,done)=>{
+  const r=s.getAll(undefined,10001);
+  r.onsuccess=()=>{try{
+   if(exportDifficulty(r.result,true)!==baseline){done(false);return}
+   s.clear();for(const row of next)s.put(row,senseKey(row));done(true);
+  }catch{ s.transaction.abort() }};
+ }).then(ok=>{if(!ok)throw Error('Difficulty ratings changed; preview again')});
+ globalThis.dispatchEvent?.(new Event(DIFFICULTY_EVENT));
+}
+export async function previewDifficultyMigration(current,bytes){
+ const rows=canonical(current),states={easy:'known',effortful:'unsure',hard:'unfamiliar'},ratings={known:'easy',unsure:'effortful',unfamiliar:'hard'};
+ const state={schemaVersion:1,items:rows.map(({rating,...r})=>({...r,state:states[rating]}))};
+ const p=await previewEditionMigration(state,bytes);
+ return {...p,merged:canonical(p.merged.items.map(({state,...r})=>({...r,rating:ratings[state]})))};
+}
