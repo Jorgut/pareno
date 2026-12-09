@@ -1,0 +1,34 @@
+name: Browser multilingual sharded index research
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-extension/shared/sharded-research-index-v05.mjs','scripts/export-browser-wiktionary-shards-v05.py','scripts/test-browser-sharded-index-v05.mjs','.github/workflows/browser-sharded-index-v05.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-sharded-index-v05.mjs
+  full-corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python scripts/lexical-v04d-corpus.py
+      - run: for locale in es fr de ru ko ar he; do python scripts/export-browser-wiktionary-shards-v05.py --locale "$locale"; done
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-sharded-index-v05.mjs
+        env:
+          PARENO_SHARD_ROOT: artifacts/lexical-v04d/corpus/shards
