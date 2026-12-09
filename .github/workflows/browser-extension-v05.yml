@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/browser-extension-v05.test.mjs tests/browser-reading-v05.test.mjs tests/browser-speech-v05.test.mjs tests/browser-resource-registry-v05.test.mjs tests/browser-reading-policy-v05.test.mjs tests/browser-parallel-reading-v05.test.mjs
+      - run: node --test tests/browser-extension-v05.test.mjs tests/browser-reading-v05.test.mjs tests/browser-speech-v05.test.mjs tests/browser-resource-registry-v05.test.mjs tests/browser-reading-policy-v05.test.mjs tests/browser-parallel-reading-v05.test.mjs tests/browser-core-profile-bridge-v05.test.mjs
       - run: node --input-type=module --check < browser-extension/popup.js
       - run: node --input-type=module --check < browser-extension/sidepanel.js
   chromium:
