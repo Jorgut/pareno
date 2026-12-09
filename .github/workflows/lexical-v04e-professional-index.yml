@@ -5,6 +5,7 @@ on:
     paths: ['scripts/lexical-v04e-professional-index.py','.github/workflows/lexical-v04e-professional-index.yml','website/public/lab/multilingual/professional-index-v04e.mjs','scripts/test-lexical-v04e-professional-index.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js']
 permissions:
   contents: read
+# Explicit rerun after shared offline cache fixes.
 jobs:
   indexes:
     runs-on: ubuntu-24.04
