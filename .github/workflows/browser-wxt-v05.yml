@@ -23,13 +23,11 @@ jobs:
       - run: python scripts/lexical-v04d-data.py --source oewn
       - run: python scripts/lexical-v04d-starter-pack.py
       - run: python scripts/export-browser-oewn-v05.py
-      - run: python scripts/export-browser-cedict-20261207-v05.py
       - run: xvfb-run -a node scripts/test-browser-extension-v05.mjs
         env:
           PARENO_EXTENSION_ROOT: browser-wxt/.output/chrome-mv3
           PARENO_STARTER_PACK: artifacts/lexical-v04d/oewn-starter-v1.json
           PARENO_FULL_PACK: artifacts/lexical-v04d/oewn-full-v05.json
-          PARENO_CHINESE_PACK: artifacts/cedict-20261207/cedict-20261207.json
       - uses: actions/upload-artifact@v4
         with:
           name: pareno-wxt-chrome-development
