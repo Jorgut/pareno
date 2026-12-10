@@ -1,0 +1,24 @@
+name: Browser V0.5.1 daily reading pilot
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-extension/daily*','tests/browser-daily-site-v051.test.mjs','scripts/test-browser-daily-reading-v051.mjs','.github/workflows/browser-daily-reading-v051.yml']
+permissions:
+  contents: read
+jobs:
+  daily-reading:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/browser-daily-site-v051.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-daily-reading-v051.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-reading-fixture-evidence
+          path: artifacts/browser-v051/
+          if-no-files-found: error
