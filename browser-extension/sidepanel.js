@@ -1,3 +1,4 @@
+import {bindDailyPack} from './daily-pack-panel.mjs';
 import {registerShardedResources} from './sharded-resource-adapters.mjs';
 import {bindShardedPanel} from './sharded-resource-panel.mjs';
 import {bindCoreSettingsPanel} from './core-settings-panel.mjs';
@@ -65,3 +66,5 @@ bindParallelPanel(document,localeOptions);
 bindCoreSettingsPanel(document,{storage:chrome.storage.local,serial,refresh:async()=>{generation++;el('results').replaceChildren();await refresh();refreshVoices()}});
 
 bindShardedPanel(document,{registry:resources,serial,onChange:()=>{generation++;el('results').replaceChildren()}});
+
+bindDailyPack(document,chrome.storage.local,serial);

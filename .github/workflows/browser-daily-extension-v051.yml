@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: python scripts/research-ecdict-v051.py
       - run: node scripts/prepare-browser-wxt.mjs
       - run: npm install --prefix browser-wxt --no-audit --no-fund
       - run: npm run --prefix browser-wxt build
@@ -22,3 +23,4 @@ jobs:
       - run: xvfb-run -a node scripts/test-daily-extension-registration-v051.mjs
         env:
           PARENO_EXTENSION_ROOT: browser-wxt/.output/chrome-mv3
+          PARENO_ECDICT_CANDIDATE: artifacts/browser-v051/ecdict/candidate.json
