@@ -1,3 +1,4 @@
+import {dailySite,setDailySite} from './daily-site.mjs';
 import {readingPreference,prioritizeReading} from './shared/reading-policy-v05.mjs';
 import {applyReading,readingEntries} from './reading.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
@@ -25,3 +26,8 @@ el('annotate').onclick=()=>action(()=>reading('adaptive'));el('restore').onclick
 
 function readPreference(){return readingPreference({schema:1,level:el('level').value,density:Number(el('density').value),unknownGrades:el('unknown-grades').checked})}
 for(const id of ['level','density','unknown-grades'])el(id).onchange=()=>action(async()=>{await chrome.storage.local.set({readingPrefs:readPreference()});el('status').textContent='Reading preferences saved locally.'});
+
+let dailyTab,dailyOrigin;
+(async()=>{try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});dailyTab=tab.id;dailyOrigin=dailySite(tab.url);const {parenoDailySites=[]}=await chrome.storage.local.get('parenoDailySites');el('daily-site').textContent=dailyOrigin.origin;el('daily-on').disabled=false;el('daily-off').disabled=!parenoDailySites.includes(dailyOrigin.origin)}catch{el('daily-site').textContent='Open a standard HTTPS article.'}})();
+el('daily-on').onclick=()=>{if(!dailyOrigin)return;el('daily-on').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,true).then(()=>{el('daily-status').textContent='Automatic local reading enabled for this site.';el('daily-off').disabled=false}).catch(e=>{el('daily-status').textContent=e.message}).finally(()=>{el('daily-on').disabled=false})};
+el('daily-off').onclick=()=>{if(!dailyOrigin)return;el('daily-off').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,false).then(()=>{el('daily-status').textContent='Automatic reading disabled for this site.'}).catch(e=>{el('daily-status').textContent=e.message;el('daily-off').disabled=false})};
