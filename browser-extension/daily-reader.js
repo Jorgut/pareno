@@ -1,9 +1,11 @@
 // Classic content script. The build prepends the original editorial glossary.
 (()=>{if(globalThis.__parenoDailyReader)return;globalThis.__parenoDailyReader=true;
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
-let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null;
+let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map();
 const api=globalThis.chrome?.storage;if(!api)return;
-function hideTip(){clearTimeout(hoverTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null}
+function hideTip(){clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null}
+const feedbackPrefix='parenoDailyFeedbackV1:';
+const feedbackKey=r=>feedbackPrefix+(r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+globalThis.__parenoDailyGlossary.version)+':'+r.term;
 function clear(){hideTip();observer?.disconnect();for(const mark of document.querySelectorAll(selector))mark.remove()}
 function articleRoot(){return document.querySelector('[data-testid="twitterArticleRichTextView"]')||document.querySelector('[data-testid="twitterArticleReadView"]')||document.querySelector('article')||document.querySelector('main')}
 function scan(){if(!enabled)return;observer?.disconnect();try{
@@ -13,17 +15,17 @@ function scan(){if(!enabled)return;observer?.disconnect();try{
  const nodes=[];let chars=0;while(walk.nextNode()&&nodes.length<2000){const n=walk.currentNode;if(chars+n.length>50000)break;chars+=n.length;nodes.push(n)}
  const word=/[\p{L}\p{N}\p{M}_]/u;
  for(const node of nodes){if(left<=0)break;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
- for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=single.get(match[0]);if(!row||seen.has(row.term))continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;matches.push({...row,at,end})}
- for(const row of phrases){if(seen.has(row.term))continue;let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;matches.push({...row,at,end});break}}
+ for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=single.get(match[0]);if(!row||seen.has(row.term)||feedback.get(feedbackKey(row))==='known')continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;matches.push({...row,at,end})}
+ for(const row of phrases){if(seen.has(row.term)||feedback.get(feedbackKey(row))==='known')continue;let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;matches.push({...row,at,end});break}}
  matches.sort((a,b)=>a.at-b.at||b.term.length-a.term.length);let end=-1;const selected=[];for(const m of matches){if(left<=0)break;if(m.at<end||seen.has(m.term))continue;seen.add(m.term);selected.push(m);end=m.end;left--}
- for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);span.lang='zh-Hans';span.dir='auto';span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;';tail.parentNode.insertBefore(span,tail)}
+ for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
  }
  }finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
  function schedule(){clearTimeout(timer);timer=setTimeout(scan,250)}
  async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);clear();enabled=Array.isArray(s.parenoDailySites)&&s.parenoDailySites.includes(location.origin)&&(s.languagePrefs?.target??'en')==='en'&&(s.languagePrefs?.support??'zh-Hans')==='zh-Hans'&&s.readingPrefs?.unknownGrades!==false;if(!enabled)return;limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
  if(p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT'})}
  for(const e of globalThis.__parenoDailyGlossary.entries)merged.set(e.term,{...e,source:'editorial'});
- terms=[...merged.values()];single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));observer=new MutationObserver(schedule);scan()}
+ terms=[...merged.values()];single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));const keys=terms.map(feedbackKey),saved=await api.local.get(keys);if(generation!==epoch)return;feedback=new Map(Object.entries(saved).filter(([,v])=>['known','unfamiliar','unsure'].includes(v)));observer=new MutationObserver(schedule);scan()}
 
 // Hover uses the visible text node and exact local match. No wrapping of every word.
 function wordAt(x,y,target){
@@ -37,18 +39,20 @@ function wordAt(x,y,target){
 }
 function showTip(hit){
  if(!enabled||!hit.node.isConnected)return;tip?.remove();
- const host=document.createElement('div');host.setAttribute('data-pareno-hover-v051','');host.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;left:0;top:0;';
- const shadow=host.attachShadow({mode:'closed'}),panel=document.createElement('div');
- panel.setAttribute('role','tooltip');panel.style.cssText='background:#20201e;color:#faf9f5;max-width:min(300px,85vw);padding:10px 12px;border-radius:7px;box-shadow:0 4px 18px #0004;font:13px/1.5 system-ui;overflow-wrap:anywhere;white-space:normal;';
+ const host=document.createElement('div');host.setAttribute('data-pareno-hover-v051','');host.style.cssText='position:fixed;z-index:2147483647;pointer-events:auto;left:0;top:0;';
+ const shadow=host.attachShadow({mode:'open'}),panel=document.createElement('div');
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','PARENO vocabulary actions');panel.style.cssText='background:#20201e;color:#faf9f5;max-width:min(300px,85vw);padding:10px 12px;border-radius:7px;box-shadow:0 4px 18px #0004;font:13px/1.5 system-ui;overflow-wrap:anywhere;white-space:normal;';
  const word=document.createElement('strong');word.textContent=hit.row.term;word.style.cssText='display:block;color:#e4cda0;font-size:14px;';
  const gloss=document.createElement('div');gloss.textContent=hit.row.gloss;gloss.lang='zh-Hans';
  const source=document.createElement('small');source.textContent=(hit.row.source==='ECDICT'?'ECDICT research':'PARENO editorial')+' · possible meanings';source.style.cssText='display:block;color:#c5c5c5;font-size:10px;margin-top:5px';
- panel.append(word,gloss,source);shadow.append(panel);document.documentElement.append(host);tip=host;
+ panel.append(word,gloss,source);const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='font:11px system-ui;margin-top:6px;color:#e4cda0';const state=feedback.get(feedbackKey(hit.row));status.textContent=state?'Learning: '+state:'';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-top:8px';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:12px system-ui;padding:5px 8px;border:1px solid #777;border-radius:4px;background:#353532;color:#faf9f5;cursor:pointer';b.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;e.stopPropagation();Promise.resolve().then(fn).catch(err=>{status.textContent=err.message||'Local action unavailable.'})});actions.append(b)};button('Speak',()=>{const s=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance;const voice=s?.getVoices().filter(v=>v.localService===true&&/^en(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.default)-Number(a.default))[0];if(!voice||!U)throw Error('No local English voice available.');const u=new U(hit.row.term);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{status.textContent='Local speech failed.'};s.cancel();s.speak(u);status.textContent='Local speech requested.'});for(const choice of ['known','unfamiliar','unsure'])button(choice,()=>api.local.set({[feedbackKey(hit.row)]:choice}));button('Reset',()=>api.local.remove(feedbackKey(hit.row)));button('Close',hideTip);panel.append(actions,status);shadow.append(panel);document.documentElement.append(host);tip=host;
  const rect=panel.getBoundingClientRect();host.style.left=Math.max(8,Math.min(hit.rect.left,innerWidth-rect.width-8))+'px';host.style.top=Math.max(8,hit.rect.bottom+8+rect.height<innerHeight?hit.rect.bottom+8:hit.rect.top-rect.height-8)+'px';
 }
-document.addEventListener('pointermove',e=>{if(!enabled||e.pointerType==='touch'||e.buttons){hideTip();return}const hit=wordAt(e.clientX,e.clientY,e.target);if(!hit){hideTip();return}if(hoverNode===hit.node&&hoverTerm===hit.row.term)return;hideTip();hoverNode=hit.node;hoverTerm=hit.row.term;hoverTimer=setTimeout(()=>showTip(hit),350)}, {passive:true});
-document.addEventListener('pointerdown',hideTip,{passive:true});document.addEventListener('pointerleave',hideTip);document.addEventListener('scroll',hideTip,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+document.addEventListener('pointermove',e=>{if(!enabled||e.pointerType==='touch'||e.buttons)return;if(tip&&e.composedPath().includes(tip)){clearTimeout(leaveTimer);return}const hit=wordAt(e.clientX,e.clientY,e.target);if(!hit){if(tip){clearTimeout(leaveTimer);leaveTimer=setTimeout(hideTip,350)}else hideTip();return}clearTimeout(leaveTimer);if(hoverNode===hit.node&&hoverTerm===hit.row.term)return;hideTip();hoverNode=hit.node;hoverTerm=hit.row.term;hoverTimer=setTimeout(()=>showTip(hit),350)}, {passive:true});
+function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target instanceof Element?e.target.closest(selector):null;if(!mark)return;const row=terms.find(x=>x.term===mark.getAttribute(attr));if(!row)return;e.preventDefault();e.stopPropagation();hideTip();showTip({node:mark,row,rect:mark.getBoundingClientRect()});tip?.shadowRoot?.querySelector('button')?.focus()}
+document.addEventListener('click',openAnnotation,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target instanceof Element&&e.target.closest(selector))openAnnotation(e)}},true);
+document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{passive:true});document.addEventListener('pointerleave',hideTip);document.addEventListener('scroll',hideTip,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 
- api.onChanged.addListener((changes,area)=>{if(area==='local'&&['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1'].some(k=>k in changes))configure().catch(()=>{enabled=false;clear()})});
+ api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear()})});
  configure().catch(()=>{enabled=false;clear()});
 })();
