@@ -2,17 +2,22 @@ globalThis.__parenoDailyGlossary={"version":"0.5.1-editorial-1","scope":"Origina
 // Classic content script. The build prepends the original editorial glossary.
 (()=>{if(globalThis.__parenoDailyReader)return;globalThis.__parenoDailyReader=true;
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
-let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map();
+let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false;
+const revision='v051-diagnostics-1';
+function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,dictionaryEntries:terms.length,packInstalled,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
+publish('starting');
 const api=globalThis.chrome?.storage;if(!api)return;
 function hideTip(){clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null}
 const feedbackPrefix='parenoDailyFeedbackV1:';
 const feedbackKey=r=>feedbackPrefix+(r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+globalThis.__parenoDailyGlossary.version)+':'+r.term;
 function clear(){hideTip();observer?.disconnect();for(const mark of document.querySelectorAll(selector))mark.remove()}
-function articleRoot(){return document.querySelector('[data-testid="twitterArticleRichTextView"]')||document.querySelector('[data-testid="twitterArticleReadView"]')||document.querySelector('article')||document.querySelector('main')}
+function eligibleText(n,cache){const p=n.parentElement;if(!p||p.closest(excluded)||!n.data.trim()||n.data.length>20000)return false;const visible=e=>{if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visible(e.parentElement);cache.set(e,v);return v};return visible(p)}
+function chooseArticleRoot(){const cache=new WeakMap();for(const selector of ['[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]','article','[data-testid="primaryColumn"]','main, [role="main"]']){let best=null,score=0;for(const root of [...document.querySelectorAll(selector)].slice(0,12)){if(root.closest(excluded))continue;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}if(chars>score){best=root;score=chars}}if(best)return best}return null}
+function articleRoot(){return activeRoot?.isConnected?activeRoot:null}
 function scan(){if(!enabled)return;observer?.disconnect();try{
- const root=articleRoot();if(!root)return;
- const existing=[...root.querySelectorAll(selector)],seen=new Set(existing.map(x=>x.getAttribute(attr)));let left=limit-existing.length;if(left<=0)return;
- const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||p.closest(excluded)||!n.data.trim()||n.data.length>20000)return NodeFilter.FILTER_REJECT;for(let e=p;e;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||s.opacity==='0')return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});
+ const root=chooseArticleRoot();if(activeRoot&&activeRoot!==root)hideTip();activeRoot=root;if(!root){publish('no-readable-root');return;}
+ const existing=[...root.querySelectorAll(selector)],seen=new Set(existing.map(x=>x.getAttribute(attr)));let left=limit-existing.length;if(left<=0){publish('annotated',{annotations:existing.length,budgetReached:true});return;}
+ const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
  const nodes=[];let chars=0;while(walk.nextNode()&&nodes.length<2000){const n=walk.currentNode;if(chars+n.length>50000)break;chars+=n.length;nodes.push(n)}
  const word=/[\p{L}\p{N}\p{M}_]/u;
  for(const node of nodes){if(left<=0)break;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
@@ -21,12 +26,13 @@ function scan(){if(!enabled)return;observer?.disconnect();try{
  matches.sort((a,b)=>a.at-b.at||b.term.length-a.term.length);let end=-1;const selected=[];for(const m of matches){if(left<=0)break;if(m.at<end||seen.has(m.term))continue;seen.add(m.term);selected.push(m);end=m.end;left--}
  for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
  }
- }finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
- function schedule(){clearTimeout(timer);timer=setTimeout(scan,250)}
- async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);clear();enabled=Array.isArray(s.parenoDailySites)&&s.parenoDailySites.includes(location.origin)&&(s.languagePrefs?.target??'en')==='en'&&(s.languagePrefs?.support??'zh-Hans')==='zh-Hans'&&s.readingPrefs?.unknownGrades!==false;if(!enabled)return;limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
- if(p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT'})}
+ const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0});
+ }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
+ function schedule(){if(timer!=null)return;timer=setTimeout(()=>{timer=null;scan()},250)}
+ async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;if(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin)){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
+ packInstalled=p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000;if(packInstalled)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT'})}
  for(const e of globalThis.__parenoDailyGlossary.entries)merged.set(e.term,{...e,source:'editorial'});
- terms=[...merged.values()];single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));const keys=terms.map(feedbackKey),saved=await api.local.get(keys);if(generation!==epoch)return;feedback=new Map(Object.entries(saved).filter(([,v])=>['known','unfamiliar','unsure'].includes(v)));observer=new MutationObserver(schedule);scan()}
+ terms=[...merged.values()];single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));const keys=terms.map(feedbackKey),saved=await api.local.get(keys);if(generation!==epoch)return;feedback=new Map(Object.entries(saved).filter(([,v])=>['known','unfamiliar','unsure'].includes(v)));enabled=true;observer=new MutationObserver(schedule);scan()}
 
 // Hover uses the visible text node and exact local match. No wrapping of every word.
 function wordAt(x,y,target){
@@ -54,6 +60,6 @@ function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target 
 document.addEventListener('click',openAnnotation,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target instanceof Element&&e.target.closest(selector))openAnnotation(e)}},true);
 document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{passive:true});document.addEventListener('pointerleave',hideTip);document.addEventListener('scroll',hideTip,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 
- api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear()})});
- configure().catch(()=>{enabled=false;clear()});
+ api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear();publish('configuration-error')})});
+ configure().catch(()=>{enabled=false;clear();publish('configuration-error')});
 })();

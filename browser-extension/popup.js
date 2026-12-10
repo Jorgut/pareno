@@ -1,4 +1,4 @@
-import {dailySite,setDailySite} from './daily-site.mjs';
+import {dailySite,setDailySite,readDailyStatus,dailyStatusText} from './daily-site.mjs';
 import {readingPreference,prioritizeReading} from './shared/reading-policy-v05.mjs';
 import {applyReading,readingEntries} from './reading.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
@@ -28,6 +28,9 @@ function readPreference(){return readingPreference({schema:1,level:el('level').v
 for(const id of ['level','density','unknown-grades'])el(id).onchange=()=>action(async()=>{await chrome.storage.local.set({readingPrefs:readPreference()});el('status').textContent='Reading preferences saved locally.'});
 
 let dailyTab,dailyOrigin;
-(async()=>{try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});dailyTab=tab.id;dailyOrigin=dailySite(tab.url);const {parenoDailySites=[]}=await chrome.storage.local.get('parenoDailySites');el('daily-site').textContent=dailyOrigin.origin;el('daily-on').disabled=false;el('daily-off').disabled=!parenoDailySites.includes(dailyOrigin.origin)}catch{el('daily-site').textContent='Open a standard HTTPS article.'}})();
-el('daily-on').onclick=()=>{if(!dailyOrigin)return;el('daily-on').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,true).then(()=>{el('daily-status').textContent='Automatic local reading enabled for this site.';el('daily-off').disabled=false}).catch(e=>{el('daily-status').textContent=e.message}).finally(()=>{el('daily-on').disabled=false})};
+(async()=>{try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});dailyTab=tab.id;dailyOrigin=dailySite(tab.url);const {parenoDailySites=[]}=await chrome.storage.local.get('parenoDailySites');el('daily-site').textContent=dailyOrigin.origin;el('daily-on').disabled=false;el('daily-off').disabled=!parenoDailySites.includes(dailyOrigin.origin);el('daily-check').disabled=false;await checkDaily()}catch{el('daily-site').textContent='Open a standard HTTPS article.'}})();
+el('daily-on').onclick=()=>{if(!dailyOrigin)return;el('daily-on').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,true).then(()=>{el('daily-off').disabled=false;return checkDaily(true)}).catch(e=>{el('daily-status').textContent=e.message}).finally(()=>{el('daily-on').disabled=false})};
 el('daily-off').onclick=()=>{if(!dailyOrigin)return;el('daily-off').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,false).then(()=>{el('daily-status').textContent='Automatic reading disabled for this site.'}).catch(e=>{el('daily-status').textContent=e.message;el('daily-off').disabled=false})};
+
+async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').disabled=true;try{let s;for(let i=0;i<(retry?6:1);i++){s=await readDailyStatus(chrome,dailyOrigin,dailyTab);if(!['starting','script-unavailable'].includes(s.state))break;if(retry)await new Promise(r=>setTimeout(r,250))}el('daily-status').textContent=dailyStatusText(s)}catch{el('daily-status').textContent='Unable to check this page. Reload the article and try again.'}finally{el('daily-check').disabled=false}}
+el('daily-check').onclick=()=>checkDaily(true);

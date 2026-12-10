@@ -4,3 +4,30 @@ export async function setDailySite(api,site,tabId,on){
  if(on){if(!(await api.permissions.request({origins:[site.pattern]})))throw Error('Site permission not granted.');const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');await api.storage.local.set({parenoDailySites:[...new Set([...parenoDailySites,site.origin])]});try{const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});if(!scripts.length)await api.scripting.registerContentScripts([{id:site.id,matches:[site.pattern],js:['daily-reader-bundle.js'],runAt:'document_idle',persistAcrossSessions:true}]);await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']})}catch(e){await api.storage.local.set({parenoDailySites:parenoDailySites});throw e}}
  else{const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');await api.storage.local.set({parenoDailySites:parenoDailySites.filter(x=>x!==site.origin)});const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});if(scripts.length)await api.scripting.unregisterContentScripts({ids:[site.id]});await api.permissions.remove({origins:[site.pattern]})}
 }
+
+// Read-only aggregate diagnostic from the extension's isolated world. No text or URL exported.
+export async function readDailyStatus(api,site,tabId){
+ const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+ if(!parenoDailySites.includes(site.origin))return {state:'site-off'};
+ if(!(await api.permissions.contains({origins:[site.pattern]})))return {state:'permission-missing'};
+ const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});
+ if(!scripts.length)return {state:'registration-missing'};
+ try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v051-diagnostics-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
+}
+export function dailyStatusText(s){
+ const total=Number.isInteger(s.dictionaryEntries)?s.dictionaryEntries:0;
+ const coverage=s.packInstalled?'Local bilingual pack active · '+total.toLocaleString()+' unique entries.':'Editorial sample only · '+total.toLocaleString()+' entries. Import the optional bilingual pack in the reading panel.';
+ switch(s.state){
+ case 'annotated':return s.annotations+' annotations on this page. '+coverage;
+ case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; no eligible unlearned matches. '+coverage;
+ case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Open the article or reload, then check again.';
+ case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
+ case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
+ case 'permission-missing':return 'Site permission missing. Enable automatic reading again.';
+ case 'registration-missing':return 'Site script registration missing. Enable automatic reading again.';
+ case 'script-unavailable':return 'Site enabled; reader not responding or older script loaded. Reload this page, then check again.';
+ case 'starting':return 'Reader initializing. Check reading status again.';
+ case 'scan-error':case 'configuration-error':return 'Reader encountered an internal error. Reload and report this status if it persists.';
+ default:return 'Automatic reading is off on this site.';
+ }
+}
