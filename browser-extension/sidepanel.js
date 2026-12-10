@@ -1,3 +1,4 @@
+import {bindCoreSettingsPanel} from './core-settings-panel.mjs';
 import {bindParallelPanel} from './parallel-panel.mjs';
 import {createBrowserRegistry,ENGLISH_ID,CHINESE_ID,JAPANESE_ID} from './resource-adapters.mjs';
 const resources=createBrowserRegistry();
@@ -58,3 +59,5 @@ bindResource('chinese',CHINESE_ID,n=>'Chinese dictionary installed · '+n+' shar
 bindResource('japanese',JAPANESE_ID,n=>'Japanese dictionary installed · '+n+' sense records.','Japanese dictionary not installed.');
 
 bindParallelPanel(document,localeOptions);
+
+bindCoreSettingsPanel(document,{storage:chrome.storage.local,serial,refresh:async()=>{generation++;el('results').replaceChildren();await refresh();refreshVoices()}});

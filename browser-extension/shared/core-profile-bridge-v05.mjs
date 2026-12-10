@@ -24,3 +24,12 @@ export function applyCoreToWebProfile(profile,core,consent,{confirmTarget,setLev
  const s=createCoreSettings(core,true),next=confirmTarget(profile,{target:s.target,support:s.support,consent:true});
  return setLevel(next,s.target,s.reading.level==='unset'?null:s.reading.level);
 }
+
+const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+export function parseCoreSettings(raw){
+ if(typeof raw!=='string'||raw.length>4096)throw Error('Settings file exceeds 4 KB.');
+ const x=JSON.parse(raw);
+ if(!exact(x,['schema','target','support','reading'])||x.schema!==1||!exact(x.reading,['schema','level','density','unknownGrades']))throw Error('Invalid portable settings schema.');
+ return createCoreSettings(x,true);
+}
+export function exportCoreSettings(settings,consent){if(consent!==true)throw Error('Explicit export required');return JSON.stringify(parseCoreSettings(JSON.stringify(settings)),null,2)}
