@@ -1,0 +1,19 @@
+name: Browser V0.5.1 English Chinese candidate audit
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['scripts/research-ecdict-v051.py','.github/workflows/browser-ecdict-v051.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/research-ecdict-v051.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecdict-metadata-audit-only
+          path: artifacts/browser-v051/ecdict/audit.json
+          if-no-files-found: error

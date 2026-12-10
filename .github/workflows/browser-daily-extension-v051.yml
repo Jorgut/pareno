@@ -1,0 +1,24 @@
+name: Browser V0.5.1 installed daily reader
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-extension/daily*','scripts/test-daily-extension-registration-v051.mjs','.github/workflows/browser-daily-extension-v051.yml','scripts/prepare-browser-wxt.mjs']
+permissions:
+  contents: read
+jobs:
+  installed-reader:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node scripts/test-daily-extension-registration-v051.mjs
+        env:
+          PARENO_EXTENSION_ROOT: browser-wxt/.output/chrome-mv3
