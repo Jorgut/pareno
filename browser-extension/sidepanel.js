@@ -1,7 +1,9 @@
+import {registerShardedResources} from './sharded-resource-adapters.mjs';
+import {bindShardedPanel} from './sharded-resource-panel.mjs';
 import {bindCoreSettingsPanel} from './core-settings-panel.mjs';
 import {bindParallelPanel} from './parallel-panel.mjs';
 import {createBrowserRegistry,ENGLISH_ID,CHINESE_ID,JAPANESE_ID} from './resource-adapters.mjs';
-const resources=createBrowserRegistry();
+const resources=registerShardedResources(createBrowserRegistry());
 import {localVoices,speakLocal} from './speech.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter} from './shared/offline-starter-v04d.mjs';
@@ -61,3 +63,5 @@ bindResource('japanese',JAPANESE_ID,n=>'Japanese dictionary installed · '+n+' s
 bindParallelPanel(document,localeOptions);
 
 bindCoreSettingsPanel(document,{storage:chrome.storage.local,serial,refresh:async()=>{generation++;el('results').replaceChildren();await refresh();refreshVoices()}});
+
+bindShardedPanel(document,{registry:resources,serial,onChange:()=>{generation++;el('results').replaceChildren()}});
