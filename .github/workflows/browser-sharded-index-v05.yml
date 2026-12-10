@@ -2,7 +2,7 @@ name: Browser multilingual sharded index research
 on:
   push:
     branches: ['feat/browser-v0.5']
-    paths: ['browser-extension/shared/sharded-research-index-v05.mjs','scripts/export-browser-wiktionary-shards-v05.py','scripts/export-browser-wiktionary-reviewed-v05.py','scripts/test-browser-sharded-index-v05.mjs','.github/workflows/browser-sharded-index-v05.yml']
+    paths: ['browser-extension/shared/sharded-research-index-v05.mjs','browser-extension/shared/sharded-pins-v05.mjs','scripts/export-browser-wiktionary-shards-v05.py','scripts/export-browser-wiktionary-reviewed-v05.py','scripts/test-browser-sharded-index-v05.mjs','.github/workflows/browser-sharded-index-v05.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,10 +26,12 @@ jobs:
         with:
           node-version: 22
       - run: python scripts/lexical-v04d-corpus.py
+      - run: python scripts/export-browser-wiktionary-shards-v05.py --locale es
       - run: for locale in fr de ru ko ar he; do python scripts/export-browser-wiktionary-reviewed-v05.py --locale "$locale"; done
+      - run: mv artifacts/lexical-v04d/corpus/shards/es artifacts/lexical-v04d/corpus/shards-reviewed-v2/es
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-sharded-index-v05.mjs
         env:
           PARENO_SHARD_ROOT: artifacts/lexical-v04d/corpus/shards-reviewed-v2
-          PARENO_TEST_LOCALES: fr,de,ru,ko,ar,he
+          PARENO_TEST_LOCALES: es,fr,de,ru,ko,ar,he
