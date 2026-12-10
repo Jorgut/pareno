@@ -1,0 +1,29 @@
+name: Browser pinned Hebrew UI lifecycle
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['browser-extension/sharded-resource-panel.mjs','browser-extension/sharded-resource-adapters.mjs','browser-extension/shared/sharded-research-index-v05.mjs','scripts/test-browser-extension-v05.mjs','.github/workflows/browser-sharded-ui-v05.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hebrew-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python scripts/lexical-v04d-corpus.py
+      - run: python scripts/export-browser-wiktionary-reviewed-v05.py --locale he
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node scripts/test-browser-extension-v05.mjs
+        env:
+          PARENO_EXTENSION_ROOT: browser-wxt/.output/chrome-mv3
+          PARENO_HE_SHARDS: artifacts/lexical-v04d/corpus/shards-reviewed-v2/he
