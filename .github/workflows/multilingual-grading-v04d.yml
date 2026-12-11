@@ -1,0 +1,29 @@
+name: V0.4d grading and morphology audit
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths: ['scripts/lexical-v04d-grading.py', '.github/workflows/multilingual-grading-v04d.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [spa, cefr]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.source == 'cefr'
+        run: pip install openpyxl==3.1.5 et-xmlfile==2.0.0
+      - run: python3 scripts/lexical-v04d-grading.py --source ${{ matrix.source }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grading-audit-${{ matrix.source }}
+          path: artifacts/lexical-v04d/${{ matrix.source }}-grading-aggregate.json
+          if-no-files-found: warn

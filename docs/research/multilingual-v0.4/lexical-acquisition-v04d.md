@@ -1,0 +1,2 @@
+# Phase 2.1 acquisition correction
+Run 47674350973 failed on en-word.net socket read timeout before CEDICT. Switch to official 2025-edition GitHub release asset; pin upstream SHA256 9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe from release API. Separate matrix jobs with fail-fast false, aggregate-only artifacts, offline smoke tests before atomic database replacement. CEDICT remains observed snapshot, not frozen distribution approval. CEFR-J and Spanish data not imported in this patch. No merge/deploy.

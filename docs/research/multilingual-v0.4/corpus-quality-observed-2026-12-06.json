@@ -1,0 +1,72 @@
+{
+  "commit": "7dd73b63e4c92cf0b3e569c9606341437014aba5",
+  "run": 47684096368,
+  "snapshot": "2026-10-01",
+  "sha256": "5ff2c072f8099f2d2ce484bd6957bf179f046d2ad37bc36555edf8bb84cb5291",
+  "scope": "Observed aggregate from same-snapshot CI logs; no accuracy or coverage certification",
+  "results": {
+    "es": {
+      "indexedRecords": 878803,
+      "skipped": 138,
+      "skipReasons": {
+        "missing_gloss_without_relation": 138
+      },
+      "relationRecords": 698594,
+      "relationOnlyForms": 0
+    },
+    "fr": {
+      "indexedRecords": 460515,
+      "skipped": 105,
+      "skipReasons": {
+        "missing_gloss_without_relation": 105
+      },
+      "relationRecords": 305973,
+      "relationOnlyForms": 0
+    },
+    "de": {
+      "indexedRecords": 634004,
+      "skipped": 18,
+      "skipReasons": {
+        "missing_gloss_without_relation": 18
+      },
+      "relationRecords": 268243,
+      "relationOnlyForms": 0
+    },
+    "ru": {
+      "indexedRecords": 492633,
+      "skipped": 92,
+      "skipReasons": {
+        "missing_gloss_without_relation": 92
+      },
+      "relationRecords": 384569,
+      "relationOnlyForms": 0
+    },
+    "ko": {
+      "indexedRecords": 75424,
+      "skipped": 6693,
+      "skipReasons": {
+        "missing_gloss_without_relation": 6693
+      },
+      "relationRecords": 17126,
+      "relationOnlyForms": 0
+    },
+    "ar": {
+      "indexedRecords": 60090,
+      "skipped": 196443,
+      "skipReasons": {
+        "missing_gloss_without_relation": 196443
+      },
+      "relationRecords": 12574,
+      "relationOnlyForms": 0
+    },
+    "he": {
+      "indexedRecords": 23918,
+      "skipped": 16,
+      "skipReasons": {
+        "missing_gloss_without_relation": 16
+      },
+      "relationRecords": 3997,
+      "relationOnlyForms": 0
+    }
+  }
+}

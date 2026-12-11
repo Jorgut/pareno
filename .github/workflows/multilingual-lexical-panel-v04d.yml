@@ -1,0 +1,36 @@
+name: V0.4d cross-product dictionary browser
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'website/public/lab/multilingual/**'
+      - 'website/public/lab/reader/index.html'
+      - 'website/public/lab/writer/index.html'
+      - 'website/public/lab/conversation/v03.html'
+      - 'scripts/test-lexical-panel-v04d-browser.mjs'
+      - '.github/workflows/multilingual-lexical-panel-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    env:
+      PARENO_BROWSER: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-lexical-panel-v04d-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-product-dictionary-screens-${{ matrix.engine }}
+          path: artifacts/lexical-panel-v04d
+          retention-days: 7

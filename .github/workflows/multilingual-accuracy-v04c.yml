@@ -1,0 +1,21 @@
+name: Multilingual V0.4c checks
+on:
+  push:
+    branches: ['feat/multilingual-v0.4c']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/multilingual-accuracy-v04c.test.mjs
+      - run: git show 29b97d5c4a3ccc14d778913c5b80330db6a33427:docs/research/multilingual-v0.4/benchmark-observed-2026-12-06.json > /tmp/baseline.json
+      - run: cmp /tmp/baseline.json docs/research/multilingual-v0.4/benchmark-observed-2026-12-06.json

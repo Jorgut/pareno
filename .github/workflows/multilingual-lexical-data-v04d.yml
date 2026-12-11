@@ -1,0 +1,35 @@
+name: V0.4d real lexical data audit
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/lexical-v04d-data.py'
+      - '.github/workflows/multilingual-lexical-data-v04d.yml'
+      - 'scripts/lexical-v04d-compact.py'
+permissions:
+  contents: read
+jobs:
+  real-data:
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [oewn, cedict, jmdict]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-data.py --source ${{ matrix.source }}
+      - if: matrix.source == 'cedict'
+        run: python3 scripts/lexical-v04d-compact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lexical-aggregate-report-${{ matrix.source }}
+          path: |
+            artifacts/lexical-v04d/${{ matrix.source }}-aggregate.json
+            artifacts/lexical-v04d/compact-report.json
+          if-no-files-found: warn
+          retention-days: 7

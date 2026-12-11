@@ -1,0 +1,39 @@
+name: V0.4d offline starter pack acceptance
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/lexical-v04d-starter-pack.py'
+      - 'scripts/test-lexical-offline-starter-v04d.mjs'
+      - 'website/public/lab/offline-v04d-sw.js'
+      - 'website/public/lab/multilingual/offline-starter-v04d.mjs'
+      - 'website/public/lab/multilingual/lexical-panel-v04d.mjs'
+      - '.github/workflows/multilingual-offline-starter-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  starter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: python3 scripts/lexical-v04d-starter-pack.py
+      - run: |
+          cp artifacts/lexical-v04d/oewn-starter-aggregate.json /tmp/first.json
+          python3 scripts/lexical-v04d-starter-pack.py
+          cmp /tmp/first.json artifacts/lexical-v04d/oewn-starter-aggregate.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-offline-starter-v04d.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-starter-aggregate
+          path: artifacts/lexical-v04d/oewn-starter-aggregate.json
+          retention-days: 7

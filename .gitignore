@@ -10,3 +10,9 @@ docs/local/
 dist/
 
 .secrets/
+
+# Local lexical research resources and private review data
+/artifacts/lexical-v04d/
+/.venv-pareno/
+/.pareno-local/
+__pycache__/

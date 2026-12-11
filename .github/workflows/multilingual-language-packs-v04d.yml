@@ -1,0 +1,48 @@
+name: V0.4d offline multilingual pack export
+on:
+  push:
+    branches: ['feat/multilingual-v0.4d']
+    paths:
+      - 'scripts/lexical-v04d-language-packs.py'
+      - '.github/workflows/multilingual-language-packs-v04d.yml'
+permissions:
+  contents: read
+jobs:
+  standard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-data.py --source jmdict
+      - run: python3 scripts/lexical-v04d-language-packs.py --group standard
+      - run: |
+          cp artifacts/lexical-v04d/language-packs-standard-aggregate.json /tmp/first.json
+          python3 scripts/lexical-v04d-language-packs.py --group standard
+          cmp /tmp/first.json artifacts/lexical-v04d/language-packs-standard-aggregate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standard-offline-pack-aggregate-only
+          path: artifacts/lexical-v04d/language-packs-standard-aggregate.json
+          retention-days: 7
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-corpus.py
+      - run: python3 scripts/lexical-v04d-language-packs.py --group corpus
+      - run: |
+          cp artifacts/lexical-v04d/language-packs-corpus-aggregate.json /tmp/first.json
+          python3 scripts/lexical-v04d-language-packs.py --group corpus
+          cmp /tmp/first.json artifacts/lexical-v04d/language-packs-corpus-aggregate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corpus-offline-pack-aggregate-only
+          path: artifacts/lexical-v04d/language-packs-corpus-aggregate.json
+          retention-days: 7

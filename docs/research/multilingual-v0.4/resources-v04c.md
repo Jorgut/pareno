@@ -1,0 +1,9 @@
+# V0.4c resource review
+Reviewed public upstream documentation; no external data redistributed in this commit.
+- Princeton WordNet 3.0: https://wordnet.princeton.edu/license-and-commercial-use ; permits commercial use subject to its notice and terms. Morphy and exception files documented at https://wordnet.princeton.edu/documentation . Candidate for local English lemma candidates. Require exact archive SHA256 and bundled notice before import.
+- Spanish UniMorph: https://github.com/unimorph/spa ; upstream declares CC BY-SA 3.0 and English Wiktionary provenance. Candidate for separate attributed inflection index, preserve share-alike and upstream attribution. Pin exact commit and audit actual files before ingestion.
+- UD English EWT: https://universaldependencies.org/treebanks/en_ewt/ ; annotations/database rights CC BY-SA 4.0. Review original text rights separately; no raw corpus redistribution approved.
+- UD Spanish AnCora: https://universaldependencies.org/treebanks/es_ancora/ ; GNU license inherited from original corpus. Hold until exact release license and derived-data obligations reviewed.
+- LinCE: https://aclanthology.org/2020.lrec-1.223/ ; Spanish-English LID candidate, among other pairs. Paper access does not establish dataset rights. Obtain original corpus terms and verify split/source IDs before use. No scraping or copying social media data into public repository.
+- Natural conversational data: collect opt-in bilingual participant sessions, remove identifiers locally, group by speaker/session, two annotators and adjudication. No synthetic fixture or translated sentence pair counts as natural dialogue.
+Status: preliminary license review, not a final release clearance. Exact external artifacts not downloaded or integrated. All resource imports fail closed without approved manifest and verified digest.

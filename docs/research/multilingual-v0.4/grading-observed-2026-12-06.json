@@ -1,0 +1,25 @@
+{
+  "commit": "664012e68cfdb286f7f7d736ec9fdd1a574df6d6",
+  "run": 47676601956,
+  "cefr": {
+    "job": 146167736825,
+    "levels": {
+      "A1": 1166,
+      "A2": 1411,
+      "B1": 2445,
+      "B2": 2779
+    },
+    "entries": 7801,
+    "sha256": "c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a",
+    "databaseBytes": 200704
+  },
+  "spa": {
+    "job": 146167737049,
+    "analyses": 1192019,
+    "lemmas": 65059,
+    "forms": 873865,
+    "malformed": 21,
+    "sha256": "7a165d4b44eb078d23964f3eee3813f5140c5df0ffab0143c806c562e67f8771",
+    "databaseBytes": 65380352
+  }
+}

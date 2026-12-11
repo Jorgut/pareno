@@ -1,0 +1,44 @@
+# PARENO V0.4d engineering acceptance and human handoff
+Status: research candidate, draft PR #23. Not release approved. Main and production unchanged.
+
+## Verified evidence (observed completed CI)
+| Area | Evidence | Result |
+| --- | --- | --- |
+| General dictionary integration | 47751042549, 47751076104 | 11 locale variants, 33 web page smoke checks, 11 unknown queries passed |
+| Supplements | 47752340746, 47754997844 | Korean exact-form union 79224 (+27508); Arabic 75797 (+48877); six supplemental browser checks passed |
+| Browser engines | 47756949363, 47769141103 | Chromium, WebKit, Firefox regression passed on tested web prototypes |
+| Arabic / Korean provider | 47768813852 | Kiwi and CAMeL real analyzer smoke passed. CAMeL archive observed 40488532 bytes, SHA256 fe6531250c5529307627cc63ed56447cbb9968020d6ea3ab867e6ad9af94c738; both inner members match catalogue pins. Both archive identities now pinned. |
+| Model to dictionary to three web products | 47769464520 | Korean 먹었습니다 -> 먹다: 0 exact, 27 expanded records; Arabic الكتاب -> كتاب: 1 exact, 3 expanded total records. Six product-page checks passed. |
+| Offline multilingual semantic model | 47769229982, 47770252038 | E5 pinned safetensors verified; four authored development probes matched expected ordering, three web model/dictionary integration and explicit context consent tests passed. Not independent WSD accuracy. |
+| Independent evaluator contracts | 47770252038 | Four synthetic contract tests passed; no independent gold accuracy measured. |
+| Native product builds | 47769948766, 47770499313 | Obsidian plugin typecheck/test/build, macOS Swift build/selftest and website build passed. |
+| Native real loopback | 47770493676 | Passed. macOS Swift native loopback selftest: 18 WordNet candidates, unknown query empty; Obsidian TypeScript client: 18 WordNet candidates; request minimization and redirect refusal passed. Native UI on physical device not observed. |
+
+## Decisions
+- Advanced models only when installed and enabled, user opts into morphology and/or semantic ranking separately. Exact queries remain default. Never silently replace text, assign learner level or confirm a lemma/root. No full document sent. Browser lexical overlap stays local in page; optional semantic context explicitly goes to loopback only, never to a third-party inference provider. Native clients send term and query options only.
+- E5-small (MIT) pinned revision fd1525a9fd15316a2d503bf26ab031a61d056e98; safetensors SHA256 pinned; all six model/tokenizer/config files now SHA-256 pinned from observed run 47776772384; strict pin regression pending at authoring. Research CPU prototype, ~471 MB weight file, not an iOS deployment architecture. Similarity is not probability. No distribution of GPL/CC BY-SA research packs, no approval implied.
+- Native desktop and Obsidian desktop now offer explicit local dictionary controls. Their native UI interaction and actual accessibility still require physical-host validation. Reader/Conversation browser prototypes are not a shipped iOS reader or verified third-party host integration.
+- All evaluation gates remain fail-closed. Proposed thresholds are engineering criteria, not achieved accuracy: per locale >=30 positive and >=10 abstain cases, >=20 accepted, selective precision >=95%, false acceptance on abstain <=5%. Independent human reviewers must supply source/version/digest/id gold keys. Calibrate margins on development only. Freeze exact Git commit and manifests; verify source SHA256 and no group or normalized query/context leakage; recompute calibration before holdout. Never tune on the held-out labels. Public Raganato WSD benchmark uses WordNet 3.0 and requires validated mapping to OEWN 2025 or separate inventory reporting; no mapping is assumed.
+
+## Independent assessment setup (private)
+1. Build pinned research dictionaries locally and acquire the pinned E5 model separately. Use the earlier local bridge setup docs. No test texts or dictionary payloads committed.
+2. Recruit independent bilingual subject reviewers. Author new natural contexts across all 11 locale variants, including ambiguous cases, negative cases, different POS and professional usage. Group related contexts by originating text/author. Separate development from held-out contexts before looking at model output.
+3. Use `python3 scripts/lexical-v04d-review-packet.py --cases /private/cases.json --out /private/review.json` to prepare blinded candidate ordering. Cases fields: id, group, locale, term, context. Review packet is local only; contains third-party definitions, do not publish.
+4. Reviewer marks target=sense with exact accepted source/version/digest/id keys, or target=abstain with empty expected. Resolve disagreement separately. Convert approved records to arrays with id/group/locale/term/context/target/expected. Manifest fields: split, frozenCommit, reviewStatus=independently-reviewed, reviewerRef, reviewDate, origin, license, data={path,sha256}. No gold labels invented or claimed reviewed by software.
+5. `PARENO_E5_DIR=/local/pinned/model python3 scripts/lexical-v04d-semantic-evaluate.py --development /private/dev-manifest.json --calibration /private/calibration.json --out /private/dev-report.json`
+6. After freezing, add `--validation /private/validation-manifest.json` and set out to validation-report.json. Aggregate results only. Failed or missing locale threshold stays abstain; no publication of confidence probabilities.
+
+## Human-only release gates
+- Independent bilingual morphology and sense gold review (all supported locales and professional domains); do not treat authored smoke cases as gold.
+- Actual macOS and Obsidian installed client UI, iPhone/iPad Safari, Windows Chrome, Android Chrome; verify layout, source preservation, feedback persistence and accessibility. For audio, hear actual word, definition, example and cancellation; no fabricated sound or callback-only acceptance.
+- Real authenticated third-party AI host tests with explicit consent and no unsupported control claims.
+- Rights review for redistribution and actual packaging, security/privacy and performance review. Native offline mobile resource strategy remains open.
+- Owner approval before merge, deployment, data redistribution or app release. Until these conditions are met the research candidate remains draft; no automatic release.
+
+## Release hardening follow-up
+- Local bridge now rejects unknown fields, non-boolean flags, malformed body framing, missing semantic consent and invalid Unicode. It limits concurrent connections to eight, sets socket timeout, refuses directory listings and sends no-store, no-referrer, same-origin resource and frame-denial headers. Loopback and Origin checks mitigate web-origin misuse, not authentication against other local processes. No production security certification.
+- WSD evaluation now rejects dirty tracked source trees, duplicate gold keys, normalized group/ID overlap and incomplete or truncated sense inventories; requires >=90% retrieval recall in addition to previously stated acceptance criteria. Compiled SQLite byte hashes and six model-file pins are frozen across calibration and holdout. Database sidecars and changed inventory abort evaluation. CEFR absence does not invalidate a sense-only inventory.
+- Two independent reviewer decision files can be reconciled using `scripts/lexical-v04d-review-consensus.py --packet /private/review.json --review-a /private/a.json --review-b /private/b.json --gold-out /private/gold.json --audit-out /private/audit.json`. Each decision file contains reviewerRef, reviewDate, packetSHA256 (canonical sorted compact UTF-8 JSON), decisions [{id,target,expected}]. `target` is sense, abstain, or exclude; expected keys must come from packet. Disagreement and incomplete inventory are excluded and explicitly audited; reviewer identity and independence require human verification. Report exclusions with any downstream accuracy statistics.
+- Korean/Arabic independent lemma candidate evaluator `scripts/lexical-v04d-morphology-evaluate.py --manifest /private/morphology-manifest.json --out /private/report.json` uses frozen reviewed manifest, SHA-256 and records {id,group,locale,term,target,expected}; target=lemma or abstain. Measures candidate precision/recall and false positive on abstain. Proposed per-locale gate: >=30 positive, >=10 abstain, >=90% precision and recall, <=5% false positive. Arabic optional marks normalized, not root correctness. No independent gold acquired.
+- Observed hardening run 47777188604 passed 25 Python contracts. Bridge regressions 47776832932, 47776833047, 47776833056 passed. Strict model-file pin and compiled-index lock regressions require separate latest-head confirmation.
+- No external account actions, merges, deployments or model/corpus redistribution. Native UI on physical hosts, audio and independent quality gates remain outstanding. Keep research defaults off.
