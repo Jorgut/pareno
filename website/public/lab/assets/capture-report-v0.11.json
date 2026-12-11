@@ -1,0 +1,40 @@
+{
+  "method": "Real Chromium state screenshots, not video or audio",
+  "captures": [
+    {
+      "file": "conversation-tiers.gif",
+      "frames": 3,
+      "bytes": 77431,
+      "source": "Conversation Lab, exact PR #19 protocol, local examples",
+      "seconds": 6.0
+    },
+    {
+      "file": "profile-consent-export.gif",
+      "frames": 3,
+      "bytes": 86441,
+      "source": "Conversation Lab, synthetic sample; actual download validated",
+      "seconds": 6.0
+    },
+    {
+      "file": "reader-annotation-modes.gif",
+      "frames": 3,
+      "bytes": 158879,
+      "source": "PR #17 reader prototype except icon URL, sample dictionary",
+      "seconds": 6.9
+    },
+    {
+      "file": "reader-device-layouts.gif",
+      "frames": 6,
+      "bytes": 438447,
+      "source": "PR #17 six browser layouts, not native device or hardware",
+      "seconds": 10.2
+    },
+    {
+      "file": "reader-txt-import.gif",
+      "frames": 2,
+      "bytes": 145866,
+      "source": "PR #17 real local TXT file, session-only",
+      "seconds": 4.8
+    }
+  ]
+}
