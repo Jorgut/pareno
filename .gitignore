@@ -16,3 +16,7 @@ dist/
 /.venv-pareno/
 /.pareno-local/
 __pycache__/
+.reader-core/
+.reader-foliate/
+reader-fixtures/
+reader-captures/
