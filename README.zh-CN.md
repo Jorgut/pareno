@@ -121,7 +121,7 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 ![13 类 AI 平台适配概念](website/public/lab/assets/universal-ai.svg)
 
-面向 AI 助手的通用自适应语言层，不限于 ChatGPT。UALP 0.2 提供纠错、语境词汇辅助、正文保护及宿主能力分级。13 类平台为官方文档入口研究；105 项项目测试通过，未执行第三方模型实测。
+面向 AI 助手的通用自适应语言层，不限于 ChatGPT。UALP 0.2 提供纠错、语境词汇辅助、正文保护及宿主能力分级。13 类平台为文档入口研究，既有项目测试与下方十个用户 Prompt 实测会话分别统计。
 
 [平台指南](https://github.com/Jorgut/pareno/tree/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters) · [研发 PR #19](https://github.com/Jorgut/pareno/pull/19) · [Conversation Lab 源码](website/public/lab/conversation/index.html)
 
@@ -146,7 +146,32 @@ Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立
 | 词义学习反馈 | 显式文本 | 条件交互 | 自有 UI 目标 |
 | 渲染控制 | 宿主 | 宿主专项验证 | 自有或明确授权 |
 
-[打开完整交互对照源码](website/public/lab/conversation/compare.html) · [实测记录与统一测试问题](docs/design/conversation-field-tests.md)。用户报告正在测试 Muse、Grok、Perplexity、DeepSeek，尚未提交实测证据，不分配等级。Muse、Perplexity 为新增候选，原 13 类文档适配数不变。
+[完整交互对照](website/public/lab/conversation/compare.html) · [V0.3 十个平台实测审计](docs/research/conversation-v0.3/README.zh-CN.md) · [无安装 Quick Start](website/public/lab/conversation/quick-start.zh-CN.md) · [V0.3 本地交互原型](website/public/lab/conversation/v03.html)
+
+**V0.3c 补充验收：** [配对实验记录审核](website/public/lab/conversation/review.html) · [证据复核](docs/research/conversation-v0.3/evidence-review-v03c.md)。合成数据校验不代表真实宿主对照实验。
+
+**V0.3c 全局适配：** [本地指令合并工具](website/public/lab/conversation/global.html) · [全局指令模板](website/public/lab/conversation/global-instructions.zh-CN.txt) · [16 项验收](docs/research/conversation-v0.3/global-adaptation-v03c.md)。账户实际配置及 Skill 调用仍待验证。
+
+**V0.3b 自有交互原型：** [词典、发音与可移植画像](website/public/lab/conversation/interactive.html) · [宿主对照实验记录工具](website/public/lab/conversation/experiment.html) · [验收及边界](docs/research/conversation-v0.3/integration-v03b.md)。未验收第三方 Skill 安装或真机语音。
+
+**10 个真实 Prompt 会话，Basic 文本辅助已观察，非平台认证。** Grok、Muse、Perplexity、DeepSeek、OpenCode CLI、豆包、Antigravity、Gemini、WorkBuddy、Claude。原始截图私下保存；未核验 Skill 安装、Enhanced/Native、独立发音或跨端同步。豆包与 WorkBuddy 首答遗漏纠错，部分证据缺失。历史分数停用。
+
+V0.3 原型提供四种风格配置、三种注释位置、视觉辅助、按词义的会话反馈与手动阅读支持；使用固定样例，不接入实时模型。
+
+| Host / 宿主 | Observed style / 显示 | Evidence gaps / 缺证与遗漏 |
+|---|---|---|
+| Grok | Expanded | bank: missing; dictionary: partial |
+| Muse | Compact | bank: missing; dictionary: partial |
+| Perplexity | Research | longReading: partial; dictionary: partial |
+| DeepSeek | Compact | correction: missing; dictionary: partial |
+| OpenCode CLI | Developer candidate | dictionary: partial |
+| 豆包 / Doubao | Glossary / Hybrid | correction: fail; longReading: partial; dictionary: partial |
+| Antigravity | Compact / Developer candidate | bank: missing; dictionary: partial |
+| Gemini | Expanded | longReading: partial; dictionary: partial |
+| WorkBuddy | Compact + Visuals | correction: fail; dictionary: missing |
+| Claude | Compact | dictionary: partial |
+
+状态：partial 部分满足，fail 可见遗漏，missing 缺证。全部宿主高级交互和安装尚未认证。
 
 
 ![浏览器扩展研究概念](website/public/lab/assets/browser-extension.svg)
@@ -175,7 +200,7 @@ Reader、Writer、Conversation 的授权画像交换格式已有参考校验；�
 
 以上新增录制已通过 [Chromium 交互断言与捕获](https://github.com/Jorgut/pareno/actions/runs/47435915251)。EPUB3 使用 PR #18 早期已通过的固定提交，真实生成的无 DRM 样本，不含完整词典包；其余 Reader 操作来自 TXT-only 原型。对话等级为本地样例，不代表第三方 AI 原生 UI。画像导出仅为合成样本，已实际验证下载。
 
-**13 类平台（文档入口已研究；实际宿主测试尚未执行）：** ChatGPT Chat、ChatGPT Work、Codex、Claude、Claude Code、Gemini、Grok、DeepSeek、Qwen、QwenWork、Cursor、OpenCode、WorkBuddy。未验证宿主使用 Basic；Enhanced / Native 按宿主实际能力验收。
+**13 类 V0.2 文档入口（第三方 UI 未认证）：** ChatGPT Chat、ChatGPT Work、Codex、Claude、Claude Code、Gemini、Grok、DeepSeek、Qwen、QwenWork、Cursor、OpenCode、WorkBuddy。未验证宿主使用 Basic；Enhanced / Native 按宿主实际能力验收。
 
 ### HTML 体验入口
 

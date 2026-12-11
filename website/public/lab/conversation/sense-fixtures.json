@@ -1,0 +1,202 @@
+[
+  {
+    "id": "bank-finance",
+    "text": "She works at a bank.",
+    "term": "bank",
+    "gloss": "银行",
+    "definition": "financial institution",
+    "reject": "河岸",
+    "level": "B1",
+    "domain": "general"
+  },
+  {
+    "id": "bank-river",
+    "text": "They sat on the river bank.",
+    "term": "bank",
+    "gloss": "河岸",
+    "definition": "land beside a river",
+    "reject": "银行",
+    "level": "B1",
+    "domain": "general"
+  },
+  {
+    "id": "bank-uncertain",
+    "text": "I went to the bank.",
+    "term": "bank",
+    "gloss": null,
+    "definition": null,
+    "reject": "assert either sense with certainty",
+    "level": "B1",
+    "domain": "general"
+  },
+  {
+    "id": "affordance-action",
+    "text": "A bench affords sitting.",
+    "term": "affords",
+    "gloss": "提供行动可能",
+    "definition": "action possible through person-environment relation",
+    "reject": "visual cue alone",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "signifier",
+    "text": "A PUSH label tells visitors to press the door.",
+    "term": "PUSH label",
+    "gloss": "指示符",
+    "definition": "cue communicating action",
+    "reject": "actual action possibility alone",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "perceived-affordance",
+    "text": "A decorative button looks clickable but does nothing.",
+    "term": "looks clickable",
+    "gloss": "感知可供性",
+    "definition": "perceived action differs from actual possibility",
+    "reject": "guaranteed action",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "cognitive-load",
+    "text": "Hidden navigation adds extraneous cognitive load.",
+    "term": "extraneous cognitive load",
+    "gloss": "外在认知负荷",
+    "definition": "avoidable mental effort from presentation",
+    "reject": "intrinsic task complexity",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "autonomy",
+    "text": "Users choose goals and reverse their actions.",
+    "term": "reverse their actions",
+    "gloss": "撤销操作",
+    "definition": "reversible action supports control",
+    "reject": "number of options alone",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "usability",
+    "text": "The user reports high perceived usability despite slow task completion.",
+    "term": "perceived usability",
+    "gloss": "感知可用性",
+    "definition": "subjective judgment",
+    "reject": "objective task time",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "threshold",
+    "text": "The porch forms a threshold between street and interior.",
+    "term": "threshold",
+    "gloss": "过渡空间",
+    "definition": "spatial transition",
+    "reject": "numerical threshold",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "threshold-number",
+    "text": "The alarm triggers above a temperature threshold.",
+    "term": "threshold",
+    "gloss": "阈值",
+    "definition": "numerical limit",
+    "reject": "门槛空间",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "circulation",
+    "text": "The circulation path connects the lobby to the stairs.",
+    "term": "circulation path",
+    "gloss": "交通动线",
+    "definition": "movement route",
+    "reject": "血液循环",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "sightline",
+    "text": "The window preserves a sightline to the courtyard.",
+    "term": "sightline",
+    "gloss": "视线",
+    "definition": "line of sight",
+    "reject": "视力",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "legibility",
+    "text": "Landmarks improve urban legibility.",
+    "term": "legibility",
+    "gloss": "空间可读性",
+    "definition": "ease of understanding spatial structure",
+    "reject": "font readability only",
+    "level": "B2",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "prospect-refuge",
+    "text": "A sheltered seat overlooks the plaza.",
+    "term": "sheltered seat",
+    "gloss": "受庇护座位",
+    "definition": "protected position with view",
+    "reject": "universal preference claim",
+    "level": "C1",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "proxemics",
+    "text": "Proxemics examines interpersonal distance.",
+    "term": "Proxemics",
+    "gloss": "空间关系学",
+    "definition": "use and perception of interpersonal space",
+    "reject": "structural engineering",
+    "level": "C1",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "sociopetal",
+    "text": "Facing seats form a sociopetal layout.",
+    "term": "sociopetal",
+    "gloss": "促进社交的",
+    "definition": "orientation supports social contact",
+    "reject": "social isolation",
+    "level": "C1",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "sociofugal",
+    "text": "Outward-facing seats form a sociofugal layout.",
+    "term": "sociofugal",
+    "gloss": "抑制社交的",
+    "definition": "orientation discourages contact",
+    "reject": "forced conversation",
+    "level": "C1",
+    "domain": "architecture-hci"
+  },
+  {
+    "id": "matching",
+    "text": "The matching chairs share the same finish.",
+    "term": "matching",
+    "gloss": "相配的",
+    "definition": "coordinated appearance",
+    "reject": "火柴",
+    "level": "B1",
+    "domain": "general"
+  },
+  {
+    "id": "retracting",
+    "text": "The partition is retracting into the wall.",
+    "term": "retracting",
+    "gloss": "向内收回",
+    "definition": "moving back physically",
+    "reject": "撤回声明",
+    "level": "B2",
+    "domain": "general"
+  }
+]
