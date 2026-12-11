@@ -157,8 +157,8 @@ try{
 
  // V0.13 experimental multilingual lexicon: user-controlled local import, exact lookup and no auto sense choice.
  const localPack={schemaVersion:1,source:{id:'archintera-original-zh-fixture',version:'2026-12',license:'CC-BY-4.0',attribution:'Original test definitions, ArchIntera',sourceLanguage:'zh-Hans',supportLanguage:'en'},entries:[
-  {form:'设计',senseId:'noun',pos:'noun',definition:'The planning of form and function.'},
-  {form:'设计',senseId:'verb',pos:'verb',definition:'To plan the form or function of something.'},
+  {form:'设计',forms:['設計'],senseId:'noun',pos:'noun',definition:'The planning of form and function.',contextCues:['研究','空间']},
+  {form:'设计',forms:['設計'],senseId:'verb',pos:'verb',definition:'To plan the form or function of something.',contextCues:['创造','规划']},
   {form:'学习',senseId:'verb',pos:'verb',definition:'To acquire knowledge or skills.'}
  ]};
  await page.locator('#dict-pack-file').setInputFiles({name:'test-lexicon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(localPack))});
@@ -171,7 +171,7 @@ try{
  assert.equal(await page.locator('#inspector .dict-result').count(),2,'do not collapse ambiguous senses');
  assert.match(await page.locator('#inspector').innerText(),/Original test definitions, ArchIntera/,'show required attribution');
  assert.match(await page.locator('#inspector').innerText(),/CC-BY-4.0/,'show imported pack license');
- await page.locator('#file').setInputFiles({name:'zh-reader.txt',mimeType:'text/plain',buffer:Buffer.from('我们研究设计与学习。\n\nDesign and research.','utf8')});
+ await page.locator('#file').setInputFiles({name:'zh-reader.txt',mimeType:'text/plain',buffer:Buffer.from('我们研究空间设计与学习。\n\nDesign and research.','utf8')});
  await until(()=>document.querySelector('#reader h1')?.textContent==='zh-reader');
  await page.evaluate(()=>{
   const p=document.querySelector('.reading-paragraph[data-paragraph-index="0"]');
@@ -182,6 +182,16 @@ try{
  });
  await page.getByRole('button',{name:'Look up selection',exact:true}).click();
  assert.equal(await page.locator('#inspector .dict-result').count(),2,'Chinese Reader selection must use exact imported lexicon');
+ assert.match(await page.locator('#inspector').innerText(),/Source cues support reviewing this sense/,'selected paragraph should expose source-only cue evidence');
+ assert.match(await page.locator('#inspector').innerText(),/研究, 空间/,'show the exact matched source-provided cues');
+ await page.locator('#inspector').getByRole('button',{name:'Choose sense (session)',exact:true}).first().click();
+ assert.match(await page.locator('#inspector').innerText(),/Your choice for this lookup \(session only\)/,'manual choice is explicit and ephemeral');
+ await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('設計');
+ await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ assert.equal(await page.locator('#inspector .dict-result').count(),2,'source-asserted traditional written form resolves both senses');
+ assert.match(await page.locator('#inspector').innerText(),/Source-declared form of 设计/);
+ assert.match(await page.locator('#inspector').innerText(),/Context: abstained/,'manual lookup without selected paragraph must abstain');
+ results.push({wordForms:'only source-asserted traditional form, source cue evidence from selected paragraph, manual choice and no-evidence abstention verified'});
  // Failed import must not silently replace the valid in-session pack.
  await page.locator('#dict-pack-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"schemaVersion":1}')});
  await until(()=>document.querySelector('#status')?.textContent.includes('Lexicon rejected'));
