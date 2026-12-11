@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "scope": "Chrome Browser English–Simplified Chinese reading pilot",
+  "status": "not-ready",
+  "gates": [
+    {
+      "id": "grade-fixture",
+      "state": "pass",
+      "evidence": "https://github.com/Jorgut/pareno/actions/runs/48736573052",
+      "scope": "Headword grade import contract and Chromium fixture, not real-site or full UI import"
+    },
+    {
+      "id": "bilingual-csv",
+      "state": "pass",
+      "evidence": "https://github.com/Jorgut/pareno/actions/runs/48731198404",
+      "scope": "Pinned CSV conversion and installed extension fixture"
+    },
+    {
+      "id": "real-site",
+      "state": "blocked",
+      "reason": "Issue #33 unresolved; real X, Substack and Medium acceptance missing"
+    },
+    {
+      "id": "native-permission",
+      "state": "blocked",
+      "reason": "Native Chrome per-site permission prompt and toolbar gesture not independently verified"
+    },
+    {
+      "id": "mac-tts",
+      "state": "blocked",
+      "reason": "Actual local voice playback not observed"
+    },
+    {
+      "id": "first-run",
+      "state": "blocked",
+      "reason": "Usable onboarding and broad bilingual coverage without terminal setup not accepted"
+    },
+    {
+      "id": "lexical-rights",
+      "state": "blocked",
+      "reason": "ECDICT provenance and all bundled/optional resource notices and redistribution scope require review"
+    },
+    {
+      "id": "privacy",
+      "state": "blocked",
+      "reason": "Draft requires complete package data-flow review, verified operator contact and live privacy URL"
+    },
+    {
+      "id": "security",
+      "state": "blocked",
+      "reason": "Package-level network, dependencies, CSP, mutation, revocation and retention audit not complete"
+    },
+    {
+      "id": "listing",
+      "state": "blocked",
+      "reason": "Final icon, real screenshots, accessible UI and reviewed metadata missing"
+    },
+    {
+      "id": "package",
+      "state": "blocked",
+      "reason": "Development build only; final store package and reproducible dependency lock not approved"
+    },
+    {
+      "id": "publisher",
+      "state": "blocked",
+      "reason": "Developer account, verification, distribution preference and submission authorization not confirmed"
+    }
+  ]
+}

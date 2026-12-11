@@ -1,0 +1,31 @@
+name: Browser store readiness audit (not publication)
+on:
+  push:
+    branches: ['feat/browser-v0.5.2-grade']
+    paths: ['docs/release/chrome-browser/**','scripts/check-browser-store-readiness.mjs','.github/workflows/browser-store-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - run: mkdir -p artifacts/store-preflight && node scripts/check-browser-store-readiness.mjs > artifacts/store-preflight/report.json
+      - run: |
+          node -e "const r=require('./artifacts/store-preflight/report.json'); console.log(JSON.stringify({ready:r.ready,blocked:r.blocked,files:r.inventory.length})); if(r.ready) throw Error('Unexpected readiness before independent signoff')"
+          if node scripts/check-browser-store-readiness.mjs --require-ready >/dev/null; then
+            echo 'Expected release gate to refuse this development build'; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-readiness-evidence
+          path: artifacts/store-preflight/report.json
+          if-no-files-found: error
