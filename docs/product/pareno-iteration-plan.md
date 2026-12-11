@@ -158,3 +158,7 @@ Mac App Store 的沙盒限制决定了不能把“调用本机 Agent CLI”放�
 ## Reader discovery (2026-12-04, proposed)
 
 Independent [Reader product research](reader/README.md) and [shared product roadmap](reader/roadmap.md). Does not change the Desktop release plan, versions or current license. Reader MVP depends on independently accepted Language Layer PR #12.
+
+## Conversation V0.2 independent proposal
+
+[Universal AI platform adaptation roadmap](../research/conversation-v0.2/roadmap.md). Does not alter Desktop release scope or Reader milestones.

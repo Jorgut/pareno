@@ -91,7 +91,9 @@ Review source text, explanations and editable revisions together. Tasks include 
 - Select hints using the reading assistance setting, domain familiarity and explicit word-sense feedback without changing the source.
 - Real-device speech, touch, accessibility and native Obsidian reading integration remain acceptance gates.
 
-### Conversation (in development)
+### Conversation (V0.2 development proposal)
+
+**Universal Adaptive Language Layer for AI Assistants.** Not ChatGPT-specific. [13 host guides, compatibility matrix, protocol and evaluation](docs/research/conversation-v0.2/README.md). Basic continuous prose is the default; Enhanced and Native depend on actual host verification. Documentation evidence and local contract tests do not certify live models. Browser extension and portable profile are research-stage.
 
 ![Conversation interaction concept](assets/v0.10/conversation-concept.svg)
 
