@@ -1,7 +1,7 @@
 name: Reader import engine
 on:
   pull_request:
-    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14, feat/reader-evidence-lexicon-v0.15]
+    branches: [research/reader-v0.11, feat/reader-import-v0.11, feat/reader-v0.12-reading-flow, feat/reader-local-lexicon-v0.13, feat/reader-cedict-ingestion-v0.14, feat/reader-evidence-lexicon-v0.15, feat/reader-real-language-validation-v0.16]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,14 @@ jobs:
       - run: node scripts/test-reader-cedict.mjs
       - run: node scripts/test-reader-sense-evidence.mjs
       - run: node scripts/test-reader-real-eval.mjs
+      - run: node scripts/test-reader-annotations.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - name: Install Chinese font fallback for annotation visual QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+          fc-list :lang=zh | grep -m 1 -i 'Noto' >/dev/null
+      - run: node scripts/test-reader-annotation-ui.mjs
       - name: Fetch official dictionary archive and record digest
         run: |
           curl --fail --location --retry 2 --max-time 120 https://en-word.net/static/english-wordnet-2025.zip -o /tmp/oewn.zip
@@ -66,7 +73,14 @@ jobs:
       - run: node scripts/test-reader-cedict.mjs
       - run: node scripts/test-reader-sense-evidence.mjs
       - run: node scripts/test-reader-real-eval.mjs
+      - run: node scripts/test-reader-annotations.mjs
       - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - name: Install Chinese font fallback for annotation visual QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+          fc-list :lang=zh | grep -m 1 -i 'Noto' >/dev/null
+      - run: node scripts/test-reader-annotation-ui.mjs
       - run: node scripts/build-reader-import.mjs
       - run: python3 scripts/create-reader-import-fixtures.py
       - name: Obtain published public-domain reading sample
