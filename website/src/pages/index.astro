@@ -74,8 +74,8 @@ import fieldEvidence from '../../public/lab/conversation/field-tests.json';
       <div class="hm-head"><span class="eyebrow">DEVELOPMENT LAB · V0.11</span><h2>写作、阅读、对话</h2><p>现有写作工具继续发布。Reader 与 Conversation 是独立研发预览，不代表正式产品或第三方平台原生适配。</p></div>
       <img class="lab-hero" src="/lab/assets/hero.svg" alt="PARENO 产品状态" width="1200" height="620" loading="lazy" />
       <div class="hm-task-grid lab-grid">
-        <article><span>V0.11 · DEVELOPMENT</span><h3>Reader</h3><p>八种格式样本已通过早期测试，最新《白鲸》专项通过；最新持久化回归尚未完成。此网页仅 TXT、示例词典及六种布局。</p><p><a href="/lab/reader/">体验注释原型</a> · <a href="https://github.com/Jorgut/pareno/pull/18">导入引擎研发</a></p></article>
-        <article><span>V0.2 · DEVELOPMENT</span><h3>Conversation</h3><p>13 类 V0.2 文档入口；十个真实 Prompt 会话观察到 Basic，非完整适配认证。V0.3 本地原型新增辅助设置及词义反馈。</p><p><a href="/lab/conversation/">体验协议原型</a> · <a href="https://github.com/Jorgut/pareno/pull/19">适配指南</a></p></article>
+        <article><span>V0.11 · DEVELOPMENT</span><h3>Reader</h3><img class="lab-reader-icon" src="/pareno-reader-icon.svg" alt="PARENO Reader V1.0 P. 标志" width="112" height="112" loading="lazy" /><p>八种格式样本已通过早期测试，最新《白鲸》专项通过；最新持久化回归尚未完成。此网页仅 TXT、示例词典及六种布局。</p><p><a href="/lab/reader/">体验注释原型</a> · <a href="https://github.com/Jorgut/pareno/pull/18">导入引擎研发</a></p></article>
+        <article><span>V0.2 · DEVELOPMENT</span><h3>Conversation</h3><p>13 类平台文档入口、统一协议与本地测试。十个真实 Prompt 会话观察到 Basic，非完整适配认证，尚未完成第三方实测。V0.3 本地原型新增辅助设置及词义反馈。</p><p><a href="/lab/conversation/">体验协议原型</a> · <a href="https://github.com/Jorgut/pareno/pull/19">适配指南</a></p></article>
         <article><span>RESEARCH</span><h3>Browser Extension</h3><p>主动选区、独立词典面板与授权画像交换。扩展尚未实现，无实时同步。</p><p><a href="/lab/">全部研发预览</a></p></article>
       </div>
       <div class="hm-head" style="margin-top:42px"><span class="eyebrow">CONVERSATION · THREE UI LEVELS</span><h2>同一个问题，三种交互方式。</h2><p>不支持自定义界面的 AI 工具仍可采用 Basic 文本辅助；Enhanced 和 Native 为须验证的交互目标。以下是高保真设计示意，并非第三方原生截图。</p></div>
@@ -228,4 +228,5 @@ gemma4:12b       8.1 GB
     .hm-task-grid { grid-template-columns: 1fr; }
     .hm-product-media { height: 220px; }
   }
+  .lab-reader-icon { display: block; width: 112px; height: 112px; max-width: 100%; margin: 12px 0 18px; border-radius: 18px; background: #0F0E0C; }
 </style>

@@ -51,6 +51,12 @@ Review source text, explanations and editable revisions together. Tasks include 
 
 ### PARENO Reader · V0.11 (development)
 
+<p align="center">
+  <img src="brand/pareno-reader-icon.svg" width="160" height="160" alt="PARENO Reader V1.0 approved P. monogram">
+</p>
+
+*Reader series icon V1.0, approved visual identity. [Vector master and geometry](docs/design/reader-icon-v1.0.md). The Reader application remains in development.*
+
 ![Reader layout concept, four device families](website/public/lab/assets/reader-devices.svg)
 
 Earlier PR #18 passed eight format fixtures (EPUB 2/3, MOBI, AZW3, FB2, TXT, Markdown, HTML), local library, chapter restore and full OEWN English dictionary checks. The later published Moby-Dick EPUB test passed; the latest persistence regression was cancelled. Exact anchors, rich layout, bilingual dictionary, PDF, native devices and audible speech remain release gates.
