@@ -10,6 +10,8 @@
 
 ![PARENO 主视觉：写作、阅读与对话](website/public/lab/assets/hero.svg)
 
+![PARENO V0.10 主视觉：写作、阅读与对话](assets/v0.10/hero.svg)
+
 **自适应语言交互系统（Adaptive Language Interaction System）**
 
 写得更准确，读得更自然，在真实工作和对话中学习语言。
@@ -20,7 +22,7 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 **核心原则：调整语言难度，而非降低知识深度。** 保持正文连续、保留专业术语和证据，用户始终决定是否采纳修改及保存学习反馈。
 
-> 版本说明：本页为 main 正式仓库首页，包含明确标注的 V0.11 产品展示提案。未发布功能及源码仍保留在独立开发分支。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。新增阅读、对话和词典功能不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
+> 版本说明：本页为仓库首页，包含 V0.10 语言层和明确标注的 V0.11 产品展示。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。阅读、对话和词典的开发功能已进入仓库，但不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
 
 ## PARENO 交互演示
 
@@ -76,6 +78,26 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 </p>
 
 *已有 Desktop 翻译与解释界面预览，来自官网素材。*
+
+### Reading · 阅读（开发中）
+
+![Reading 交互概念](assets/v0.10/reading-concept.svg)
+
+*交互概念图，非原生 Obsidian 截图。独立浏览器原型已有上方注释、自然换行和本地语音入口。*
+
+- A：词汇上方简注与连续正文；目标交互是点击英文单词发音。
+- C：点击简注查看详细词义、语境及例句。
+- Audio：本地系统语音可用时分别朗读单词、释义和例句。CMUdict 是发音数据，不是音频文件。
+- 根据阅读辅助等级、专业知识和明确词义反馈选择注释，不修改文章原文。
+- 实际音频、移动端触控、无障碍以及原生 Obsidian 阅读界面仍需验收。
+
+### Conversation · 对话（开发中）
+
+![Conversation 交互概念](assets/v0.10/conversation-concept.svg)
+
+*交互概念图，非 ChatGPT 原生界面截图。*
+
+在正常专业对话中纠正真实语法、拼写和语序错误，选择性解释词汇，保留引用、图表及知识深度。ChatGPT、Work、Codex 等宿主采用能力适配；未验证的宿主使用普通连续正文与简短行内释义，不声称可以修改聊天界面、直接发音或自动跨端同步。用户的本次任务及明确语言要求优先。
 
 ### PARENO Reader · V0.11（开发中）
 
@@ -174,7 +196,7 @@ Reader、Writer、Conversation 的授权画像交换格式已有参考校验；�
 
 CEFR 衡量语言能力，Flesch 系列衡量文本难度，个人专业词汇掌握另行记录。四个维度不强制换算。Lexile/ATOS 无已授权供应商，仅保留接口；ACTFL 仅研究参考，不生成官方分数。ECDICT 不随产品分发。
 
-独立浏览器真实运行截图由 [文档视觉验证工作流](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/.github/workflows/documentation-visuals.yml) 生成，在成功的 Actions 记录中下载 `pareno-documentation-visuals` 产物。实际运行截图与概念图分开，不代表原生 Obsidian 或 ChatGPT 界面已验收。
+独立浏览器真实运行截图由 [文档视觉验证工作流](.github/workflows/documentation-visuals.yml) 生成，在成功的 Actions 记录中下载 `pareno-documentation-visuals` 产物。实际运行截图与概念图分开，不代表原生 Obsidian 或 ChatGPT 界面已验收。
 
 ## 系统架构与隐私
 
@@ -198,16 +220,16 @@ Desktop 支持中文、English、Русский，原 README 记录 Developer ID
 | Skill | 使用场景 |
 | --- | --- |
 | [pareno-writing](skills/pareno-writing/SKILL.md) | 审校、翻译、研究写作与作者反馈 |
-| [pareno-reading](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/skills/pareno-reading/SKILL.md) | 对已有文章做语言辅助，保留原文 |
-| [pareno-conversation](https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/SKILL.md) | 日常及专业 AI 对话的语言辅助 |
+| [pareno-reading](skills/pareno-reading/SKILL.md) | 对已有文章做语言辅助，保留原文 |
+| [pareno-conversation](skills/pareno-conversation/SKILL.md) | 日常及专业 AI 对话的语言辅助 |
 
-Reading 和 Conversation 需先从链接指向的开发分支获取。将对应完整 Skill 目录（包含 references 等文件）复制到支持 Agent Skills 的客户端指定目录，按宿主文档安装，并在会话中明确启用。例如：
+将对应完整 Skill 目录（包含 references 等文件）复制到支持 Agent Skills 的客户端指定目录，按宿主文档安装，并在会话中明确启用。例如：
 
 - Writing：请用 pareno-writing 审校这篇文章，保持作者语气。
 - Reading：请用 pareno-reading 辅助阅读这篇论文，阅读辅助设为 B1，不改动原文。
 - Conversation：请启用 pareno-conversation，纠正我的英语，保留专业回答深度并选择性解释难词。
 
-ChatGPT Chat / Work 在支持相应 Skills 的环境才可安装；否则使用 [可选全局指令模板](https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/AGENTS.snippet.md) 手动配置。Codex 等客户端保留源码、命令及日志原格式。各平台独立启用，能力及数据不会自动跨端同步。
+ChatGPT Chat / Work 在支持相应 Skills 的环境才可安装；否则使用 [可选全局指令模板](skills/pareno-conversation/references/AGENTS.snippet.md) 手动配置。Codex 等客户端保留源码、命令及日志原格式。各平台独立启用，能力及数据不会自动跨端同步。
 
 ## 体验 V0.10 开发版
 
@@ -235,12 +257,13 @@ npm run build:reading-demo
 | 已发布 · 0.9.x | Desktop 写作 HUD、Obsidian 审校、翻译、学习记录 |
 | V0.10 · 开发 | 两个新增 Skill、词典、可读性、初步评级、独立原型及词典命令 |
 | V0.11 · 开发 | Reader 多格式文本版与本地书库；真机及完整排版待验收 |
+| V0.11 · 规划 | Obsidian 原生连续阅读、注释、TTS、真机与无障碍验收 |
 | Conversation V0.2 · 开发 | 统一协议、13 类平台指南；实际平台及 UI 验收待完成 |
 | V0.12 · 规划 | 授权持久画像、评级校准及词义准确性研究 |
 | V0.13+ · 规划 | macOS、浏览器及其他宿主适配 |
 | V1.0 · 目标 | 经验证的 Writing / Reading / Conversation 统一体验 |
 
-[CI 回归记录](https://github.com/Jorgut/pareno/actions/runs/47138182710)（84 项测试通过的基准提交） · [词库专项验证](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [研发路线与验收](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/docs/research/language-layer/README.md) · [评级研发](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/docs/research/language-layer/assessment-plan.md) · [词典研发](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/docs/research/language-layer/dictionary-readability.md) · [数据授权](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/ATTRIBUTION.md) · [词库许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/README.md) · [视觉规范与来源](docs/design/visual-identity-v0.10.md)
+[CI 回归记录](https://github.com/Jorgut/pareno/actions/runs/47138182710)（84 项测试通过的基准提交） · [词库专项验证](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [研发路线与验收](docs/research/language-layer/README.md) · [评级研发](docs/research/language-layer/assessment-plan.md) · [词典研发](docs/research/language-layer/dictionary-readability.md) · [数据授权](datasets/ATTRIBUTION.md) · [词库许可](datasets/dictionary/README.md) · [视觉规范与来源](docs/design/visual-identity-v0.10.md)
 
 ## 仓库结构（含开发分支专属目录）
 
@@ -338,15 +361,16 @@ Pangram AI 文本检测仍保留为**手动、可选的独立工具**。只有�
 
 源码在 `website/`（Astro 静态站 + Cloudflare Pages Function 反馈接口），与插件共用反馈收件库。本地构建与部署步骤见 [docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md)。
 
-## 开发（main 正式分支）
+## 开发
 
-使用 Node.js 22，与 CI 一致。阅读原型请按上方独立开发分支说明构建。
+使用 Node.js 22，与 CI 一致。阅读原型按上方 V0.10 预览中的命令构建。
 
 ```bash
 npm ci
 npm run typecheck
 npm test
 npm run build
+npm run build:reading-demo
 ```
 
 构建产物是仓库根目录的 `main.js`。如要进行界面测试，请在演示库/演示笔记上先验证，不要直接把未审查的建议用于已发表文章。
@@ -370,7 +394,7 @@ Desktop 的签名、公证、DMG、Sparkle 更新和 Paddle 接入计划见 [doc
 - **Obsidian 插件、website、Agent Skills 与共享代码**：MIT，见 [LICENSE](LICENSE)。
 - **Pareno Desktop**：专有软件，源码仅用于开发、审计与构建官方版本；未经许可不得再分发或用于商业产品。见 [desktop/LICENSE](desktop/LICENSE)。
 
-- **第三方词库**：不受项目 MIT 自动授权，见 [数据来源与许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/ATTRIBUTION.md)、[CMUdict 原始许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/cmudict/LICENSE)、[OEWN 许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/LICENSE.md) 和 [Princeton WordNet 许可](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/WNDB_License.txt)。
+- **第三方词库**：不受项目 MIT 自动授权，见 [数据来源与许可](datasets/ATTRIBUTION.md)、[CMUdict 原始许可](datasets/dictionary/cmudict/LICENSE)、[OEWN 许可](datasets/dictionary/oewn/LICENSE.md) 和 [Princeton WordNet 许可](datasets/dictionary/oewn/WNDB_License.txt)。
 
 ### 品牌与版权
 

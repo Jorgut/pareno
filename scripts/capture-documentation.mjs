@@ -1,0 +1,60 @@
+import {chromium} from 'playwright-core';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+const out=process.argv[2];if(!out)throw Error('Pass output directory.');
+await mkdir(out,{recursive:true});
+const root=fileURLToPath(new URL('../',import.meta.url));
+const url=p=>pathToFileURL(join(root,p)).href;
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const report={commit:process.env.GITHUB_SHA??'local',browser:browser.version(),images:[],limitations:['Headless browser captures, not native app screenshots','No actual audio or mobile touch acceptance']};
+try{
+ const page=await browser.newPage({viewport:{width:1200,height:760},deviceScaleFactor:1,colorScheme:'dark'});
+ for(const name of ['hero','reading-concept','conversation-concept','dictionary-concept','architecture','data-flow']){
+  await page.goto(url('assets/v0.10/'+name+'.svg'));
+  const layout=await page.evaluate(()=>{
+   const svg=document.documentElement,v=svg.viewBox.baseVal;
+   const outside=[...svg.querySelectorAll('text')].filter(e=>{const b=e.getBBox();return b.x<-0.5||b.y<-0.5||b.x+b.width>v.width+0.5||b.y+b.height>v.height+0.5}).map(e=>e.textContent);
+   return {width:v.width,height:v.height,outside};
+  });
+  assert.deepEqual(layout.outside,[],name+' has clipped text');
+  await page.setViewportSize({width:layout.width,height:layout.height});
+  await page.screenshot({path:join(out,name+'.png')});
+  report.images.push({file:name+'.png',type:'rendered vector concept',...layout});
+ }
+ await page.setViewportSize({width:1200,height:900});
+ const demo=url('examples/adaptive-reading/dist/index.html');
+ await page.goto(demo);
+ await page.locator('#level').selectOption('A2');
+ assert.equal(await page.locator('#answer > p').count(),1);
+ assert.ok(await page.locator('#answer ruby').count()>0);
+ await page.screenshot({path:join(out,'runtime-reading-desktop.png'),fullPage:true});
+ report.images.push({file:'runtime-reading-desktop.png',type:'actual browser prototype',viewport:1200});
+ await page.locator('#answer button.gloss').first().click();
+ await page.locator('#details').waitFor({state:'visible'});
+ await page.locator('#details').screenshot({path:join(out,'runtime-reading-details.png')});
+ report.images.push({file:'runtime-reading-details.png',type:'actual browser prototype; voice availability depends on runner'});
+ await page.locator('#close').click();
+ await page.locator('#dictionaryTools > details > summary').click();
+ await page.locator('#loadBundledCmu').click();
+ await page.waitForFunction(()=>document.querySelector('#dictStatus').textContent.includes('pronunciation keys'));
+ await page.locator('#loadBundledOewn').click();
+ await page.waitForFunction(()=>document.querySelector('#dictStatus').textContent.includes('local dictionary senses'));
+ await page.locator('#dictQuery').fill('evaluate');
+ await page.locator('#dictFind').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#dictResults section').length>0);
+ await page.locator('#dictResults').screenshot({path:join(out,'runtime-wordnet-lookup.png')});
+ report.images.push({file:'runtime-wordnet-lookup.png',type:'actual OEWN lookup'});
+ await page.locator('#readMetrics').click();
+ await page.waitForFunction(()=>document.querySelector('#readResult').textContent.includes('FK grade'));
+ await page.locator('#readResult').screenshot({path:join(out,'runtime-readability.png')});
+ report.images.push({file:'runtime-readability.png',type:'actual calculation'});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(demo);await page.locator('#level').selectOption('A2');
+ assert.equal(await page.locator('#answer > p').count(),1);
+ await page.screenshot({path:join(out,'runtime-reading-narrow.png'),fullPage:true});
+ report.images.push({file:'runtime-reading-narrow.png',type:'actual narrow browser viewport, not real phone',viewport:390});
+ await writeFile(join(out,'capture-report.json'),JSON.stringify(report,null,2));
+ console.log(JSON.stringify(report));
+}finally{await browser.close()}

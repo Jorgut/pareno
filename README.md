@@ -10,6 +10,8 @@ English | [简体中文](README.zh-CN.md)
 
 ![PARENO product identity: writing, reading and conversation](website/public/lab/assets/hero.svg)
 
+![PARENO V0.10 product identity: writing, reading and conversation](assets/v0.10/hero.svg)
+
 **Adaptive language interaction system**
 
 Write better. Read naturally. Learn through interaction.
@@ -20,7 +22,7 @@ PARENO is a language interaction product by ArchIntera. Its released macOS writi
 
 **Adapt the language, not the knowledge.** Preserve reading flow, technical depth and evidence. You decide whether to apply a revision and whether to save learning feedback.
 
-> Release status: This is the stable repository homepage, with a clearly marked V0.11 showcase proposal. Development features and their source files remain on the separate feature branch. The released Obsidian plugin remains 0.9.0 and Desktop remains 0.9.23. Reading, Conversation and Dictionary development features are not yet part of the stable release. See [PR #12](https://github.com/Jorgut/pareno/pull/12).
+> Release status: This repository homepage includes the V0.10 language layer and a clearly marked V0.11 showcase. The released Obsidian plugin remains 0.9.0 and Desktop remains 0.9.23. Reading, Conversation and Dictionary development features are in this repository and are not yet part of those stable releases. See [PR #12](https://github.com/Jorgut/pareno/pull/12).
 
 ## See PARENO in action
 
@@ -76,6 +78,26 @@ Review source text, explanations and editable revisions together. Tasks include 
 </p>
 
 *Existing Desktop translation and explanation UI previews from the official website.*
+
+### Reading (in development)
+
+![Reading interaction concept](assets/v0.10/reading-concept.svg)
+
+*Interaction concept, not a native Obsidian screenshot. The standalone browser prototype includes above-word annotation, natural wrapping and local speech controls.*
+
+- A: short glosses above selected words in continuous text. The target interaction is one click on the English word for pronunciation.
+- C: click the gloss for contextual definitions and examples.
+- Audio: independent word, definition and example playback if a supported local system voice is available. CMUdict is pronunciation data, not audio recordings.
+- Select hints using the reading assistance setting, domain familiarity and explicit word-sense feedback without changing the source.
+- Real-device speech, touch, accessibility and native Obsidian reading integration remain acceptance gates.
+
+### Conversation (in development)
+
+![Conversation interaction concept](assets/v0.10/conversation-concept.svg)
+
+*Interaction concept, not a native ChatGPT screenshot.*
+
+Correct genuine grammar, spelling and word-order errors in everyday and professional AI conversations. Explain selected vocabulary while preserving citations, figures and technical depth. Host adapters for ChatGPT, Work, Codex and other assistants fall back to continuous prose and short inline glosses unless richer capabilities are verified. PARENO does not claim to change the native chat UI, provide unsupported word playback or synchronize user profiles across hosts. The user's primary task and explicit language instructions take priority.
 
 ### PARENO Reader · V0.11 (development)
 
@@ -155,7 +177,7 @@ New recordings passed [Chromium interaction assertions and capture](https://gith
 
 ### HTML previews
 
-[Lab index source](website/public/lab/index.html) · [Showcase](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html). GitHub renders source, not a running app. Clone this showcase branch and run `python3 -m http.server 8000 --directory website/public` from its root; open `http://localhost:8000/lab/`. Website preview routes are not deployed yet.
+[Lab index source](website/public/lab/index.html) · [Showcase](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html). GitHub renders source, not a running app. Clone this repository and run `python3 -m http.server 8000 --directory website/public` from its root; open `http://localhost:8000/lab/`. Website preview routes are not deployed yet.
 
 ### Dictionary & Readability (in development)
 
@@ -174,7 +196,7 @@ New recordings passed [Chromium interaction assertions and capture](https://gith
 
 CEFR learner proficiency, text readability, lexical difficulty and personal word knowledge are separate dimensions. No forced conversion. Lexile/ATOS adapters have no authorized provider connected; ACTFL is research-only. ECDICT is not redistributed.
 
-Actual browser prototype captures and visual QA are produced by the [Documentation visuals workflow](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/.github/workflows/documentation-visuals.yml). Download its `pareno-documentation-visuals` artifact from the corresponding successful Actions run. These runtime captures supplement the concept art; no native Obsidian or ChatGPT UI capture is implied.
+Actual browser prototype captures and visual QA are produced by the [Documentation visuals workflow](.github/workflows/documentation-visuals.yml). Download its `pareno-documentation-visuals` artifact from the corresponding successful Actions run. These runtime captures supplement the concept art; no native Obsidian or ChatGPT UI capture is implied.
 
 ## Architecture and privacy
 
@@ -222,16 +244,16 @@ The optional Pangram AI-text detector is a separate manual service: it sends the
 | Skill | Use |
 | --- | --- |
 | [pareno-writing](skills/pareno-writing/SKILL.md) | Editing, translation, research writing and author feedback |
-| [pareno-reading](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/skills/pareno-reading/SKILL.md) | Language-assisted reading of an existing source without rewriting it |
-| [pareno-conversation](https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/SKILL.md) | Language support inside everyday and professional AI dialogue |
+| [pareno-reading](skills/pareno-reading/SKILL.md) | Language-assisted reading of an existing source without rewriting it |
+| [pareno-conversation](skills/pareno-conversation/SKILL.md) | Language support inside everyday and professional AI dialogue |
 
-For Reading and Conversation, obtain the complete skill folder from the linked development branch first. Copy the complete selected skill directory, including reference files, to the skills location documented by your supported assistant. Explicitly enable the skill and request the task, for example:
+Copy the complete selected skill directory, including reference files, to the skills location documented by your supported assistant. Explicitly enable the skill and request the task, for example:
 
 - Writing: “Use pareno-writing to review this article while preserving my voice.”
 - Reading: “Use pareno-reading for this paper with B1 assistance. Keep the original text.”
 - Conversation: “Enable pareno-conversation. Correct my English and explain selected unfamiliar words without reducing the technical depth.”
 
-ChatGPT Chat and Work require a host environment supporting the corresponding skill installation; otherwise use the [optional global instruction snippet](https://github.com/Jorgut/pareno/blob/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/AGENTS.snippet.md) manually. Codex and other coding hosts preserve source code, commands, diffs and logs. Host installation, capabilities and stored data are independent.
+ChatGPT Chat and Work require a host environment supporting the corresponding skill installation; otherwise use the [optional global instruction snippet](skills/pareno-conversation/references/AGENTS.snippet.md) manually. Codex and other coding hosts preserve source code, commands, diffs and logs. Host installation, capabilities and stored data are independent.
 
 ## Try the V0.10 development preview
 
@@ -268,12 +290,13 @@ Use a separate test vault and build the development plugin rather than replacing
 | Released · 0.9.x | Desktop writing HUD; Obsidian review, translation and learning log |
 | V0.10 · development | Two new skills, dictionary, readability, preliminary assessment, standalone demo and dictionary command |
 | V0.11 · development | Reader multi-format text edition and local library; native devices and rich layout pending |
+| V0.11 · planned | Native Obsidian continuous reading, annotations, TTS, device and accessibility acceptance |
 | Conversation V0.2 · development | Protocol, 13 host guides; live platform and UI validation pending |
 | V0.12 · planned | Consented persistent profiles, assessment calibration and sense-accuracy evaluation |
 | V0.13+ · planned | macOS, browser and other host adapters |
 | V1.0 · goal | Verified unified Writing / Reading / Conversation experience |
 
-[Regression CI](https://github.com/Jorgut/pareno/actions/runs/47138182710) (84 passing tests at the baseline commit) · [Corpus verification](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [Research and roadmap](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/docs/research/language-layer/README.md) · [Assessment plan](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/docs/research/language-layer/assessment-plan.md) · [Dictionary QA](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/docs/research/language-layer/dictionary-readability.md) · [Data attribution](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/ATTRIBUTION.md) · [Dictionary licenses](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/README.md) · [Visual identity and provenance](docs/design/visual-identity-v0.10.md)
+[Regression CI](https://github.com/Jorgut/pareno/actions/runs/47138182710) (84 passing tests at the baseline commit) · [Corpus verification](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [Research and roadmap](docs/research/language-layer/README.md) · [Assessment plan](docs/research/language-layer/assessment-plan.md) · [Dictionary QA](docs/research/language-layer/dictionary-readability.md) · [Data attribution](datasets/ATTRIBUTION.md) · [Dictionary licenses](datasets/dictionary/README.md) · [Visual identity and provenance](docs/design/visual-identity-v0.10.md)
 
 ## Repository layout (includes development-only directories)
 
@@ -291,15 +314,16 @@ tests/                      Automated tests
 
 The existing Writing skill and plugin share generated prompt rules. After editing the skill, run `npm run sync:skill`, then test and build; build checks prevent drift. The installed plugin does not read local skill files at runtime. The repository root contains Obsidian release files. Local QA and private research belong in untracked local storage, not the public repository.
 
-## Development (stable main)
+## Development
 
-Use Node.js 22, matching CI. For the reading demo, use the separate development-branch instructions above.
+Use Node.js 22, matching CI. The reading demo build below is the same command as the V0.10 preview.
 
 ```bash
 npm ci
 npm run typecheck
 npm test
 npm run build
+npm run build:reading-demo
 ```
 
 The Obsidian build outputs root `main.js`. Test with a separate demo vault, not production notes. To build the website, run `npm ci` and `npm run build` inside `website/`. See [Cloudflare deployment](docs/DEPLOY-CLOUDFLARE.md).
@@ -324,7 +348,7 @@ Open “Feedback” at the bottom of the Obsidian sidebar or Settings → PARENO
 
 - Obsidian plugin, website, Agent Skills and released shared source: [MIT](LICENSE).
 - Pareno Desktop: [proprietary license](desktop/LICENSE), source available for development, audit and official builds; no unauthorized redistribution or commercial reuse.
-- Third-party data has separate terms: [attribution](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/ATTRIBUTION.md), [CMUdict license](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/cmudict/LICENSE), [Open English WordNet license](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/LICENSE.md) and [Princeton WordNet license](https://github.com/Jorgut/pareno/blob/d31c154047f72119fd2a3546107ca4588f2108e9/datasets/dictionary/oewn/WNDB_License.txt). The project's MIT license does not supersede these terms.
+- Third-party data has separate terms: [attribution](datasets/ATTRIBUTION.md), [CMUdict license](datasets/dictionary/cmudict/LICENSE), [Open English WordNet license](datasets/dictionary/oewn/LICENSE.md) and [Princeton WordNet license](datasets/dictionary/oewn/WNDB_License.txt). The project's MIT license does not supersede these terms.
 
 ### Brand and copyright
 

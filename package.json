@@ -9,7 +9,8 @@
     "typecheck": "npm run check:skill && tsc --noEmit",
     "test": "npm run check:skill && node --test tests/*.test.mjs",
     "sync:skill": "node scripts/sync-skill-guidance.mjs",
-    "check:skill": "node scripts/sync-skill-guidance.mjs --check"
+    "check:skill": "node scripts/sync-skill-guidance.mjs --check",
+    "build:reading-demo": "node scripts/build-reading-demo.mjs"
   },
   "devDependencies": {
     "@codemirror/state": "^6.5.2",

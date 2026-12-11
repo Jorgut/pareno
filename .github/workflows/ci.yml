@@ -22,6 +22,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run build:reading-demo
+      - run: node scripts/benchmark-dictionary.mjs
 
   website:
     name: Website build

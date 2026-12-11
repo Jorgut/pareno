@@ -1,0 +1,37 @@
+name: Documentation visuals
+on:
+  pull_request:
+    paths:
+      - 'README*.md'
+      - 'assets/v0.10/**'
+      - 'docs/design/visual-identity-v0.10.md'
+      - 'scripts/capture-documentation.mjs'
+      - '.github/workflows/documentation-visuals.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    name: Render SVGs and capture browser prototype
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/documentation.test.mjs
+      - name: Download versioned WordNet archive
+        run: curl --fail --location --retry 1 --max-time 120 'https://en-word.net/static/english-wordnet-2025.zip' -o "$RUNNER_TEMP/oewn.zip"
+      - run: python3 scripts/prepare-oewn.py "$RUNNER_TEMP/oewn.zip" "$RUNNER_TEMP/oewn"
+      - run: PARENO_OEWN_DIR="$RUNNER_TEMP/oewn" npm run build:reading-demo
+      - name: Install capture-only browser driver
+        run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - run: node scripts/capture-documentation.mjs "$RUNNER_TEMP/pareno-visuals"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-documentation-visuals
+          path: ${{ runner.temp }}/pareno-visuals/
+          retention-days: 14
