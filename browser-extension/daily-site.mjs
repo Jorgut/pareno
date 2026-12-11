@@ -8,11 +8,14 @@ export async function setDailySite(api,site,tabId,on){
 // Read-only aggregate diagnostic from the extension's isolated world. No text or URL exported.
 export async function readDailyStatus(api,site,tabId){
  const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
- if(!parenoDailySites.includes(site.origin))return {state:'site-off'};
+ if(!parenoDailySites.includes(site.origin)){
+  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v051-diagnostics-2'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
+  return {state:'site-off'};
+ }
  if(!(await api.permissions.contains({origins:[site.pattern]})))return {state:'permission-missing'};
  const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});
  if(!scripts.length)return {state:'registration-missing'};
- try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v051-diagnostics-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
+ try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v051-diagnostics-2')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
 }
 export function dailyStatusText(s){
  const total=Number.isInteger(s.dictionaryEntries)?s.dictionaryEntries:0;
@@ -26,8 +29,18 @@ export function dailyStatusText(s){
  case 'permission-missing':return 'Site permission missing. Enable automatic reading again.';
  case 'registration-missing':return 'Site script registration missing. Enable automatic reading again.';
  case 'script-unavailable':return 'Site enabled; reader not responding or older script loaded. Reload this page, then check again.';
+ case 'page-paused':return 'Original text restored. Reading paused in this document; use Annotate this page to resume.';
  case 'starting':return 'Reader initializing. Check reading status again.';
  case 'scan-error':case 'configuration-error':return 'Reader encountered an internal error. Reload and report this status if it persists.';
  default:return 'Automatic reading is off on this site.';
  }
+}
+
+export async function controlDailyPage(api,tabId,mode){
+ if(!['once','auto','paused'].includes(mode))throw Error('Unsupported reading action');
+ if(mode!=='paused')await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']});
+ const [r]=await api.scripting.executeScript({target:{tabId},func:async action=>typeof globalThis.__parenoDailyControl==='function'?await globalThis.__parenoDailyControl(action):null,args:[mode]});
+ if(r?.result?.revision==='v051-diagnostics-2')return r.result;
+ if(mode==='paused')return {state:'page-paused'};
+ return {state:'script-unavailable'};
 }

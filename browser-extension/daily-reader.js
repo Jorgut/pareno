@@ -1,9 +1,9 @@
 // Classic content script. The build prepends the original editorial glossary.
 (()=>{if(globalThis.__parenoDailyReader)return;globalThis.__parenoDailyReader=true;
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
-let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false;
-const revision='v051-diagnostics-1';
-function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,dictionaryEntries:terms.length,packInstalled,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
+let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,pageMode='auto';
+const revision='v051-diagnostics-2';
+function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,pageMode,dictionaryEntries:terms.length,packInstalled,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
 publish('starting');
 const api=globalThis.chrome?.storage;if(!api)return;
 function hideTip(){clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null}
@@ -28,7 +28,7 @@ function scan(){if(!enabled)return;observer?.disconnect();try{
  const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0});
  }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
  function schedule(){if(timer!=null)return;timer=setTimeout(()=>{timer=null;scan()},250)}
- async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;if(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin)){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
+ async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;if(pageMode==='paused'){publish('page-paused');return}if(pageMode!=='once'&&(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin))){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
  packInstalled=p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000;if(packInstalled)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT'})}
  for(const e of globalThis.__parenoDailyGlossary.entries)merged.set(e.term,{...e,source:'editorial'});
  terms=[...merged.values()];single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));const keys=terms.map(feedbackKey),saved=await api.local.get(keys);if(generation!==epoch)return;feedback=new Map(Object.entries(saved).filter(([,v])=>['known','unfamiliar','unsure'].includes(v)));enabled=true;observer=new MutationObserver(schedule);scan()}
@@ -59,6 +59,13 @@ function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target 
 document.addEventListener('click',openAnnotation,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target instanceof Element&&e.target.closest(selector))openAnnotation(e)}},true);
 document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{passive:true});document.addEventListener('pointerleave',hideTip);document.addEventListener('scroll',hideTip,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 
+ // Explicit extension-world commands, never page messages or DOM events.
+ globalThis.__parenoDailyControl=async mode=>{
+  if(!['once','paused','auto'].includes(mode))throw Error('Unsupported reading action');
+  pageMode=mode;
+  try{await configure()}catch{enabled=false;clear();publish('configuration-error')}
+  return globalThis.__parenoDailyStatus;
+ };
  api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear();publish('configuration-error')})});
  configure().catch(()=>{enabled=false;clear();publish('configuration-error')});
 })();

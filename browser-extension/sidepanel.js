@@ -68,3 +68,5 @@ bindCoreSettingsPanel(document,{storage:chrome.storage.local,serial,refresh:asyn
 bindShardedPanel(document,{registry:resources,serial,onChange:()=>{generation++;el('results').replaceChildren()}});
 
 bindDailyPack(document,chrome.storage.local,serial);
+
+if(location.hash==='#daily-dictionary'){const section=el('daily-dictionary');section.open=true;section.scrollIntoView({block:'start'})}

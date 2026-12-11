@@ -1,4 +1,4 @@
-import {dailySite,setDailySite,readDailyStatus,dailyStatusText} from './daily-site.mjs';
+import {dailySite,setDailySite,readDailyStatus,dailyStatusText,controlDailyPage} from './daily-site.mjs';
 import {readingPreference,prioritizeReading} from './shared/reading-policy-v05.mjs';
 import {applyReading,readingEntries} from './reading.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
@@ -21,7 +21,23 @@ el('clear').onclick=()=>action(async()=>{await chrome.storage.local.remove('sele
 
 el('side').onclick=()=>{if(!chrome.sidePanel?.open){el('status').textContent='Side panel unavailable in this browser.';return}chrome.windows.getCurrent().then(w=>chrome.sidePanel.open({windowId:w.id})).catch(()=>{el('status').textContent='Open the side panel from the browser menu.'})};
 
-async function reading(mode){const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id)throw Error('No tab');const {parenoLearningV1}=await chrome.storage.local.get('parenoLearningV1');const pref=readPreference();await chrome.storage.local.set({readingPrefs:pref});const entries=mode==='adaptive'?prioritizeReading(readingEntries(dictionary,el('target').value,el('support').value,parenoLearningV1?.items||[],dictionaryHash),pref).map(({term,gloss,support,priority})=>({term,gloss,support,priority})):[];const [r]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:applyReading,args:[mode,entries,Number(el('density').value)]});el('status').textContent=mode==='original'?'Original text restored.':(r?.result?.count??0)+' local sample annotations added.'}
+async function reading(mode){
+ const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id)throw Error('No tab');
+ const pref=readPreference();await chrome.storage.local.set({readingPrefs:pref});
+ // Clear legacy marks before using the shared daily reading engine.
+ if(mode==='original'){
+  await controlDailyPage(chrome,tab.id,'paused');
+  await chrome.scripting.executeScript({target:{tabId:tab.id},func:applyReading,args:['original',[],0]});
+  el('status').textContent='Original text restored. Reading paused in this document.';el('daily-status').textContent=el('status').textContent;return;
+ }
+ if(el('target').value==='en'&&el('support').value==='zh-Hans'){
+  await chrome.scripting.executeScript({target:{tabId:tab.id},func:applyReading,args:['original',[],0]});
+  const s=await controlDailyPage(chrome,tab.id,'once');el('status').textContent=dailyStatusText(s);el('daily-status').textContent=el('status').textContent;return;
+ }
+ const {parenoLearningV1}=await chrome.storage.local.get('parenoLearningV1');
+ const entries=prioritizeReading(readingEntries(dictionary,el('target').value,el('support').value,parenoLearningV1?.items||[],dictionaryHash),pref).map(({term,gloss,support,priority})=>({term,gloss,support,priority}));
+ const [r]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:applyReading,args:['adaptive',entries,pref.density]});el('status').textContent=(r?.result?.count??0)+' local sample annotations added for this language pair.';
+}
 el('annotate').onclick=()=>action(()=>reading('adaptive'));el('restore').onclick=()=>action(()=>reading('original'));
 
 function readPreference(){return readingPreference({schema:1,level:el('level').value,density:Number(el('density').value),unknownGrades:el('unknown-grades').checked})}
@@ -29,8 +45,10 @@ for(const id of ['level','density','unknown-grades'])el(id).onchange=()=>action(
 
 let dailyTab,dailyOrigin;
 (async()=>{try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});dailyTab=tab.id;dailyOrigin=dailySite(tab.url);const {parenoDailySites=[]}=await chrome.storage.local.get('parenoDailySites');el('daily-site').textContent=dailyOrigin.origin;el('daily-on').disabled=false;el('daily-off').disabled=!parenoDailySites.includes(dailyOrigin.origin);el('daily-check').disabled=false;await checkDaily()}catch{el('daily-site').textContent='Open a standard HTTPS article.'}})();
-el('daily-on').onclick=()=>{if(!dailyOrigin)return;el('daily-on').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,true).then(()=>{el('daily-off').disabled=false;return checkDaily(true)}).catch(e=>{el('daily-status').textContent=e.message}).finally(()=>{el('daily-on').disabled=false})};
-el('daily-off').onclick=()=>{if(!dailyOrigin)return;el('daily-off').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,false).then(()=>{el('daily-status').textContent='Automatic reading disabled for this site.'}).catch(e=>{el('daily-status').textContent=e.message;el('daily-off').disabled=false})};
+el('daily-on').onclick=()=>{if(!dailyOrigin)return;el('daily-on').disabled=true;setDailySite(chrome,dailyOrigin,dailyTab,true).then(()=>controlDailyPage(chrome,dailyTab,'auto')).then(()=>{el('daily-off').disabled=false;return checkDaily(true)}).catch(e=>{el('daily-status').textContent=e.message}).finally(()=>{el('daily-on').disabled=false})};
+el('daily-off').onclick=()=>{if(!dailyOrigin)return;el('daily-off').disabled=true;controlDailyPage(chrome,dailyTab,'paused').catch(()=>{}).then(()=>setDailySite(chrome,dailyOrigin,dailyTab,false)).then(()=>{el('daily-status').textContent='Automatic reading disabled for this site.'}).catch(e=>{el('daily-status').textContent=e.message;el('daily-off').disabled=false})};
 
 async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').disabled=true;try{let s;for(let i=0;i<(retry?6:1);i++){s=await readDailyStatus(chrome,dailyOrigin,dailyTab);if(!['starting','script-unavailable'].includes(s.state))break;if(retry)await new Promise(r=>setTimeout(r,250))}el('daily-status').textContent=dailyStatusText(s)}catch{el('daily-status').textContent='Unable to check this page. Reload the article and try again.'}finally{el('daily-check').disabled=false}}
 el('daily-check').onclick=()=>checkDaily(true);
+
+el('daily-dictionary').onclick=()=>{chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#daily-dictionary'}).catch(()=>{el('daily-status').textContent='Open the reading panel to manage the dictionary.'})};
