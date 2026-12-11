@@ -148,6 +148,10 @@ Same user prompt, correction and core answer in three rendering forms. Text assi
 
 [Full chat comparison](website/public/lab/conversation/compare.html) · [V0.3 evidence audit](docs/research/conversation-v0.3/README.md) · [No-install Quick Start](website/public/lab/conversation/quick-start.en.md) · [V0.3 local interactive lab](website/public/lab/conversation/v03.html)
 
+**V0.4b engine validation:** [Engine and licensing audit](docs/research/multilingual-v0.4/engine-v04b.md) · [Device/host acceptance](docs/research/multilingual-v0.4/device-host-validation.md). Experimental franc bundle, FLORES benchmark and local dictionary adapters; external resource tests and live integration tracked separately.
+
+**V0.4 Multilingual Intelligence (development):** [Local multilingual lab](website/public/lab/multilingual/index.html) · [Quick Start](website/public/lab/multilingual/quick-start.en.md) · [Global template](website/public/lab/multilingual/global.en.txt) · [Architecture and limits](docs/research/multilingual-v0.4/README.md). Conservative local detection, explicit language confirmation, per-target profiles, curated multilingual dictionary and bidi/ruby reference renderer. No external host or production integration certification.
+
 **V0.3c evidence review:** [Matched experiment reviewer](website/public/lab/conversation/review.html) · [Evidence checkpoint](docs/research/conversation-v0.3/evidence-review-v03c.md). Synthetic validation is not a live Prompt/Skill experiment.
 
 **V0.3c Global Adaptation:** [Local instruction composer](website/public/lab/conversation/global.html) · [Global template](website/public/lab/conversation/global-instructions.en.txt) · [16 acceptance gates](docs/research/conversation-v0.3/global-adaptation-v03c.md). Account configuration and Skill invocation are not verified.

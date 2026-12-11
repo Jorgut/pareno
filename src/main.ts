@@ -34,6 +34,7 @@ import {
 import { appendLearningEntry, makeVocabularyLearningMarkdown, LOG_FOLDER } from './learning-log';
 import { DictionaryDialog, DictionarySession } from './dictionary-dialog';
 import { createModelSenseMatcher } from './dictionary';
+import { splitLanguages } from '../website/public/lab/multilingual/engine.mjs';
 
 const PANEL_TYPE = 'pareno-panel';
 
@@ -204,6 +205,15 @@ export default class ParenoPlugin extends Plugin {
     this.addCommand({ id: 'dictionary-readability', name: 'Open local dictionary and readability', editorCallback: editor => {
       const matcher=createModelSenseMatcher(messages=>requestWritingModel(this.settings,messages,()=>false));
       new DictionaryDialog(this.app,this.dictionarySession,editor.getSelection(),entry=>this.appendLocalLearning(entry),matcher).open();
+    } });
+    this.addCommand({ id: 'detect-selected-language', name: 'Detect selected language (local experimental)', editorCallback: (editor) => {
+      const source = editor.getSelection();
+      if (!source.trim()) { new Notice('Select source text first.'); return; }
+      try {
+        const parts = splitLanguages(source);
+        const labels = [...new Set(parts.map(part => part.protected ? 'protected' : part.language ?? 'unknown'))];
+        new Notice('Local heuristic: ' + labels.join(', ') + '. No edits or learning profile changes.');
+      } catch (error) { new Notice((error as Error).message); }
     } });
     this.addCommand({ id: 'open-sidebar', name: 'Open PARENO sidebar', callback: () => { void this.openPanel(); } });
     this.addCommand({ id: 'review-document', name: 'Review current article', editorCallback: (editor, view) => {

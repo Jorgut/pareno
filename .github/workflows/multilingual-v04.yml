@@ -1,0 +1,26 @@
+name: Multilingual V0.4 local browser
+on:
+  pull_request:
+    paths:
+      - 'website/public/lab/multilingual/**'
+      - 'scripts/test-multilingual-v04-browser.mjs'
+      - '.github/workflows/multilingual-v04.yml'
+permissions:
+  contents: read
+jobs:
+  local-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-multilingual-v04-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multilingual-v04-local-screens
+          path: artifacts/multilingual-v04
+          retention-days: 7
