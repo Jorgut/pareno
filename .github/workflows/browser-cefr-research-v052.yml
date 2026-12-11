@@ -1,0 +1,21 @@
+name: Browser V0.5.2 CEFR-J research export
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['scripts/export-cefr-daily-v052.py','scripts/lexical-v04d-grading.py','.github/workflows/browser-cefr-research-v052.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install openpyxl==3.1.5
+      - run: python scripts/lexical-v04d-grading.py --source cefr
+      - run: python scripts/export-cefr-daily-v052.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cefr-metadata-only
+          path: artifacts/lexical-v04d/cefr-daily-audit-v052.json
+          if-no-files-found: error
