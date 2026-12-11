@@ -1,0 +1,2 @@
+# Bounded editorial inflection aliases
+Prior grade live refresh 48770893379 passed; artifact 16515672194. Explicit aliases resolve only to existing dictionary lemmas, exact entries always win, no suffix guessing. Original entry identity remains intact. This commit adds standalone engine and contract tests; runtime wiring is separate. Editorial alias coverage is not independently validated morphology accuracy. No release.
