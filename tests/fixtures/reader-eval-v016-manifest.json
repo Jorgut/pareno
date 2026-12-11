@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "pareno-v016-synthetic-pipeline-smoke",
+  "origin": "synthetic",
+  "license": "CC0-1.0",
+  "attribution": "Original synthetic examples maintained in the PARENO testing repository",
+  "sourceUrl": "urn:pareno:original-synthetic-v0.15",
+  "rightsReview": "test-only-no-independent-verification",
+  "lexiconId": "pareno-original-polysemy-fixture",
+  "lexiconVersion": "0.15-test",
+  "requiredLanguages": [
+    "en"
+  ],
+  "minCasesPerLanguage": 1,
+  "validationFrozen": false,
+  "splitPolicy": "source-documents-exclusive"
+}
