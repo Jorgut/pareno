@@ -1,0 +1,27 @@
+name: V0.4e full Getty language evidence
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['scripts/lexical-v04e-getty-full-language.py','scripts/lexical-v04e-getty-review-packet.py','scripts/lexical-v04e-professional-consensus.py','tests/test_lexical_v04e_professional_consensus.py','.github/workflows/lexical-v04e-getty-full-language.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p test_lexical_v04e_professional_consensus.py -v
+      - run: python3 scripts/lexical-v04e-getty-hierarchy.py
+      - run: python3 scripts/lexical-v04e-getty-full-language.py
+      - run: python3 scripts/lexical-v04e-getty-review-packet.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: getty-full-language-aggregate
+          path: |
+            artifacts/lexical-v04d/v04e/getty-full-language-aggregate.json
+            artifacts/lexical-v04d/v04e/getty-review-packet-aggregate.json
+          retention-days: 7

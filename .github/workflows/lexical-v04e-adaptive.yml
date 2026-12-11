@@ -1,0 +1,25 @@
+name: V0.4e adaptive review acceptance
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['website/public/lab/multilingual/adaptive-review-v04e.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','scripts/test-lexical-v04e-adaptive.mjs','tests/adaptive-review-v04e.test.mjs','.github/workflows/lexical-v04e-adaptive.yml','website/public/lab/offline-v04d-sw.js']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/adaptive-review-v04e.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: python3 scripts/lexical-v04e-pack.py --locale en
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-adaptive.mjs

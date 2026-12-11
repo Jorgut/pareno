@@ -1,0 +1,40 @@
+name: V0.4e real frequency tier audit
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths:
+      - 'scripts/lexical-v04e-frequency.py'
+      - 'scripts/lexical-v04e-study-lists.py'
+      - 'scripts/test-lexical-v04e-study.mjs'
+      - 'website/public/lab/multilingual/study-lists-v04e.mjs'
+      - '.github/workflows/lexical-v04e-frequency.yml'
+permissions:
+  contents: read
+jobs:
+  english:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install wordfreq==3.1.1
+      - run: python3 scripts/lexical-v04d-data.py --source oewn
+      - run: python3 scripts/lexical-v04e-frequency.py --locale en
+      - run: python3 -m pip install openpyxl==3.1.5 et-xmlfile==2.0.0
+      - run: python3 scripts/lexical-v04d-grading.py --source cefr
+      - run: python3 scripts/lexical-v04e-study-lists.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-study.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: english-frequency-aggregate-only
+          path: |
+            artifacts/lexical-v04d/v04e/en-frequency-aggregate.json
+            artifacts/lexical-v04d/v04e/en-study-aggregate.json
+          retention-days: 7

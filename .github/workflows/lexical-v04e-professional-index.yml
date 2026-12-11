@@ -1,0 +1,35 @@
+name: V0.4e local professional name index
+on:
+  push:
+    branches: ['feat/lexical-v0.4e']
+    paths: ['scripts/lexical-v04e-professional-index.py','scripts/lexical-v04e-getty-hierarchy.py','website/public/lab/multilingual/offline-starter-v04d.mjs','.github/workflows/lexical-v04e-professional-index.yml','website/public/lab/multilingual/professional-index-v04e.mjs','scripts/test-lexical-v04e-professional-index.mjs','website/public/lab/multilingual/lexical-panel-v04d.mjs','website/public/lab/offline-v04d-sw.js']
+permissions:
+  contents: read
+# Explicit rerun after shared offline cache fixes.
+jobs:
+  indexes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/lexical-v04e-getty-hierarchy.py --reproduce-baseline
+      - run: python3 scripts/lexical-v04e-getty-full-language.py
+      - run: python3 scripts/lexical-v04e-getty-review-packet.py
+      - run: python3 scripts/lexical-v04e-mdn.py
+      - run: |
+          python3 scripts/lexical-v04e-professional-index.py --source getty
+          python3 scripts/lexical-v04e-professional-index.py --source mdn
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.51.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-lexical-v04e-professional-index.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: professional-index-aggregate-only
+          path: artifacts/lexical-v04d/v04e/*-professional-index-aggregate.json
+          retention-days: 7
