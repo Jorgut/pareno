@@ -15,4 +15,4 @@ for(const name of ['popup','sidepanel']){
 await copyFile('website/public/lab/multilingual/dictionary.json',base+'/public/dictionary.json');
 
 const glossary=JSON.parse(await readFile('browser-extension/daily-glossary.json','utf8'));
-await writeFile(base+'/public/daily-reader-bundle.js','globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+await readFile('browser-extension/daily-grade-policy.js','utf8')+'\n'+await readFile('browser-extension/daily-reader.js','utf8'));
+await writeFile(base+'/public/daily-reader-bundle.js','globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+await readFile('browser-extension/daily-grade-policy.js','utf8')+'\n'+await readFile('browser-extension/daily-morphology.js','utf8')+'\n'+await readFile('browser-extension/daily-reader.js','utf8'));

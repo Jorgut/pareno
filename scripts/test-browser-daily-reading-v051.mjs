@@ -19,6 +19,11 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await page.locator('[data-pareno-daily-v051="building envelope"]').count(),1);
  assert.equal(await page.locator('[data-pareno-daily-v051="customer acquisition cost"]').count(),1);
  console.log('Reported 12-term phrase regression and distinct 12-term cross-domain fixture passed');
+ // Morphology regression with the real bundled glossary.
+ await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="morph">Evaluating assumptions and hypotheses requires care.</p><p id="unknown">The glasses remain on the table.</p>'});
+ await page.locator('#morph [data-pareno-daily-v051="evaluate"]').waitFor();assert.equal(await page.locator('#morph [data-pareno-daily-v051="assumption"]').count(),1);assert.equal(await page.locator('#morph [data-pareno-daily-v051="hypothesis"]').count(),1);assert.equal(await page.locator('#unknown '+mark).count(),0);assert.match(await page.locator('#morph [data-pareno-daily-v051="evaluate"]').getAttribute('title'),/form: evaluating/);
+ await page.evaluate(()=>setPilotSettings({'parenoDailyFeedbackV1:editorial-0.5.1-editorial-1:evaluate':'known'}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051="evaluate"]'));await page.evaluate(()=>setPilotSettings({'parenoDailyFeedbackV1:editorial-0.5.1-editorial-1:evaluate':null}));await page.locator('#morph [data-pareno-daily-v051="evaluate"]').waitFor();
+ console.log('Morphology inline lookup, unknown abstention and lemma feedback passed');
  // Test using the independently generated, pinned headword evidence when available.
  if(process.env.PARENO_CEFR_PACK){
  const pack=JSON.parse(await readFile(process.env.PARENO_CEFR_PACK,'utf8'));
