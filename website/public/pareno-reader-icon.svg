@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254" role="img" aria-labelledby="title desc">
+  <title id="title">PARENO Reader icon</title>
+  <desc id="desc">Ivory vertical stem, separated champagne-gold open P bowl, and a right-aligned gold circular period.</desc>
+  <rect width="1254" height="1254" fill="#0F0E0C"/>
+  <rect x="420" y="359" width="89" height="528" fill="#F4EFE4"/>
+  <path d="M 531 359 H 676 C 771 359 845 433 845 531 C 845 629 771 705 676 705 H 531 V 629 H 676 C 731 629 769 586 769 531 C 769 476 731 433 676 433 H 531 Z" fill="#D8BC78"/>
+  <circle cx="786" cy="820" r="59" fill="#D8BC78"/>
+</svg>

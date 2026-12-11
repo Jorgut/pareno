@@ -1,8 +1,16 @@
+<p align="center">
+  <img src="brand/pareno-app-icon.svg" alt="PARENO official app icon" width="112" height="112">
+</p>
+
 # PARENO · 并言
+
+<p align="center"><sub>PARENO 品牌标识及应用图标 © 2026 ArchIntera</sub></p>
 
 [English](README.md) | 简体中文
 
-![PARENO 主视觉：写作、阅读与对话](assets/v0.10/hero.svg)
+![PARENO 主视觉：写作、阅读与对话](website/public/lab/assets/hero.svg)
+
+![PARENO V0.10 主视觉：写作、阅读与对话](assets/v0.10/hero.svg)
 
 **自适应语言交互系统（Adaptive Language Interaction System）**
 
@@ -14,7 +22,35 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 
 **核心原则：调整语言难度，而非降低知识深度。** 保持正文连续、保留专业术语和证据，用户始终决定是否采纳修改及保存学习反馈。
 
-> 版本说明：本 README 属于 V0.10 开发分支。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。新增阅读、对话和词典功能不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
+> 版本说明：本页为仓库首页，包含 V0.10 语言层和明确标注的 V0.11 产品展示。当前正式发行仍为 Obsidian 0.9.0、Desktop 0.9.23。阅读、对话和词典的开发功能已进入仓库，但不代表已随正式版发行。[开发 PR #12](https://github.com/Jorgut/pareno/pull/12)。
+
+## PARENO 交互演示
+
+以下为 V0.10 独立 HTML 设计原型的真实浏览器交互录制，不是正式客户端录像。纠错与语言画像为示例数据，不连接实时模型，也不是正式评级。GIF 不含声音。[交互 HTML 源文件（下载仓库后本地打开）](examples/interactive-showcase/index.html) · [设计说明与复现方式](docs/design/interaction-demos.md)。
+
+### 01 · 智能纠错
+
+![智能纠错](assets/demos/intelligent-correction.gif)
+
+### 02 · 自适应词汇辅助
+
+![自适应词汇辅助](assets/demos/adaptive-vocabulary.gif)
+
+### 03 · CEFR 分级回答
+
+![CEFR 分级回答](assets/demos/cefr-reading.gif)
+
+### 04 · Word Wise 与词典
+
+![Word Wise 与词典](assets/demos/word-wise-dictionary.gif)
+
+### 05 · 注释密度
+
+![注释密度](assets/demos/assistance-density.gif)
+
+### 06 · 个性化语言画像
+
+![个性化语言画像](assets/demos/language-profile.gif)
 
 ## 产品界面与入口
 
@@ -62,6 +98,86 @@ PARENO 是 ArchIntera 的语言交互产品。已发布的 macOS 桌面写作检
 *交互概念图，非 ChatGPT 原生界面截图。*
 
 在正常专业对话中纠正真实语法、拼写和语序错误，选择性解释词汇，保留引用、图表及知识深度。ChatGPT、Work、Codex 等宿主采用能力适配；未验证的宿主使用普通连续正文与简短行内释义，不声称可以修改聊天界面、直接发音或自动跨端同步。用户的本次任务及明确语言要求优先。
+
+### PARENO Reader · V0.11（开发中）
+
+<p align="center">
+  <img src="brand/pareno-reader-icon.svg" width="160" height="160" alt="PARENO Reader V1.0 定稿 P. 图标">
+</p>
+
+*Reader 系列 V1.0 定稿图标。 [矢量母版与几何规范](docs/design/reader-icon-v1.0.md)。Reader 应用仍处于开发阶段。*
+
+![Reader 四类设备概念图](website/public/lab/assets/reader-devices.svg)
+
+此前 PR #18 的八种格式样本（EPUB 2/3、MOBI、AZW3、FB2、TXT、Markdown、HTML）通过解析、本地书库、章节恢复及完整 OEWN 英英词典验收；最新《白鲸》专项通过。最新持久化回归被取消，精确定位、复杂图文排版、完整英汉词典、PDF、原生设备及实际语音仍待验收。
+
+- [导入引擎研发 PR #18](https://github.com/Jorgut/pareno/pull/18) · [Reader 原型源码](website/public/lab/reader/index.html)
+- 本页 Reader Annotation Lab 仅提供 TXT、示例词典、会话状态及四类设备六种浏览器布局；不是完整导入引擎。
+- 注释位置、语言、密度、视觉标记、主题及阅读预设可操作。
+
+### PARENO Conversation · V0.2（开发中）
+
+![13 类 AI 平台适配概念](website/public/lab/assets/universal-ai.svg)
+
+面向 AI 助手的通用自适应语言层，不限于 ChatGPT。UALP 0.2 提供纠错、语境词汇辅助、正文保护及宿主能力分级。13 类平台为官方文档入口研究；105 项项目测试通过，未执行第三方模型实测。
+
+[平台指南](https://github.com/Jorgut/pareno/tree/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters) · [研发 PR #19](https://github.com/Jorgut/pareno/pull/19) · [Conversation Lab 源码](website/public/lab/conversation/index.html)
+
+![Basic / Enhanced / Native](website/public/lab/assets/interaction-tiers.svg)
+
+Basic 为所有未验证宿主的默认模式；Enhanced 和 Native 需要独立验收。没有第三方原生 UI 或真机发音认证。
+
+#### 完整 AI 聊天界面对比
+
+相同用户问题、纠错及核心回答，三种渲染方式。即使不支持自定义 UI，仍能采用文本语言辅助。以下为独立高保真设计图，不是实际第三方平台截图。
+
+| Level 1 · Basic（纯文本） | Level 2 · Enhanced（条件交互） | Level 3 · Native（自有或授权界面目标） |
+| --- | --- | --- |
+| [![Basic 完整聊天](website/public/lab/assets/chat-basic.svg)](website/public/lab/assets/chat-basic.svg) | [![Enhanced 完整聊天](website/public/lab/assets/chat-enhanced.svg)](website/public/lab/assets/chat-enhanced.svg) | [![Native 完整聊天](website/public/lab/assets/chat-native.svg)](website/public/lab/assets/chat-native.svg) |
+
+| 功能（设计能力，不代表已验收） | Basic | Enhanced | Native |
+| --- | --- | --- | --- |
+| 纠错与语言难度适配 | 文本 | 文本 | 文本 |
+| 语境词汇注释 | 括号简注 | 行内或交互控件 | Ruby 或等效行内注释 |
+| 详细释义 | 文本按需 | 经验证控件 | 经验证控件 |
+| 单词、释义、例句发音 | 不承诺 | 独立验证后支持 | 独立验证后支持 |
+| 词义学习反馈 | 显式文本 | 条件交互 | 自有 UI 目标 |
+| 渲染控制 | 宿主 | 宿主专项验证 | 自有或明确授权 |
+
+[打开完整交互对照源码](website/public/lab/conversation/compare.html) · [实测记录与统一测试问题](docs/design/conversation-field-tests.md)。用户报告正在测试 Muse、Grok、Perplexity、DeepSeek，尚未提交实测证据，不分配等级。Muse、Perplexity 为新增候选，原 13 类文档适配数不变。
+
+
+![浏览器扩展研究概念](website/public/lab/assets/browser-extension.svg)
+
+浏览器扩展仍处于研究阶段，计划主动选择可见文字并在独立面板辅助阅读，尚未实现。
+
+![可移植语言画像概念](website/public/lab/assets/portable-profile.svg)
+
+Reader、Writer、Conversation 的授权画像交换格式已有参考校验；尚无真实跨客户端同步。
+
+### 真实浏览器互动记录
+
+以下 GIF 来自实际 Chromium 原型状态采集；使用固定示例而非实时模型回答，非原生客户端截图。详见 [录制说明](docs/design/product-showcase-v0.11.md)。
+
+| 纠错示例 | 自适应阅读示例 |
+| --- | --- |
+| ![纠错](website/public/lab/assets/intelligent-correction.gif) | ![阅读](website/public/lab/assets/cefr-reading.gif) |
+| ![词汇密度](website/public/lab/assets/adaptive-vocabulary.gif) | ![词典](website/public/lab/assets/word-wise-dictionary.gif) |
+| ![辅助密度](website/public/lab/assets/assistance-density.gif) | ![画像](website/public/lab/assets/language-profile.gif) |
+
+| Conversation 等级切换 | 画像授权导出 |
+| --- | --- |
+| ![等级切换](website/public/lab/assets/conversation-tiers.gif) | ![授权样本 JSON 导出](website/public/lab/assets/profile-consent-export.gif) |
+| ![注释模式](website/public/lab/assets/reader-annotation-modes.gif) | ![六种浏览器布局](website/public/lab/assets/reader-device-layouts.gif) |
+| ![真实 TXT 导入](website/public/lab/assets/reader-txt-import.gif) | ![真实 EPUB3 导入与章节切换](website/public/lab/assets/reader-epub-import.gif) |
+
+以上新增录制已通过 [Chromium 交互断言与捕获](https://github.com/Jorgut/pareno/actions/runs/47435915251)。EPUB3 使用 PR #18 早期已通过的固定提交，真实生成的无 DRM 样本，不含完整词典包；其余 Reader 操作来自 TXT-only 原型。对话等级为本地样例，不代表第三方 AI 原生 UI。画像导出仅为合成样本，已实际验证下载。
+
+**13 类平台（文档入口已研究；实际宿主测试尚未执行）：** ChatGPT Chat、ChatGPT Work、Codex、Claude、Claude Code、Gemini、Grok、DeepSeek、Qwen、QwenWork、Cursor、OpenCode、WorkBuddy。未验证宿主使用 Basic；Enhanced / Native 按宿主实际能力验收。
+
+### HTML 体验入口
+
+[Lab 首页源码](website/public/lab/index.html) · [交互展示](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html)。GitHub 文件页显示源码。克隆本展示分支，在仓库根目录运行 `python3 -m http.server 8000 --directory website/public`，打开 `http://localhost:8000/lab/`。官网预览路由尚未部署。
 
 ### Dictionary & Readability · 词典及阅读难度（开发中）
 
@@ -140,14 +256,16 @@ npm run build:reading-demo
 | --- | --- |
 | 已发布 · 0.9.x | Desktop 写作 HUD、Obsidian 审校、翻译、学习记录 |
 | V0.10 · 开发 | 两个新增 Skill、词典、可读性、初步评级、独立原型及词典命令 |
+| V0.11 · 开发 | Reader 多格式文本版与本地书库；真机及完整排版待验收 |
 | V0.11 · 规划 | Obsidian 原生连续阅读、注释、TTS、真机与无障碍验收 |
+| Conversation V0.2 · 开发 | 统一协议、13 类平台指南；实际平台及 UI 验收待完成 |
 | V0.12 · 规划 | 授权持久画像、评级校准及词义准确性研究 |
 | V0.13+ · 规划 | macOS、浏览器及其他宿主适配 |
 | V1.0 · 目标 | 经验证的 Writing / Reading / Conversation 统一体验 |
 
 [CI 回归记录](https://github.com/Jorgut/pareno/actions/runs/47138182710)（84 项测试通过的基准提交） · [词库专项验证](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [研发路线与验收](docs/research/language-layer/README.md) · [评级研发](docs/research/language-layer/assessment-plan.md) · [词典研发](docs/research/language-layer/dictionary-readability.md) · [数据授权](datasets/ATTRIBUTION.md) · [词库许可](datasets/dictionary/README.md) · [视觉规范与来源](docs/design/visual-identity-v0.10.md)
 
-## 仓库结构
+## 仓库结构（含开发分支专属目录）
 
 ```text
 src/                        Obsidian 插件及共享语言引擎
@@ -192,7 +310,7 @@ Pangram AI 文本检测仍保留为**手动、可选的独立工具**。只有�
 ### 手动安装
 
 1. 从 [Obsidian 0.9.0 正式发行](https://github.com/Jorgut/pareno/releases/tag/0.9.0) 获取插件文件（不要把开发分支误认为正式版）。
-2. 将仓库根目录的 `main.js`、`manifest.json`、`styles.css` 复制到你的库：`.obsidian/plugins/pareno/`。
+2. 将正式发行中的 `main.js`、`manifest.json`、`styles.css` 复制到你的库：`.obsidian/plugins/pareno/`。
 3. Obsidian → **设置 → 第三方插件**，启用 **PARENO**。已有 PARENO 安装者先备份旧版插件文件与设置。
 4. 点击左侧语言图标打开侧栏。在 **PARENO 设置**里选择模型供应方式。
 
@@ -245,7 +363,7 @@ Pangram AI 文本检测仍保留为**手动、可选的独立工具**。只有�
 
 ## 开发
 
-开发分支建议使用 Node.js 22，与 CI 一致。
+使用 Node.js 22，与 CI 一致。阅读原型按上方 V0.10 预览中的命令构建。
 
 ```bash
 npm ci
@@ -277,3 +395,7 @@ Desktop 的签名、公证、DMG、Sparkle 更新和 Paddle 接入计划见 [doc
 - **Pareno Desktop**：专有软件，源码仅用于开发、审计与构建官方版本；未经许可不得再分发或用于商业产品。见 [desktop/LICENSE](desktop/LICENSE)。
 
 - **第三方词库**：不受项目 MIT 自动授权，见 [数据来源与许可](datasets/ATTRIBUTION.md)、[CMUdict 原始许可](datasets/dictionary/cmudict/LICENSE)、[OEWN 许可](datasets/dictionary/oewn/LICENSE.md) 和 [Princeton WordNet 许可](datasets/dictionary/oewn/WNDB_License.txt)。
+
+### 品牌与版权
+
+PARENO（并言）品牌标识、应用图标及原创视觉设计：© 2026 ArchIntera。图标源文件位于 [brand/](brand/)。品牌归属声明不改变现有 MIT、Desktop 专有许可或第三方数据许可，也不追溯撤销已经授予的许可。
