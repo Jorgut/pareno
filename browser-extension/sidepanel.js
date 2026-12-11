@@ -1,3 +1,4 @@
+import {bindGradePack} from './daily-grade-pack.mjs';
 import {bindDailyPack} from './daily-pack-panel.mjs';
 import {registerShardedResources} from './sharded-resource-adapters.mjs';
 import {bindShardedPanel} from './sharded-resource-panel.mjs';
@@ -70,3 +71,5 @@ bindShardedPanel(document,{registry:resources,serial,onChange:()=>{generation++;
 bindDailyPack(document,chrome.storage.local,serial);
 
 if(location.hash==='#daily-dictionary'){const section=el('daily-dictionary');section.open=true;section.scrollIntoView({block:'start'})}
+
+bindGradePack(document,chrome.storage.local,serial);

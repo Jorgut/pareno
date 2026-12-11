@@ -9,20 +9,21 @@ export async function setDailySite(api,site,tabId,on){
 export async function readDailyStatus(api,site,tabId){
  const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
  if(!parenoDailySites.includes(site.origin)){
-  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v052-phrase-1'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
+  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v052-grade-1'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
   return {state:'site-off'};
  }
  if(!(await api.permissions.contains({origins:[site.pattern]})))return {state:'permission-missing'};
  const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});
  if(!scripts.length)return {state:'registration-missing'};
- try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v052-phrase-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
+ try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v052-grade-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
 }
 export function dailyStatusText(s){
  const total=Number.isInteger(s.dictionaryEntries)?s.dictionaryEntries:0;
+ const gradeStatus=s.gradeHeadwords?' CEFR-J active ('+s.gradeHeadwords+' headwords; preference '+s.preferredLevel+').':' No grade resource installed.';
  const coverage=s.packInstalled?'Local bilingual pack active · '+total.toLocaleString()+' unique entries.':'Editorial sample only · '+total.toLocaleString()+' entries. Import the optional bilingual pack in the reading panel.';
  switch(s.state){
- case 'annotated':return s.annotations+' annotations on this page. '+coverage;
- case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; no eligible unlearned matches. '+coverage;
+ case 'annotated':return s.annotations+' annotations on this page. '+coverage+gradeStatus;
+ case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; no eligible unlearned matches. '+coverage+gradeStatus;
  case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Open the article or reload, then check again.';
  case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
  case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
@@ -40,7 +41,7 @@ export async function controlDailyPage(api,tabId,mode){
  if(!['once','auto','paused'].includes(mode))throw Error('Unsupported reading action');
  if(mode!=='paused')await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']});
  const [r]=await api.scripting.executeScript({target:{tabId},func:async action=>typeof globalThis.__parenoDailyControl==='function'?await globalThis.__parenoDailyControl(action):null,args:[mode]});
- if(r?.result?.revision==='v052-phrase-1')return r.result;
+ if(r?.result?.revision==='v052-grade-1')return r.result;
  if(mode==='paused')return {state:'page-paused'};
  return {state:'script-unavailable'};
 }
