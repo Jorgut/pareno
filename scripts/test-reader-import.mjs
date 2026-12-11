@@ -153,6 +153,44 @@ try{
  results.push({crossChapter:'two EPUB3 bookmarks navigate between separate chapters'});
 
 
+
+ // V0.13 experimental multilingual lexicon: user-controlled local import, exact lookup and no auto sense choice.
+ const localPack={schemaVersion:1,source:{id:'archintera-original-zh-fixture',version:'2026-12',license:'CC-BY-4.0',attribution:'Original test definitions, ArchIntera',sourceLanguage:'zh-Hans',supportLanguage:'en'},entries:[
+  {form:'设计',senseId:'noun',pos:'noun',definition:'The planning of form and function.'},
+  {form:'设计',senseId:'verb',pos:'verb',definition:'To plan the form or function of something.'},
+  {form:'学习',senseId:'verb',pos:'verb',definition:'To acquire knowledge or skills.'}
+ ]};
+ await page.locator('#dict-pack-file').setInputFiles({name:'test-lexicon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(localPack))});
+ await until(()=>document.querySelector('#status')?.textContent.includes('Local lexicon loaded for this session'));
+ await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
+ await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ assert.equal(await page.locator('#inspector .dict-result').count(),2,'do not collapse ambiguous senses');
+ assert.match(await page.locator('#inspector').innerText(),/Original test definitions, ArchIntera/,'show required attribution');
+ assert.match(await page.locator('#inspector').innerText(),/CC-BY-4.0/,'show imported pack license');
+ await page.locator('#file').setInputFiles({name:'zh-reader.txt',mimeType:'text/plain',buffer:Buffer.from('我们研究设计与学习。\n\nDesign and research.','utf8')});
+ await until(()=>document.querySelector('#reader h1')?.textContent==='zh-reader');
+ await page.evaluate(()=>{
+  const p=document.querySelector('.reading-paragraph[data-paragraph-index="0"]');
+  const node=p.firstChild,index=node.textContent.indexOf('设计');
+  if(index<0)throw Error('Chinese source text not found');
+  const range=document.createRange();range.setStart(node,index);range.setEnd(node,index+2);
+  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+ });
+ await page.getByRole('button',{name:'Look up selection',exact:true}).click();
+ assert.equal(await page.locator('#inspector .dict-result').count(),2,'Chinese Reader selection must use exact imported lexicon');
+ // Failed import must not silently replace the valid in-session pack.
+ await page.locator('#dict-pack-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"schemaVersion":1}')});
+ await until(()=>document.querySelector('#status')?.textContent.includes('Lexicon rejected'));
+ await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
+ await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ assert.equal(await page.locator('#inspector .dict-result').count(),2,'rejected import must preserve prior valid pack');
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='zh-reader');
+ await page.locator('#inspector').getByLabel('Offline dictionary lookup').fill('设计');
+ await page.locator('#inspector').getByRole('button',{name:'Look up',exact:true}).click();
+ assert.match(await page.locator('#status').innerText(),/Import an authorized local lexicon/,'lexicon is not persisted without permission');
+ results.push({localLexicon:'manual source-attributed zh-Hans exact lookup, polysemy preserved, rejected import safe, cross-session cleanup verified'});
+
  assert.equal(await page.evaluate(()=>window.PARENO_INJECTION),undefined,'Imported script never ran');assert.deepEqual(external,[],'No external publication requests');assert.deepEqual(errors,[],'No unhandled browser errors');
  await mkdir('reader-captures',{recursive:true});await page.screenshot({path:'reader-captures/reader-mobile-import.png',fullPage:true});await writeFile('reader-captures/report.json',JSON.stringify({results,externalRequests:external,layouts:6,storage:'chapter restore and dedup verified',note:'synthetic fixtures unless named published; native and audio not tested'},null,2));
  console.log('Reader import browser acceptance passed.');
