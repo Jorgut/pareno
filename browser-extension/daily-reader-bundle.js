@@ -41,12 +41,27 @@ globalThis.__parenoMorphology=(()=>{
  return Object.freeze({resolve,aliasCount:aliases.size})
 })();
 
+// Limited editorial context hints, not general word-sense disambiguation.
+globalThis.__parenoContextHints=(()=>{
+ const rules={
+ equity:[{gloss:'股权；权益资本',cue:/\b(shares?|shareholders?|ownership|capital|valuation|investors?)\b/i},{gloss:'公平；公正',cue:/\b(equality|fairness|justice|inclusion|inequality)\b/i}],
+ circulation:[{gloss:'流线组织',cue:/\b(building|corridor|pedestrian|floor plan|lobby|stairs)\b/i},{gloss:'血液循环',cue:/\b(blood|heart|vascular|arteries|cardiac)\b/i}],
+ architecture:[{gloss:'建筑；建筑设计',cue:/\b(building|facade|urban|architects?|construction)\b/i},{gloss:'系统架构',cue:/\b(software|microservices?|processors?|distributed system|network)\b/i}],
+ inference:[{gloss:'模型推理',cue:/\b(model|gpu|neural|llm|tokens?)\b/i},{gloss:'推断',cue:/\b(evidence|conclusion|premises?|statistical|reasoning)\b/i}],
+ retention:[{gloss:'用户留存',cue:/\b(users?|customers?|cohorts?|churn|subscription)\b/i},{gloss:'保留；存留',cue:/\b(data|records?|storage|deletion|policy)\b/i}]
+ };
+ function suggest(row,text,at,end){if(!row||row.domain||!Object.hasOwn(rules,row.term))return row;
+ const before=text.slice(Math.max(0,at-100),at).split(/[.!?;\n]/).at(-1),after=text.slice(end,end+100).split(/[.!?;\n]/)[0];
+ const hits=rules[row.term].filter(r=>r.cue.test(before+' '+after));return hits.length===1?{...row,gloss:hits[0].gloss,contextHint:'editorial-cue'}:row}
+ return Object.freeze({suggest})
+})();
+
 // Classic content script. The build prepends the original editorial glossary.
 (()=>{if(globalThis.__parenoDailyReader)return;globalThis.__parenoDailyReader=true;
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
 let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,pageMode='auto';
 const revision='v052-morphology-1';
-const morphology=globalThis.__parenoMorphology,annotationRows=new WeakMap();
+const morphology=globalThis.__parenoMorphology,contextHints=globalThis.__parenoContextHints,annotationRows=new WeakMap();
 const grading=globalThis.__parenoGradePolicy;let grades=new Map(),preference={level:'unset',unknownGrades:true};
 const allowed=r=>grading.eligible(r,grades,preference,feedback.get(feedbackKey(r)));
 function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,pageMode,gradeHeadwords:grades.size,preferredLevel:preference.level,dictionaryEntries:terms.length,packInstalled,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
@@ -72,11 +87,11 @@ function scan(){if(!enabled)return;observer?.disconnect();try{
  reserved.sort((a,b)=>(b.end-b.at)-(a.end-a.at)||a.at-b.at||a.term.localeCompare(b.term));
  const full=[];for(const p of reserved){if(!full.some(x=>p.at<x.end&&p.end>x.at))full.push(p)}
  for(const p of full)if(!seen.has(p.term)&&allowed(p))matches.push(p);
- for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=morphology.resolve(match[0],single);if(!row||seen.has(row.term)||!allowed(row))continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;matches.push({...row,at,end})}
+ for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const at=match.index,end=at+match[0].length;const row=contextHints.suggest(morphology.resolve(match[0],single),raw,at,end);if(!row||seen.has(row.term)||!allowed(row))continue;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;matches.push({...row,at,end})}
  matches.sort((a,b)=>Number(Boolean(b.domain))-Number(Boolean(a.domain))||Number(feedback.get(feedbackKey(b))==='unfamiliar')-Number(feedback.get(feedbackKey(a))==='unfamiliar')||a.at-b.at||b.term.length-a.term.length);
  const selected=[];for(const m of matches){if(left<=0)break;if(seen.has(m.term)||selected.some(x=>m.at<x.end&&m.end>x.at))continue;seen.add(m.term);selected.push(m);left--}
  selected.sort((a,b)=>a.at-b.at);
- for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);annotationRows.set(span,m);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+(m.surface?' · form: '+m.surface:'')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
+ for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);annotationRows.set(span,m);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+(m.surface?' · form: '+m.surface:'')+(m.contextHint?' · suggested by local context cue':' · possible meanings, not context-verified');span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
  }
  const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':!grades.size&&!preference.unknownGrades?'ungraded-disabled':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0});
  }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
@@ -95,7 +110,7 @@ function wordAt(x,y,target){
  for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(offset<at||offset>end||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(rect)phraseHits.push({node,row,rect})}}
  if(phraseHits.length)return phraseHits.sort((a,b)=>b.row.term.length-a.row.term.length)[0];
  for(const m of raw.matchAll(/[a-zA-Z][a-zA-Z'-]{1,39}/g)){
-  const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;const term=m[0].toLowerCase(),row=morphology.resolve(term,single);if(!row)return null;
+  const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;const term=m[0].toLowerCase(),row=contextHints.suggest(morphology.resolve(term,single),raw,at,end);if(!row)return null;
   const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(!rect)return null;return {node,row,rect};
  }return null;
 }
@@ -106,7 +121,7 @@ function showTip(hit){
  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','PARENO vocabulary actions');panel.style.cssText='background:#20201e;color:#faf9f5;max-width:min(300px,85vw);padding:10px 12px;border-radius:7px;box-shadow:0 4px 18px #0004;font:13px/1.5 system-ui;overflow-wrap:anywhere;white-space:normal;';
  const word=document.createElement('strong');word.textContent=hit.row.surface?hit.row.surface+' · '+hit.row.term:hit.row.term;word.style.cssText='display:block;color:#e4cda0;font-size:14px;';
  const gloss=document.createElement('div');gloss.textContent=hit.row.gloss;gloss.lang='zh-Hans';
- const source=document.createElement('small');source.textContent=(hit.row.source==='ECDICT'?'ECDICT research':hit.row.domain?'PARENO '+hit.row.domain+' draft':'PARENO editorial')+' · possible meanings';source.style.cssText='display:block;color:#c5c5c5;font-size:10px;margin-top:5px';
+ const source=document.createElement('small');source.textContent=(hit.row.source==='ECDICT'?'ECDICT research':hit.row.domain?'PARENO '+hit.row.domain+' draft':'PARENO editorial')+(hit.row.contextHint?' · heuristic context suggestion':' · possible meanings');source.style.cssText='display:block;color:#c5c5c5;font-size:10px;margin-top:5px';
  panel.append(word,gloss,source);const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='font:11px system-ui;margin-top:6px;color:#e4cda0';const state=feedback.get(feedbackKey(hit.row)),level=hit.row.domain?null:grading.grade(hit.row,grades);status.textContent=[level?'CEFR-J headword: '+level:'Unverified level',state?'Learning: '+state:''].filter(Boolean).join(' · ');const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-top:8px';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:12px system-ui;padding:5px 8px;border:1px solid #777;border-radius:4px;background:#353532;color:#faf9f5;cursor:pointer';b.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;e.stopPropagation();Promise.resolve().then(fn).catch(err=>{status.textContent=err.message||'Local action unavailable.'})});actions.append(b)};button('Speak',()=>{const s=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance;const voice=s?.getVoices().filter(v=>v.localService===true&&/^en(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.default)-Number(a.default))[0];if(!voice||!U)throw Error('No local English voice available.');const u=new U(hit.row.surface||hit.row.term);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{status.textContent='Local speech failed.'};s.cancel();s.speak(u);status.textContent='Local speech requested.'});for(const choice of ['known','unfamiliar','unsure'])button(choice,()=>api.local.set({[feedbackKey(hit.row)]:choice}));button('Reset',()=>api.local.remove(feedbackKey(hit.row)));button('Close',hideTip);panel.append(actions,status);shadow.append(panel);document.documentElement.append(host);tip=host;
  const rect=panel.getBoundingClientRect();host.style.left=Math.max(8,Math.min(hit.rect.left,innerWidth-rect.width-8))+'px';host.style.top=Math.max(8,hit.rect.bottom+8+rect.height<innerHeight?hit.rect.bottom+8:hit.rect.top-rect.height-8)+'px';
 }
