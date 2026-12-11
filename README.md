@@ -1,8 +1,16 @@
+<p align="center">
+  <img src="brand/pareno-app-icon.svg" alt="PARENO official app icon" width="112" height="112">
+</p>
+
 # PARENO · 并言
+
+<p align="center"><sub>PARENO brand identity and app icon © 2026 ArchIntera</sub></p>
 
 English | [简体中文](README.zh-CN.md)
 
-![PARENO product identity: writing, reading and conversation](assets/v0.10/hero.svg)
+![PARENO product identity: writing, reading and conversation](website/public/lab/assets/hero.svg)
+
+![PARENO V0.10 product identity: writing, reading and conversation](assets/v0.10/hero.svg)
 
 **Adaptive language interaction system**
 
@@ -14,7 +22,35 @@ PARENO is a language interaction product by ArchIntera. Its released macOS writi
 
 **Adapt the language, not the knowledge.** Preserve reading flow, technical depth and evidence. You decide whether to apply a revision and whether to save learning feedback.
 
-> Release status: this README describes the V0.10 development branch. The released Obsidian plugin remains 0.9.0 and Desktop remains 0.9.23. Reading, Conversation and Dictionary development features are not yet part of the stable release. See [PR #12](https://github.com/Jorgut/pareno/pull/12).
+> Release status: This repository homepage includes the V0.10 language layer and a clearly marked V0.11 showcase. The released Obsidian plugin remains 0.9.0 and Desktop remains 0.9.23. Reading, Conversation and Dictionary development features are in this repository and are not yet part of those stable releases. See [PR #12](https://github.com/Jorgut/pareno/pull/12).
+
+## See PARENO in action
+
+These are actual browser captures of the standalone V0.10 design prototype, not released native-client recordings. Correction and proficiency examples are illustrative, with no live model or certified assessment. The GIFs are silent. [Interactive HTML source (download and open locally)](examples/interactive-showcase/index.html) · [Interaction notes and reproduction](docs/design/interaction-demos.md).
+
+### 01 · Intelligent correction
+
+![Intelligent correction](assets/demos/intelligent-correction.gif)
+
+### 02 · Adaptive vocabulary
+
+![Adaptive vocabulary](assets/demos/adaptive-vocabulary.gif)
+
+### 03 · CEFR adaptive answers
+
+![CEFR adaptive answers](assets/demos/cefr-reading.gif)
+
+### 04 · Word Wise & dictionary
+
+![Word Wise & dictionary](assets/demos/word-wise-dictionary.gif)
+
+### 05 · Assistance density
+
+![Assistance density](assets/demos/assistance-density.gif)
+
+### 06 · Personal language profile
+
+![Personal language profile](assets/demos/language-profile.gif)
 
 ## Product interfaces
 
@@ -65,6 +101,86 @@ Review source text, explanations and editable revisions together. Tasks include 
 
 Correct genuine grammar, spelling and word-order errors in everyday and professional AI conversations. Explain selected vocabulary while preserving citations, figures and technical depth. Host adapters for ChatGPT, Work, Codex and other assistants fall back to continuous prose and short inline glosses unless richer capabilities are verified. PARENO does not claim to change the native chat UI, provide unsupported word playback or synchronize user profiles across hosts. The user's primary task and explicit language instructions take priority.
 
+### PARENO Reader · V0.11 (development)
+
+<p align="center">
+  <img src="brand/pareno-reader-icon.svg" width="160" height="160" alt="PARENO Reader V1.0 approved P. monogram">
+</p>
+
+*Reader series icon V1.0, approved visual identity. [Vector master and geometry](docs/design/reader-icon-v1.0.md). The Reader application remains in development.*
+
+![Reader layout concept, four device families](website/public/lab/assets/reader-devices.svg)
+
+Earlier PR #18 passed eight format fixtures (EPUB 2/3, MOBI, AZW3, FB2, TXT, Markdown, HTML), local library, chapter restore and full OEWN English dictionary checks. The later published Moby-Dick EPUB test passed; the latest persistence regression was cancelled. Exact anchors, rich layout, bilingual dictionary, PDF, native devices and audible speech remain release gates.
+
+- [Import engine PR #18](https://github.com/Jorgut/pareno/pull/18) · [Reader prototype source](website/public/lab/reader/index.html)
+- The Reader Annotation Lab linked here supports actual TXT import, sample dictionary, session state and six browser layouts across four device families; it is not the full import engine.
+- Configurable position, gloss language, density, marks, themes and presets.
+
+### PARENO Conversation · V0.2 (development)
+
+![Universal AI adaptation, 13 documented surfaces](website/public/lab/assets/universal-ai.svg)
+
+Universal adaptive language layer for AI assistants, not ChatGPT-specific. UALP 0.2 defines correction, contextual hints, protected content and host negotiation. Thirteen documented platform routes and 105 passing project tests are not live model evaluations.
+
+[Host guides](https://github.com/Jorgut/pareno/tree/073aaca2bf932ea4353759a6bd19b34f00175417/skills/pareno-conversation/references/adapters) · [Development PR #19](https://github.com/Jorgut/pareno/pull/19) · [Conversation Lab source](website/public/lab/conversation/index.html)
+
+![Basic / Enhanced / Native interaction levels](website/public/lab/assets/interaction-tiers.svg)
+
+Basic is the default for unverified hosts; Enhanced and Native are gated targets. No claim of native third-party UI or audible device validation.
+
+#### Full AI conversation comparison
+
+Same user prompt, correction and core answer in three rendering forms. Text assistance remains useful when custom UI is unavailable. The following high-fidelity illustrations are not vendor screenshots.
+
+| Level 1 · Basic (text only) | Level 2 · Enhanced (conditional UI) | Level 3 · Native (controlled UI target) |
+| --- | --- | --- |
+| [![Basic full chat](website/public/lab/assets/chat-basic.svg)](website/public/lab/assets/chat-basic.svg) | [![Enhanced full chat](website/public/lab/assets/chat-enhanced.svg)](website/public/lab/assets/chat-enhanced.svg) | [![Native full chat](website/public/lab/assets/chat-native.svg)](website/public/lab/assets/chat-native.svg) |
+
+| Capability (design contract) | Basic | Enhanced | Native |
+| --- | --- | --- | --- |
+| Correction / adaptive language assistance | Text | Text | Text |
+| Contextual gloss | Inline parentheses | Inline or contextual control | Inline Ruby or equivalent |
+| Definition interaction | Text on request | Verified control | Verified control |
+| Word / definition / example audio | Not promised | Independently verified only | Independently verified only |
+| Sense feedback | Explicit text | Conditional control | Controlled UI target |
+| Renderer ownership | Host | Host-specific verified extension | Controlled or explicitly permitted |
+
+[Interactive comparison source](website/public/lab/conversation/compare.html) · [Field-test record and common prompts](docs/design/conversation-field-tests.md). User-reported tests in progress: Muse, Grok, Perplexity and DeepSeek. No submitted evidence or tier assignments yet. Muse and Perplexity are additional candidates; the documented 13-surface count remains unchanged.
+
+
+![Browser extension research concept](website/public/lab/assets/browser-extension.svg)
+
+Selection-first browser extension is research only, not implemented.
+
+![Portable language profile concept](website/public/lab/assets/portable-profile.svg)
+
+The portable profile has a reference validator, not live synchronization. Export requires explicit consent; actual cross-client adapters remain pending.
+
+### Actual browser interaction recordings
+
+GIFs below are recorded Chromium interaction states with fixed samples, not live model output or native screenshots. [Capture provenance](docs/design/product-showcase-v0.11.md).
+
+| Correction example | Adaptive reading example |
+| --- | --- |
+| ![Correction](website/public/lab/assets/intelligent-correction.gif) | ![CEFR examples](website/public/lab/assets/cefr-reading.gif) |
+| ![Vocabulary density](website/public/lab/assets/adaptive-vocabulary.gif) | ![Dictionary](website/public/lab/assets/word-wise-dictionary.gif) |
+| ![Assistance density](website/public/lab/assets/assistance-density.gif) | ![Profile](website/public/lab/assets/language-profile.gif) |
+
+| Conversation levels | Consented profile export |
+| --- | --- |
+| ![Local tier switching](website/public/lab/assets/conversation-tiers.gif) | ![Consented sample JSON export](website/public/lab/assets/profile-consent-export.gif) |
+| ![Annotation modes](website/public/lab/assets/reader-annotation-modes.gif) | ![Six simulated browser layouts](website/public/lab/assets/reader-device-layouts.gif) |
+| ![Actual TXT import](website/public/lab/assets/reader-txt-import.gif) | ![Actual EPUB3 import and chapter navigation](website/public/lab/assets/reader-epub-import.gif) |
+
+New recordings passed [Chromium interaction assertions and capture](https://github.com/Jorgut/pareno/actions/runs/47435915251). EPUB3 uses an earlier tested pinned PR #18 commit and a generated DRM-free fixture, without the full dictionary pack. Other Reader captures use the TXT-only prototype. Conversation modes are local examples, not third-party native UI. The profile uses a synthetic sample and an actual validated JSON download.
+
+**13 documented surfaces; live host validation not run:** ChatGPT Chat, ChatGPT Work, Codex, Claude, Claude Code, Gemini, Grok, DeepSeek, Qwen, QwenWork, Cursor, OpenCode, WorkBuddy. Basic is the unverified-host fallback; Enhanced / Native require host-specific acceptance.
+
+### HTML previews
+
+[Lab index source](website/public/lab/index.html) · [Showcase](website/public/lab/showcase/index.html) · [Reader](website/public/lab/reader/index.html) · [Conversation](website/public/lab/conversation/index.html). GitHub renders source, not a running app. Clone this repository and run `python3 -m http.server 8000 --directory website/public` from its root; open `http://localhost:8000/lab/`. Website preview routes are not deployed yet.
+
 ### Dictionary & Readability (in development)
 
 ![Dictionary and US readability interaction concept](assets/v0.10/dictionary-concept.svg)
@@ -105,7 +221,7 @@ Desktop supports Chinese, English and Russian interfaces and text workflows. The
 
 ### PARENO for Obsidian (released)
 
-**BRAT installation:** install BRAT (Obsidian42 - BRAT) from Settings → Community plugins → Browse. Run `BRAT: Add a beta plugin for testing`, enter `Jorgut/pareno`, and enable PARENO. BRAT installs the latest released plugin; it does not install this development branch. Back up existing plugin files/settings before switching.
+**BRAT installation:** install BRAT (Obsidian42 - BRAT) from Settings → Community plugins → Browse. Run `BRAT: Add a beta plugin for testing`, enter `Jorgut/pareno`, and enable PARENO. BRAT installs the latest released plugin; it does not install the separate V0.10 development branch. Back up existing plugin files/settings before switching.
 
 **Manual installation:** obtain `main.js`, `manifest.json`, and `styles.css` from the [released plugin](https://github.com/Jorgut/pareno/releases/tag/0.9.0) and copy them into `.obsidian/plugins/pareno/` in the vault. Enable PARENO under Community plugins, open its sidebar and choose a model provider in Settings.
 
@@ -175,14 +291,16 @@ Use a separate test vault and build the development plugin rather than replacing
 | --- | --- |
 | Released · 0.9.x | Desktop writing HUD; Obsidian review, translation and learning log |
 | V0.10 · development | Two new skills, dictionary, readability, preliminary assessment, standalone demo and dictionary command |
+| V0.11 · development | Reader multi-format text edition and local library; native devices and rich layout pending |
 | V0.11 · planned | Native Obsidian continuous reading, annotations, TTS, device and accessibility acceptance |
+| Conversation V0.2 · development | Protocol, 13 host guides; live platform and UI validation pending |
 | V0.12 · planned | Consented persistent profiles, assessment calibration and sense-accuracy evaluation |
 | V0.13+ · planned | macOS, browser and other host adapters |
 | V1.0 · goal | Verified unified Writing / Reading / Conversation experience |
 
 [Regression CI](https://github.com/Jorgut/pareno/actions/runs/47138182710) (84 passing tests at the baseline commit) · [Corpus verification](https://github.com/Jorgut/pareno/actions/runs/47138183641) · [Research and roadmap](docs/research/language-layer/README.md) · [Assessment plan](docs/research/language-layer/assessment-plan.md) · [Dictionary QA](docs/research/language-layer/dictionary-readability.md) · [Data attribution](datasets/ATTRIBUTION.md) · [Dictionary licenses](datasets/dictionary/README.md) · [Visual identity and provenance](docs/design/visual-identity-v0.10.md)
 
-## Repository layout
+## Repository layout (includes development-only directories)
 
 ```text
 src/                        Obsidian plugin and shared language engine
@@ -200,7 +318,7 @@ The existing Writing skill and plugin share generated prompt rules. After editin
 
 ## Development
 
-Use Node.js 22, matching development CI.
+Use Node.js 22, matching CI. The reading demo build below is the same command as the V0.10 preview.
 
 ```bash
 npm ci
@@ -230,6 +348,10 @@ Open “Feedback” at the bottom of the Obsidian sidebar or Settings → PARENO
 
 ## License
 
-- Obsidian plugin, website, Agent Skills and shared source: [MIT](LICENSE).
+- Obsidian plugin, website, Agent Skills and released shared source: [MIT](LICENSE).
 - Pareno Desktop: [proprietary license](desktop/LICENSE), source available for development, audit and official builds; no unauthorized redistribution or commercial reuse.
 - Third-party data has separate terms: [attribution](datasets/ATTRIBUTION.md), [CMUdict license](datasets/dictionary/cmudict/LICENSE), [Open English WordNet license](datasets/dictionary/oewn/LICENSE.md) and [Princeton WordNet license](datasets/dictionary/oewn/WNDB_License.txt). The project's MIT license does not supersede these terms.
+
+### Brand and copyright
+
+PARENO brand identity, app icon and original visual design: © 2026 ArchIntera. Original icon assets are in [brand/](brand/). This attribution does not change the existing MIT, Desktop proprietary or third-party data licenses, or revoke previously granted permissions.

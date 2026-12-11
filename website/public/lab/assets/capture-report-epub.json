@@ -1,0 +1,12 @@
+{
+  "method": "Actual Chromium state captures",
+  "captures": [
+    {
+      "file": "reader-epub-import.gif",
+      "frames": 3,
+      "bytes": 192651,
+      "source": "PR #18 f3ad488e619b0fb59e6d86439a5f32eed352313c, real generated DRM-free EPUB3, dictionary pack not bundled in this capture",
+      "seconds": 7.3
+    }
+  ]
+}

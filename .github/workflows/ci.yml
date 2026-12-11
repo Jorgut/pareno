@@ -42,6 +42,30 @@ jobs:
       - run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
+      - name: Install CJK fonts for faithful Chinese page rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-list :lang=zh | grep -m 1 -i 'Noto' >/dev/null
+        working-directory: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser QA dependencies
+        run: python -m pip install playwright==1.51.0 Pillow==11.1.0
+        working-directory: .
+      - name: Browser QA for Reader identity and responsive homepage
+        working-directory: .
+        run: |
+          python -m http.server 8767 --bind 127.0.0.1 --directory website/dist > /tmp/pareno-homepage-http.log 2>&1 &
+          python scripts/qa-homepage-v0.11.py
+      - name: Upload responsive visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pareno-reader-homepage-qa
+          path: website/homepage-qa/
+          if-no-files-found: warn
 
   desktop:
     name: Pareno Desktop build
