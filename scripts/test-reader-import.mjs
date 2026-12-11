@@ -4,14 +4,20 @@ import {createServer} from 'node:http';
 import {readFile,stat,readdir,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,join} from 'node:path';
 const root=resolve('examples/reader-import/dist'),fixtures=resolve('reader-fixtures');
-const types={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg','.json':'application/json'};
+const types={'.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+'/')){res.writeHead(403);res.end();return}const bytes=await readFile(path);res.setHeader('content-type',types[extname(path)]||'application/octet-stream');res.end(bytes)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({channel:'chrome',headless:true});const results=[];
 try{
- const page=await browser.newPage({viewport:{width:1440,height:1000}});const external=[],errors=[];page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))external.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});const external=[],errors=[];page.on('console',m=>{if(m.type()==='error')console.log('BROWSER_CONSOLE_ERROR',m.text())});page.on('response',r=>{if(r.url().endsWith('.svg'))console.log('SVG_HTTP_RESPONSE',r.status(),r.url(),r.headers()['content-type'])});page.on('requestfailed',r=>console.log('REQUEST_FAILED',r.url(),r.failure()));page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))external.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
  const until=async(fn,_unused={},opts={})=>{const deadline=Date.now()+(opts.timeout||30000);while(Date.now()<deadline){if(await page.evaluate(fn))return;await new Promise(r=>setTimeout(r,150))}throw Error('Timed out: '+fn.toString().slice(0,300))};
  await page.goto(base+'/index.html');await until(()=>document.querySelector('#status').textContent.includes('Local library ready')||document.querySelector('#status').textContent.includes('storage unavailable'));
+ const logo=await page.locator('.apphead .brand img').evaluate(e=>({src:e.getAttribute('src'),complete:e.complete,width:e.naturalWidth,height:e.naturalHeight}));
+ console.log('READER_BRAND_ICON',JSON.stringify(logo));
+ const logoResponse=await page.request.get(base+'/pareno-reader-icon.svg');
+ assert.equal(logoResponse.status(),200,'Reader icon must be served');
+ assert.match(logoResponse.headers()['content-type']||'',/^image\/svg\+xml/,'SVG response needs correct image/svg+xml MIME');
+ assert.ok(logo.complete&&logo.width>0&&logo.height>0,'Reader V1.0 icon must load successfully in the real browser');
  assert.match(await page.locator('#status').innerText(),/Local library ready/);
  if(process.env.REQUIRE_PUBLISHED==='1')await stat(join(fixtures,'published.epub'));
  const names=['epub2.epub','epub3.epub','sample.fb2','sample.txt','sample.md','sample.html',...((await readdir(fixtures)).filter(n=>/^(?:sample\.(mobi|azw3)|published\.epub)$/.test(n)))];
@@ -59,6 +65,94 @@ try{
   results.push({vocabulary:'opt-in, sense feedback, persistence, withdrawal and local deletion verified',preferences:'restore verified'});
 
  }
+ // V0.12 Reading Continuity: real TXT paragraphs, bookmarks and persisted resume.
+ await page.setViewportSize({width:1440,height:1000});
+ await page.locator('button[data-device="mac"]').click();
+ const continuityText=Array.from({length:12},(_,i)=>'Paragraph '+(i+1)+': '+('Original reading-flow text with stable paragraph anchors. '.repeat(9))).join('\n\n');
+ await page.locator('#file').setInputFiles({name:'continuity.txt',mimeType:'text/plain',buffer:Buffer.from(continuityText)});
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.reading-paragraph').count(),12,'twelve independently addressable paragraphs');
+ const sourceText=await page.locator('.chapter').evaluate(e=>{const clone=e.cloneNode(true);clone.querySelectorAll('rt').forEach(n=>n.remove());return clone.textContent});
+ assert.equal(sourceText,continuityText,'paragraph rendering retains all source characters and separators');
+ const readSaved=()=>page.evaluate(async()=>{
+  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('pareno-reader-v011',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  try{
+   return await new Promise((resolve,reject)=>{const t=db.transaction('state','readonly');const r=t.objectStore('state').get('reading');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  } finally {db.close()}
+ });
+ const untilSaved=async check=>{for(let attempt=0;attempt<100;attempt++){const v=await readSaved();if(check(v))return v;await new Promise(r=>setTimeout(r,100))}throw Error('Reader persisted state did not reach expected value')};
+ await page.locator('.reading-paragraph').nth(3).click({position:{x:4,y:4}});
+ await untilSaved(v=>v?.anchors?.[v.lastId]?.paragraphIndex===3);
+ await page.getByRole('button',{name:'Bookmark paragraph',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===1&&v.bookmarks[0].paragraphIndex===3);
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.reading-paragraph').count(),12);
+ assert.equal(await page.locator('.bookmark-item').count(),1,'bookmarks restored from local IndexedDB');
+ await until(()=>{const e=document.querySelector('.reading-paragraph[data-paragraph-index="3"]');return e&&e.getBoundingClientRect().top>=-50&&e.getBoundingClientRect().top<300},{},{timeout:15000});
+ const resumed=await readSaved();assert.equal(resumed.anchors[resumed.lastId].paragraphIndex,3);
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('button[data-device="iphone"]').click();
+ await page.locator('#mobile').getByRole('button',{name:'Library',exact:true}).click();
+ assert.equal(await page.locator('.bookmark-item').count(),1,'bookmark list visible in mobile library');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile library overflow');
+ await page.screenshot({path:'reader-captures/reader-continuity-mobile-bookmarks.png',fullPage:true});
+ await page.locator('.bookmark-open').first().click();
+ assert.equal(await page.locator('#reader h1').innerText(),'continuity');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile Reader overflow');
+ await page.screenshot({path:'reader-captures/reader-continuity-mobile-reading.png',fullPage:true});
+ await page.locator('#mobile').getByRole('button',{name:'Library',exact:true}).click();
+ await page.getByRole('button',{name:'Delete bookmark',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===0);
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.bookmark-item').count(),0,'deleted bookmarks do not return after reload');
+ results.push({continuity:'12 real paragraphs, preserved source text, paragraph-level resume, bookmark add/jump/delete, reload persistence verified'});
+
+ // V0.12 selected-text anchors: measure UTF-16 offsets in actual browser DOM.
+ await page.setViewportSize({width:1440,height:1000});
+ await page.locator('button[data-device="mac"]').click();
+ const wanted='stable paragraph anchors';
+ const wordOffset=await page.evaluate((wanted)=>{
+  const paragraph=document.querySelector('.reading-paragraph[data-paragraph-index="5"]');
+  if(!paragraph)throw Error('Missing paragraph 6');
+  const node=[...paragraph.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.includes(wanted));
+  if(!node)throw Error('Original source text node missing');
+  const offset=node.textContent.indexOf(wanted);
+  const range=document.createRange();range.setStart(node,offset);range.setEnd(node,offset+wanted.length);
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  return offset;
+ },wanted);
+ await until(()=>window.getSelection()?.toString()==='stable paragraph anchors');
+ await page.getByRole('button',{name:'Bookmark selected text',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===1&&v.bookmarks[0].paragraphIndex===5
+   &&v.bookmarks[0].selectionQuote==='stable paragraph anchors'&&v.bookmarks[0].charOffset===wordOffset);
+ await page.reload();
+ await until(()=>document.querySelector('#reader h1')?.textContent==='continuity');
+ assert.equal(await page.locator('.bookmark-item').count(),1,'selected text bookmark restored');
+ await until(()=>window.getSelection()?.toString()==='stable paragraph anchors',{},{timeout:15000});
+ await page.locator('.bookmark-open').first().click();
+ await until(()=>window.getSelection()?.toString()==='stable paragraph anchors',{},{timeout:15000});
+ await page.getByRole('button',{name:'Delete bookmark',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===0);
+ results.push({selectedText:'exact UTF-16 source offset saved, selected quote and bookmark recovered after reload'});
+
+ // Existing EPUB3 supports distinct chapter bookmarks with the same local state.
+ await page.locator('#booklist').getByRole('button',{name:/Reader Fixture 3.0/}).click();
+ await page.getByRole('button',{name:'Previous',exact:true}).click();
+ await until(()=>document.querySelector('#reader .chapter')?.textContent.includes('Architects evaluate design options'));
+ await page.getByRole('button',{name:'Bookmark paragraph',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===1&&v.bookmarks[0].chapterIndex===0);
+ await page.getByRole('button',{name:'Next chapter',exact:true}).click();
+ await page.getByRole('button',{name:'Bookmark paragraph',exact:true}).click();
+ await untilSaved(v=>v?.bookmarks?.length===2&&v.bookmarks[0].chapterIndex===1);
+ await page.locator('.bookmark-open').nth(1).click();
+ assert.match(await page.locator('#reader .chapter').innerText(),/Architects evaluate design options/,'cross-chapter bookmark 1');
+ await page.locator('.bookmark-open').first().click();
+ assert.match(await page.locator('#reader .chapter').innerText(),/Second original chapter/,'cross-chapter bookmark 2');
+ results.push({crossChapter:'two EPUB3 bookmarks navigate between separate chapters'});
+
+
  assert.equal(await page.evaluate(()=>window.PARENO_INJECTION),undefined,'Imported script never ran');assert.deepEqual(external,[],'No external publication requests');assert.deepEqual(errors,[],'No unhandled browser errors');
  await mkdir('reader-captures',{recursive:true});await page.screenshot({path:'reader-captures/reader-mobile-import.png',fullPage:true});await writeFile('reader-captures/report.json',JSON.stringify({results,externalRequests:external,layouts:6,storage:'chapter restore and dedup verified',note:'synthetic fixtures unless named published; native and audio not tested'},null,2));
  console.log('Reader import browser acceptance passed.');
