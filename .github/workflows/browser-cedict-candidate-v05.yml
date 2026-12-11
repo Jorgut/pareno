@@ -1,0 +1,18 @@
+name: Chinese source candidate inspection
+on:
+  push:
+    branches: ['feat/browser-v0.5']
+    paths: ['scripts/inspect-cedict-candidate-v05.py','.github/workflows/browser-cedict-candidate-v05.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/inspect-cedict-candidate-v05.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cedict-candidate-aggregate-only
+          path: artifacts/cedict-candidate/aggregate.json

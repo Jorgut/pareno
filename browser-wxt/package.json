@@ -1,0 +1,15 @@
+{
+  "name": "pareno-browser",
+  "private": true,
+  "version": "0.5.0",
+  "type": "module",
+  "scripts": {
+    "prepare": "wxt prepare",
+    "build": "wxt build -b chrome",
+    "dev": "wxt -b chrome"
+  },
+  "devDependencies": {
+    "wxt": "0.21.5",
+    "typescript": "5.9.3"
+  }
+}

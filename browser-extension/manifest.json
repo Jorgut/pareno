@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "PARENO Browser (Development)",
+  "version": "0.5.1",
+  "description": "Explicit local selection capture feasibility prototype",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "sidePanel"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}

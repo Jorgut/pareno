@@ -1,0 +1,2 @@
+# Full-index installation responsiveness
+Verified prior research run 48001948518: 52928.7 ms install, P95 0.5 ms; WXT 48001948477 passed full UI lifecycle. New bounded batches of 1000 requests in one atomic transaction, progress after batch success (not final commit), same verified digest skips redundant indexing. UI progress hidden after completion/error; tests measure first and repeated install and progress events. No first-install speedup claim until measured. No worker or cancellation yet. Existing index schema retained.

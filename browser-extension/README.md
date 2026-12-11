@@ -1,0 +1,2 @@
+# PARENO Browser feasibility prototype
+Unpacked Chromium Manifest V3 prototype. Open chrome://extensions, enable Developer mode, Load unpacked, select browser-extension. Select non-editable webpage text, click toolbar icon and Read selection. Stores only explicitly saved selection locally; clear via Remove all. No network requests or dictionary provider in this prototype. No translation claims. WXT + TypeScript migration is planned before production. Do not distribute as release.

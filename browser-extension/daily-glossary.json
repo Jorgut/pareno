@@ -1,0 +1,1188 @@
+{
+  "version": "0.5.1-editorial-1",
+  "scope": "Original editorial English to Simplified Chinese draft; professional terms are unreviewed; not CEFR graded or context-verified; original entry version preserved",
+  "entries": [
+    {
+      "term": "nonfiction",
+      "gloss": "非虚构作品"
+    },
+    {
+      "term": "provocative",
+      "gloss": "引人深思的；挑衅性的"
+    },
+    {
+      "term": "rubric",
+      "gloss": "评判标准"
+    },
+    {
+      "term": "anecdote",
+      "gloss": "轶事"
+    },
+    {
+      "term": "counterargument",
+      "gloss": "反方论点"
+    },
+    {
+      "term": "fluff",
+      "gloss": "空洞的内容；绒毛"
+    },
+    {
+      "term": "persuade",
+      "gloss": "说服"
+    },
+    {
+      "term": "redundant",
+      "gloss": "冗余的"
+    },
+    {
+      "term": "coherent",
+      "gloss": "连贯的"
+    },
+    {
+      "term": "concise",
+      "gloss": "简洁的"
+    },
+    {
+      "term": "articulate",
+      "gloss": "清晰表达"
+    },
+    {
+      "term": "substantiated",
+      "gloss": "有证据支持的"
+    },
+    {
+      "term": "ambiguous",
+      "gloss": "有歧义的"
+    },
+    {
+      "term": "nuance",
+      "gloss": "细微差别"
+    },
+    {
+      "term": "implication",
+      "gloss": "隐含意义；影响"
+    },
+    {
+      "term": "premise",
+      "gloss": "前提"
+    },
+    {
+      "term": "rationale",
+      "gloss": "理由；依据"
+    },
+    {
+      "term": "empirical",
+      "gloss": "实证的"
+    },
+    {
+      "term": "methodology",
+      "gloss": "方法论"
+    },
+    {
+      "term": "hypothesis",
+      "gloss": "假设"
+    },
+    {
+      "term": "assumption",
+      "gloss": "假定"
+    },
+    {
+      "term": "inference",
+      "gloss": "推断"
+    },
+    {
+      "term": "deduction",
+      "gloss": "演绎推理；扣除"
+    },
+    {
+      "term": "contradiction",
+      "gloss": "矛盾"
+    },
+    {
+      "term": "consensus",
+      "gloss": "共识"
+    },
+    {
+      "term": "interpretation",
+      "gloss": "解释；理解"
+    },
+    {
+      "term": "perspective",
+      "gloss": "视角"
+    },
+    {
+      "term": "framework",
+      "gloss": "框架"
+    },
+    {
+      "term": "interdisciplinary",
+      "gloss": "跨学科的"
+    },
+    {
+      "term": "surroundings",
+      "gloss": "周围环境"
+    },
+    {
+      "term": "evaluate",
+      "gloss": "评估"
+    },
+    {
+      "term": "occupant",
+      "gloss": "使用者；居住者"
+    },
+    {
+      "term": "autonomy",
+      "gloss": "自主性"
+    },
+    {
+      "term": "perception",
+      "gloss": "感知"
+    },
+    {
+      "term": "cognitive load",
+      "gloss": "认知负荷"
+    },
+    {
+      "term": "affordance",
+      "gloss": "可供性"
+    },
+    {
+      "term": "usability",
+      "gloss": "可用性"
+    },
+    {
+      "term": "accessibility",
+      "gloss": "无障碍性；可访问性"
+    },
+    {
+      "term": "interoperability",
+      "gloss": "互操作性"
+    },
+    {
+      "term": "iterative",
+      "gloss": "迭代的"
+    },
+    {
+      "term": "prototype",
+      "gloss": "原型"
+    },
+    {
+      "term": "heuristic",
+      "gloss": "启发式的"
+    },
+    {
+      "term": "latency",
+      "gloss": "延迟"
+    },
+    {
+      "term": "feasibility",
+      "gloss": "可行性"
+    },
+    {
+      "term": "constraint",
+      "gloss": "限制条件"
+    },
+    {
+      "term": "trade-off",
+      "gloss": "权衡"
+    },
+    {
+      "term": "scalability",
+      "gloss": "可扩展性"
+    },
+    {
+      "term": "implementation",
+      "gloss": "实施"
+    },
+    {
+      "term": "validation",
+      "gloss": "验证"
+    },
+    {
+      "term": "reliability",
+      "gloss": "可靠性"
+    },
+    {
+      "term": "provenance",
+      "gloss": "来源与沿革"
+    },
+    {
+      "term": "repository",
+      "gloss": "存储库"
+    },
+    {
+      "term": "deployment",
+      "gloss": "部署"
+    },
+    {
+      "term": "regression",
+      "gloss": "回归；退化"
+    },
+    {
+      "term": "infrastructure",
+      "gloss": "基础设施"
+    },
+    {
+      "term": "architecture",
+      "gloss": "架构；建筑学"
+    },
+    {
+      "term": "circulation",
+      "gloss": "流线；循环"
+    },
+    {
+      "term": "daylighting",
+      "gloss": "自然采光"
+    },
+    {
+      "term": "wayfinding",
+      "gloss": "导向设计"
+    },
+    {
+      "term": "adaptive reuse",
+      "gloss": "适应性再利用"
+    },
+    {
+      "term": "built environment",
+      "gloss": "建成环境"
+    },
+    {
+      "term": "spatial",
+      "gloss": "空间的"
+    },
+    {
+      "term": "aesthetic",
+      "gloss": "审美的"
+    },
+    {
+      "term": "typology",
+      "gloss": "类型学"
+    },
+    {
+      "term": "vernacular",
+      "gloss": "地方性的；本土语言"
+    },
+    {
+      "term": "resilience",
+      "gloss": "韧性"
+    },
+    {
+      "term": "sustainability",
+      "gloss": "可持续性"
+    },
+    {
+      "term": "urbanization",
+      "gloss": "城市化"
+    },
+    {
+      "term": "density",
+      "gloss": "密度"
+    },
+    {
+      "term": "occupancy",
+      "gloss": "使用率；占用"
+    },
+    {
+      "term": "procurement",
+      "gloss": "采购"
+    },
+    {
+      "term": "stakeholder",
+      "gloss": "利益相关者"
+    },
+    {
+      "term": "deliverable",
+      "gloss": "交付成果"
+    },
+    {
+      "term": "revenue",
+      "gloss": "营收"
+    },
+    {
+      "term": "expenditure",
+      "gloss": "支出"
+    },
+    {
+      "term": "liquidity",
+      "gloss": "流动性"
+    },
+    {
+      "term": "profitability",
+      "gloss": "盈利能力"
+    },
+    {
+      "term": "retention",
+      "gloss": "留存"
+    },
+    {
+      "term": "acquisition",
+      "gloss": "获取；收购"
+    },
+    {
+      "term": "valuation",
+      "gloss": "估值"
+    },
+    {
+      "term": "equity",
+      "gloss": "股权；公平"
+    },
+    {
+      "term": "incentive",
+      "gloss": "激励"
+    },
+    {
+      "term": "allocation",
+      "gloss": "分配"
+    },
+    {
+      "term": "opportunity cost",
+      "gloss": "机会成本"
+    },
+    {
+      "term": "gross margin",
+      "gloss": "毛利率"
+    },
+    {
+      "term": "diversification",
+      "gloss": "多元化"
+    },
+    {
+      "term": "volatility",
+      "gloss": "波动性"
+    },
+    {
+      "term": "forecast",
+      "gloss": "预测"
+    },
+    {
+      "term": "trajectory",
+      "gloss": "发展轨迹"
+    },
+    {
+      "term": "consequence",
+      "gloss": "后果"
+    },
+    {
+      "term": "unprecedented",
+      "gloss": "前所未有的"
+    },
+    {
+      "term": "subsequent",
+      "gloss": "随后的"
+    },
+    {
+      "term": "preliminary",
+      "gloss": "初步的"
+    },
+    {
+      "term": "substantial",
+      "gloss": "大量的；实质性的"
+    },
+    {
+      "term": "incremental",
+      "gloss": "渐进的"
+    },
+    {
+      "term": "simultaneous",
+      "gloss": "同时发生的"
+    },
+    {
+      "term": "explicit",
+      "gloss": "明确的"
+    },
+    {
+      "term": "implicit",
+      "gloss": "隐含的"
+    },
+    {
+      "term": "contextual",
+      "gloss": "语境相关的"
+    },
+    {
+      "term": "distinction",
+      "gloss": "区别"
+    },
+    {
+      "term": "specifics",
+      "gloss": "具体细节"
+    },
+    {
+      "term": "twitch",
+      "gloss": "抽动；突然的冲动"
+    },
+    {
+      "term": "imitating",
+      "gloss": "模仿"
+    },
+    {
+      "term": "measurement",
+      "gloss": "测量；测量结果"
+    },
+    {
+      "term": "concluding",
+      "gloss": "结尾的；结束的"
+    },
+    {
+      "term": "introductory",
+      "gloss": "引言的"
+    },
+    {
+      "term": "editorial",
+      "gloss": "编辑的；社论"
+    },
+    {
+      "term": "rhetorical",
+      "gloss": "修辞的"
+    },
+    {
+      "term": "assertion",
+      "gloss": "断言"
+    },
+    {
+      "term": "narrative",
+      "gloss": "叙述"
+    },
+    {
+      "term": "critique",
+      "gloss": "批评性分析"
+    },
+    {
+      "term": "revision",
+      "gloss": "修订"
+    },
+    {
+      "term": "metaphor",
+      "gloss": "隐喻"
+    },
+    {
+      "term": "cliché",
+      "gloss": "陈词滥调"
+    },
+    {
+      "term": "synthesize",
+      "gloss": "综合"
+    },
+    {
+      "term": "discourse",
+      "gloss": "论述；话语"
+    },
+    {
+      "term": "literature review",
+      "gloss": "文献综述"
+    },
+    {
+      "term": "confounding",
+      "gloss": "混杂的"
+    },
+    {
+      "term": "replication",
+      "gloss": "重复验证"
+    },
+    {
+      "term": "qualitative",
+      "gloss": "定性的"
+    },
+    {
+      "term": "quantitative",
+      "gloss": "定量的"
+    },
+    {
+      "term": "longitudinal",
+      "gloss": "纵向的"
+    },
+    {
+      "term": "correlation",
+      "gloss": "相关性"
+    },
+    {
+      "term": "causality",
+      "gloss": "因果关系"
+    },
+    {
+      "term": "variance",
+      "gloss": "方差；差异"
+    },
+    {
+      "term": "threshold",
+      "gloss": "阈值"
+    },
+    {
+      "term": "calibration",
+      "gloss": "校准"
+    },
+    {
+      "term": "granularity",
+      "gloss": "粒度"
+    },
+    {
+      "term": "reproducible",
+      "gloss": "可复现的"
+    },
+    {
+      "term": "degradation",
+      "gloss": "退化"
+    },
+    {
+      "term": "mitigation",
+      "gloss": "缓解措施"
+    },
+    {
+      "term": "contingency",
+      "gloss": "应急安排"
+    },
+    {
+      "term": "jurisdiction",
+      "gloss": "管辖范围"
+    },
+    {
+      "term": "compliance",
+      "gloss": "合规"
+    },
+    {
+      "term": "disclosure",
+      "gloss": "披露"
+    },
+    {
+      "term": "attribution",
+      "gloss": "归属；署名"
+    },
+    {
+      "term": "redistribution",
+      "gloss": "再分发"
+    },
+    {
+      "term": "consent",
+      "gloss": "同意"
+    },
+    {
+      "term": "revocation",
+      "gloss": "撤销"
+    },
+    {
+      "term": "persist",
+      "gloss": "持续；保存"
+    },
+    {
+      "term": "sensitive",
+      "gloss": "敏感的"
+    },
+    {
+      "term": "confidential",
+      "gloss": "保密的"
+    },
+    {
+      "term": "prioritize",
+      "gloss": "确定优先级"
+    },
+    {
+      "term": "streamline",
+      "gloss": "简化流程"
+    },
+    {
+      "term": "tangible",
+      "gloss": "有形的；切实的"
+    },
+    {
+      "term": "intangible",
+      "gloss": "无形的"
+    },
+    {
+      "term": "consolidate",
+      "gloss": "整合"
+    },
+    {
+      "term": "differentiate",
+      "gloss": "区分"
+    },
+    {
+      "term": "competitive advantage",
+      "gloss": "竞争优势"
+    },
+    {
+      "term": "market penetration",
+      "gloss": "市场渗透"
+    },
+    {
+      "term": "conversion",
+      "gloss": "转化"
+    },
+    {
+      "term": "recurring",
+      "gloss": "经常性发生的"
+    },
+    {
+      "term": "subscription",
+      "gloss": "订阅"
+    },
+    {
+      "term": "viability",
+      "gloss": "可行性"
+    },
+    {
+      "term": "monetization",
+      "gloss": "商业变现"
+    },
+    {
+      "term": "friction",
+      "gloss": "摩擦；阻碍"
+    },
+    {
+      "term": "overhead",
+      "gloss": "管理开销"
+    },
+    {
+      "term": "benchmark",
+      "gloss": "基准"
+    },
+    {
+      "term": "bottleneck",
+      "gloss": "瓶颈"
+    },
+    {
+      "term": "throughput",
+      "gloss": "吞吐量"
+    },
+    {
+      "term": "dependencies",
+      "gloss": "依赖项"
+    },
+    {
+      "term": "modular",
+      "gloss": "模块化的"
+    },
+    {
+      "term": "synchronous",
+      "gloss": "同步的"
+    },
+    {
+      "term": "asynchronous",
+      "gloss": "异步的"
+    },
+    {
+      "term": "deterministic",
+      "gloss": "确定性的"
+    },
+    {
+      "term": "heuristics",
+      "gloss": "启发式规则"
+    },
+    {
+      "term": "semantics",
+      "gloss": "语义"
+    },
+    {
+      "term": "morphology",
+      "gloss": "词形学"
+    },
+    {
+      "term": "disambiguation",
+      "gloss": "消歧"
+    },
+    {
+      "term": "lexical",
+      "gloss": "词汇的"
+    },
+    {
+      "term": "corpus",
+      "gloss": "语料库"
+    },
+    {
+      "term": "annotation",
+      "gloss": "注释"
+    },
+    {
+      "term": "parallel",
+      "gloss": "并行的；平行的"
+    },
+    {
+      "term": "adaptation",
+      "gloss": "适配；适应"
+    },
+    {
+      "term": "comprehension",
+      "gloss": "理解"
+    },
+    {
+      "term": "proficiency",
+      "gloss": "熟练程度"
+    },
+    {
+      "term": "fluency",
+      "gloss": "流利程度"
+    },
+    {
+      "term": "coyote time",
+      "gloss": "离开平台后仍允许跳跃的短暂宽限时间",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "hitstop",
+      "gloss": "命中瞬间的短暂停顿",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "impact frame",
+      "gloss": "冲击表现关键帧",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "input buffering",
+      "gloss": "输入缓冲",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "frame pacing",
+      "gloss": "帧间隔控制",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "animation anticipation",
+      "gloss": "动作预备",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "motion matching",
+      "gloss": "动作匹配",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "collision detection",
+      "gloss": "碰撞检测",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "hitbox",
+      "gloss": "命中判定区域",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "procedural generation",
+      "gloss": "程序化生成",
+      "domain": "game-design",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "perceived latency",
+      "gloss": "感知延迟",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "optimistic ui",
+      "gloss": "乐观式界面更新",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "graceful degradation",
+      "gloss": "优雅降级",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "progressive disclosure",
+      "gloss": "渐进式披露",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "information scent",
+      "gloss": "信息气味；导航信息线索",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "mental model",
+      "gloss": "心智模型",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "information architecture",
+      "gloss": "信息架构",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "heuristic evaluation",
+      "gloss": "启发式评估",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "interaction flow",
+      "gloss": "交互流程",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "recognition rather than recall",
+      "gloss": "识别优于回忆",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "error prevention",
+      "gloss": "错误预防",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "task completion rate",
+      "gloss": "任务完成率",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "attention residue",
+      "gloss": "注意力残留",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "visual hierarchy",
+      "gloss": "视觉层级",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "change blindness",
+      "gloss": "变化盲视",
+      "domain": "hci",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "liveness",
+      "gloss": "活性；系统最终取得进展的性质",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "deadlock freedom",
+      "gloss": "无死锁性",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "linearizability",
+      "gloss": "线性一致性；操作表现为瞬时生效",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "vacuously true",
+      "gloss": "空真；前件为假时蕴含式为真",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "eventual consistency",
+      "gloss": "最终一致性",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "race condition",
+      "gloss": "竞态条件",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "mutual exclusion",
+      "gloss": "互斥",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "backpressure",
+      "gloss": "背压",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "idempotency",
+      "gloss": "幂等性",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "atomic operation",
+      "gloss": "原子操作",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "property based testing",
+      "gloss": "基于性质的测试",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "property-based testing",
+      "gloss": "基于性质的测试",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "counterexample",
+      "gloss": "反例",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "invariant",
+      "gloss": "不变量",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "failure mode",
+      "gloss": "失效模式",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "rate limiting",
+      "gloss": "速率限制",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "retrieval augmented generation",
+      "gloss": "检索增强生成",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "retrieval-augmented generation",
+      "gloss": "检索增强生成",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "prompt injection",
+      "gloss": "提示注入",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "context window",
+      "gloss": "上下文窗口",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "model calibration",
+      "gloss": "模型校准",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "distribution shift",
+      "gloss": "分布偏移",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "out of distribution",
+      "gloss": "分布外",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "data leakage",
+      "gloss": "数据泄漏",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "semantic search",
+      "gloss": "语义检索",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "regression test",
+      "gloss": "回归测试",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "data provenance",
+      "gloss": "数据来源与沿革",
+      "domain": "software-ai",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "building envelope",
+      "gloss": "建筑围护结构",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "material palette",
+      "gloss": "材料组合",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "thermal bridge",
+      "gloss": "热桥",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "passive cooling",
+      "gloss": "被动式降温",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "thermal comfort",
+      "gloss": "热舒适",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "solar gain",
+      "gloss": "太阳得热",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "floor area ratio",
+      "gloss": "容积率",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "embodied carbon",
+      "gloss": "隐含碳排放",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "spatial hierarchy",
+      "gloss": "空间层级",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "circulation pattern",
+      "gloss": "流线组织",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "urban morphology",
+      "gloss": "城市形态",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "post occupancy evaluation",
+      "gloss": "使用后评价",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "post-occupancy evaluation",
+      "gloss": "使用后评价",
+      "domain": "architecture",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "cash flow",
+      "gloss": "现金流",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "break-even point",
+      "gloss": "盈亏平衡点",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "working capital",
+      "gloss": "营运资本",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "customer acquisition cost",
+      "gloss": "客户获取成本",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "unit economics",
+      "gloss": "单位经济模型",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "discount rate",
+      "gloss": "折现率",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "confounding variable",
+      "gloss": "混杂变量",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "selection bias",
+      "gloss": "选择偏差",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "statistical significance",
+      "gloss": "统计显著性",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "confidence interval",
+      "gloss": "置信区间",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "effect size",
+      "gloss": "效应量",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "external validity",
+      "gloss": "外部效度",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "inter-rater reliability",
+      "gloss": "评分者间信度",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    },
+    {
+      "term": "grounded theory",
+      "gloss": "扎根理论",
+      "domain": "research-business",
+      "sourceVersion": "0.5.2-domain-draft-1"
+    }
+  ]
+}

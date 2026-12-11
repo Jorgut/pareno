@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {alignParallelText,parallelRows} from '../browser-extension/shared/parallel-reading-v05.mjs';
+const input={original:'One.\n\nTwo.',translation:'一。\n\n二。',sourceLocale:'en',targetLocale:'zh-Hans',confirmed:true};
+test('explicitly aligned pairs and view modes',()=>{const d=alignParallelText(input);assert.equal(d.provenance,'user-supplied-unverified');assert.equal(parallelRows(d,'parallel').length,2);assert.equal(parallelRows(d,'original')[0].parts[0].text,'One.');assert.equal(parallelRows(d,'translation')[1].parts[0].text,'二。')});
+test('reject mismatches and unconfirmed input',()=>{assert.throws(()=>alignParallelText({...input,translation:'一。'}),/counts differ/);assert.throws(()=>alignParallelText({...input,confirmed:false}));assert.throws(()=>alignParallelText({...input,original:'x'.repeat(30001)}));assert.throws(()=>alignParallelText({...input,targetLocale:'en'}))});

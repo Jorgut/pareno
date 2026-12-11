@@ -1,0 +1,6 @@
+node_modules/
+.wxt/
+.output/
+public/dictionary.json
+entrypoints/popup/
+entrypoints/sidepanel/
