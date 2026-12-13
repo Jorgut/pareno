@@ -2,7 +2,8 @@
 (()=>{if(globalThis.__parenoDailyReader)return;globalThis.__parenoDailyReader=true;
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
 let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,pageMode='auto';
-const revision='v052-morphology-1';
+const revision='v052-inline-runs-1';
+const textRuns=globalThis.__parenoTextRuns;
 const morphology=globalThis.__parenoMorphology,contextHints=globalThis.__parenoContextHints,annotationRows=new WeakMap();
 const grading=globalThis.__parenoGradePolicy;let grades=new Map(),preference={level:'unset',unknownGrades:true};
 const allowed=r=>grading.eligible(r,grades,preference,feedback.get(feedbackKey(r)));
@@ -13,29 +14,25 @@ function hideTip(){clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove
 const feedbackPrefix='parenoDailyFeedbackV1:';
 const feedbackKey=r=>feedbackPrefix+(r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+(r.sourceVersion||globalThis.__parenoDailyGlossary.version))+':'+r.term;
 function clear(){hideTip();observer?.disconnect();for(const mark of document.querySelectorAll(selector))mark.remove()}
-function eligibleText(n,cache){const p=n.parentElement;if(!p||p.closest(excluded)||!n.data.trim()||n.data.length>20000)return false;const visible=e=>{if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visible(e.parentElement);cache.set(e,v);return v};return visible(p)}
+function eligibleText(n,cache,allowWhitespace=false){const p=n.parentElement;if(!p||p.closest(excluded)||(!allowWhitespace&&!n.data.trim())||n.data.length>20000)return false;const visible=e=>{if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visible(e.parentElement);cache.set(e,v);return v};return visible(p)}
 function chooseArticleRoot(){const cache=new WeakMap();for(const selector of ['[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]','article','[data-testid="primaryColumn"]','main, [role="main"]']){let best=null,score=0;for(const root of [...document.querySelectorAll(selector)].slice(0,12)){if(root.closest(excluded))continue;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}if(chars>score){best=root;score=chars}}if(best)return best}return null}
 function articleRoot(){return activeRoot?.isConnected?activeRoot:null}
+function collectRuns(root,limits={}){const cache=new WeakMap();return textRuns.collect(root,{eligible:n=>eligibleText(n,cache,true),excluded,owned:n=>annotationRows.has(n),...limits})}
 function scan(){if(!enabled)return;observer?.disconnect();try{
- const root=chooseArticleRoot();if(activeRoot&&activeRoot!==root)hideTip();activeRoot=root;if(!root){publish('no-readable-root');return;}
+ const root=chooseArticleRoot();if(activeRoot&&activeRoot!==root){hideTip();for(const mark of activeRoot.querySelectorAll(selector))if(annotationRows.has(mark))mark.remove()}activeRoot=root;if(!root){publish('no-readable-root');return;}
  const existing=[...root.querySelectorAll(selector)],seen=new Set(existing.map(x=>x.getAttribute(attr)));let left=limit-existing.length;if(left<=0){publish('annotated',{annotations:existing.length,budgetReached:true});return;}
- const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
- const nodes=[];let chars=0;while(walk.nextNode()&&nodes.length<2000){const n=walk.currentNode;if(chars+n.length>50000)break;chars+=n.length;nodes.push(n)}
+ const {runs,nodes,chars}=collectRuns(root);
  const word=/[\p{L}\p{N}\p{M}_]/u;
- for(const node of nodes){if(left<=0)break;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
- // First reserve all full phrase occurrences, even if already known or annotated.
- const reserved=[];
- for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;reserved.push({...row,at,end})}}
- reserved.sort((a,b)=>(b.end-b.at)-(a.end-a.at)||a.at-b.at||a.term.localeCompare(b.term));
- const full=[];for(const p of reserved){if(!full.some(x=>p.at<x.end&&p.end>x.at))full.push(p)}
+ for(const run of runs){if(left<=0)break;const raw=run.text,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
+ const full=textRuns.phraseMatches(raw,phrases);
  for(const p of full)if(!seen.has(p.term)&&allowed(p))matches.push(p);
  for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const at=match.index,end=at+match[0].length;const row=contextHints.suggest(morphology.resolve(match[0],single),raw,at,end);if(!row||seen.has(row.term)||!allowed(row))continue;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;matches.push({...row,at,end})}
  matches.sort((a,b)=>Number(Boolean(b.domain))-Number(Boolean(a.domain))||Number(feedback.get(feedbackKey(b))==='unfamiliar')-Number(feedback.get(feedbackKey(a))==='unfamiliar')||a.at-b.at||b.term.length-a.term.length);
  const selected=[];for(const m of matches){if(left<=0)break;if(seen.has(m.term)||selected.some(x=>m.at<x.end&&m.end>x.at))continue;seen.add(m.term);selected.push(m);left--}
  selected.sort((a,b)=>a.at-b.at);
- for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);annotationRows.set(span,m);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+(m.surface?' · form: '+m.surface:'')+(m.contextHint?' · suggested by local context cue':' · possible meanings, not context-verified');span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
+ for(const m of selected.reverse()){const point=textRuns.locate(run,m.end,true);if(!point||!point.node.isConnected)continue;const tail=point.node.splitText(point.offset),span=document.createElement('span');span.setAttribute(attr,m.term);annotationRows.set(span,m);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+(m.surface?' · form: '+m.surface:'')+(m.contextHint?' · suggested by local context cue':' · possible meanings, not context-verified');span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
  }
- const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':!grades.size&&!preference.unknownGrades?'ungraded-disabled':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0});
+ const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':!grades.size&&!preference.unknownGrades?'ungraded-disabled':nodes?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes,scannedChars:chars,budgetReached:left<=0});
  }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
  function schedule(){if(timer!=null)return;timer=setTimeout(()=>{timer=null;scan()},250)}
  async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyGradesV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;grades=grading.index(s.parenoDailyGradesV1);preference={level:s.readingPrefs?.level??'unset',unknownGrades:s.readingPrefs?.unknownGrades!==false};if(pageMode==='paused'){publish('page-paused');return}if(pageMode!=='once'&&(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin))){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
@@ -48,14 +45,18 @@ function wordAt(x,y,target){
  const root=articleRoot();if(!root||!(target instanceof Element)||!root.contains(target)||target.closest(excluded))return null;
  const caret=document.caretPositionFromPoint?.(x,y),range=caret?null:document.caretRangeFromPoint?.(x,y),node=caret?.offsetNode||range?.startContainer,offset=caret?.offset??range?.startOffset;
  if(!node||node.nodeType!==3||!node.parentElement||!root.contains(node.parentElement)||node.parentElement.closest(excluded)||!Number.isInteger(offset)||node.length>20000)return null;
- const raw=node.data,lower=raw.toLowerCase(),boundary=/[\p{L}\p{N}\p{M}_]/u,phraseHits=[];
- for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(offset<at||offset>end||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(rect)phraseHits.push({node,row,rect})}}
- if(phraseHits.length)return phraseHits.sort((a,b)=>b.row.term.length-a.row.term.length)[0];
- for(const m of raw.matchAll(/[a-zA-Z][a-zA-Z'-]{1,39}/g)){
-  const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;const term=m[0].toLowerCase(),row=contextHints.suggest(morphology.resolve(term,single),raw,at,end);if(!row)return null;
-  const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(!rect)return null;return {node,row,rect};
- }return null;
+ const block=textRuns.containingBlock(node,root);
+ const {runs}=collectRuns(block,{maxNodes:200,maxChars:20000,maxVisits:1200});
+ const run=runs.find(r=>r.parts.some(p=>p.node===node));if(!run)return null;
+ const part=run.parts.find(p=>p.node===node),position=part.start+offset,raw=run.text,lower=raw.toLowerCase();
+ if(lower.length!==raw.length)return null;
+ function hit(row,at,end){const first=textRuns.locate(run,at),last=textRuns.locate(run,end,true);if(!first||!last)return null;const r=document.createRange();r.setStart(first.node,first.offset);r.setEnd(last.node,last.offset);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);return rect?{node,row,rect}:null}
+ for(const row of textRuns.phraseMatches(raw,phrases))if(position>=row.at&&position<=row.end){const found=hit(row,row.at,row.end);if(found)return found}
+ const boundary=/[\p{L}\p{N}\p{M}_]/u;
+ for(const m of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const at=m.index,end=at+m[0].length;if(position<at||position>end||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const row=contextHints.suggest(morphology.resolve(m[0],single),raw,at,end);if(row){const found=hit(row,at,end);if(found)return found}}
+ return null;
 }
+
 function showTip(hit){
  if(!enabled||!hit.node.isConnected)return;tip?.remove();
  const host=document.createElement('div');host.setAttribute('data-pareno-hover-v051','');host.style.cssText='position:fixed;z-index:2147483647;pointer-events:auto;left:0;top:0;';
