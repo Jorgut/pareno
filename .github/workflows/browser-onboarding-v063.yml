@@ -1,0 +1,35 @@
+name: Browser V0.6.3 first-use acceptance
+on:
+  push:
+    branches: ['feat/browser-v0.5.2-grade']
+    paths: ['browser-extension/onboarding-v063.mjs','browser-extension/popup.*','browser-extension/sidepanel.*','scripts/test-browser-onboarding-v063.mjs','tests/browser-onboarding-v063.test.mjs','.github/workflows/browser-onboarding-v063.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  onboarding:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/browser-onboarding-v063.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - run: |
+          mkdir -p artifacts/browser-v063
+          curl --fail --silent --show-error --location --max-time 90 --max-filesize 65000000 https://cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip -o artifacts/browser-v063/cefr-source.zip
+      - run: xvfb-run -a node scripts/test-browser-onboarding-v063.mjs
+        env:
+          PARENO_CEFR_ARCHIVE: artifacts/browser-v063/cefr-source.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onboarding-v063-screenshots
+          path: artifacts/browser-v063/onboarding/
+          if-no-files-found: error

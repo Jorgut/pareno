@@ -15,15 +15,16 @@ export function guideStatus(data,glossaryCount){
 }
 export async function acknowledgeGuide(storage,consent){if(consent!==true)throw Error('Explicit acknowledgement required');await storage.set({[GUIDE_KEY]:{schema:1,acknowledged:true}})}
 export function bindGuide(root,{storage,onChanged,loadGlossary,openPanel}){
- const el=id=>root.getElementById(id),guide=el('first-use-guide'),status=el('guide-status');let seq=0;
- const refresh=async()=>{const i=++seq,data=await storage.get([GUIDE_KEY,...RESOURCE_KEYS,'languagePrefs']),glossary=await loadGlossary();if(i!==seq)return;const g=guideStatus(data,glossary?.entries?.length);guide.hidden=g.acknowledged;
+ const el=id=>root.getElementById(id),guide=el('first-use-guide'),status=el('guide-status');let seq=0,expanded=!!(root.getElementById('resource-guide')&&root.defaultView?.location.hash==='#resource-guide');
+ const refresh=async()=>{const i=++seq,data=await storage.get([GUIDE_KEY,...RESOURCE_KEYS,'languagePrefs']),glossary=await loadGlossary();if(i!==seq)return;const g=guideStatus(data,glossary?.entries?.length);guide.hidden=g.acknowledged&&!expanded;
   el('guide-coverage').textContent=g.bundledCount?g.bundledCount+' bundled reading entries available.':'Bundled vocabulary unavailable.';
   el('guide-pair').textContent=g.readingPair?'English → Simplified Chinese reading assistance.':'Current language pair uses limited manual sample lookup. Select English → Simplified Chinese for the daily reading pilot.';
   for(const [i,r] of g.resources.entries()){const n=el('guide-resource-'+i);if(n)n.textContent=r.state==='installed'?'Installed locally':r.state==='check-resource'?'Check installed resource':'Optional · not installed'}
  };
  const safe=()=>refresh().catch(()=>{status.textContent='Could not check local resources. Reopen the panel.'});
- el('guide-dismiss').onclick=async()=>{try{await acknowledgeGuide(storage,true);await refresh()}catch(e){status.textContent=e.message}};
- el('guide-reopen').onclick=()=>{guide.hidden=false;guide.scrollIntoView({block:'start'})};
+ el('guide-dismiss').onclick=async()=>{try{expanded=false;await acknowledgeGuide(storage,true);await refresh()}catch(e){status.textContent=e.message}};
+ el('guide-reopen').onclick=()=>{expanded=true;guide.hidden=false;guide.scrollIntoView({block:'start'})};
  for(const b of root.querySelectorAll('[data-guide-destination]'))b.onclick=()=>openPanel(b.dataset.guideDestination);
+ root.defaultView?.addEventListener('hashchange',()=>{if(root.getElementById('resource-guide')&&root.defaultView.location.hash==='#resource-guide'){expanded=true;safe()}});
  onChanged?.addListener((changes,area)=>{if(area==='local'&&[GUIDE_KEY,...RESOURCE_KEYS,'languagePrefs'].some(k=>k in changes))safe()});safe();
 }
