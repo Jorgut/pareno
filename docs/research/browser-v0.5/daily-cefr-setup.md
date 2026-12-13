@@ -1,5 +1,5 @@
 # Local grade evidence
-CEFR-J Wordlist V1.6: Yukio Tono, Tokyo University of Foreign Studies. Retrieved from https://cefr-j.org/download_eng.html on 11/12/2026. Official terms allow research and commercial use with proper acknowledgment; retain citation. This increment deliberately uses local research import rather than bundling data. Run the existing pinned grading intake and export from this branch checkout:
+CEFR-J Wordlist V1.6: Yukio Tono, Tokyo University of Foreign Studies. Retrieved from https://cefr-j.org/download_eng.html on 11/12/2026. The resources page permits research and commercial use with attribution, but the official contact page requires prior permission for commercial use. Retain citation and obtain written clarification before distribution or commercialization. This increment deliberately uses local research import rather than bundling data. Run the existing pinned grading intake and export from this branch checkout:
 
 ```sh
 python3 -m pip install openpyxl==3.1.5

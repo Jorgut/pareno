@@ -23,3 +23,6 @@ https://developer.chrome.com/docs/webstore/cws-dashboard-privacy
 https://developer.chrome.com/docs/webstore/cws-dashboard-distribution
 
 Use a single reading-assistance purpose, disclose local data handling accurately, minimize permissions, package executable logic locally, ensure truthful listing, and verify privacy declarations against the final package. These notes are internal technical preparation, not legal approval or store acceptance.
+
+## 2026-12-13 rights recheck
+The CEFR-J wordlist resource page (https://cefr-j.org/download_eng) allows commercial use with attribution and notes separate consultation for costs. The official contact page (https://cefr-j.org/contact_eng.html) explicitly requires advance commercial permission. Treat the more restrictive interpretation as release-blocking until written clarification for local import, embedding, derivative data, attribution, distribution, free and paid tiers. The Octanove C1/C2 supplement has separate CC BY-SA 4.0 terms in its upstream README; it is not official CEFR-J V1.6. No production bundling approved.
