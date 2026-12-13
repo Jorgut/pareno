@@ -1,8 +1,8 @@
-name: Browser V0.6.2 UX navigation and comparison
+name: Browser V0.6.4 UX and design system acceptance
 on:
   push:
     branches: ['feat/browser-v0.5.2-grade']
-    paths: ['browser-extension/**','scripts/audit-browser-ux-v061.mjs','scripts/prepare-browser-wxt.mjs','.github/workflows/browser-ux-audit-v061.yml']
+    paths: ['browser-extension/**','scripts/audit-browser-ux-v061.mjs','scripts/test-browser-design-system-v064.mjs','tests/browser-design-system-v064.test.mjs','scripts/prepare-browser-wxt.mjs','.github/workflows/browser-ux-audit-v061.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --test tests/browser-design-system-v064.test.mjs tests/reader-icon-brand.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/prepare-browser-wxt.mjs
@@ -21,9 +22,12 @@ jobs:
       - run: npm run --prefix browser-wxt build
       - run: node scripts/check-browser-wxt.mjs
       - run: xvfb-run -a node scripts/audit-browser-ux-v061.mjs
+      - run: xvfb-run -a node scripts/test-browser-design-system-v064.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-ux-comparison-v062
-          path: artifacts/browser-v062/ux-comparison/
+          name: browser-design-system-v064
+          path: |
+            artifacts/browser-v062/ux-comparison/
+            artifacts/browser-v064/design-system/
           if-no-files-found: error
