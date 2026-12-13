@@ -51,4 +51,4 @@ el('daily-off').onclick=()=>{if(!dailyOrigin)return;el('daily-off').disabled=tru
 async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').disabled=true;try{let s;for(let i=0;i<(retry?6:1);i++){s=await readDailyStatus(chrome,dailyOrigin,dailyTab);if(!['starting','script-unavailable'].includes(s.state))break;if(retry)await new Promise(r=>setTimeout(r,250))}el('daily-status').textContent=dailyStatusText(s)}catch{el('daily-status').textContent='Unable to check this page. Reload the article and try again.'}finally{el('daily-check').disabled=false}}
 el('daily-check').onclick=()=>checkDaily(true);
 
-el('daily-dictionary').onclick=()=>{chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#daily-dictionary'}).catch(()=>{el('daily-status').textContent='Open the reading panel to manage the dictionary.'})};
+for(const [id,route] of [['daily-dictionary','daily-dictionary'],['popup-learning','learning'],['popup-settings','settings']])el(id).onclick=()=>{chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#'+route}).catch(()=>{el('status').textContent='Open the reading panel from the browser menu.'})};
