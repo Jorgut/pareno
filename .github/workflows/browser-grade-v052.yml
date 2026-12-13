@@ -19,18 +19,22 @@ jobs:
           python -c "import urllib.request; r=urllib.request.urlopen('https://cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip',timeout=90); b=r.read(65000001); assert len(b)<=65000000; open('artifacts/lexical-v04d/cefr-source.zip','wb').write(b)"
           python scripts/lexical-v04d-grading.py --source cefr --archive artifacts/lexical-v04d/cefr-source.zip
       - run: python scripts/export-cefr-daily-v052.py
-      - run: node --test tests/browser-daily-grade-v052.test.mjs tests/browser-daily-morphology-v052.test.mjs tests/browser-terminology-v052.test.mjs
+      - run: curl --fail --silent --show-error --location --max-time 90 --max-filesize 46462 https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv -o artifacts/lexical-v04d/octanove-source.csv
+      - run: node --test tests/browser-daily-grade-v052.test.mjs tests/browser-daily-morphology-v052.test.mjs tests/browser-terminology-v052.test.mjs tests/browser-advanced-grades-v052.test.mjs
         env:
           PARENO_CEFR_PACK: artifacts/lexical-v04d/cefr-daily-v052.json
+          PARENO_ADVANCED_SOURCE: artifacts/lexical-v04d/octanove-source.csv
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-cefr-archive-v052.mjs
         env:
           PARENO_CEFR_ARCHIVE: artifacts/lexical-v04d/cefr-source.zip
           PARENO_CEFR_PACK: artifacts/lexical-v04d/cefr-daily-v052.json
+          PARENO_ADVANCED_SOURCE: artifacts/lexical-v04d/octanove-source.csv
       - run: node scripts/test-browser-daily-reading-v051.mjs
         env:
           PARENO_CEFR_PACK: artifacts/lexical-v04d/cefr-daily-v052.json
+          PARENO_ADVANCED_SOURCE: artifacts/lexical-v04d/octanove-source.csv
       - run: node scripts/prepare-browser-wxt.mjs
       - run: npm install --prefix browser-wxt --no-audit --no-fund
       - run: npm run --prefix browser-wxt build
