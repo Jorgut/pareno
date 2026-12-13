@@ -1,0 +1,22 @@
+name: Browser V0.5.2 English morphology resource audit
+on:
+  push:
+    branches: ['feat/browser-v0.5.2-grade']
+    paths: ['scripts/research-english-morphology-v052.py','.github/workflows/browser-english-morphology-research-v052.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install openpyxl==3.1.5
+      - run: python scripts/lexical-v04d-grading.py --source cefr
+      - run: python scripts/research-ecdict-v051.py
+      - run: python scripts/research-english-morphology-v052.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: english-morphology-metadata-only
+          path: artifacts/lexical-v04d/english-morphology-audit-v052.json
+          if-no-files-found: error
