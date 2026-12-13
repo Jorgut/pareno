@@ -20,5 +20,9 @@
   },
   "optional_host_permissions": [
     "https://*/*"
-  ]
+  ],
+  "background": {
+    "service_worker": "learning-background.js",
+    "type": "module"
+  }
 }

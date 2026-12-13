@@ -4,3 +4,5 @@ node_modules/
 public/dictionary.json
 entrypoints/popup/
 entrypoints/sidepanel/
+
+learning-runtime/
