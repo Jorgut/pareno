@@ -40,6 +40,12 @@ jobs:
       - run: npm run --prefix browser-wxt build
       - run: node scripts/check-browser-wxt.mjs
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reading-experience-v065-screenshots
+          path: artifacts/browser-v051/*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
         with:
           name: chrome-grade-development
           path: browser-wxt/.output/chrome-mv3/

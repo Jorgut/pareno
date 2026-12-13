@@ -83,6 +83,33 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.evaluate(()=>setPilotSettings({parenoDailyAdvancedGradesV1:null}));await mark.waitFor({state:'detached'});assert.equal(await page.locator('#advanced-probe').textContent(),probe);await page.evaluate(()=>setPilotSettings({parenoDailyGradesV1:null,readingPrefs:{level:'unset',unknownGrades:true,density:30}}));
  console.log('Pinned advanced grade B2/C1 threshold, source label and removal passed');
  }
+ // Reading-experience fixture: explicit open, focus restoration, viewport clamping,
+ // site-owned matching attributes and dynamic in-place context changes.
+ await page.setViewportSize({width:360,height:480});
+ await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="live-context">Investors hold equity shares.</p><p id="site-owned"><span data-pareno-daily-v051="site-owned">Site-owned marker</span></p><p id="keyboard-probe">A provocative thought.</p>'});
+ const eq=page.locator('#live-context [data-pareno-daily-v051="equity"]'),keyMark=page.locator('#keyboard-probe [data-pareno-daily-v051="provocative"]');
+ await eq.waitFor();assert.match(await eq.textContent(),/股权/);await keyMark.waitFor();
+ // Change existing text node without replacing the paragraph or its annotation.
+ await page.evaluate(()=>{const p=document.querySelector('#live-context');p.firstChild.data='Social ';const last=p.lastChild;last.data=' and fairness.'});
+ await page.waitForFunction(()=>!document.querySelector('#live-context [data-pareno-daily-v051="equity"]'));
+ await page.evaluate(()=>{const p=document.querySelector('#live-context');p.textContent='Social equity and fairness matter.'});
+ await eq.waitFor();assert.match(await eq.getAttribute('title'),/suggested by local context cue/);
+ assert.ok(!(await eq.textContent()).includes('股权'));
+ for(const mode of ['light','dark']){
+  await page.emulateMedia({colorScheme:mode});await keyMark.focus();await page.keyboard.press('Enter');
+  const dialog=page.getByRole('dialog',{name:'PARENO vocabulary actions'});await dialog.waitFor();
+  const info=await dialog.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight,bg:s.backgroundColor,focus:!!e.getRootNode().activeElement}});
+  assert.ok(info.left>=0&&info.top>=0&&info.right<=info.width+1&&info.bottom<=info.height+1,JSON.stringify(info));assert.equal(info.bg,mode==='light'?'rgb(250, 249, 245)':'rgb(23, 22, 18)');assert.equal(info.focus,true);
+  await page.mouse.move(1,1);await page.waitForTimeout(450);assert.ok(await dialog.isVisible(),'Explicitly opened popover should stay open');
+  await mkdir('artifacts/browser-v051',{recursive:true});await page.screenshot({path:'artifacts/browser-v051/reading-popover-'+mode+'.png'});
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});assert.equal(await keyMark.evaluate(e=>document.activeElement===e),true);
+ }
+ await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));assert.equal(await page.locator('#site-owned span').textContent(),'Site-owned marker');assert.equal(await page.locator('#keyboard-probe').textContent(),'A provocative thought.');assert.equal(await page.locator('#keyboard-probe '+mark).count(),0);
+ await page.evaluate(()=>globalThis.__parenoDailyControl('auto'));await keyMark.waitFor();
+ // Remove fixture-owned marker before legacy total-count checks.
+ await page.evaluate(()=>document.querySelector('#site-owned').remove());
+ await page.setViewportSize({width:1280,height:720});
+ console.log('Reading popover light/dark, pinned keyboard interaction, focus restoration, viewport bounds, in-place content update and owned-only removal passed');
  await mkdir('artifacts/browser-v051',{recursive:true});await page.screenshot({path:'artifacts/browser-v051/daily-reading-fixture.png'});
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
