@@ -1,3 +1,4 @@
+import {bindGuide} from './onboarding-v063.mjs';
 import {dailySite,setDailySite,readDailyStatus,dailyStatusText,controlDailyPage} from './daily-site.mjs';
 import {readingPreference,prioritizeReading} from './shared/reading-policy-v05.mjs';
 import {applyReading,readingEntries} from './reading.mjs';
@@ -52,3 +53,5 @@ async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').
 el('daily-check').onclick=()=>checkDaily(true);
 
 for(const [id,route] of [['daily-dictionary','daily-dictionary'],['popup-learning','learning'],['popup-settings','settings']])el(id).onclick=()=>{chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#'+route}).catch(()=>{el('status').textContent='Open the reading panel from the browser menu.'})};
+
+bindGuide(document,{storage:chrome.storage.local,onChanged:chrome.storage.onChanged,loadGlossary:async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Glossary unavailable');return r.json()},openPanel:route=>chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#'+route}).catch(()=>{el('guide-status').textContent='Open the Resources panel from the browser menu.'})});
