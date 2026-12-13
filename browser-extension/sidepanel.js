@@ -1,3 +1,4 @@
+import {bindPanelNavigation} from './panel-navigation-v062.mjs';
 import {bindLearningIntegrity} from './learning-integrity-panel.mjs';
 import {learningWrite} from './learning-client.mjs';
 import {bindLearningProfile} from './learning-profile-panel.mjs';
@@ -77,7 +78,7 @@ bindShardedPanel(document,{registry:resources,serial,onChange:()=>{generation++;
 
 bindDailyPack(document,chrome.storage.local,serial);
 
-if(location.hash==='#daily-dictionary'){const section=el('daily-dictionary');section.open=true;section.scrollIntoView({block:'start'})}
+
 
 bindGradePack(document,chrome.storage.local,serial);
 
@@ -92,3 +93,5 @@ bindDifficultyAdvice(document,{storage:chrome.storage.local,serial,onChanged:chr
 bindLearningProfile(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged});
 
 bindLearningIntegrity(document,{storage:chrome.storage.local,serial});
+
+bindPanelNavigation(document,window);
