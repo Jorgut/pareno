@@ -1,0 +1,768 @@
+{
+  "schema": 1,
+  "baseline": "a673b38d32feca832b90ed6207f68bc39bc2479a",
+  "scope": "Author-created post-freeze challenge set; not blinded or independently linguist-reviewed; expected Chinese substrings are screening proxies only. Do not tune engine on this set.",
+  "cases": [
+    {
+      "id": "g01",
+      "group": "general",
+      "text": "The committee postponed the decision because the evidence was inconclusive.",
+      "targets": [
+        {
+          "term": "postponed",
+          "ids": [
+            "postponed",
+            "postpone"
+          ],
+          "gloss": [
+            "推迟",
+            "延期"
+          ]
+        },
+        {
+          "term": "inconclusive",
+          "ids": [
+            "inconclusive"
+          ],
+          "gloss": [
+            "不确定",
+            "无定论",
+            "没有结论",
+            "非决定性",
+            "非结论性"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g02",
+      "group": "general",
+      "text": "A meticulous observer noticed a discrepancy in the figures.",
+      "targets": [
+        {
+          "term": "meticulous",
+          "ids": [
+            "meticulous"
+          ],
+          "gloss": [
+            "细致",
+            "一丝不苟",
+            "严谨",
+            "精细"
+          ]
+        },
+        {
+          "term": "discrepancy",
+          "ids": [
+            "discrepancy"
+          ],
+          "gloss": [
+            "差异",
+            "不一致",
+            "出入",
+            "矛盾"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g03",
+      "group": "general",
+      "text": "The author uses an anecdote to challenge a prevailing assumption.",
+      "targets": [
+        {
+          "term": "anecdote",
+          "ids": [
+            "anecdote"
+          ],
+          "gloss": [
+            "轶事",
+            "趣闻"
+          ]
+        },
+        {
+          "term": "prevailing",
+          "ids": [
+            "prevailing",
+            "prevail"
+          ],
+          "gloss": [
+            "普遍",
+            "盛行",
+            "流行",
+            "占优势"
+          ]
+        },
+        {
+          "term": "assumption",
+          "ids": [
+            "assumption"
+          ],
+          "gloss": [
+            "假定",
+            "假设"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g04",
+      "group": "general",
+      "text": "The explanation was coherent, but the conclusion remained tentative.",
+      "targets": [
+        {
+          "term": "coherent",
+          "ids": [
+            "coherent"
+          ],
+          "gloss": [
+            "连贯",
+            "一致",
+            "条理"
+          ]
+        },
+        {
+          "term": "tentative",
+          "ids": [
+            "tentative"
+          ],
+          "gloss": [
+            "暂定",
+            "试探",
+            "初步",
+            "尝试"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g05",
+      "group": "general",
+      "text": "The speaker was reluctant to concede that the proposal was impractical.",
+      "targets": [
+        {
+          "term": "reluctant",
+          "ids": [
+            "reluctant"
+          ],
+          "gloss": [
+            "不情愿",
+            "勉强",
+            "不愿"
+          ]
+        },
+        {
+          "term": "concede",
+          "ids": [
+            "concede"
+          ],
+          "gloss": [
+            "承认",
+            "让步"
+          ]
+        },
+        {
+          "term": "impractical",
+          "ids": [
+            "impractical"
+          ],
+          "gloss": [
+            "不切实际",
+            "不实用",
+            "不可行"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g06",
+      "group": "general",
+      "text": "A subtle distinction separates persuasion from coercion.",
+      "targets": [
+        {
+          "term": "subtle",
+          "ids": [
+            "subtle"
+          ],
+          "gloss": [
+            "微妙",
+            "细微",
+            "精细"
+          ]
+        },
+        {
+          "term": "distinction",
+          "ids": [
+            "distinction"
+          ],
+          "gloss": [
+            "区别",
+            "差别",
+            "区分"
+          ]
+        },
+        {
+          "term": "coercion",
+          "ids": [
+            "coercion"
+          ],
+          "gloss": [
+            "强迫",
+            "胁迫",
+            "强制"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d01",
+      "group": "terminology",
+      "text": "A dashboard uses progressive disclosure to reduce cognitive load.",
+      "targets": [
+        {
+          "term": "progressive disclosure",
+          "ids": [
+            "progressive disclosure"
+          ],
+          "gloss": [
+            "渐进式披露"
+          ]
+        },
+        {
+          "term": "cognitive load",
+          "ids": [
+            "cognitive load"
+          ],
+          "gloss": [
+            "认知负荷"
+          ]
+        }
+      ],
+      "forbidden": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "d02",
+      "group": "terminology",
+      "text": "A thermal bridge increases heat loss through the building envelope.",
+      "targets": [
+        {
+          "term": "thermal bridge",
+          "ids": [
+            "thermal bridge"
+          ],
+          "gloss": [
+            "热桥"
+          ]
+        },
+        {
+          "term": "building envelope",
+          "ids": [
+            "building envelope"
+          ],
+          "gloss": [
+            "围护结构"
+          ]
+        }
+      ],
+      "forbidden": [
+        "thermal",
+        "bridge",
+        "envelope"
+      ]
+    },
+    {
+      "id": "d03",
+      "group": "terminology",
+      "text": "A race condition can undermine eventual consistency.",
+      "targets": [
+        {
+          "term": "race condition",
+          "ids": [
+            "race condition"
+          ],
+          "gloss": [
+            "竞态"
+          ]
+        },
+        {
+          "term": "eventual consistency",
+          "ids": [
+            "eventual consistency"
+          ],
+          "gloss": [
+            "最终一致"
+          ]
+        }
+      ],
+      "forbidden": [
+        "race",
+        "condition",
+        "consistency",
+        "eventual"
+      ]
+    },
+    {
+      "id": "d04",
+      "group": "terminology",
+      "text": "The designer considered Fitts's law and the serial position effect.",
+      "targets": [
+        {
+          "term": "Fitts's law",
+          "ids": [
+            "fitts's law",
+            "fitts law"
+          ],
+          "gloss": [
+            "费茨",
+            "菲茨",
+            "费兹"
+          ]
+        },
+        {
+          "term": "serial position effect",
+          "ids": [
+            "serial position effect"
+          ],
+          "gloss": [
+            "序列位置"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d05",
+      "group": "terminology",
+      "text": "The research team examined survivorship bias and the ecological fallacy.",
+      "targets": [
+        {
+          "term": "survivorship bias",
+          "ids": [
+            "survivorship bias"
+          ],
+          "gloss": [
+            "幸存者偏差",
+            "幸存者偏误"
+          ]
+        },
+        {
+          "term": "ecological fallacy",
+          "ids": [
+            "ecological fallacy"
+          ],
+          "gloss": [
+            "生态谬误"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d06",
+      "group": "terminology",
+      "text": "The architect compared daylight autonomy with operative temperature.",
+      "targets": [
+        {
+          "term": "daylight autonomy",
+          "ids": [
+            "daylight autonomy"
+          ],
+          "gloss": [
+            "采光自主",
+            "日光自主"
+          ]
+        },
+        {
+          "term": "operative temperature",
+          "ids": [
+            "operative temperature"
+          ],
+          "gloss": [
+            "操作温度",
+            "作用温度"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m01",
+      "group": "morphology",
+      "text": "Evaluated proposals exposed several constraints and contradictions.",
+      "targets": [
+        {
+          "term": "Evaluated",
+          "ids": [
+            "evaluated",
+            "evaluate"
+          ],
+          "gloss": [
+            "评估",
+            "评价"
+          ]
+        },
+        {
+          "term": "constraints",
+          "ids": [
+            "constraints",
+            "constraint"
+          ],
+          "gloss": [
+            "限制",
+            "约束"
+          ]
+        },
+        {
+          "term": "contradictions",
+          "ids": [
+            "contradictions",
+            "contradiction"
+          ],
+          "gloss": [
+            "矛盾"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "group": "morphology",
+      "text": "The researchers synthesized evidence from several corpora.",
+      "targets": [
+        {
+          "term": "synthesized",
+          "ids": [
+            "synthesized",
+            "synthesize"
+          ],
+          "gloss": [
+            "综合",
+            "合成"
+          ]
+        },
+        {
+          "term": "corpora",
+          "ids": [
+            "corpora",
+            "corpus"
+          ],
+          "gloss": [
+            "语料"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "group": "morphology",
+      "text": "The stakeholders prioritized feasible alternatives.",
+      "targets": [
+        {
+          "term": "stakeholders",
+          "ids": [
+            "stakeholders",
+            "stakeholder"
+          ],
+          "gloss": [
+            "利益相关",
+            "利害关系"
+          ]
+        },
+        {
+          "term": "prioritized",
+          "ids": [
+            "prioritized",
+            "prioritize"
+          ],
+          "gloss": [
+            "优先"
+          ]
+        },
+        {
+          "term": "feasible",
+          "ids": [
+            "feasible"
+          ],
+          "gloss": [
+            "可行"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "group": "morphology",
+      "text": "The report quantified uncertainties and highlighted unresolved discrepancies.",
+      "targets": [
+        {
+          "term": "quantified",
+          "ids": [
+            "quantified",
+            "quantify"
+          ],
+          "gloss": [
+            "量化",
+            "定量"
+          ]
+        },
+        {
+          "term": "uncertainties",
+          "ids": [
+            "uncertainties",
+            "uncertainty"
+          ],
+          "gloss": [
+            "不确定"
+          ]
+        },
+        {
+          "term": "discrepancies",
+          "ids": [
+            "discrepancies",
+            "discrepancy"
+          ],
+          "gloss": [
+            "差异",
+            "不一致",
+            "出入",
+            "矛盾"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c01",
+      "group": "context",
+      "text": "The narrow corridor interrupts circulation inside the building.",
+      "targets": [
+        {
+          "term": "circulation",
+          "ids": [
+            "circulation"
+          ],
+          "gloss": [
+            "流线"
+          ],
+          "context": true,
+          "avoid": [
+            "血液"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "group": "context",
+      "text": "The heart maintains circulation through the arteries.",
+      "targets": [
+        {
+          "term": "circulation",
+          "ids": [
+            "circulation"
+          ],
+          "gloss": [
+            "血液循环"
+          ],
+          "context": true,
+          "avoid": [
+            "流线"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "group": "context",
+      "text": "The software architecture isolates independent microservices.",
+      "targets": [
+        {
+          "term": "architecture",
+          "ids": [
+            "architecture"
+          ],
+          "gloss": [
+            "架构"
+          ],
+          "context": true,
+          "avoid": [
+            "建筑"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "group": "context",
+      "text": "The facade reflects the history of urban architecture.",
+      "targets": [
+        {
+          "term": "architecture",
+          "ids": [
+            "architecture"
+          ],
+          "gloss": [
+            "建筑"
+          ],
+          "context": true,
+          "avoid": [
+            "系统架构"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "group": "context",
+      "text": "A retention policy defines when stored records must be deleted.",
+      "targets": [
+        {
+          "term": "retention",
+          "ids": [
+            "retention"
+          ],
+          "gloss": [
+            "保留",
+            "存留"
+          ],
+          "context": true,
+          "avoid": [
+            "用户留存"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "group": "context",
+      "text": "The subscription business measures customer retention.",
+      "targets": [
+        {
+          "term": "retention",
+          "ids": [
+            "retention"
+          ],
+          "gloss": [
+            "留存"
+          ],
+          "context": true,
+          "avoid": [
+            "存留"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "group": "abstention",
+      "text": "The shareholders discussed equity and fairness.",
+      "targets": [
+        {
+          "term": "equity",
+          "ids": [
+            "equity"
+          ],
+          "gloss": [
+            "股权",
+            "公平"
+          ],
+          "abstain": true
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "group": "abstention",
+      "text": "They discussed architecture.",
+      "targets": [
+        {
+          "term": "architecture",
+          "ids": [
+            "architecture"
+          ],
+          "gloss": [
+            "架构",
+            "建筑"
+          ],
+          "abstain": true
+        }
+      ]
+    },
+    {
+      "id": "n01",
+      "group": "negative",
+      "text": "The sun is up. We go to the park.",
+      "targets": [],
+      "forbiddenAll": true
+    },
+    {
+      "id": "n02",
+      "group": "negative",
+      "text": "Optimistic\nUI",
+      "html": "<p>Optimistic</p><p>UI</p>",
+      "targets": [],
+      "forbidden": [
+        "optimistic ui"
+      ]
+    },
+    {
+      "id": "n03",
+      "group": "negative",
+      "text": "Graceful degradation",
+      "html": "<p>Graceful <a href='#'>degradation</a></p>",
+      "targets": [],
+      "forbidden": [
+        "graceful degradation"
+      ]
+    },
+    {
+      "id": "n04",
+      "group": "negative",
+      "text": "Progressive disclosure",
+      "html": "<p contenteditable='true'>Progressive disclosure</p><p>The sun is up.</p>",
+      "targets": [],
+      "forbidden": [
+        "progressive disclosure",
+        "disclosure"
+      ]
+    },
+    {
+      "id": "n05",
+      "group": "negative",
+      "text": "The glasses remain beside the business cards.",
+      "targets": [],
+      "forbidden": [
+        "glass",
+        "business card"
+      ]
+    },
+    {
+      "id": "d07",
+      "group": "terminology",
+      "text": "Progressive disclosure reduces perceived latency.",
+      "html": "<p><b>Progressive</b> <i>disclosure</i> reduces <span>perceived</span>&nbsp;<b>latency</b>.</p>",
+      "targets": [
+        {
+          "term": "Progressive disclosure",
+          "ids": [
+            "progressive disclosure"
+          ],
+          "gloss": [
+            "渐进式披露"
+          ]
+        },
+        {
+          "term": "perceived latency",
+          "ids": [
+            "perceived latency"
+          ],
+          "gloss": [
+            "感知延迟"
+          ]
+        }
+      ],
+      "forbidden": [
+        "disclosure",
+        "latency"
+      ]
+    }
+  ]
+}
