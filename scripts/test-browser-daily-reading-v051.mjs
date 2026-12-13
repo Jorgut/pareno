@@ -26,6 +26,27 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  console.log('Morphology inline lookup, unknown abstention and lemma feedback passed');
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="context">Investors hold equity shares.</p>'});await page.locator('#context [data-pareno-daily-v051="equity"]').waitFor();assert.match(await page.locator('#context [data-pareno-daily-v051="equity"]').textContent(),/股权/);assert.match(await page.locator('#context [data-pareno-daily-v051="equity"]').getAttribute('title'),/suggested by local context cue/);
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="conflict">Investors consider equity and fairness.</p>'});await page.locator('#conflict [data-pareno-daily-v051="equity"]').waitFor();assert.ok(!(await page.locator('#conflict [data-pareno-daily-v051="equity"]').getAttribute('title')).includes('suggested by local context cue'));console.log('Context cue suggestion and conflict abstention passed in Chromium');
+ // Cross-element regression: no false phrase across block, link, hidden or line-break boundary.
+ const inlineHtml='<p id="split"><strong>Progressive</strong> <em>disclosure</em> and <span>perceived</span>&nbsp;<b>latency</b>.</p><p id="splitword">Inter<span>operability</span> matters.</p><p id="barrier1">Optimistic</p><p id="barrier2">UI</p><p id="barrier3">Graceful <a href="#">degradation</a></p><p id="barrier4">Information <span hidden>private</span>scent</p><p id="barrier5">Deadlock<br>freedom</p>';
+ await page.evaluate(html=>{document.querySelector('#reading-body').innerHTML=html},inlineHtml);
+ await page.locator('#split [data-pareno-daily-v051="progressive disclosure"]').waitFor();
+ assert.equal(await page.locator('#split [data-pareno-daily-v051="perceived latency"]').count(),1);
+ assert.equal(await page.locator('#split [data-pareno-daily-v051="disclosure"],#split [data-pareno-daily-v051="latency"]').count(),0);
+ assert.equal(await page.locator('#splitword [data-pareno-daily-v051="interoperability"]').count(),1);
+ for(const term of ['optimistic ui','graceful degradation','information scent','deadlock freedom'])assert.equal(await page.locator('[data-pareno-daily-v051="'+term+'"]').count(),0);
+ assert.equal(await page.locator('#barrier3 a '+mark+',#barrier4 [hidden] '+mark).count(),0);
+ const rect=await page.locator('#split strong').boundingBox();assert.ok(rect);await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+ await page.getByRole('dialog',{name:'PARENO vocabulary actions'}).waitFor();await page.getByRole('dialog').getByText('progressive disclosure',{exact:true}).waitFor();await page.keyboard.press('Escape');await page.locator('[data-pareno-hover-v051]').waitFor({state:'detached'});
+ await page.evaluate(()=>setPilotSettings({'parenoDailyFeedbackV1:editorial-0.5.2-domain-draft-1:progressive disclosure':'known'}));
+ await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051="progressive disclosure"]'));
+ assert.equal(await page.locator('#split [data-pareno-daily-v051="disclosure"]').count(),0);
+ await page.evaluate(()=>setPilotSettings({'parenoDailyFeedbackV1:editorial-0.5.2-domain-draft-1:progressive disclosure':null}));
+ await page.locator('#split [data-pareno-daily-v051="progressive disclosure"]').waitFor();
+ await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));assert.equal(await page.locator(mark).count(),0);
+ assert.equal(await page.locator('#split strong').textContent(),'Progressive');assert.equal(await page.locator('#split em').textContent(),'disclosure');assert.equal(await page.locator('#split').textContent(),'Progressive disclosure and perceived\u00a0latency.');assert.equal(await page.locator('#splitword').textContent(),'Interoperability matters.');
+ await page.evaluate(()=>globalThis.__parenoDailyControl('auto'));await page.locator('#split [data-pareno-daily-v051="progressive disclosure"]').waitFor();
+ console.log('Cross-inline terms, NBSP, split word, phrase hover, known suppression, safe boundaries and original formatting restoration passed');
+
  // Test using the independently generated, pinned headword evidence when available.
  if(process.env.PARENO_CEFR_PACK){
  const pack=JSON.parse(await readFile(process.env.PARENO_CEFR_PACK,'utf8'));
