@@ -27,7 +27,7 @@ try{browser=await chromium.launch();for(const profile of profiles){const page=aw
  }
  const all=cases.flatMap(c=>c.targets),summarize=rows=>({targets:rows.length,matched:rows.filter(t=>t.matched).length,glossProxy:rows.filter(t=>t.glossProxy).length,contextRequired:rows.filter(t=>t.contextRequired).length,contextPass:rows.filter(t=>t.contextPass).length,abstentionRequired:rows.filter(t=>t.abstentionRequired).length,abstentionPass:rows.filter(t=>t.abstentionPass).length});
  const summary={...summarize(all),forbidden:cases.reduce((n,c)=>n+c.forbidden.length,0),unjudged:cases.reduce((n,c)=>n+c.unjudged.length,0),annotations:cases.reduce((n,c)=>n+c.annotationCount,0),byGroup:Object.fromEntries([...new Set(cases.map(c=>c.group))].map(g=>[g,summarize(cases.filter(c=>c.group===g).flatMap(c=>c.targets))]))};
- report.profiles.push({profile,summary,cases});console.log(JSON.stringify({profile:profile.id,...summary}));await page.close();
+ report.profiles.push({profile,summary,cases});console.log(JSON.stringify({profile:profile.id,...summary}));for(const c of cases)if(c.forbidden.length||c.targets.some(t=>t.matched&&!t.glossProxy))console.log(JSON.stringify({profile:profile.id,case:c.id,forbidden:c.forbidden,glossProxyFailures:c.targets.filter(t=>t.matched&&!t.glossProxy).map(t=>({term:t.term,actual:t.actual}))}));await page.close();
  }
  await mkdir('artifacts/browser-quality-v052',{recursive:true});await writeFile('artifacts/browser-quality-v052/report.json',JSON.stringify(report,null,2)+'\n');
  // Quality failures recorded, not tuned away or hidden. No release gate based on unreviewed proxy labels.

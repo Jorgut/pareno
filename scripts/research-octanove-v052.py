@@ -14,11 +14,15 @@ else:
 if len(b)!=SIZE or hashlib.sha1(("blob "+str(len(b))+"\0").encode()+b).hexdigest()!=BLOB:raise ValueError("Pinned Octanove CSV mismatch")
 r=csv.DictReader(io.StringIO(b.decode("utf-8-sig"),newline=""))
 if r.fieldnames!=["headword","pos","CEFR","notes"]:raise ValueError("Unexpected schema")
-rows=set();counts=collections.Counter();notes=0;variants=0
+rows=set();counts=collections.Counter();notes=0;variants=0;quarantined=[];source_rows=0
 for item in r:
+ source_rows+=1
  t,pos,level=key(item["headword"]),key(item["pos"]),item["CEFR"].strip()
- if not t or not pos or level not in {"C1","C2"}:raise ValueError("Invalid source record")
+ if not t or level not in {"C1","C2"}:raise ValueError("Invalid source record")
+ if not pos:
+  quarantined.append({"line":r.line_num,"reason":"missing POS","level":level});continue
  counts[level]+=1;rows.add((t,pos,level));notes+=bool(item["notes"].strip());variants+=("/" in t)
+if quarantined!=[{"line":606,"reason":"missing POS","level":"C1"}]:raise ValueError("Unexpected quarantined record set")
 if not 1500<=len(rows)<=3000 or set(counts)!={"C1","C2"}:raise ValueError("Unexpected coverage")
 advanced=collections.defaultdict(set)
 for t,pos,level in rows:advanced[t].add(level)
@@ -28,6 +32,6 @@ with sqlite3.connect((ROOT/"cefr.sqlite").resolve().as_uri()+"?mode=ro",uri=True
  basic=collections.defaultdict(set)
  for t,pos,level in db.execute("select term,pos,level from grades"):basic[key(t)].add(level)
 overlap=set(advanced)&set(basic)
-report={"scope":"research only; no grade activation or redistributable rows","source":URL,"commit":COMMIT,"gitBlob":BLOB,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest(),"license":"CC BY-SA 4.0 per pinned README","attribution":"Octanove Vocabulary Profile C1/C2 Version 1.0, Octanove Labs, Open Language Profiles","sourceRows":sum(counts.values()),"levelRows":dict(counts),"uniqueTermPosLevel":len(rows),"headwords":len(advanced),"withinAdvancedConflicts":sum(len(v)>1 for v in advanced.values()),"variantRows":variants,"notesRows":notes,"overlapWithBasicHeadwords":len(overlap),"combinedHeadwords":len(set(advanced)|set(basic)),"crossSourceConflicts":sum(len(advanced[t]|basic[t])>1 for t in overlap),"policy":"keep source-specific records separate; cross-source conflict abstains; no automatic C1/C2 assignment to unknown words"}
+report={"scope":"research only; no grade activation or redistributable rows","source":URL,"commit":COMMIT,"gitBlob":BLOB,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest(),"license":"CC BY-SA 4.0 per pinned README","attribution":"Octanove Vocabulary Profile C1/C2 Version 1.0, Octanove Labs, Open Language Profiles","sourceRows":source_rows,"acceptedRows":sum(counts.values()),"quarantined":quarantined,"levelRows":dict(counts),"uniqueTermPosLevel":len(rows),"headwords":len(advanced),"withinAdvancedConflicts":sum(len(v)>1 for v in advanced.values()),"variantRows":variants,"notesRows":notes,"overlapWithBasicHeadwords":len(overlap),"combinedHeadwords":len(set(advanced)|set(basic)),"crossSourceConflicts":sum(len(advanced[t]|basic[t])>1 for t in overlap),"policy":"keep source-specific records separate; cross-source conflict abstains; no automatic C1/C2 assignment to unknown words"}
 ROOT.mkdir(parents=True,exist_ok=True);(ROOT/"octanove-c1c2-audit.json").write_text(json.dumps(report,indent=2))
 print(json.dumps(report))
