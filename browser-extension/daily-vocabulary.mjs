@@ -1,5 +1,5 @@
 // Daily entry feedback is not sense feedback. Reuse existing per-entry storage keys.
-export const PREFIX='parenoDailyFeedbackV1:';
+export const PREFIX='parenoDailyFeedbackV1:',REVIEW_PREFIX='parenoDailyReviewV1:';
 export const STATES=Object.freeze(['known','unfamiliar','unsure']);
 const termPattern=/^[a-z][a-z0-9 \u00e0-\u024f\u0300-\u036f'’.-]{0,127}$/u;
 const sourcePattern=/^(?:editorial-[a-z0-9][a-z0-9.-]{0,95}|ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed)$/;
@@ -23,7 +23,8 @@ export async function changeVocabulary(storage,key,decision,consent){
  if(consent!==true||!parseKey(key)||![...STATES,'remove'].includes(decision))throw Error('Explicit valid feedback required');
  // Only update existing valid records; do not fabricate a learned item from a backup or UI.
  const current=(await storage.get(key))[key];if(!STATES.includes(current))throw Error('Feedback changed or removed. Refresh first.');
- if(decision==='remove')await storage.remove(key);else await storage.set({[key]:decision});
+ const reviewKey=REVIEW_PREFIX+key.slice(PREFIX.length);
+ if(decision==='remove')await storage.remove([key,reviewKey]);else await storage.set({[key]:decision,[reviewKey]:null});
 }
 export function exportVocabulary(items,consent){
  if(consent!==true)throw Error('Explicit export required');return JSON.stringify({schema:1,scope:'daily-entry-feedback',items:items.map(r=>({key:r.key,state:r.state}))});

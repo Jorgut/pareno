@@ -1,7 +1,7 @@
 // Conservative manual-review schedule, not a validated memory model.
 // Existing decisions remain authoritative. No passive tracking or inferred legacy dates.
-import {PREFIX,STATES,parseKey} from './daily-vocabulary.mjs';
-export const REVIEW_PREFIX='parenoDailyReviewV1:';
+import {PREFIX,REVIEW_PREFIX,STATES,parseKey} from './daily-vocabulary.mjs';
+export {REVIEW_PREFIX};
 export const DAY=86400000;
 const ladder=[1,3,7,14,30,60];
 const timestamp=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
