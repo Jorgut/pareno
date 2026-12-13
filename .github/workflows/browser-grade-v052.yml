@@ -19,7 +19,7 @@ jobs:
           python -c "import urllib.request; r=urllib.request.urlopen('https://cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip',timeout=90); b=r.read(65000001); assert len(b)<=65000000; open('artifacts/lexical-v04d/cefr-source.zip','wb').write(b)"
           python scripts/lexical-v04d-grading.py --source cefr --archive artifacts/lexical-v04d/cefr-source.zip
       - run: python scripts/export-cefr-daily-v052.py
-      - run: node --test tests/browser-daily-grade-v052.test.mjs tests/browser-daily-morphology-v052.test.mjs
+      - run: node --test tests/browser-daily-grade-v052.test.mjs tests/browser-daily-morphology-v052.test.mjs tests/browser-terminology-v052.test.mjs
         env:
           PARENO_CEFR_PACK: artifacts/lexical-v04d/cefr-daily-v052.json
       - run: npm install --no-save --package-lock=false playwright@1.51.1

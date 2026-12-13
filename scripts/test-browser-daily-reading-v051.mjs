@@ -47,6 +47,11 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.evaluate(()=>globalThis.__parenoDailyControl('auto'));await page.locator('#split [data-pareno-daily-v051="progressive disclosure"]').waitFor();
  console.log('Cross-inline terms, NBSP, split word, phrase hover, known suppression, safe boundaries and original formatting restoration passed');
 
+ // New editorial batch smoke coverage across all six categories, not an independent quality sample.
+ await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="new-terms">Direct manipulation and focus order help users. Cross ventilation and snapshot isolation have different meanings. Contribution margin and construct validity require careful analysis.</p>'});
+ await page.waitForFunction(()=>document.querySelectorAll('#new-terms [data-pareno-daily-v051]').length>=6);
+ for(const term of ['direct manipulation','focus order','cross ventilation','snapshot isolation','contribution margin','construct validity'])assert.equal(await page.locator('#new-terms [data-pareno-daily-v051="'+term+'"]').count(),1);
+ console.log('Six-domain editorial terminology smoke fixture passed');
  // Test using the independently generated, pinned headword evidence when available.
  if(process.env.PARENO_CEFR_PACK){
  const pack=JSON.parse(await readFile(process.env.PARENO_CEFR_PACK,'utf8'));
