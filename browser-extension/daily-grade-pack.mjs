@@ -10,7 +10,7 @@ export async function installGradePack(storage,bytes,consent){
  await storage.set({[GRADE_KEY]:{schema:1,digest:hash,entries:p.entries}});return p.entries.length;
 }
 export function bindGradePack(root,storage,serial){const el=id=>root.querySelector('#'+id),status=el('grade-status');
- const refresh=async()=>{const p=(await storage.get(GRADE_KEY))[GRADE_KEY];status.textContent=p?.digest===GRADE_DIGEST&&p.entries?.length===7801?'CEFR-J active · 7,801 headword/POS records.':'No grade resource installed. Level selection has no verified filtering effect.'};
+ const refresh=async()=>{const p=(await storage.get(GRADE_KEY))[GRADE_KEY];status.textContent=p?.digest===GRADE_DIGEST&&p.entries?.length===7801?'CEFR-J active · 7,801 headword/POS records.':'No CEFR-J A1–B2 resource installed.'};
  const run=fn=>serial(async()=>{el('grade-file').disabled=el('grade-install').disabled=el('grade-remove').disabled=true;try{await fn();await refresh()}catch(e){status.textContent=e.message}finally{el('grade-file').disabled=el('grade-install').disabled=el('grade-remove').disabled=false}});
  el('grade-install').onclick=()=>run(async()=>{const f=el('grade-file').files?.[0];if(!f||f.size>65_000_000)throw Error('Select the audited CEFR-J ZIP or JSON export.');let bytes=new Uint8Array(await f.arrayBuffer());if(f.name.toLowerCase().endsWith('.zip'))bytes=await convertCefrArchive(bytes,msg=>{status.textContent=msg});await installGradePack(storage,bytes,true);el('grade-file').value=''});
  el('grade-remove').onclick=()=>run(()=>storage.remove(GRADE_KEY));refresh().catch(e=>{status.textContent=e.message})

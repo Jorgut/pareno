@@ -9,17 +9,17 @@ export async function setDailySite(api,site,tabId,on){
 export async function readDailyStatus(api,site,tabId){
  const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
  if(!parenoDailySites.includes(site.origin)){
-  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v052-morph-resource-1'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
+  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v052-advanced-grade-1'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
   return {state:'site-off'};
  }
  if(!(await api.permissions.contains({origins:[site.pattern]})))return {state:'permission-missing'};
  const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});
  if(!scripts.length)return {state:'registration-missing'};
- try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v052-morph-resource-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
+ try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v052-advanced-grade-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
 }
 export function dailyStatusText(s){
  const total=Number.isInteger(s.dictionaryEntries)?s.dictionaryEntries:0;
- const gradeStatus=s.gradeHeadwords?' CEFR-J active ('+s.gradeHeadwords+' headwords; preference '+s.preferredLevel+').':' No grade resource installed.';
+ const gradeStatus=s.gradeHeadwords?' Grade evidence: CEFR-J '+(s.basicGradeHeadwords||0)+', Octanove '+(s.advancedGradeHeadwords||0)+' headwords; '+s.gradeHeadwords+' combined; preference '+s.preferredLevel+'. Conflicts remain ungraded.':' No grade resource installed.';
  const coverage=s.packInstalled?'Local bilingual pack active · '+total.toLocaleString()+' unique entries.':'Editorial sample only · '+total.toLocaleString()+' entries. Import the optional bilingual pack in the reading panel.';
  switch(s.state){
  case 'annotated':return s.annotations+' annotations on this page. '+coverage+gradeStatus;
@@ -41,7 +41,7 @@ export async function controlDailyPage(api,tabId,mode){
  if(!['once','auto','paused'].includes(mode))throw Error('Unsupported reading action');
  if(mode!=='paused')await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']});
  const [r]=await api.scripting.executeScript({target:{tabId},func:async action=>typeof globalThis.__parenoDailyControl==='function'?await globalThis.__parenoDailyControl(action):null,args:[mode]});
- if(r?.result?.revision==='v052-morph-resource-1')return r.result;
+ if(r?.result?.revision==='v052-advanced-grade-1')return r.result;
  if(mode==='paused')return {state:'page-paused'};
  return {state:'script-unavailable'};
 }
