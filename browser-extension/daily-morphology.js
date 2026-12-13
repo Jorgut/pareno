@@ -22,6 +22,8 @@ globalThis.__parenoMorphology=(()=>{
  counterexample:['counterexamples'],invariant:['invariants'],hitbox:['hitboxes']
  };
  const aliases=new Map();for(const [lemma,forms] of Object.entries(groups))for(const f of forms){if(aliases.has(f))throw Error('Duplicate alias');aliases.set(f,lemma)}
- function resolve(surface,dictionary){const form=surface.toLowerCase(),exact=dictionary.get(form);if(exact)return exact;const lemma=aliases.get(form),base=lemma&&dictionary.get(lemma);return base?{...base,surface:form,morphology:'editorial-inflection-alias'}:null}
- return Object.freeze({resolve,aliasCount:aliases.size})
+ const digest='20a191cefdc7cad6fa74b00f49d6f658684f17b14541aae372e5a3d5a8c15c67',word=/^[a-z][a-z'-]{1,39}$/;
+ function index(pack){const out=new Map();if(pack?.schema!==1||pack.sourceSHA256!==digest||!Array.isArray(pack.entries)||pack.entries.length>11702)return out;for(const pair of pack.entries){if(!Array.isArray(pair)||pair.length!==2||!pair.every(x=>typeof x==='string'&&word.test(x))||pair[0]===pair[1]||out.has(pair[0]))return new Map();out.set(...pair)}return out}
+ function resolve(surface,dictionary,imported=new Map()){const form=surface.toLowerCase(),exact=dictionary.get(form);if(exact)return exact;const editorial=aliases.get(form),external=imported.get(form);if(editorial&&external&&editorial!==external)return null;const lemma=editorial||external,base=lemma&&dictionary.get(lemma);return base?{...base,surface:form,morphology:editorial?'editorial-inflection-alias':'unimorph-research-alias'}:null}
+ return Object.freeze({index,resolve,aliasCount:aliases.size})
 })();
