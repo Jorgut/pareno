@@ -1,3 +1,4 @@
+import {createPortableLearningPanel} from './learning-profile-web-panel.mjs';
 import {loadDifficulty,setDifficulty,clearDifficulty,senseKey,difficultyRows,exportDifficulty,parseDifficultyBackup,previewDifficultyMerge,commitDifficultyPreview,previewDifficultyMigration} from './difficulty-v04e.mjs';
 import {professionalCatalog,professionalStatus,importProfessionalIndex,lookupProfessional,removeProfessionalIndex} from './professional-index-v04e.mjs';
 import {organizeReview,reviewSummary} from './adaptive-review-v04e.mjs';
@@ -313,5 +314,5 @@ export function mountLexicalPanel(anchor,{channel,getSelection=()=>'',defaultTer
  button('Look up',search);button('Use selected text',()=>{const selected=getSelection().trim();if(!selected||selected.length>256){status.textContent='Select a word or phrase in the source first.';return}query.value=selected;search()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter')search()});function advancedAvailability(){advancedControl.disabled=!local.checked||!['ko','ar'].includes(locale.value);if(advancedControl.disabled)advancedControl.checked=false}
  locale.onchange=()=>{advancedAvailability();search()};domain.onchange=morph.onchange=advancedControl.onchange=search;local.onchange=()=>{morph.disabled=!local.checked;if(morph.disabled)morph.checked=false;advancedAvailability();semanticControl.disabled=!local.checked;if(semanticControl.disabled)semanticControl.checked=false;search()};semanticControl.onchange=search;
- panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,adaptive,difficulty,proBox,backup,localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
+ panel.append(grid,actions,offline,languagePacks,fullPack,fullLanguages,study,freqBox,migration,adaptive,difficulty,proBox,backup,createPortableLearningPanel({load,save,refresh:search}),localLabel,morphLabel,advancedLabel,contextLabel,semanticLabel,n('small','Feedback is stored only after you select a Save button. Shared across these lab pages on the same browser origin; no cloud sync.'),status,results);shadow.append(style,panel);search();return host;
 }

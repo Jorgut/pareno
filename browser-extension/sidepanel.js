@@ -1,3 +1,4 @@
+import {bindLearningProfile} from './learning-profile-panel.mjs';
 import {bindDifficultyAdvice} from './daily-vocabulary-advice-panel.mjs';
 import {bindDailyVocabulary} from './daily-vocabulary-panel.mjs';
 import {bindAdvancedGrades} from './daily-advanced-grade-pack.mjs';
@@ -85,3 +86,5 @@ bindAdvancedGrades(document,chrome.storage.local,serial);
 bindDailyVocabulary(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged,loadGlossary:async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Bundled glossary unavailable');return r.json()}});
 
 bindDifficultyAdvice(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged,loadGlossary:async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Bundled glossary unavailable');return r.json()}});
+
+bindLearningProfile(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged});
