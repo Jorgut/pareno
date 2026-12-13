@@ -1,0 +1,38 @@
+name: Browser V0.5.2 optional English morphology import
+on:
+  push:
+    branches: ['feat/browser-v0.5.2-grade']
+    paths: ['browser-extension/daily-morphology*','scripts/test-browser-daily-reading-v051.mjs','tests/browser-morphology-import-v052.test.mjs','.github/workflows/browser-morphology-import-v052.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python scripts/research-ecdict-v051.py
+      - run: |
+          mkdir -p artifacts/lexical-v04d
+          curl --fail --silent --show-error --location --max-time 90 --max-filesize 18022905 https://raw.githubusercontent.com/unimorph/eng/66e0e9e8e2dcd196da081a25a48e5c1fe3d8b49b/eng -o artifacts/lexical-v04d/eng-source
+      - run: node --test tests/browser-morphology-import-v052.test.mjs
+        env:
+          PARENO_MORPH_SOURCE: artifacts/lexical-v04d/eng-source
+          PARENO_ECDICT_CANDIDATE: artifacts/browser-v051/ecdict/candidate.json
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-daily-reading-v051.mjs
+        env:
+          PARENO_MORPH_SOURCE: artifacts/lexical-v04d/eng-source
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chrome-morphology-development
+          path: browser-wxt/.output/chrome-mv3/
+          if-no-files-found: error
