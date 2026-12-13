@@ -1,0 +1,50 @@
+/* PARENO Browser V0.6.4: family palette, system appearance. */
+:root {
+ color-scheme:light dark;
+ --brand-black:#12100D; --brand-ivory:#F4EFE4; --brand-gold:#D8BC78;
+ --surface:#FAF9F5; --surface-raised:#FFFFFF; --surface-muted:#F0EDE5;
+ --ink:#24231F; --muted:#625F57; --line:#D8D1C2; --control-line:#817562;
+ --accent:#695321; --focus:#795D1E; --primary:#24231F; --on-primary:#FAF9F5;
+ --hover:#EDE8DD; --pressed:#E3DCCD; --disabled:#777269;
+ --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px;
+ --radius-sm:6px; --radius-md:8px;
+ --font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --font-small:12px; --font-body:14px; --font-section:16px; --font-heading:20px;
+ --control-height:44px; --focus-width:2px;
+}
+@media(prefers-color-scheme:dark){
+ :root {
+ --surface:#171612; --surface-raised:#22201B; --surface-muted:#2B2821;
+ --ink:#F4EFE4; --muted:#BEB7AA; --line:#4D473C; --control-line:#918571;
+ --accent:#D8BC78; --focus:#D8BC78; --primary:#D8BC78; --on-primary:#12100D;
+ --hover:#343027; --pressed:#40392C; --disabled:#A19A8C;
+ }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:var(--font-body)/1.5 var(--font-family)}
+main{padding:var(--space-4)}
+.brand-header{display:flex;align-items:center;gap:var(--space-3);min-height:44px;padding:0 0 var(--space-2)}
+.brand-header img{display:block;flex:none;width:32px;height:32px}
+.brand-header span{font-size:var(--font-section);font-weight:650;letter-spacing:.01em}
+h1,h2,h3,p{overflow-wrap:anywhere}
+h1{font-size:var(--font-heading);font-weight:650;line-height:1.3}
+h2{font-size:var(--font-section);font-weight:650;line-height:1.4}
+h3{font-size:var(--font-body);font-weight:650}
+.hint,small,label{color:var(--muted);font-size:var(--font-small)}
+button,select,input,textarea{font:inherit;color:var(--ink);max-width:100%}
+button,select,input:not([type=checkbox]),textarea{border:1px solid var(--control-line);border-radius:var(--radius-sm);background:var(--surface-raised)}
+button,select,input:not([type=checkbox]){min-height:var(--control-height)}
+button{display:block;width:100%;margin:var(--space-2) 0;padding:var(--space-2) var(--space-3);cursor:pointer;overflow-wrap:anywhere}
+button:not(:disabled):hover{background:var(--hover)}
+button:not(:disabled):active{background:var(--pressed)}
+button:disabled{color:var(--disabled);background:var(--surface-muted);border-color:var(--line);cursor:default;opacity:1}
+button.primary:not(:disabled),#daily-on:not(:disabled),.panel-nav button[aria-current=page]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+button.primary:not(:disabled):hover,#daily-on:not(:disabled):hover,.panel-nav button[aria-current=page]:hover{opacity:.9}
+:where(button,select,input,textarea,summary,a):focus-visible{outline:var(--focus-width) solid var(--focus);outline-offset:2px}
+select{display:block;width:100%;padding:var(--space-2)}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none;vertical-align:middle}
+label:has(input[type=checkbox]){display:flex;align-items:center;gap:var(--space-2);min-height:40px}
+a{color:var(--accent);overflow-wrap:anywhere;text-underline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(forced-colors:active){button.primary:not(:disabled),#daily-on:not(:disabled),.panel-nav button[aria-current=page]{border:2px solid ButtonText}}
