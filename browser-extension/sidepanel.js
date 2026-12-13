@@ -1,3 +1,4 @@
+import {bindLearningIntegrity} from './learning-integrity-panel.mjs';
 import {learningWrite} from './learning-client.mjs';
 import {bindLearningProfile} from './learning-profile-panel.mjs';
 import {bindDifficultyAdvice} from './daily-vocabulary-advice-panel.mjs';
@@ -89,3 +90,5 @@ bindDailyVocabulary(document,{storage:chrome.storage.local,serial,onChanged:chro
 bindDifficultyAdvice(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged,loadGlossary:async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Bundled glossary unavailable');return r.json()}});
 
 bindLearningProfile(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged});
+
+bindLearningIntegrity(document,{storage:chrome.storage.local,serial});

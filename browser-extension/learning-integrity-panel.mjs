@@ -1,0 +1,6 @@
+import {inspectLearning} from './learning-integrity-v053.mjs';
+export function bindLearningIntegrity(root,{storage,serial}){
+ const el=id=>root.querySelector('#'+id),status=el('learning-integrity-status'),list=el('learning-integrity-counts');
+ const labels={validEntries:'Valid vocabulary entries',invalidEntries:'Invalid vocabulary entries',scheduled:'Valid review schedules',emptySchedules:'Cleared schedule placeholders',orphanSchedules:'Orphan review records',invalidSchedules:'Invalid review schedules',futureReviews:'Review dates ahead of device time',senseRecords:'Exact sense records',senseStoreInvalid:'Invalid sense store'};
+ el('learning-integrity-check').onclick=()=>serial(async()=>{list.replaceChildren();try{const report=inspectLearning(await storage.get(null),Date.now());for(const [k,v] of Object.entries(report.counts)){const li=root.createElement('li');li.textContent=labels[k]+': '+v;list.append(li)}status.textContent=(report.issues?'Review needed: '+report.issues+' issue(s).':'No structural issues detected.')+(report.entryLimitExceeded?' Vocabulary exceeds the portable profile limit.':'')+' No records changed.'}catch(e){status.textContent=e.message||'Local integrity check failed.'}});
+}

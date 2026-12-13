@@ -6,7 +6,7 @@ export const DAY=86400000;
 const ladder=[1,3,7,14,30,60];
 const timestamp=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 export function reviewStorageKey(key){if(!parseKey(key))throw Error('Invalid vocabulary reference');return REVIEW_PREFIX+key.slice(PREFIX.length)}
-export function validReview(r,state){return !!r&&r.schema===1&&STATES.includes(state)&&r.state===state&&timestamp(r.reviewedAt)&&timestamp(r.dueAt)&&r.dueAt>r.reviewedAt&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=ladder.length&&Number.isSafeInteger(r.reviews)&&r.reviews>=1&&r.reviews<=1000000&&r.dueAt-r.reviewedAt===interval(r.state,r.stage)}
+export function validReview(r,state){return !!r&&r.schema===1&&STATES.includes(state)&&r.state===state&&timestamp(r.reviewedAt)&&timestamp(r.dueAt)&&r.dueAt>r.reviewedAt&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=ladder.length&&(state==='known'?r.stage>=1:r.stage===0)&&Number.isSafeInteger(r.reviews)&&r.reviews>=1&&r.reviews<=1000000&&r.reviews>=Math.max(1,r.stage)&&r.dueAt-r.reviewedAt===interval(r.state,r.stage)}
 function interval(state,stage){return state==='unfamiliar'?600000:state==='unsure'?DAY:ladder[Math.max(0,stage-1)]*DAY}
 export function nextReview(prior,current,decision,now,consent){
  if(consent!==true||!STATES.includes(current)||!STATES.includes(decision)||!timestamp(now))throw Error('Explicit review and valid time required');
