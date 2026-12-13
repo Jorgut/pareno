@@ -2,7 +2,7 @@ name: Browser V0.5.3 personal vocabulary acceptance
 on:
   push:
     branches: ['feat/browser-v0.5.2-grade']
-    paths: ['browser-extension/daily-vocabulary*','browser-extension/sidepanel.*','scripts/test-browser-personal-vocabulary-v053.mjs','tests/browser-personal-vocabulary-v053.test.mjs','tests/browser-vocabulary-review-v053.test.mjs','.github/workflows/browser-personal-vocabulary-v053.yml']
+    paths: ['browser-extension/daily-vocabulary*','browser-extension/sidepanel.*','scripts/test-browser-personal-vocabulary-v053.mjs','tests/browser-personal-vocabulary-v053.test.mjs','tests/browser-vocabulary-review-v053.test.mjs','tests/browser-vocabulary-advice-v053.test.mjs','.github/workflows/browser-personal-vocabulary-v053.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,14 +14,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/browser-personal-vocabulary-v053.test.mjs tests/browser-vocabulary-review-v053.test.mjs
+      - run: node --test tests/browser-personal-vocabulary-v053.test.mjs tests/browser-vocabulary-review-v053.test.mjs tests/browser-vocabulary-advice-v053.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/prepare-browser-wxt.mjs
       - run: npm install --prefix browser-wxt --no-audit --no-fund
       - run: npm run --prefix browser-wxt build
       - run: node scripts/check-browser-wxt.mjs
+      - run: python -m pip install openpyxl==3.1.5
+      - run: python scripts/lexical-v04d-grading.py --source cefr
+      - run: python scripts/export-cefr-daily-v052.py
       - run: xvfb-run -a node scripts/test-browser-personal-vocabulary-v053.mjs
+        env:
+          PARENO_CEFR_PACK: artifacts/lexical-v04d/cefr-daily-v052.json
       - uses: actions/upload-artifact@v4
         with:
           name: chrome-personal-vocabulary-development
