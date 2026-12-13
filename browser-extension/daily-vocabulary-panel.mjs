@@ -1,7 +1,8 @@
+import {PACK_KEY,PACK_DIGEST} from './daily-bilingual-pack.mjs';
 import {PREFIX,STATES,collectVocabulary,vocabularyView,reviewQueue,summary,changeVocabulary,exportVocabulary,parseVocabularyBackup,previewVocabularyMerge} from './daily-vocabulary.mjs';
 export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}){
  const el=id=>root.querySelector('#'+id),status=el('vocab-status'),list=el('vocab-list'),doc=root.ownerDocument||root;
- let items=[],page=0,pending=null,generation=0,reviewKey=null,revealed=false,glossary=null;
+ let items=[],page=0,pending=null,generation=0,reviewKey=null,revealed=false,glossary=null,bilingual=null;
  const node=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;return e};
  const read=async()=>collectVocabulary(await storage.get(null));
  const snapshot=xs=>exportVocabulary(xs,true);
@@ -26,17 +27,18 @@ export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}
   if(!revealed){area.append(action('Reveal available meaning',async()=>{revealed=true;renderReview()}));return}
   const entry=glossary?.entries?.find(e=>e.term===row.term&&row.source==='editorial-'+(e.sourceVersion||glossary.version));
   // Imported dictionary glosses are not persisted in feedback; resolve only installed exact version.
-  const meaning=entry?.gloss;
-  area.append(node('p',meaning||'No matching bundled meaning. Use the local dictionary or original reading page to check this word.'));
+  const candidate=row.source==='ecdict-'+PACK_DIGEST&&bilingual?.schema===1&&bilingual.digest===PACK_DIGEST&&bilingual.entries?.length===10000?bilingual.entries.find(e=>e.term===row.term):null;
+  const meaning=entry?.gloss||candidate?.gloss;
+  area.append(node('p',meaning||'No matching installed meaning. Use the local dictionary or original reading page to check this word.'));
   for(const d of STATES)area.append(action(d,async()=>{const before=reviewQueue(items),i=before.findIndex(r=>r.key===row.key);await changeVocabulary(storage,row.key,d,true);reviewKey=before[(i+1)%before.length]?.key||null;revealed=false;await refresh()}));
   area.append(action('Skip',async()=>{const i=queue.findIndex(r=>r.key===row.key);reviewKey=queue[(i+1)%queue.length]?.key||null;revealed=false;renderReview()}));
  }
  el('vocab-query').oninput=()=>{page=0;render()};el('vocab-filter').onchange=()=>{page=0;render()};el('vocab-prev').onclick=()=>{page--;render()};el('vocab-next').onclick=()=>{page++;render()};
- el('vocab-review-start').onclick=()=>run(async()=>{glossary=await loadGlossary();reviewKey=reviewQueue(items)[0]?.key||null;revealed=false;renderReview()});
+ el('vocab-review-start').onclick=()=>run(async()=>{glossary=await loadGlossary();bilingual=(await storage.get(PACK_KEY))[PACK_KEY];reviewKey=reviewQueue(items)[0]?.key||null;revealed=false;renderReview()});
  el('vocab-export').onclick=()=>run(async()=>{const raw=exportVocabulary(await read(),true),url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=node('a');a.href=url;a.download='pareno-daily-vocabulary-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Vocabulary export requested.'});
  el('vocab-backup').onchange=clearPending;
  el('vocab-preview').onclick=()=>run(async()=>{clearPending();const f=el('vocab-backup').files?.[0];if(!f||f.size>4_000_000)throw Error('Select a daily vocabulary backup under 4 MB.');const incoming=parseVocabularyBackup(await f.text()),current=await read(),p=previewVocabularyMerge(current,incoming);pending={incoming,base:snapshot(current)};el('vocab-merge').disabled=false;status.textContent=p.additions.length+' new · '+p.unchanged+' unchanged · '+p.conflicts+' conflicts (existing decisions kept).'});
  el('vocab-merge').onclick=()=>run(async()=>{const current=await read();if(!pending||snapshot(current)!==pending.base)throw Error('Feedback changed. Preview again.');const p=previewVocabularyMerge(current,pending.incoming);if(current.length+p.additions.length>10000)throw Error('Vocabulary backup limit exceeded.');if(p.additions.length)await storage.set(Object.fromEntries(p.additions.map(r=>[r.key,r.state])));clearPending();el('vocab-backup').value='';await refresh();status.textContent='Reviewed feedback merged locally.'});
- onChanged?.addListener((changes,area)=>{if(area==='local'&&Object.keys(changes).some(k=>k.startsWith(PREFIX)))refresh().catch(e=>{status.textContent=e.message})});
+ onChanged?.addListener((changes,area)=>{if(area==='local'&&(PACK_KEY in changes||Object.keys(changes).some(k=>k.startsWith(PREFIX)))){if(PACK_KEY in changes)bilingual=changes[PACK_KEY].newValue||null;refresh().catch(e=>{status.textContent=e.message})}});
  refresh().catch(e=>{status.textContent=e.message});
 }

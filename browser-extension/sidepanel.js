@@ -1,3 +1,4 @@
+import {bindDailyVocabulary} from './daily-vocabulary-panel.mjs';
 import {bindAdvancedGrades} from './daily-advanced-grade-pack.mjs';
 import {bindMorphology} from './daily-morphology-import.mjs';
 import {bindGradePack} from './daily-grade-pack.mjs';
@@ -79,3 +80,5 @@ bindGradePack(document,chrome.storage.local,serial);
 bindMorphology(document,chrome.storage.local,serial,async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Bundled glossary unavailable');return r.json()});
 
 bindAdvancedGrades(document,chrome.storage.local,serial);
+
+bindDailyVocabulary(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged,loadGlossary:async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Bundled glossary unavailable');return r.json()}});
