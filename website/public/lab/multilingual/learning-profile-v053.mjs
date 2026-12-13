@@ -9,7 +9,7 @@ export function validateProfile(x){
  let daily=null,senses=null;
  if(x.daily!==null){
   if(!Array.isArray(x.daily)||x.daily.length>10000)throw Error('Invalid daily entries');
-  const seen=new Set();daily=x.daily.map(r=>{if(!exact(r,['key','state','review'])||!parseKey(r.key)||!STATES.includes(r.state)||seen.has(r.key))throw Error('Invalid or duplicate daily feedback');seen.add(r.key);if(r.review!==null&&(!exact(r.review,reviewFields)||!validReview(r.review,r.state)))throw Error('Invalid review schedule');return {key:r.key,state:r.state,review:r.review===null?null:{...r.review}}});
+  const seen=new Set();daily=x.daily.map(r=>{if(!exact(r,['key','state','review'])||!parseKey(r.key)||!STATES.includes(r.state)||seen.has(r.key))throw Error('Invalid or duplicate daily feedback');seen.add(r.key);if(r.review!==null&&(!exact(r.review,reviewFields)||!validReview(r.review,r.state)))throw Error('Invalid review schedule');return {key:r.key,state:r.state,review:r.review===null?null:Object.fromEntries(reviewFields.map(k=>[k,r.review[k]]))}});
  }
  if(x.senses!==null)senses=parseLearningBackup(JSON.stringify(x.senses));
  if(daily===null&&senses===null)throw Error('Choose at least one learning scope');
