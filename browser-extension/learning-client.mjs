@@ -1,0 +1,1 @@
+export async function learningWrite(op,payload){const r=await chrome.runtime.sendMessage({kind:'pareno-learning-write-v1',op,payload});if(!r?.ok)throw Error(r?.error||'Learning service unavailable. Reload the extension and try again.');}

@@ -1,2 +1,2 @@
-export default defineBackground(()=>{ // Reserved for future opt-in provider operations. No page access or network.
-});
+import {bindLearningBroker} from '../learning-runtime/learning-broker.mjs';
+export default defineBackground(()=>{bindLearningBroker(chrome)});
