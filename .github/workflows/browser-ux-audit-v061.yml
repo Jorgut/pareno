@@ -1,4 +1,4 @@
-name: Browser V0.6.1 UX baseline capture
+name: Browser V0.6.2 UX navigation and comparison
 on:
   push:
     branches: ['feat/browser-v0.5.2-grade']
@@ -24,6 +24,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-ux-baseline-v061
-          path: artifacts/browser-v061/ux-baseline/
+          name: browser-ux-comparison-v062
+          path: artifacts/browser-v062/ux-comparison/
           if-no-files-found: error

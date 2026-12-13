@@ -44,7 +44,7 @@ for(const {sense:r} of ranked.ranked){const a=n('article');a.className='sense';a
 for(const r of professional){const a=n('article');a.className='sense';a.append(n('strong',r.term),n('p',r.gloss||''),n('p',r.definition||''),n('small','Professional editorial draft · unreviewed'));el('results').append(a)}
 if(!rows.length&&!professional.length)el('results').textContent='No exact entry in the local demo dictionary.';else if(el('context').value)el('results').prepend(n('small','English context ranking: '+ranked.grade+'; no automatic sense selection.'));
 }catch(e){if(g===generation)el('results').textContent='Local resource unavailable: '+e.message}}
-el('lookup').onclick=search;
+el('lookup').onclick=search;el('term').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
 for(const k of ['target','support'])el(k).onchange=()=>{generation++;el('results').replaceChildren();chrome.storage.local.set({languagePrefs:{target:el('target').value,support:el('support').value}}).catch(()=>{el('results').textContent='Preferences not saved.'})};
 el('export').onclick=()=>serial(async()=>{try{const raw=exportLearning(await load(),true);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=n('a');a.href=url;a.download='pareno-learning-feedback-v1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);el('backup-status').textContent='Export requested.'}catch(e){el('backup-status').textContent=e.message}});
 el('backup').onchange=()=>{pending=null;el('merge').disabled=true};
