@@ -41,14 +41,14 @@ export async function setDailySite(api,site,tabId,on){
 export async function readDailyStatus(api,site,tabId){
  const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
  if(!parenoDailySites.includes(site.origin)){
-  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v065-reading-experience-1'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
+  try{const [r]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});if(r?.result?.revision==='v067-diagnostics-1'&&['once','paused'].includes(r.result.pageMode))return r.result}catch{}
   if(await api.permissions.contains({origins:[site.pattern]}))return {state:'site-off-with-access'};
   return {state:'site-off'};
  }
  if(!(await api.permissions.contains({origins:[site.pattern]})))return {state:'permission-missing'};
  const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});
  if(!scripts.length)return {state:'registration-missing'};
- try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v065-reading-experience-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
+ try{const [result]=await api.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus??null});const s=result?.result;if(s?.schema!==1||s.revision!=='v067-diagnostics-1')return {state:'script-unavailable'};return s}catch{return {state:'script-unavailable'}}
 }
 export function dailyStatusText(s){
  const total=Number.isInteger(s.dictionaryEntries)?s.dictionaryEntries:0;
@@ -56,7 +56,7 @@ export function dailyStatusText(s){
  const coverage=s.packInstalled?'Local bilingual pack active · '+total.toLocaleString()+' unique entries.':'Editorial sample only · '+total.toLocaleString()+' entries. Import the optional bilingual pack in the reading panel.';
  switch(s.state){
  case 'annotated':return s.annotations+' annotations on this page. '+coverage+gradeStatus;
- case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; no eligible unlearned matches. '+coverage+gradeStatus;
+ case 'no-matches':{const detail=Number.isInteger(s.matchedTerms)?(s.matchedTerms===0?'No dictionary matches in the scanned text.':s.matchedTerms+' distinct matches: '+s.knownFiltered+' known, '+s.levelFiltered+' filtered by level, '+s.ungradedFiltered+' ungraded excluded, '+s.eligibleTerms+' eligible.'):'No eligible unlearned matches.';return '0 annotations. Scanned '+s.scannedChars+' characters. '+detail+' '+coverage+gradeStatus;}
  case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Open the article or reload, then check again.';
  case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
  case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
@@ -75,7 +75,18 @@ export async function controlDailyPage(api,tabId,mode){
  if(!['once','auto','paused'].includes(mode))throw Error('Unsupported reading action');
  if(mode!=='paused')await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']});
  const [r]=await api.scripting.executeScript({target:{tabId},func:async action=>typeof globalThis.__parenoDailyControl==='function'?await globalThis.__parenoDailyControl(action):null,args:[mode]});
- if(r?.result?.revision==='v065-reading-experience-1')return r.result;
+ if(r?.result?.revision==='v067-diagnostics-1')return r.result;
  if(mode==='paused')return {state:'page-paused'};
  return {state:'script-unavailable'};
+}
+
+// Explicitly allowlist aggregate evidence. Never include text, term, URL, origin, raw errors or identifiers.
+export function diagnosticReport(s){
+ const states=['annotated','no-matches','no-readable-root','no-readable-text','language-mismatch','ungraded-disabled','site-off-with-access','permission-missing','registration-missing','script-unavailable','page-paused','starting','scan-error','configuration-error','site-off'];
+ const out={schema:1,state:states.includes(s?.state)?s.state:'unknown'};
+ if(s?.revision==='v067-diagnostics-1')out.revision=s.revision;
+ for(const [k,values] of Object.entries({pageMode:['auto','once','paused'],rootKind:['none','x-rich-text','article','primary-column','main'],preferredLevel:['unset','A1','A2','B1','B2','C1','C2']}))if(values.includes(s?.[k]))out[k]=s[k];
+ for(const k of ['annotations','scannedNodes','scannedChars','dictionaryEntries','gradeHeadwords','basicGradeHeadwords','advancedGradeHeadwords','morphologyAliases','matchedTerms','knownFiltered','levelFiltered','ungradedFiltered','eligibleTerms'])if(Number.isSafeInteger(s?.[k])&&s[k]>=0)out[k]=s[k];
+ for(const k of ['packInstalled','includeUngraded','budgetReached'])if(typeof s?.[k]==='boolean')out[k]=s[k];
+ return out
 }

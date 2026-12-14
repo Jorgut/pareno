@@ -1,5 +1,5 @@
 import {bindGuide} from './onboarding-v063.mjs';
-import {dailySite,setDailySite,readDailyStatus,dailyStatusText,controlDailyPage} from './daily-site.mjs';
+import {dailySite,setDailySite,readDailyStatus,dailyStatusText,controlDailyPage,diagnosticReport} from './daily-site.mjs';
 import {readingPreference,prioritizeReading} from './shared/reading-policy-v05.mjs';
 import {applyReading,readingEntries} from './reading.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
@@ -52,7 +52,7 @@ async function dailyUnlock(){dailyBusy=false;try{await refreshDailyButtons()}cat
 el('daily-on').onclick=()=>{if(!dailyOrigin||dailyBusy)return;dailyLock();setDailySite(chrome,dailyOrigin,dailyTab,true).then(()=>controlDailyPage(chrome,dailyTab,'auto')).then(()=>checkDaily(true)).catch(e=>{el('daily-status').textContent=e.message}).finally(dailyUnlock)};
 el('daily-off').onclick=()=>{if(!dailyOrigin||dailyBusy)return;dailyLock();controlDailyPage(chrome,dailyTab,'paused').catch(()=>{}).then(()=>setDailySite(chrome,dailyOrigin,dailyTab,false)).then(()=>{el('daily-status').textContent='Automatic reading disabled for this site.'}).catch(e=>{el('daily-status').textContent=e.message}).finally(dailyUnlock)};
 
-async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').disabled=true;try{let s;for(let i=0;i<(retry?6:1);i++){s=await readDailyStatus(chrome,dailyOrigin,dailyTab);if(!['starting','script-unavailable'].includes(s.state))break;if(retry)await new Promise(r=>setTimeout(r,250))}el('daily-status').textContent=dailyStatusText(s)}catch{el('daily-status').textContent='Unable to check this page. Reload the article and try again.'}finally{el('daily-check').disabled=dailyBusy}}
+async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').disabled=true;try{let s;for(let i=0;i<(retry?6:1);i++){s=await readDailyStatus(chrome,dailyOrigin,dailyTab);if(!['starting','script-unavailable'].includes(s.state))break;if(retry)await new Promise(r=>setTimeout(r,250))}el('daily-status').textContent=dailyStatusText(s);el('daily-report').value=JSON.stringify(diagnosticReport(s),null,2)}catch{el('daily-report').value='';el('daily-status').textContent='Unable to check this page. Reload the article and try again.'}finally{el('daily-check').disabled=dailyBusy}}
 el('daily-check').onclick=()=>{if(!dailyBusy)checkDaily(true)};
 
 for(const [id,route] of [['daily-dictionary','daily-dictionary'],['popup-learning','learning'],['popup-settings','settings']])el(id).onclick=()=>{chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#'+route}).catch(()=>{el('status').textContent='Open the reading panel from the browser menu.'})};

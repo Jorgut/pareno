@@ -26,3 +26,5 @@ summary{min-height:var(--control-height);padding:var(--space-3) 0;cursor:pointer
 .first-use-guide h2{margin:0 0 var(--space-2)}
 .first-use-guide p{margin:var(--space-2) 0}
 .first-use-guide button{font-size:var(--font-small)}
+
+#daily-report{display:block;width:100%;padding:var(--space-2);font:var(--font-small)/1.5 ui-monospace,monospace;resize:vertical}#daily-diagnostic{border-block-start:1px solid var(--line)}
