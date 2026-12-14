@@ -13,7 +13,7 @@ export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}
  const snapshot=xs=>exportVocabulary(xs,true);
  const clearPending=()=>{pending=null;el('vocab-merge').disabled=true};
  const run=fn=>serial(async()=>{try{await fn()}catch(e){status.textContent=e.message||'Local vocabulary action failed.'}});
- const action=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=()=>run(fn);return b};
+ const action=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=()=>{b.disabled=true;return run(async()=>{try{await fn()}finally{if(b.isConnected)b.disabled=false}})};return b};
  function render(){
   lastDueSignature=JSON.stringify(currentQueue().map(r=>r.key));
   const counts=summary(items),stats=reviewSummary(collectReview(items,Object.fromEntries(scheduled.filter(r=>r.schedule).map(r=>[reviewStorageKey(r.key),r.schedule])),Date.now()));el('vocab-review-summary').textContent=stats.due+' due · '+stats.scheduled+' scheduled · '+stats.reviews+' recorded review answers'+(stats.nextDue!==null?' · Next: '+dateLabel(stats.nextDue):'');el('vocab-counts').textContent=counts.total+' recorded · '+counts.known+' known · '+counts.unfamiliar+' unfamiliar · '+counts.unsure+' unsure';
@@ -26,7 +26,7 @@ export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}
  }
  async function refresh(){const g=++generation,raw=await storage.get(null);if(g!==generation)return;items=collectVocabulary(raw);scheduled=collectReview(items,raw,Date.now());clearPending();render()}
  function renderReview(){
-  const queue=currentQueue(),area=el('vocab-review-card');area.replaceChildren();
+  const queue=currentQueue(),area=el('vocab-review-card'),focused=area.contains(doc.activeElement)?doc.activeElement?.textContent:null;area.replaceChildren();const restoreFocus=()=>{if(focused){const buttons=[...area.querySelectorAll('button')];(buttons.find(b=>b.textContent===focused)||buttons[0])?.focus({preventScroll:true})}};
   const reconciled=reconcileSession(session,queue);session=reconciled.session;const row=reconciled.row;
   if(reviewKey!==row?.key){revealed=false;reviewKey=row?.key??null}
   const progress=sessionProgress(session),active=!!row;
@@ -37,13 +37,13 @@ export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}
   el('vocab-session-status').textContent=progress?(progress.finished?'Session complete · ':'Session · ')+progress.completed+' of '+progress.total+' processed · '+progress.answered+' answered · '+progress.skipped+' skipped'+(progress.changed?' · '+progress.changed+' changed elsewhere':''):'Up to '+SESSION_LIMIT+' due entries per session.';
   if(!row){area.append(node('p',progress?.finished?'Start another session when you are ready.':queue.length+' entries due for review.'));return}
   const term=node('strong',row.term);term.className='review-term';area.append(term,node('small','Entry-level self-review · '+row.state));
-  if(!revealed){area.append(action('Reveal available meaning',async()=>{revealed=true;renderReview();area.querySelector('[data-review-answer]')?.focus()}));return}
+  if(!revealed){area.append(action('Reveal available meaning',async()=>{revealed=true;renderReview();area.querySelector('[data-review-answer]')?.focus()}));restoreFocus();return}
   const entry=glossary?.entries?.find(e=>e.term===row.term&&row.source==='editorial-'+(e.sourceVersion||glossary.version));
   const candidate=row.source==='ecdict-'+PACK_DIGEST&&bilingual?.schema===1&&bilingual.digest===PACK_DIGEST&&bilingual.entries?.length===10000?bilingual.entries.find(e=>e.term===row.term):null;
   const meaning=entry?.gloss||candidate?.gloss;const gloss=node('p',meaning||'No matching installed meaning. Check the word in the local dictionary or original reading page.');gloss.className='review-meaning';area.append(gloss);
   const buttons=node('div');buttons.className='review-answers';
   for(const d of STATES){const b=action(d,async()=>{const previous=session;if(previous?.keys[previous.index]!==row.key)throw Error('Review session changed.');await learningWrite('daily-review',{key:row.key,expected:row.state,decision:d,review:row.schedule});session=advanceSession(previous,row.key,'answered');revealed=false;reviewKey=null;await refresh();el('vocab-review-card').querySelector('button')?.focus()});b.dataset.reviewAnswer=d;buttons.append(b)}
-  area.append(buttons,action('Skip',async()=>{session=advanceSession(session,row.key,'skipped');revealed=false;reviewKey=null;renderReview();area.querySelector('button')?.focus()}));
+  area.append(buttons,action('Skip',async()=>{session=advanceSession(session,row.key,'skipped');revealed=false;reviewKey=null;renderReview();area.querySelector('button')?.focus()}));restoreFocus();
  }
  el('vocab-query').oninput=()=>{page=0;render()};el('vocab-filter').onchange=()=>{page=0;render()};el('vocab-prev').onclick=()=>{page--;render()};el('vocab-next').onclick=()=>{page++;render()};
  el('vocab-review-start').onclick=()=>run(async()=>{await refresh();glossary=await loadGlossary();bilingual=(await storage.get(PACK_KEY))[PACK_KEY];session=startSession(currentQueue());reviewKey=null;revealed=false;renderReview();el('vocab-review-card').querySelector('button')?.focus()});
