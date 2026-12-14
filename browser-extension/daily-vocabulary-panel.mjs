@@ -5,7 +5,7 @@ import {PACK_KEY,PACK_DIGEST} from './daily-bilingual-pack.mjs';
 import {PREFIX,STATES,collectVocabulary,vocabularyView,reviewQueue,summary,changeVocabulary,exportVocabulary,parseVocabularyBackup,previewVocabularyMerge} from './daily-vocabulary.mjs';
 export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}){
  const el=id=>root.querySelector('#'+id),status=el('vocab-status'),list=el('vocab-list'),doc=root.ownerDocument||root;
- let items=[],scheduled=[],page=0,pending=null,generation=0,reviewKey=null,session=null,revealed=false,glossary=null,bilingual=null;
+ let lastDueSignature='',items=[],scheduled=[],page=0,pending=null,generation=0,reviewKey=null,session=null,revealed=false,glossary=null,bilingual=null;
  const node=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;return e};
  const read=async()=>collectVocabulary(await storage.get(null));
  const dateLabel=t=>new Date(t).toLocaleString();
@@ -15,6 +15,7 @@ export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}
  const run=fn=>serial(async()=>{try{await fn()}catch(e){status.textContent=e.message||'Local vocabulary action failed.'}});
  const action=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=()=>run(fn);return b};
  function render(){
+  lastDueSignature=JSON.stringify(currentQueue().map(r=>r.key));
   const counts=summary(items),stats=reviewSummary(collectReview(items,Object.fromEntries(scheduled.filter(r=>r.schedule).map(r=>[reviewStorageKey(r.key),r.schedule])),Date.now()));el('vocab-review-summary').textContent=stats.due+' due · '+stats.scheduled+' scheduled · '+stats.reviews+' recorded review answers'+(stats.nextDue!==null?' · Next: '+dateLabel(stats.nextDue):'');el('vocab-counts').textContent=counts.total+' recorded · '+counts.known+' known · '+counts.unfamiliar+' unfamiliar · '+counts.unsure+' unsure';
   for(const [key,value] of Object.entries({...counts,due:stats.due,scheduled:stats.scheduled}))el('learning-'+key).textContent=String(value);el('learning-next').textContent=stats.nextDue===null?'No future review scheduled.':'Next scheduled review: '+dateLabel(stats.nextDue);
   const rows=vocabularyView(items,{filter:el('vocab-filter').value,query:el('vocab-query').value});page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(rows.length/20)-1)));list.replaceChildren();
@@ -54,6 +55,6 @@ export function bindDailyVocabulary(root,{storage,serial,onChanged,loadGlossary}
  onChanged?.addListener((changes,area)=>{if(area==='local'&&(PACK_KEY in changes||Object.keys(changes).some(k=>k.startsWith(PREFIX)||k.startsWith(REVIEW_PREFIX)))){if(PACK_KEY in changes)bilingual=changes[PACK_KEY].newValue||null;run(refresh)}});
  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)run(refresh)});
  el('vocab-refresh-due').onclick=()=>run(refresh);
- const tick=setInterval(()=>{if(!doc.hidden&& !el('panel-learning')?.hidden)run(async()=>{render()})},30000);doc.defaultView?.addEventListener('pagehide',()=>clearInterval(tick),{once:true});
+ const tick=setInterval(()=>{if(!doc.hidden&&!el('panel-learning')?.hidden&&lastDueSignature!==JSON.stringify(currentQueue().map(r=>r.key)))run(async()=>{render()})},30000);doc.defaultView?.addEventListener('pagehide',()=>clearInterval(tick),{once:true});
  refresh().catch(e=>{status.textContent=e.message});
 }
