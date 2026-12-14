@@ -1,8 +1,9 @@
 name: Browser V0.5.1 installed daily reader
 on:
   push:
-    branches: ['feat/browser-v0.5']
+    branches: ['feat/browser-v0.5','feat/browser-v0.5.2-grade']
     paths: ['browser-extension/daily*','scripts/test-daily-extension-registration-v051.mjs','.github/workflows/browser-daily-extension-v051.yml','scripts/prepare-browser-wxt.mjs']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - run: python scripts/research-ecdict-v051.py
-      - run: node --test tests/browser-daily-csv-v051.test.mjs
+      - run: node --test tests/browser-daily-csv-v051.test.mjs tests/browser-daily-site-v051.test.mjs
         env:
           PARENO_ECDICT_CSV: artifacts/browser-v051/ecdict/ecdict.csv
           PARENO_ECDICT_CANDIDATE: artifacts/browser-v051/ecdict/candidate.json

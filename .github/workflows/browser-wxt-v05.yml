@@ -1,8 +1,9 @@
 name: Browser V0.5 WXT build
 on:
   push:
-    branches: ['feat/browser-v0.5']
+    branches: ['feat/browser-v0.5','feat/browser-v0.5.2-grade']
     paths: ['browser-wxt/**','browser-extension/**','scripts/prepare-browser-wxt.mjs','scripts/check-browser-wxt.mjs','scripts/test-browser-extension-v05.mjs','scripts/lexical-v04d-data.py','scripts/lexical-v04d-starter-pack.py','.github/workflows/browser-wxt-v05.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

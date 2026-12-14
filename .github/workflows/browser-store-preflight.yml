@@ -2,7 +2,7 @@ name: Browser store readiness audit (not publication)
 on:
   push:
     branches: ['feat/browser-v0.5.2-grade']
-    paths: ['docs/release/chrome-browser/**','scripts/check-browser-store-readiness.mjs','.github/workflows/browser-store-preflight.yml']
+    paths: ['browser-extension/**','browser-wxt/**','scripts/prepare-browser-wxt.mjs','scripts/check-browser-wxt.mjs','docs/release/chrome-browser/**','scripts/check-browser-store-readiness.mjs','.github/workflows/browser-store-preflight.yml']
   workflow_dispatch:
 permissions:
   contents: read

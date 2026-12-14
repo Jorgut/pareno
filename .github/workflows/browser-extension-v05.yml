@@ -1,9 +1,10 @@
 name: Browser V0.5 prototype contracts
 on:
   push:
-    branches: ['feat/browser-v0.5']
+    branches: ['feat/browser-v0.5','feat/browser-v0.5.2-grade']
   pull_request:
     branches: ['feat/multilingual-v0.4d']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

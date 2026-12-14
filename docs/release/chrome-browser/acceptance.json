@@ -6,8 +6,8 @@
     {
       "id": "grade-fixture",
       "state": "pass",
-      "evidence": "https://github.com/Jorgut/pareno/actions/runs/48736573052",
-      "scope": "Headword grade import contract and Chromium fixture, not real-site or full UI import"
+      "evidence": "https://github.com/Jorgut/pareno/actions/runs/49330556069",
+      "scope": "Latest successful grade and reading fixture: seven unit contracts, actual pinned CEFR-J/Octanove sources, responsive popover. Not real-site acceptance."
     },
     {
       "id": "bilingual-csv",
@@ -33,7 +33,7 @@
     {
       "id": "first-run",
       "state": "blocked",
-      "reason": "Usable onboarding and broad bilingual coverage without terminal setup not accepted"
+      "reason": "Installed extension onboarding and actual CEFR-J ZIP import/removal passed (49142757213); earlier pinned ECDICT CSV UI import passed. Retest CSV on current branch and independently observe first-time users completing setup, permission and first reading task without assistance."
     },
     {
       "id": "lexical-rights",
@@ -48,12 +48,12 @@
     {
       "id": "security",
       "state": "blocked",
-      "reason": "Package-level network, dependencies, CSP, mutation, revocation and retention audit not complete"
+      "reason": "Local learning broker, integrity diagnostics and owned annotation removal passed in fixtures; package network, dependency, CSP, site grant rollback/revocation and retention audit still required."
     },
     {
       "id": "listing",
       "state": "blocked",
-      "reason": "Final icon, real screenshots, accessible UI and reviewed metadata missing"
+      "reason": "V0.6.4 theme, brand asset and responsive control contracts passed (49330555797). Final store raster icons, final screenshots, accessible user flows and metadata review still outstanding."
     },
     {
       "id": "package",
