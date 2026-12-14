@@ -26,3 +26,18 @@ summary{line-height:1.4}
 .setup-steps li{margin:var(--space-3) 0}
 .setup-steps p{margin:var(--space-1) 0;font-size:var(--font-small);color:var(--muted)}
 .setup-steps a{display:inline-block;padding:var(--space-2) 0}
+
+.learning-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.learning-overview>div{padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-sm);min-width:0}
+.learning-overview strong{display:block;font-size:var(--font-heading);font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.learning-overview span{display:block;font-size:var(--font-small);color:var(--muted);overflow-wrap:anywhere}
+#vocab-session-progress{width:100%;accent-color:var(--accent)}
+#vocab-session-status{font-size:var(--font-small);color:var(--muted)}
+.review-term{display:block;font-size:var(--font-heading);margin:var(--space-3) 0 var(--space-1);overflow-wrap:anywhere}
+.review-meaning{font-size:var(--font-section);overflow-wrap:anywhere}
+.review-answers,.vocab-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1)}
+#vocab-list .vocab-actions button{width:100%;min-width:0;margin:0;font-size:var(--font-small);padding:var(--space-2)}
+.vocab-actions button[aria-pressed=true]{border:2px solid var(--accent);font-weight:650}
+.vocabulary-entry small{display:block;overflow-wrap:anywhere;margin:var(--space-1) 0}
+.vocab-state{font-size:var(--font-small);color:var(--muted)}
+.vocab-pagination{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--space-2);align-items:center}
