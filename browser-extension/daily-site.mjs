@@ -59,7 +59,7 @@ export function dailyStatusText(s){
  case 'no-matches':{const detail=Number.isInteger(s.matchedTerms)?(s.matchedTerms===0?'No dictionary matches in the scanned text.':s.matchedTerms+' distinct matches: '+s.knownFiltered+' known, '+s.levelFiltered+' filtered by level, '+s.ungradedFiltered+' ungraded excluded, '+s.eligibleTerms+' eligible.'):'No eligible unlearned matches.';return '0 annotations. Scanned '+s.scannedChars+' characters. '+detail+' '+coverage+gradeStatus;}
  case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Open the article or reload, then check again.';
  case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
- case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
+ case 'ungraded-disabled':return 'Ungraded vocabulary is disabled and no grade resource is installed. '+(Number.isInteger(s.ungradedFiltered)?s.ungradedFiltered+' distinct ungraded matches excluded in the scanned text. ':'')+'Enable ungraded vocabulary in Reading preferences or install level evidence.';
  case 'site-off-with-access':return 'Automatic reading is off, but site access remains granted. Choose Disable on this site to remove access.';
  case 'permission-missing':return 'Site permission missing. Enable automatic reading again.';
  case 'registration-missing':return 'Site script registration missing. Enable automatic reading again.';

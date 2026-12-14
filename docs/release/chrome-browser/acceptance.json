@@ -6,14 +6,14 @@
     {
       "id": "grade-fixture",
       "state": "pass",
-      "evidence": "https://github.com/Jorgut/pareno/actions/runs/49330556069",
+      "evidence": "https://github.com/Jorgut/pareno/actions/runs/49334821247",
       "scope": "Latest successful grade and reading fixture: seven unit contracts, actual pinned CEFR-J/Octanove sources, responsive popover. Not real-site acceptance."
     },
     {
       "id": "bilingual-csv",
       "state": "pass",
-      "evidence": "https://github.com/Jorgut/pareno/actions/runs/48731198404",
-      "scope": "Pinned CSV conversion and installed extension fixture"
+      "evidence": "https://github.com/Jorgut/pareno/actions/runs/49334821461",
+      "scope": "Pinned original CSV installation, reading, live removal and opt-out in installed WXT fixture; no native grant dialog."
     },
     {
       "id": "real-site",
@@ -33,7 +33,7 @@
     {
       "id": "first-run",
       "state": "blocked",
-      "reason": "Installed extension onboarding and actual CEFR-J ZIP import/removal passed (49142757213); earlier pinned ECDICT CSV UI import passed. Retest CSV on current branch and independently observe first-time users completing setup, permission and first reading task without assistance."
+      "reason": "First-use guide and pinned CEFR-J ZIP lifecycle passed (49334821882); pinned original ECDICT CSV lifecycle passed (49334821461). Independent first-time learner and native permission task outcomes missing."
     },
     {
       "id": "lexical-rights",

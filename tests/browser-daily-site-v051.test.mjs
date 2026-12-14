@@ -14,3 +14,12 @@ test('failed initial activation rolls back new site registration and newly grant
 test('failed repair preserves prior permission and prior opt-in',async()=>{const {api,site,state,other}=setup({granted:true,enabled:true,failInject:true});await assert.rejects(setDailySite(api,site,1,true),/setup failed/);assert.deepEqual(state.sites,[other,site.origin]);assert.equal(state.granted,true);assert.equal(state.calls.includes('remove'),false)});
 test('disable attempts permission revocation despite unregister error and reports partial cleanup',async()=>{const {api,site,state,other}=setup({granted:true,enabled:true,failUnregister:true});state.scripts=[{id:site.id}];await assert.rejects(setDailySite(api,site,1,false),/cleanup incomplete/);assert.deepEqual(state.sites,[other]);assert.equal(state.granted,false);assert.ok(state.calls.includes('remove'))});
 test('site off with residual grant is visible and retryable',async()=>{const {api,site}=setup({granted:true,failRemove:true});assert.equal((await readDailyStatus(api,site,1)).state,'site-off-with-access');await assert.rejects(setDailySite(api,site,1,false),/cleanup incomplete/);assert.match(dailyStatusText({state:'site-off-with-access'}),/access remains granted/)});
+
+import {diagnosticReport} from '../browser-extension/daily-site.mjs';
+test('diagnostic report excludes source text, identifiers, and unexpected enum values',()=>{
+ const s={state:'no-matches',revision:'v067-diagnostics-1',rootKind:'article',matchedTerms:3,knownFiltered:1,levelFiltered:1,ungradedFiltered:1,eligibleTerms:0,scannedChars:45,packInstalled:false,preferredLevel:'B2',includeUngraded:false,pageMode:'auto',url:'https://private.example',term:'private vocabulary',text:'private article',error:'private exception',account:'private user',annotations:-1};
+ assert.deepEqual(diagnosticReport(s),{schema:1,state:'no-matches',revision:'v067-diagnostics-1',pageMode:'auto',rootKind:'article',preferredLevel:'B2',scannedChars:45,matchedTerms:3,knownFiltered:1,levelFiltered:1,ungradedFiltered:1,eligibleTerms:0,packInstalled:false,includeUngraded:false});
+ assert.deepEqual(diagnosticReport({state:'private',rootKind:'private',scannedChars:Infinity}),{schema:1,state:'unknown'});
+ assert.match(dailyStatusText(s),/3 distinct matches: 1 known, 1 filtered by level, 1 ungraded excluded, 0 eligible/);
+ assert.match(dailyStatusText({...s,matchedTerms:0}),/No dictionary matches/);
+});
