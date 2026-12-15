@@ -19,6 +19,18 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await page.locator('[data-pareno-daily-v051="building envelope"]').count(),1);
  assert.equal(await page.locator('[data-pareno-daily-v051="customer acquisition cost"]').count(),1);
  console.log('Reported 12-term phrase regression and distinct 12-term cross-domain fixture passed');
+ // A SPA can hide its old article without changing text or removing DOM nodes.
+ await page.evaluate(()=>{const alt=document.createElement('article');alt.id='alternate';alt.hidden=true;alt.innerHTML='<p>Empirical methodology and inference.</p>';document.querySelector('main').append(alt);document.querySelector('#reading-body').hidden=true;alt.hidden=false});
+ await page.waitForFunction(()=>document.querySelectorAll('#alternate [data-pareno-daily-v051]').length===3);
+ assert.equal(await page.locator('#reading-body '+mark).count(),0);
+ await page.evaluate(()=>{document.querySelector('#alternate').hidden=true;document.querySelector('#reading-body').hidden=false});
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===12);
+ assert.equal(await page.locator('#alternate '+mark).count(),0);
+ await page.evaluate(()=>document.querySelector('#reading-body p').setAttribute('aria-hidden','true'));
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===9);
+ await page.evaluate(()=>document.querySelector('#reading-body p').removeAttribute('aria-hidden'));
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===12);
+ console.log('SPA visibility-only root switch and hidden paragraph restoration passed');
  await mkdir('artifacts/browser-v051',{recursive:true});await page.screenshot({path:'artifacts/browser-v051/daily-reading-fixture.png'});
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
