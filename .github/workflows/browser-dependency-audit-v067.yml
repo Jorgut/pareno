@@ -1,0 +1,38 @@
+name: Browser dependency lock candidate and audit (not release)
+on:
+  push:
+    branches: ['feat/browser-v0.5.2-grade']
+    paths: ['browser-wxt/package.json','browser-wxt/package-lock.json','browser-wxt/wxt.config.ts','scripts/prepare-browser-wxt.mjs','scripts/check-browser-wxt.mjs','.github/workflows/browser-dependency-audit-v067.yml','scripts/report-browser-dependencies-v067.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: mkdir -p artifacts/browser-dependencies-v067
+      - run: npm install --prefix browser-wxt --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: cp browser-wxt/package-lock.json artifacts/browser-dependencies-v067/package-lock.candidate.json
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm ci --prefix browser-wxt --no-audit --no-fund
+      - run: cmp browser-wxt/package-lock.json artifacts/browser-dependencies-v067/package-lock.candidate.json
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - name: Audit dependency advisories
+        run: |
+          set +e
+          npm audit --prefix browser-wxt --json > artifacts/browser-dependencies-v067/npm-audit.json
+          audit_exit=$?
+          set -e
+          node scripts/report-browser-dependencies-v067.mjs "$audit_exit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-dependency-candidate-v067
+          path: artifacts/browser-dependencies-v067/
+          if-no-files-found: error
