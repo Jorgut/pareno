@@ -52,3 +52,7 @@ async function checkDaily(retry=false){if(!dailyOrigin)return;el('daily-check').
 el('daily-check').onclick=()=>checkDaily(true);
 
 el('daily-dictionary').onclick=()=>{chrome.tabs.create({url:chrome.runtime.getURL('sidepanel.html')+'#daily-dictionary'}).catch(()=>{el('daily-status').textContent='Open the reading panel to manage the dictionary.'})};
+
+// Optional onboarding. Existing preference and site actions remain authoritative.
+import {bindSetupGuide} from './setup-guide.mjs';
+bindSetupGuide(document,chrome.storage.local).catch(()=>{});
