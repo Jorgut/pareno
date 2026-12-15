@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "colors": {
+    "light": {
+      "paper": "#faf9f5",
+      "raised": "#ffffff",
+      "ink": "#22221f",
+      "mute": "#595951",
+      "line": "#d9d5ca",
+      "edge": "#b4afa3",
+      "well": "#eeece5",
+      "primary": "#22221f",
+      "on-primary": "#faf9f5",
+      "focus": "#795b23",
+      "accent": "#e4cda0"
+    },
+    "dark": {
+      "paper": "#21231f",
+      "raised": "#292b26",
+      "ink": "#f2efe5",
+      "mute": "#bdbdb1",
+      "line": "#42463d",
+      "edge": "#787b6d",
+      "well": "#30332c",
+      "primary": "#e4cda0",
+      "on-primary": "#24231f",
+      "focus": "#e4cda0",
+      "accent": "#e4cda0"
+    }
+  },
+  "dimensions": {
+    "radius-control": "8px",
+    "radius-surface": "12px",
+    "control-height": "40px",
+    "icon-size": "18px",
+    "gap-control": "8px",
+    "font-ui": "system-ui,sans-serif",
+    "font-body": "14px",
+    "font-small": "12px"
+  },
+  "tooltipSurface": {
+    "light": "paper",
+    "dark": "raised"
+  }
+}
