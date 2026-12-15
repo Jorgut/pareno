@@ -20,7 +20,7 @@ fieldset{min-width:0;border:1px solid #ddd5c5;border-radius:8px;margin:12px 0;pa
 .browser-popup .hint{margin:8px 0}
 .browser-popup .site-label{margin:0 0 8px;color:var(--mute)}
 .browser-popup .reading-status{background:var(--well);border-radius:8px;padding:10px 12px;margin:0 0 10px;color:var(--ink);min-height:36px}
-.browser-popup .reading-status:empty{display:none}
+.browser-popup .reading-status:empty{min-height:0;padding:0;margin:0}
 .browser-popup button,.browser-popup select{font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--edge);border-radius:8px;min-height:40px}
 .browser-popup button{margin:6px 0;padding:8px 10px;font-size:12px;font-weight:550;line-height:1.35}
 .browser-popup #daily-on,.browser-popup .primary-action{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
@@ -35,7 +35,8 @@ fieldset{min-width:0;border:1px solid #ddd5c5;border-radius:8px;margin:12px 0;pa
 .browser-popup .check-row{display:flex;align-items:center;gap:8px;min-height:36px}
 .browser-popup input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px}
 .browser-popup output{border-color:var(--line);border-radius:8px}
-.browser-popup output:empty,.browser-popup #items:empty,.browser-popup #status:empty{display:none}
+.browser-popup output:empty,.browser-popup #items:empty{display:none}
+.browser-popup #status:empty{margin:0}
 .browser-popup .sense{border-color:var(--line)}
 .browser-popup #status{color:var(--mute);overflow-wrap:anywhere}
 .browser-popup footer{border-top:1px solid var(--line);padding-top:12px}
