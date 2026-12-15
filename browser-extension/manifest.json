@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "PARENO Browser (Development)",
-  "version": "0.5.1",
-  "description": "Explicit local selection capture feasibility prototype",
+  "name": "PARENO Browser (Beta)",
+  "version": "0.7.0",
+  "description": "Local reading assistance and vocabulary learning. English–Simplified Chinese automatic reading pilot.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -20,5 +20,6 @@
   },
   "optional_host_permissions": [
     "https://*/*"
-  ]
+  ],
+  "version_name": "0.7.0-beta.1"
 }
