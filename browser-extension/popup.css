@@ -49,3 +49,5 @@ fieldset{min-width:0;border:1px solid #ddd5c5;border-radius:8px;margin:12px 0;pa
 .browser-popup #setup-description{font-size:13px;margin:8px 0 12px}
 .browser-popup #setup-status{font-size:12px;color:var(--mute);margin:0;overflow-wrap:anywhere}
 .browser-popup #setup-heading:focus{outline:2px solid var(--focus);outline-offset:3px}
+
+.browser-popup #setup-reopen[hidden]{display:none}
