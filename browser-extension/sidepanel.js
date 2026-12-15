@@ -76,3 +76,6 @@ bindReadingSettings(document,chrome).catch(()=>{el('settings-status').textConten
 
 import {bindStudyPack} from './daily-study-pack-v07.mjs';
 bindStudyPack(document,chrome.storage.local,serial).catch(()=>{el('study-status').textContent='Study list unavailable.'});
+
+import {bindDailyFeedbackBackup} from './daily-feedback-backup-v07.mjs';
+bindDailyFeedbackBackup(document,chrome.storage.local,serial);
