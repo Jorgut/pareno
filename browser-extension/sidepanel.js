@@ -1,3 +1,4 @@
+import {bindPersonalData} from './personal-data-panel.mjs';
 import {bindGuide} from './onboarding-v063.mjs';
 import {bindPanelNavigation} from './panel-navigation-v062.mjs';
 import {bindLearningIntegrity} from './learning-integrity-panel.mjs';
@@ -98,3 +99,5 @@ bindLearningIntegrity(document,{storage:chrome.storage.local,serial});
 bindPanelNavigation(document,window);
 
 bindGuide(document,{storage:chrome.storage.local,onChanged:chrome.storage.onChanged,loadGlossary:async()=>{const r=await fetch(chrome.runtime.getURL('daily-glossary.json'));if(!r.ok)throw Error('Glossary unavailable');return r.json()},openPanel:route=>{location.hash=route}});
+
+bindPersonalData(document,{storage:chrome.storage.local,serial,onChanged:chrome.storage.onChanged,onDeleted:async()=>{generation++;pending=null;el('merge').disabled=true;el('backup').value='';el('results').replaceChildren();await refresh()}});

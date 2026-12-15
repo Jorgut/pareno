@@ -1,3 +1,4 @@
+import {deleteReviewedData} from './personal-data-v067.mjs';
 // Single extension-owned write queue. No external messages, page access, or network.
 import {parseKey,STATES,collectVocabulary,exportVocabulary,parseVocabularyBackup,previewVocabularyMerge} from './daily-vocabulary.mjs';
 import {reviewStorageKey,validReview,nextReview} from './daily-vocabulary-review.mjs';
@@ -13,6 +14,7 @@ export function createLearningBroker(storage,{clock=()=>Date.now()}={}){
  let tail=Promise.resolve();
  async function execute(op,p){
   if(!p||typeof p!=='object'||Array.isArray(p))throw Error('Invalid learning request');
+  if(op==='personal-delete'){await deleteReviewedData(storage,p.scopes,p.token,p.consent);return;}
   if(op==='daily-edit'||op==='daily-review'){
    if(!parseKey(p.key)||!decision(p.decision)||!(p.expected===null||STATES.includes(p.expected)))throw Error('Invalid entry feedback');
    const rk=reviewStorageKey(p.key),data=await storage.get([p.key,rk]),current=STATES.includes(data[p.key])?data[p.key]:null;
