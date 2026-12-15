@@ -106,4 +106,28 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await page.locator('#reading-body p').textContent(),freqWords.join(' '));
  console.log('P07.2 synthetic frequency ranking, feedback override, source attribution and text restoration passed.');
 
+ // P07.3 synthetic grade-index storage fixture, not independently verified source data.
+ const gradeWords=['nonfiction','provocative','rubric','anecdote','counterargument','fluff','persuade','redundant','coherent','concise','articulate','perspective','framework'];
+ await page.evaluate(words=>{
+  const entries=[{term:'perspective',grades:[{pos:'noun',level:'B1'}]},{term:'framework',grades:[{pos:'noun',level:'A1'},{pos:'noun',level:'B2'}]}];
+  for(let i=entries.length;i<3575;i++)entries.push({term:'synthetic-grade-'+i,grades:[{pos:'noun',level:'A1'}]});
+  const p=document.createElement('p');p.textContent=words.join(' ');document.querySelector('#reading-body').replaceChildren(p);
+  setPilotSettings({parenoDailySites:[location.origin],readingPrefs:{level:'A1',density:10,unknownGrades:true},parenoDailyStudyV1:{schema:1,count:5000,digest:'03047c8ce4d81f82764a08e4a75861a9e2e84ec4b4293459a8335e1a0e574dd1',entries}});
+ },gradeWords);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.studyGradeEntries===3575&&globalThis.__parenoDailyStatus.annotations===10);
+ const gradeMarks=await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
+ assert.deepEqual(gradeMarks,[...gradeWords.slice(0,9),'perspective']);
+ assert.equal((await page.evaluate(()=>globalThis.__parenoDailyStatus)).gradeCoverage,'unverified');
+ const evidenceMark=page.locator('[data-pareno-daily-v051="perspective"]');await evidenceMark.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+ assert.ok((await dialog.textContent()).includes('CEFR-J 1.6 headword records: B1 (noun) · not context-verified'));
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'B2',density:10,unknownGrades:true}}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===10&&!document.querySelector('[data-pareno-daily-v051="perspective"]'));
+ assert.deepEqual(await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051'))),gradeWords.slice(0,10));
+ await page.evaluate(()=>setPilotSettings({parenoDailySites:[],parenoDailyStudyV1:null}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='site-off');
+ assert.equal(await page.locator('#reading-body p').textContent(),gradeWords.join(' '));
+ console.log('P07.3 synthetic headword evidence, conflicting grade abstention, preference change and original text restoration passed.');
+
+
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
