@@ -129,5 +129,34 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await page.locator('#reading-body p').textContent(),gradeWords.join(' '));
  console.log('P07.3 synthetic headword evidence, conflicting grade abstention, preference change and original text restoration passed.');
 
+ // P07.4 original controlled sentences, not an independent language-quality benchmark.
+ const contextCases=[
+  ['The building design uses architecture to organize its facade and materials.','architecture','建筑学'],
+  ['The software system architecture contains database services and application modules.','architecture','架构'],
+  ['Pedestrian circulation follows corridors and stairs through the lobby.','circulation','流线'],
+  ['Blood circulation carries oxygen through vessels and arteries.','circulation','循环'],
+  ['The company offers equity to shareholders and investors.','equity','股权'],
+  ['Social equity requires fairness and equality of opportunity.','equity','公平'],
+  ['We discussed equity.','equity',null],
+  ['Company investors own shares. Equity matters.','equity',null],
+  ['Equity involves shares and ownership as well as fairness and equality.','equity',null]
+ ];
+ for(const [sentence,term,expected] of contextCases){
+  await page.evaluate(text=>{const p=document.createElement('p');p.textContent=text;document.querySelector('#reading-body').replaceChildren(p);setPilotSettings({parenoDailySites:[location.origin],readingPrefs:{density:10,unknownGrades:true}})},sentence);
+  const target=page.locator('[data-pareno-daily-v051="'+term+'"]');await target.waitFor();
+  await target.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+  const content=await dialog.textContent();
+  if(expected)assert.ok(content.includes('Tentative contextual meaning: '+expected),content);
+  else assert.ok(content.includes('Context evidence insufficient. All possible meanings retained.'),content);
+  const entry=glossary.entries.find(e=>e.term===term);
+  assert.ok(content.includes(entry.gloss));assert.ok((await target.textContent()).includes(entry.gloss));
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));
+  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='site-off');
+  assert.equal(await page.locator('#reading-body p').textContent(),sentence);
+ }
+ console.log('P07.4 contextual tooltip evidence, sentence boundaries, ambiguity abstention and original text preservation passed.');
+
+
 
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
