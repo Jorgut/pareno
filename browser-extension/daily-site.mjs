@@ -22,7 +22,7 @@ export function dailyStatusText(s){
  const coverage=s.packInstalled?'Local bilingual pack active · '+total.toLocaleString()+' unique entries.':'Editorial sample only · '+total.toLocaleString()+' entries. Import the optional bilingual pack in the reading panel.';
  switch(s.state){
  case 'annotated':return s.annotations+' annotations on this page. '+coverage;
- case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; no eligible unlearned matches. '+coverage;
+ case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; '+(s.knownTermsSkipped>0?s.knownTermsSkipped+' known terms skipped; no eligible new matches. ':'no eligible unlearned matches. ')+coverage;
  case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Open the article or reload, then check again.';
  case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
  case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
