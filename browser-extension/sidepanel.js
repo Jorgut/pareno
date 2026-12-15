@@ -70,3 +70,6 @@ bindShardedPanel(document,{registry:resources,serial,onChange:()=>{generation++;
 bindDailyPack(document,chrome.storage.local,serial);
 
 if(location.hash==='#daily-dictionary'){const section=el('daily-dictionary');section.open=true;section.scrollIntoView({block:'start'})}
+
+import {bindReadingSettings} from './settings-panel-v07.mjs';
+bindReadingSettings(document,chrome).catch(()=>{el('settings-status').textContent='Settings unavailable.'});
