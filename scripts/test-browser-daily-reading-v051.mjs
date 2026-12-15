@@ -20,6 +20,25 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await page.locator('[data-pareno-daily-v051="customer acquisition cost"]').count(),1);
  console.log('Reported 12-term phrase regression and distinct 12-term cross-domain fixture passed');
  await mkdir('artifacts/browser-v051',{recursive:true});await page.screenshot({path:'artifacts/browser-v051/daily-reading-fixture.png'});
+ // P03: real DOM and trusted keyboard events in the existing local fixture.
+ await page.setViewportSize({width:320,height:240});
+ await page.emulateMedia({colorScheme:'dark'});
+ const annotation=page.locator('[data-pareno-daily-v051="building envelope"]');
+ await annotation.focus();await page.keyboard.press('Enter');
+ const host=page.locator('[data-pareno-hover-v051]'),dialog=host.getByRole('dialog',{name:'PARENO vocabulary actions'});
+ await dialog.waitFor();
+ assert.equal(await dialog.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 43, 38)');
+ const bounds=await dialog.boundingBox();assert.ok(bounds&&bounds.x>=7&&bounds.y>=7&&bounds.x+bounds.width<=313&&bounds.y+bounds.height<=233);
+ await page.mouse.move(1,1);await page.waitForTimeout(450);assert.equal(await dialog.count(),1);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ assert.equal(await annotation.evaluate(el=>document.activeElement===el),true);
+ await page.emulateMedia({colorScheme:'light'});await annotation.focus();await page.keyboard.press('Space');await dialog.waitFor();
+ assert.equal(await dialog.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(250, 249, 245)');
+ await dialog.getByRole('button',{name:'Close',exact:true}).click();await dialog.waitFor({state:'detached'});
+ assert.equal(await annotation.evaluate(el=>document.activeElement===el),true);
+ await page.setViewportSize({width:1280,height:720});
+ console.log('P03 tooltip: dark/light palette, viewport bounds, pinned hover, Escape and Close focus restoration');
+
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  console.log('Daily reading Chromium fixture passed: explicit enable, inline glosses, excluded regions, dynamic content, decoy article rejection, no-match diagnostics, navigation-like replacement, ungraded filtering, disable and text restoration');
