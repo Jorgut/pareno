@@ -15,3 +15,6 @@ Automated workflow runs current fixtures, synthetic language evaluation, real un
 - Issue #33 cannot be closed until user-reported live site issue is verified.
 - Real CEFR-J study-list import, independent natural-language corpus, cross-product learning data roundtrip, third-party source rights, and actual website performance are outstanding.
 - No Web Store upload or release; no new permissions. Temporary text brand remains.
+
+## Beta 1 follow-up
+Run 49613238687 failed at the imported visibility fixture's old expected annotation count (line 14: 12 expected after restoring the initial article, which has 5 known glossary matches). Corrected expected counts to 5 / 2 / 5, retaining all lifecycle assertions. The native extension and packaging jobs were not reached. Split workflow into independent reader-fixture, native-extension (headed Chromium via Xvfb), and beta-package jobs. Native extension discovery reads manifest name and ID from the extensions manager. Latest results remain pending; source archive is not an accepted ZIP package. No uploads.
