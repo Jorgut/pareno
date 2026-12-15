@@ -39,6 +39,15 @@ try{
  await panel.locator('#settings-density').selectOption('10');await panel.locator('#settings-save').click();
  await panel.waitForFunction(async()=>{const r=await chrome.storage.local.get('readingPrefs');return r.readingPrefs?.density===10});
  await popup.reload();await popup.waitForFunction(()=>document.querySelector('#density').value==='10');
+ await popup.locator('#reading-report summary').click();
+ await popup.locator('#report-refresh').click();
+ await popup.waitForFunction(()=>document.querySelector('#report-output').value.length>0);
+ const report=JSON.parse(await popup.locator('#report-output').inputValue());
+ assert.equal(report.kind,'pareno-reading-diagnostic');assert.equal(report.state,'unsupported-page');
+ assert.equal(report.extensionVersion,'0.7.0');assert.ok(!JSON.stringify(report).includes('chrome-extension://'));
+ const downloadPromise=popup.waitForEvent('download');
+ await popup.locator('#report-download').click();const reportDownload=await downloadPromise;
+ assert.equal(reportDownload.suggestedFilename(),'pareno-reading-diagnostic.json');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({status:'native-unpacked-chromium-smoke-passed',version:'0.7.0',checks:['installed MV3 extension','real extension page runtime','guide persistence','popup/sidepanel native storage roundtrip','local sample lookup','no default host grant','no default registered content scripts','zero page errors'],limits:'No toolbar click, live-site grant, real Chrome stable/macOS or external website acceptance'}));
 }finally{await context?.close();await rm(profile,{recursive:true,force:true})}
