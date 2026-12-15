@@ -15,7 +15,141 @@ function resolveSingle(surface){const exact=single.get(surface);if(exact)return 
  const sourceLevels=['A1','A2','B1','B2','C1','C2'];
  function readStudyGrades(p){const edition=p&&studyEditions[p.digest];if(p?.schema!==1||!Array.isArray(edition)||p.count!==edition[0]||p.entries?.length!==edition[1])return new Map();const index=new Map();for(const row of p.entries){if(!row||typeof row.term!=='string'||!row.term||row.term.length>256||index.has(row.term)||!Array.isArray(row.grades)||!row.grades.length||row.grades.some(g=>!g||typeof g.pos!=='string'||!g.pos||g.pos.length>128||!sourceLevels.slice(0,4).includes(g.level)))return new Map();index.set(row.term,row.grades)}return index}
  function gradePriority(row){const grades=studyGrades.get(row.term);if(!grades||row.matchKind==='inflection'||!sourceLevels.includes(preferredLevel))return 0;const unique=new Set(grades.map(g=>g.level));if(unique.size!==1)return 0;return sourceLevels.indexOf(grades[0].level)>sourceLevels.indexOf(preferredLevel)?1:0}
- const feedbackPrefix='parenoDailyFeedbackV1:';
+ /* context-runtime:start */
+// English context vs English dictionary text, not a multilingual WSD model.
+// No persistence, network, automatic selection or calibrated probability.
+const stop=new Set('a an and are as at be been being by for from had has have in into is it its of on or that the their them these they this to was were will with you your can could should would not than then there which who what when where'.split(' '));
+const tokens=s=>new Set((String(s).normalize('NFC').toLowerCase().match(/[a-z]+/g)||[]).filter(w=>w.length>=3&&!stop.has(w)));
+function rankContext(senses,context,term=''){
+ if(!Array.isArray(senses)||typeof context!=='string'||context.length>2000)throw Error('Invalid context');
+ const ctx=tokens(context);for(const w of tokens(term))ctx.delete(w);
+ const ranked=senses.map((sense,i)=>{
+  const words=tokens([...(sense.definitions||[]),sense.gloss||''].join(' '));
+  const evidence=[...ctx].filter(w=>words.has(w)).sort();
+  return {sense,index:i,score:evidence.length,evidence};
+ }).sort((a,b)=>b.score-a.score||a.index-b.index);
+ const first=ranked[0],second=ranked[1];
+ const usable=ctx.size>=2&&first?.score>=2&&first.score>(second?.score??0);
+ return {ranked:usable?ranked:ranked.sort((a,b)=>a.index-b.index),grade:usable?'tentative lexical overlap':'abstain',probability:null,selected:null};
+}
+/* context-inventory:start */
+const editorialContextSenses={
+  "architecture": [
+    {
+      "gloss": "架构",
+      "definitions": [
+        "software system components architecture service database application modules interfaces"
+      ]
+    },
+    {
+      "gloss": "建筑学",
+      "definitions": [
+        "building design architecture architect construction facade structure materials"
+      ]
+    }
+  ],
+  "circulation": [
+    {
+      "gloss": "流线",
+      "definitions": [
+        "building pedestrian corridors circulation stairs visitors movement routes lobby floor"
+      ]
+    },
+    {
+      "gloss": "循环",
+      "definitions": [
+        "blood circulation heart vessels oxygen arteries cardiovascular"
+      ]
+    }
+  ],
+  "equity": [
+    {
+      "gloss": "股权",
+      "definitions": [
+        "shares shareholders ownership company capital investors investment valuation stake"
+      ]
+    },
+    {
+      "gloss": "公平",
+      "definitions": [
+        "fairness access equality inclusion equitable social opportunity barriers"
+      ]
+    }
+  ],
+  "deduction": [
+    {
+      "gloss": "演绎推理",
+      "definitions": [
+        "logic inference premises conclusion reasoning argument proof"
+      ]
+    },
+    {
+      "gloss": "扣除",
+      "definitions": [
+        "tax income expense taxable allowance payroll salary deductible"
+      ]
+    }
+  ],
+  "regression": [
+    {
+      "gloss": "回归",
+      "definitions": [
+        "statistics model prediction coefficient linear variables analysis regression"
+      ]
+    },
+    {
+      "gloss": "退化",
+      "definitions": [
+        "development decline deterioration loss abilities symptoms skills behavior"
+      ]
+    }
+  ],
+  "acquisition": [
+    {
+      "gloss": "获取",
+      "definitions": [
+        "users customers acquisition learning language skills marketing signups"
+      ]
+    },
+    {
+      "gloss": "收购",
+      "definitions": [
+        "company merger acquisition corporate takeover shares ownership deal purchase"
+      ]
+    }
+  ],
+  "friction": [
+    {
+      "gloss": "摩擦",
+      "definitions": [
+        "surface force resistance motion contact materials coefficient sliding"
+      ]
+    },
+    {
+      "gloss": "阻碍",
+      "definitions": [
+        "users interaction checkout friction workflow steps obstacles onboarding effort usability"
+      ]
+    }
+  ]
+};
+/* context-inventory:end */
+// Restrict evidence to the sentence fragment around the exact target offset.
+// Never retain the passage itself in the result.
+function contextualEvidence(row,text,at,end){
+ if(row?.source!=='editorial'||!Object.hasOwn(editorialContextSenses,row.term)||typeof text!=='string'||!Number.isInteger(at)||!Number.isInteger(end)||at<0||end<=at||end>text.length)return null;
+ const candidates=editorialContextSenses[row.term];
+ if(candidates.map(s=>s.gloss).join('；')!==row.gloss)return null;
+ const before=text.slice(Math.max(0,at-240),at).split(/[.!?。！？\n]/u).at(-1)||'';
+ const after=text.slice(end,end+240).split(/[.!?。！？\n]/u)[0]||'';
+ const result=rankContext(candidates,before+' '+after,row.term);
+ if(result.grade==='abstain')return {kind:'abstain'};
+ const top=result.ranked[0];
+ return {kind:'tentative',gloss:top.sense.gloss,evidence:top.evidence};
+}
+/* context-runtime:end */
+const markContext=new WeakMap();
+const feedbackPrefix='parenoDailyFeedbackV1:';
 const feedbackKey=r=>feedbackPrefix+(r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+(r.sourceVersion||globalThis.__parenoDailyGlossary.version))+':'+r.term;
 function clear(){hideTip();observer?.disconnect();for(const mark of document.querySelectorAll(selector))mark.remove()}
 function eligibleText(n,cache){const p=n.parentElement;if(!p||p.closest(excluded)||!n.data.trim()||n.data.length>20000)return false;const visible=e=>{if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visible(e.parentElement);cache.set(e,v);return v};return visible(p)}
@@ -47,7 +181,8 @@ function scan(){if(!enabled)return;observer?.disconnect();try{
  const selectedByNode=new Map();
  for(const m of ranked.slice(0,left)){const list=selectedByNode.get(m.node)||[];list.push(m);selectedByNode.set(m.node,list);left--}
  for(const [node,selected] of selectedByNode){
- for(const m of selected.sort((a,b)=>b.end-a.end)){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);if(m.matchKind==='inflection')span.setAttribute('data-pareno-surface',m.surface);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',(m.surface?m.surface+' (base: '+m.term+')':m.term)+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
+ const original=node.data;
+ for(const m of selected.sort((a,b)=>b.end-a.end)){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);if(m.matchKind==='inflection')span.setAttribute('data-pareno-surface',m.surface);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',(m.surface?m.surface+' (base: '+m.term+')':m.term)+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';const context=contextualEvidence(m,original,m.at,m.end);if(context)markContext.set(span,context);tail.parentNode.insertBefore(span,tail)}
  }
  const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0,eligibleNewTerms:candidates.size,knownTermsSkipped:knownTerms.size,ranking:'feedback-first-v1',gradeCoverage:'unverified',studyMatchedTerms:[...candidates.values()].filter(r=>studyGrades.has(r.term)&&r.matchKind!=='inflection').length});
  }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
@@ -67,7 +202,7 @@ function wordAt(x,y,target){
  if(phraseHits.length)return phraseHits.sort((a,b)=>b.row.term.length-a.row.term.length)[0];
  for(const m of raw.matchAll(/[a-zA-Z][a-zA-Z'-]{1,39}/g)){
   const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;if(boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const term=m[0].toLowerCase(),row=resolveSingle(term);if(!row)return null;
-  const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(!rect)return null;return {node,row,rect};
+  const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(!rect)return null;return {node,row,rect,context:contextualEvidence(row,raw,at,end)};
  }return null;
 }
 function showTip(hit,pinned=false){
@@ -78,11 +213,11 @@ function showTip(hit,pinned=false){
  const word=document.createElement('strong');word.textContent=hit.row.surface||hit.row.term;word.style.cssText='display:block;color:'+colors.ink+';font:600 20px/1.3 system-ui;margin-bottom:6px;';
  const gloss=document.createElement('div');gloss.textContent=hit.row.gloss;gloss.lang='zh-Hans';gloss.style.cssText='font-size:14px;line-height:1.65;';
  const source=document.createElement('small');source.textContent=(hit.row.source==='ECDICT'?'ECDICT research':hit.row.domain?'PARENO '+hit.row.domain+' draft':'PARENO editorial')+' · possible meanings';source.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:6px';
- panel.append(word);if(hit.row.matchKind==='inflection'){const base=document.createElement('small');base.textContent='Base form: '+hit.row.term+' · editorial inflection';base.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-bottom:6px';panel.append(base)}panel.append(gloss,source);const gradeRecords=studyGrades.get(hit.row.term);if(gradeRecords?.length){const evidence=document.createElement('small');evidence.textContent='CEFR-J 1.6 '+(hit.row.matchKind==='inflection'?'base-form ':'headword ')+'records: '+gradeRecords.map(g=>g.level+' ('+g.pos+')').join(', ')+' · not context-verified';evidence.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:4px';panel.append(evidence)}if(Number.isInteger(hit.row.frequencyRank)){const rank=document.createElement('small');rank.textContent='ECDICT source frequency rank: '+hit.row.frequencyRank.toLocaleString('en-US')+' (not a CEFR grade)';rank.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:4px';panel.append(rank)}const status=document.createElement('div');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.style.cssText='font:12px system-ui;margin-top:8px;color:'+colors.mute;const state=feedback.get(feedbackKey(hit.row));status.textContent=state?'Learning: '+state:'';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:12px system-ui;min-height:32px;padding:6px 9px;border:1px solid '+colors.edge+';border-radius:8px;background:'+colors.well+';color:'+colors.ink+';cursor:pointer;';b.addEventListener('focus',()=>{b.style.outline='2px solid '+colors.focus;b.style.outlineOffset='2px'});b.addEventListener('blur',()=>{b.style.outline='';b.style.outlineOffset=''});b.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;e.stopPropagation();Promise.resolve().then(fn).catch(err=>{status.textContent=err.message||'Local action unavailable.'})});actions.append(b)};button('Speak',()=>{const s=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance;const voice=s?.getVoices().filter(v=>v.localService===true&&/^en(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.default)-Number(a.default))[0];if(!voice||!U)throw Error('No local English voice available.');const u=new U(hit.row.surface||hit.row.term);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{status.textContent='Local speech failed.'};s.cancel();s.speak(u);status.textContent='Local speech requested.'});for(const choice of ['known','unfamiliar','unsure'])button(choice,()=>api.local.set({[feedbackKey(hit.row)]:choice}));button('Reset',()=>api.local.remove(feedbackKey(hit.row)));button('Close',()=>hideTip(true));panel.append(actions,status);shadow.append(panel);document.documentElement.append(host);tip=host;
+ panel.append(word);if(hit.row.matchKind==='inflection'){const base=document.createElement('small');base.textContent='Base form: '+hit.row.term+' · editorial inflection';base.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-bottom:6px';panel.append(base)}panel.append(gloss,source);if(hit.context){const hint=document.createElement('div');hint.style.cssText='font-size:12px;line-height:1.5;color:'+colors.ink+';background:'+colors.well+';padding:8px;border-radius:8px;margin-top:8px';if(hit.context.kind==='tentative'){const heading=document.createElement('strong');heading.textContent='Tentative contextual meaning: '+hit.context.gloss;const evidence=document.createElement('div');evidence.textContent='Editorial cue overlap: '+hit.context.evidence.join(', ')+' · not context-verified';hint.append(heading,evidence)}else hint.textContent='Context evidence insufficient. All possible meanings retained.';panel.append(hint)}const gradeRecords=studyGrades.get(hit.row.term);if(gradeRecords?.length){const evidence=document.createElement('small');evidence.textContent='CEFR-J 1.6 '+(hit.row.matchKind==='inflection'?'base-form ':'headword ')+'records: '+gradeRecords.map(g=>g.level+' ('+g.pos+')').join(', ')+' · not context-verified';evidence.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:4px';panel.append(evidence)}if(Number.isInteger(hit.row.frequencyRank)){const rank=document.createElement('small');rank.textContent='ECDICT source frequency rank: '+hit.row.frequencyRank.toLocaleString('en-US')+' (not a CEFR grade)';rank.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:4px';panel.append(rank)}const status=document.createElement('div');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.style.cssText='font:12px system-ui;margin-top:8px;color:'+colors.mute;const state=feedback.get(feedbackKey(hit.row));status.textContent=state?'Learning: '+state:'';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:12px system-ui;min-height:32px;padding:6px 9px;border:1px solid '+colors.edge+';border-radius:8px;background:'+colors.well+';color:'+colors.ink+';cursor:pointer;';b.addEventListener('focus',()=>{b.style.outline='2px solid '+colors.focus;b.style.outlineOffset='2px'});b.addEventListener('blur',()=>{b.style.outline='';b.style.outlineOffset=''});b.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;e.stopPropagation();Promise.resolve().then(fn).catch(err=>{status.textContent=err.message||'Local action unavailable.'})});actions.append(b)};button('Speak',()=>{const s=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance;const voice=s?.getVoices().filter(v=>v.localService===true&&/^en(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.default)-Number(a.default))[0];if(!voice||!U)throw Error('No local English voice available.');const u=new U(hit.row.surface||hit.row.term);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{status.textContent='Local speech failed.'};s.cancel();s.speak(u);status.textContent='Local speech requested.'});for(const choice of ['known','unfamiliar','unsure'])button(choice,()=>api.local.set({[feedbackKey(hit.row)]:choice}));button('Reset',()=>api.local.remove(feedbackKey(hit.row)));button('Close',()=>hideTip(true));panel.append(actions,status);shadow.append(panel);document.documentElement.append(host);tip=host;
  const rect=panel.getBoundingClientRect();host.style.left=Math.max(8,Math.min(hit.rect.left,innerWidth-rect.width-8))+'px';const preferred=hit.rect.bottom+8+rect.height<=innerHeight-8?hit.rect.bottom+8:hit.rect.top-rect.height-8;host.style.top=Math.max(8,Math.min(preferred,innerHeight-rect.height-8))+'px';
 }
 document.addEventListener('pointermove',e=>{if(!enabled||e.pointerType==='touch'||e.buttons)return;if(tip&&(tipPinned||e.composedPath().includes(tip))){clearTimeout(leaveTimer);return}const hit=wordAt(e.clientX,e.clientY,e.target);if(!hit){if(tip){clearTimeout(leaveTimer);leaveTimer=setTimeout(hideTip,350)}else hideTip();return}clearTimeout(leaveTimer);if(hoverNode===hit.node&&hoverTerm===hit.row.term)return;hideTip();hoverNode=hit.node;hoverTerm=hit.row.term;hoverTimer=setTimeout(()=>showTip(hit),350)}, {passive:true});
-function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target instanceof Element?e.target.closest(selector):null;if(!mark)return;const row=terms.find(x=>x.term===mark.getAttribute(attr));if(!row)return;e.preventDefault();e.stopPropagation();hideTip();const surface=mark.getAttribute('data-pareno-surface');showTip({node:mark,row:surface?{...row,surface,matchKind:'inflection'}:row,rect:mark.getBoundingClientRect()},true);tip?.shadowRoot?.querySelector('button')?.focus()}
+function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target instanceof Element?e.target.closest(selector):null;if(!mark)return;const row=terms.find(x=>x.term===mark.getAttribute(attr));if(!row)return;e.preventDefault();e.stopPropagation();hideTip();const surface=mark.getAttribute('data-pareno-surface');showTip({node:mark,row:surface?{...row,surface,matchKind:'inflection'}:row,rect:mark.getBoundingClientRect(),context:markContext.get(mark)},true);tip?.shadowRoot?.querySelector('button')?.focus()}
 document.addEventListener('click',openAnnotation,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target instanceof Element&&e.target.closest(selector))openAnnotation(e)}},true);
 document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{passive:true});document.addEventListener('pointerleave',()=>{if(!tipPinned)hideTip()});document.addEventListener('scroll',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{capture:true,passive:true});window.addEventListener('resize',()=>hideTip());document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){const pinned=tipPinned;hideTip(pinned);if(pinned){e.preventDefault();e.stopPropagation()}}});
 
