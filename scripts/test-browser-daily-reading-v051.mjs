@@ -39,6 +39,27 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.setViewportSize({width:1280,height:720});
  console.log('P03 tooltip: dark/light palette, viewport bounds, pinned hover, Escape and Close focus restoration');
 
+ // P07: eleven distinct early terms compete with later user-prioritized vocabulary.
+ const priorityTerms=['nonfiction','provocative','rubric','anecdote','counterargument','fluff','persuade','redundant','coherent','concise','articulate'];
+ const version=glossary.version;
+ await page.evaluate(({terms,version})=>{
+  const root=document.querySelector('#reading-body');root.replaceChildren();
+  for(const t of [...terms,'empirical','methodology','inference']){const p=document.createElement('p');p.textContent=t;root.append(p)}
+  const prefix='parenoDailyFeedbackV1:editorial-'+version+':';
+  setPilotSettings({readingPrefs:{level:'A1',density:10,unknownGrades:true},[prefix+'empirical']:'unfamiliar',[prefix+'methodology']:'unsure',[prefix+'inference']:'known'});
+ },{terms:priorityTerms,version});
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.ranking==='feedback-first-v1'&&globalThis.__parenoDailyStatus.eligibleNewTerms===13&&globalThis.__parenoDailyStatus.annotations===10);
+ const rankedTerms=await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
+ assert.ok(rankedTerms.includes('empirical'));assert.ok(rankedTerms.includes('methodology'));assert.ok(!rankedTerms.includes('inference'));
+ const ranking=await page.evaluate(()=>globalThis.__parenoDailyStatus);
+ assert.equal(ranking.knownTermsSkipped,1);assert.equal(ranking.gradeCoverage,'unverified');
+ // Known-only input is distinguishable from no dictionary match.
+ await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p>Inference</p>'});
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches'&&globalThis.__parenoDailyStatus.knownTermsSkipped===1);
+ assert.equal(await page.locator(mark).count(),0);
+ console.log('P07 feedback priority across paragraphs, density cap, known vocabulary suppression and truthful grade diagnostics passed.');
+
+
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  console.log('Daily reading Chromium fixture passed: explicit enable, inline glosses, excluded regions, dynamic content, decoy article rejection, no-match diagnostics, navigation-like replacement, ungraded filtering, disable and text restoration');
