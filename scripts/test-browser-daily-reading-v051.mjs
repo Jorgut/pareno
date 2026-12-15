@@ -84,4 +84,26 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  console.log('Daily reading Chromium fixture passed: explicit enable, inline glosses, excluded regions, dynamic content, decoy article rejection, no-match diagnostics, navigation-like replacement, ungraded filtering, disable and text restoration');
+
+ // P07.2: synthetic storage fixture, NOT the audited ECDICT source or an import test.
+ const freqWords=['abacus','abandon','abbreviate','abdicate','abduct','aberration','abhor','abide','abject','ablaze','abnormal','abolish'];
+ assert.ok(freqWords.every(t=>!glossary.entries.some(e=>e.term===t)));
+ await page.evaluate(words=>{
+  const entries=words.map((term,i)=>({term,gloss:'测试释义',frequencyRank:1500+i*1000}));
+  for(let i=entries.length;i<10000;i++){let n=i,s='';for(let j=0;j<4;j++){s=String.fromCharCode(97+n%26)+s;n=Math.floor(n/26)}entries.push({term:'fixture'+s,gloss:'测试',frequencyRank:1500})}
+  const digest='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed';
+  const p=document.createElement('p');p.textContent=words.join(' ');document.querySelector('#reading-body').replaceChildren(p);
+  setPilotSettings({parenoDailySites:[location.origin],readingPrefs:{level:'A1',density:10,unknownGrades:true},parenoDailyBilingualV1:{schema:1,digest,entries},['parenoDailyFeedbackV1:ecdict-'+digest+':'+words[0]]:'unfamiliar'});
+ },freqWords);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.frequencyEntries===10000&&globalThis.__parenoDailyStatus.annotations===10);
+ const frequencySelected=await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
+ assert.deepEqual(frequencySelected,[freqWords[0],...freqWords.slice(3)]);
+ const frequencyMark=page.locator('[data-pareno-daily-v051="abolish"]');await frequencyMark.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+ assert.match(await dialog.textContent(),/ECDICT source frequency rank: 12,500 \(not a CEFR grade\)/);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ await page.evaluate(()=>setPilotSettings({parenoDailySites:[],parenoDailyBilingualV1:null}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='site-off');
+ assert.equal(await page.locator('#reading-body p').textContent(),freqWords.join(' '));
+ console.log('P07.2 synthetic frequency ranking, feedback override, source attribution and text restoration passed.');
+
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
