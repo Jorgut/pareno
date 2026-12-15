@@ -88,5 +88,21 @@ try{
  await panel.getByText(/Session · 1 of 10 processed · 0 answered · 0 skipped · 1 changed elsewhere/).waitFor();await panel.locator('#vocab-review-stop').click();await panel.locator('#vocab-review-stop').waitFor({state:'hidden'});assert.equal(await panel.locator('#learning-due').textContent(),'11');
  const remaining=await panel.evaluate(async()=>Object.fromEntries(Object.entries(await chrome.storage.local.get(null)).filter(([k])=>k.startsWith('parenoDailyFeedbackV1:')||k.startsWith('parenoDailyReviewV1:'))));delete sessionFixture[externalKey];assert.deepEqual(remaining,sessionFixture);
  console.log('Learning overview and bounded ten-entry session passed: no repeat on skip, exact progress, external change reconciliation and stop without feedback writes');
+ // Scoped deletion acceptance: use synthetic data only, preserve unrelated resources.
+ await panel.locator('[data-panel-route="settings"]').click();
+ await panel.locator('#personal-data summary').click();
+ const deletionBefore=await panel.evaluate(async()=>{await chrome.storage.local.set({'parenoDailyReviewV1:invalid-orphan':{bad:true},selections:['synthetic private text']});return await chrome.storage.local.get(null)});
+ await panel.locator('#personal-delete-daily').check();await panel.locator('#personal-delete-preview').click();
+ await panel.getByText(/12 daily feedback\/review storage keys/).waitFor();
+ assert.equal(await panel.locator('#personal-delete-execute').isEnabled(),false);
+ await panel.locator('#personal-delete-confirm').check();assert.equal(await panel.locator('#personal-delete-execute').isEnabled(),true);
+ await panel.evaluate(()=>chrome.storage.local.set({'parenoDailyFeedbackV1:editorial-0.5.1-editorial-1:deletion-fixture':'known'}));
+ await panel.getByText('Local data changed. Preview deletion again.',{exact:true}).waitFor();assert.equal(await panel.locator('#personal-delete-execute').isEnabled(),false);
+ await panel.locator('#personal-delete-preview').click();await panel.getByText(/13 daily feedback\/review storage keys/).waitFor();await panel.locator('#personal-delete-confirm').check();await panel.locator('#personal-delete-execute').click();await panel.getByText(/Selected local data deleted/).waitFor();
+ const afterDaily=await panel.evaluate(()=>chrome.storage.local.get(null));const nonDaily=Object.fromEntries(Object.entries(deletionBefore).filter(([k])=>!k.startsWith('parenoDailyFeedbackV1:')&&!k.startsWith('parenoDailyReviewV1:')));assert.deepEqual(afterDaily,nonDaily);
+ await panel.locator('#personal-delete-daily').uncheck();await panel.locator('#personal-delete-senses').check();await panel.locator('#personal-delete-selections').check();await panel.locator('#personal-delete-preview').click();await panel.getByText(/1 sense-feedback store · 1 saved-selection store/).waitFor();await panel.locator('#personal-delete-confirm').check();await panel.locator('#personal-delete-execute').click();await panel.getByText(/Selected local data deleted/).waitFor();
+ const afterAll=await panel.evaluate(()=>chrome.storage.local.get(null));delete nonDaily.parenoLearningV1;delete nonDaily.selections;assert.deepEqual(afterAll,nonDaily);
+ await panel.reload();await panel.locator('[data-panel-route="learning"]').click();await panel.locator('#learning-total').getByText('0',{exact:true}).waitFor();
+ console.log('Scoped personal data deletion passed: explicit confirmation, stale preview rejection, malformed/orphan removal, unrelated storage preserved, reload persistence');
  console.log('Installed extension personal vocabulary feedback, filtering, reveal, known suppression, reload, reviewed merge, removal and sense-store isolation passed');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await new Promise(r=>labServer.close(r));await rm(tmp,{recursive:true,force:true})}
