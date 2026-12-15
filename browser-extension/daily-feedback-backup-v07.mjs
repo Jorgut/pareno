@@ -2,10 +2,10 @@
 export const DAILY_PREFIX='parenoDailyFeedbackV1:';
 const editions=new Set(['editorial-0.5.1-editorial-1','editorial-0.5.2-domain-draft-1','ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed']);
 const decisions=new Set(['known','unfamiliar','unsure']);
-const maxItems=10000,maxBytes=12_000_000;
+const maxItems=20000,maxBytes=12_000_000;
 const fields=['edition','term','state'];
 function validRow(row){
- if(!row||Object.keys(row).length!==3||!fields.every(k=>Object.hasOwn(row,k))||!editions.has(row.edition)||!decisions.has(row.state)||typeof row.term!=='string'||!row.term.length||row.term.length>128||!/^[a-z][a-z0-9' -]*$/.test(row.term)||row.term.trim()!==row.term)throw Error('Invalid daily feedback record.');
+ if(!row||Object.keys(row).length!==3||!fields.every(k=>Object.hasOwn(row,k))||!editions.has(row.edition)||!decisions.has(row.state)||typeof row.term!=='string'||!row.term.length||row.term.length>128||!/^[\p{Script=Latin}][\p{Script=Latin}\p{M}0-9' -]*$/u.test(row.term)||row.term.trim()!==row.term)throw Error('Invalid daily feedback record.');
  if(row.edition.startsWith('ecdict-')&&!/^[a-z][a-z'-]{1,39}$/.test(row.term))throw Error('Invalid ECDICT headword.');
  return {edition:row.edition,term:row.term,state:row.state};
 }
