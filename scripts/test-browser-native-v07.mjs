@@ -7,12 +7,13 @@ import {join,resolve} from 'node:path';
 const dir=resolve('browser-extension'),profile=await mkdtemp(join(tmpdir(),'pareno-native-'));
 let context;
 try{
- context=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:true,args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
+ context=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:false,args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
  const manager=context.pages()[0]||await context.newPage();
  await manager.goto('chrome://extensions/');
- const item=manager.locator('extensions-item').filter({hasText:'PARENO Browser (Beta)'});
- await item.waitFor({timeout:15000});
- const extensionId=await item.evaluate(el=>el.data?.id||el.id);
+ const items=manager.locator('extensions-item');
+ await items.first().waitFor({timeout:15000,state:'attached'});
+ let extensionId;
+ for(let i=0;i<40&&!extensionId;i++){extensionId=await items.evaluateAll(xs=>xs.find(el=>el.data?.name==='PARENO Browser (Beta)')?.data?.id);if(!extensionId)await manager.waitForTimeout(250)}
  assert.match(extensionId,/^[a-p]{32}$/);
  const base='chrome-extension://'+extensionId+'/';
  const popup=await context.newPage(),errors=[];
