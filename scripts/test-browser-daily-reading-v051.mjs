@@ -6,6 +6,18 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.evaluate(()=>{let listeners=[];let settings={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>structuredClone(Array.isArray(keys)?Object.fromEntries(keys.filter(k=>k in settings).map(k=>[k,settings[k]])):settings)},onChanged:{addListener:f=>listeners.push(f)}}});globalThis.setPilotSettings=patch=>{Object.assign(settings,patch);for(const f of listeners)f(patch,'local')}});
  await page.addScriptTag({content:raw});await page.waitForTimeout(300);const mark='span[data-pareno-daily-v051]';assert.equal(await page.locator(mark).count(),0);
  await page.evaluate(()=>setPilotSettings({parenoDailySites:[location.origin]}));await page.locator('#first '+mark).first().waitFor();const diag=await page.evaluate(()=>globalThis.__parenoDailyStatus);assert.equal(diag.state,'annotated');assert.equal(diag.packInstalled,false);assert.equal(diag.dictionaryEntries,glossary.entries.length);assert.ok(diag.scannedChars>0);assert.equal(await page.locator('#first '+mark).count(),3);assert.equal(await page.locator('#second '+mark).count(),2);assert.equal(await page.locator('#decoy '+mark+', nav '+mark+', [contenteditable] '+mark+', [hidden] '+mark+', a '+mark).count(),0);
+ // A SPA can hide its old article without changing text or removing DOM nodes.
+ await page.evaluate(()=>{const alt=document.createElement('article');alt.id='alternate';alt.hidden=true;alt.innerHTML='<p>Empirical methodology and inference.</p>';document.querySelector('main').append(alt);document.querySelector('#reading-body').hidden=true;alt.hidden=false});
+ await page.waitForFunction(()=>document.querySelectorAll('#alternate [data-pareno-daily-v051]').length===3);
+ assert.equal(await page.locator('#reading-body '+mark).count(),0);
+ await page.evaluate(()=>{document.querySelector('#alternate').hidden=true;document.querySelector('#reading-body').hidden=false});
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===12);
+ assert.equal(await page.locator('#alternate '+mark).count(),0);
+ await page.evaluate(()=>document.querySelector('#reading-body p').setAttribute('aria-hidden','true'));
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===9);
+ await page.evaluate(()=>document.querySelector('#reading-body p').removeAttribute('aria-hidden'));
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===12);
+ console.log('SPA visibility-only root switch and hidden paragraph restoration passed');
  await page.evaluate(()=>{const p=document.createElement('p');p.id='dynamic';p.textContent='Empirical methodology and inference.';document.querySelector('#reading-body').append(p)});await page.locator('#dynamic '+mark).first().waitFor();assert.equal(await page.locator('#dynamic '+mark).count(),3);
  await page.evaluate(()=>{const a=document.querySelector('#reading-body');a.innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();assert.equal(await page.locator('#next '+mark).count(),3);
  // User-reported regression: 12 terms, no partial component annotations.
