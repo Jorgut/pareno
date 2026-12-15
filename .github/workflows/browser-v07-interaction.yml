@@ -5,6 +5,8 @@ on:
       - 'browser-extension/**'
       - 'scripts/test-browser-daily-reading-v051.mjs'
       - 'scripts/test-browser-ui-v07.mjs'
+      - 'scripts/test-browser-native-v07.mjs'
+      - 'scripts/package-browser-v07.py'
       - 'scripts/*browser-language-eval-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
 permissions:
@@ -12,7 +14,7 @@ permissions:
 jobs:
   reader-fixture:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,3 +27,6 @@ jobs:
       - run: node scripts/test-browser-ui-v07.mjs
 
       - run: node scripts/test-browser-language-eval-v07.mjs
+
+      - run: node scripts/test-browser-native-v07.mjs
+      - run: python3 scripts/package-browser-v07.py
