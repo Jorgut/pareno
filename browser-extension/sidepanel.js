@@ -73,3 +73,6 @@ if(location.hash==='#daily-dictionary'){const section=el('daily-dictionary');sec
 
 import {bindReadingSettings} from './settings-panel-v07.mjs';
 bindReadingSettings(document,chrome).catch(()=>{el('settings-status').textContent='Settings unavailable.'});
+
+import {bindStudyPack} from './daily-study-pack-v07.mjs';
+bindStudyPack(document,chrome.storage.local,serial).catch(()=>{el('study-status').textContent='Study list unavailable.'});
