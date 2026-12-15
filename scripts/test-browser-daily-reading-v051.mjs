@@ -59,6 +59,27 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await page.locator(mark).count(),0);
  console.log('P07 feedback priority across paragraphs, density cap, known vocabulary suppression and truthful grade diagnostics passed.');
 
+ // P07.1: explicit inflection fallback, deduplication and source preservation.
+ const morphologyText='Evaluating occupants and hypotheses requires care. Evaluated occupants, reevaluating, evaluators.';
+ await page.evaluate(text=>{const p=document.createElement('p');p.textContent=text;document.querySelector('#reading-body').replaceChildren(p);setPilotSettings({readingPrefs:{density:10,unknownGrades:true}})},morphologyText);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='annotated'&&document.querySelectorAll('#reading-body [data-pareno-surface]').length===3);
+ const inflected=await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>[x.getAttribute('data-pareno-daily-v051'),x.getAttribute('data-pareno-surface')]));
+ assert.deepEqual(inflected,[['evaluate','evaluating'],['occupant','occupants'],['hypothesis','hypotheses']]);
+ const inflectedMark=page.locator('[data-pareno-surface="evaluating"]');
+ await inflectedMark.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+ assert.equal(await dialog.locator('strong').textContent(),'evaluating');
+ assert.ok((await dialog.textContent()).includes('Base form: evaluate'));
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ await page.evaluate(version=>setPilotSettings({['parenoDailyFeedbackV1:editorial-'+version+':evaluate']:'known'}),version);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===2&&globalThis.__parenoDailyStatus.knownTermsSkipped===1);
+ assert.equal(await page.locator('[data-pareno-daily-v051="evaluate"]').count(),0);
+ await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='site-off');
+ assert.equal(await page.locator('#reading-body p').textContent(),morphologyText);
+ await page.evaluate(()=>setPilotSettings({parenoDailySites:[location.origin]}));
+ console.log('P07.1 morphology fallback, base-form tooltip, known-lemma suppression and text restoration passed.');
+
+
 
  await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
