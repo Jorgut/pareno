@@ -4,6 +4,15 @@
 <body class="browser-popup">
 <main>
   <header class="popup-brand"><span class="brand-mark" aria-hidden="true">P.</span><div><strong>PARENO</strong><small>Reading assistant</small></div><span class="version-label">DEV</span></header>
+  <section id="setup-guide" class="setup-guide" aria-labelledby="setup-heading" hidden>
+    <p id="setup-progress" class="setup-progress" aria-live="polite"></p>
+    <h2 id="setup-heading" tabindex="-1">Get started</h2>
+    <p id="setup-description"></p>
+    <button id="setup-jump" class="primary-action" type="button">Open relevant controls</button>
+    <div class="action-grid"><button id="setup-back" type="button">Back</button><button id="setup-next" type="button">Next</button></div>
+    <button id="setup-skip" class="text-action" type="button">Skip guide</button>
+    <p id="setup-status" role="status" aria-live="polite"></p>
+  </section>
   <section class="popup-section" aria-labelledby="site-heading">
     <h1 id="site-heading">Reading assistance</h1>
     <p id="daily-site" class="site-label"></p>
@@ -34,6 +43,6 @@
     <p class="hint">Selection lookup uses the local sample. Page reading uses the daily glossary and optional bilingual pack.</p>
   </section>
   <section class="popup-section" aria-labelledby="saved-heading"><h2 id="saved-heading">Saved selections</h2><ul id="items"></ul><button id="clear">Remove all</button></section>
-  <footer class="hint">Development · Data stays on this device</footer>
+  <footer class="hint">Development · Data stays on this device <button id="setup-reopen" class="text-action" type="button">Show setup guide</button></footer>
 </main><script type="module" src="popup.js"></script>
 </body></html>
