@@ -4,6 +4,7 @@ on:
     paths:
       - 'browser-extension/**'
       - 'scripts/test-browser-daily-reading-v051.mjs'
+      - 'scripts/test-browser-ui-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
 permissions:
   contents: read
@@ -19,3 +20,5 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.0
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-daily-reading-v051.mjs
+
+      - run: node scripts/test-browser-ui-v07.mjs
