@@ -1,0 +1,29 @@
+name: Browser V0.6.7 package privacy and CSP audit
+on:
+  push:
+    branches: ['feat/browser-v0.5.2-grade']
+    paths: ['browser-extension/**','browser-wxt/**','scripts/prepare-browser-wxt.mjs','scripts/check-browser-wxt.mjs','scripts/test-browser-security-v067.mjs','.github/workflows/browser-security-v067.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package-security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node scripts/test-browser-security-v067.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-security-v067-evidence
+          path: artifacts/browser-security-v067/
+          if-no-files-found: error
