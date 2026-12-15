@@ -17,7 +17,7 @@ test('V0.7 popup exposes live feedback and retains external script CSP pattern',
 });
 test('V0.7 popup styles are scoped, support dark mode and keyboard focus', () => {
  assert.match(html, /<body class="browser-popup">/);
- assert.match(css, /@media\(prefers-color-scheme:dark\)\{\.browser-popup/);
+ assert.match(read('design-tokens-v07.css'), /@media\(prefers-color-scheme:dark\)\{\:is\(\.browser-popup,\.browser-panel\)/);
  assert.match(css, /\.browser-popup :is\(button,select,input\):focus-visible/);
  assert.doesNotMatch(css, /\.browser-popup[^{}]*(?:reading-status|#status):empty[^{}]*\{[^{}]*display\s*:\s*none/);
 });
