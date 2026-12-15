@@ -3,7 +3,7 @@
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
 let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,frequencyEntries=0,studyGrades=new Map(),preferredLevel='unset',pageMode='auto',tipAnchor=null,tipPinned=false;
 const revision='v052-phrase-1';
-function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,pageMode,dictionaryEntries:terms.length,packInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
+function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,readerBuild:'v08-diagnostics-1',state,pageMode,rootKind:activeRoot?.matches('[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]')?'x-article':activeRoot?.matches('article')?'article':activeRoot?.matches('[data-testid="primaryColumn"]')?'primary-column':activeRoot?'main':'none',dictionaryEntries:terms.length,packInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
 publish('starting');
 const api=globalThis.chrome?.storage;if(!api)return;
 function hideTip(restoreFocus=false){const anchor=tipAnchor;clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null;tipAnchor=null;tipPinned=false;if(restoreFocus===true&&anchor?.isConnected)anchor.focus({preventScroll:true})}
