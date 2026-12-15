@@ -22,6 +22,6 @@ test('V0.7 panel provides four navigable sections and keeps daily dictionary dee
 test('V0.7 panel keeps resource controls, local-only forms and accessible theme styles',()=>{
  assert.equal((html.match(/type="file"/g)||[]).length,8);
  assert.match(html,/<input\b(?=[^>]*\bid="parallel-confirm")(?=[^>]*\btype="checkbox")[^>]*>/);
- assert.match(css,/@media\(prefers-color-scheme:dark\)\{\.browser-panel/);
+ assert.match(read('design-tokens-v07.css'), /@media\(prefers-color-scheme:dark\)\{\:is\(\.browser-popup,\.browser-panel\)/);
  assert.match(css,/\.browser-panel :is\(button,select,input,textarea,a,summary\):focus-visible/);
 });
