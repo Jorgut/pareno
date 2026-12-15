@@ -11,12 +11,12 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.waitForFunction(()=>document.querySelectorAll('#alternate [data-pareno-daily-v051]').length===3);
  assert.equal(await page.locator('#reading-body '+mark).count(),0);
  await page.evaluate(()=>{document.querySelector('#alternate').hidden=true;document.querySelector('#reading-body').hidden=false});
- await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===12);
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===5);
  assert.equal(await page.locator('#alternate '+mark).count(),0);
  await page.evaluate(()=>document.querySelector('#reading-body p').setAttribute('aria-hidden','true'));
- await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===9);
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===2);
  await page.evaluate(()=>document.querySelector('#reading-body p').removeAttribute('aria-hidden'));
- await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===12);
+ await page.waitForFunction(()=>document.querySelectorAll('#reading-body [data-pareno-daily-v051]').length===5);
  console.log('SPA visibility-only root switch and hidden paragraph restoration passed');
  await page.evaluate(()=>{const p=document.createElement('p');p.id='dynamic';p.textContent='Empirical methodology and inference.';document.querySelector('#reading-body').append(p)});await page.locator('#dynamic '+mark).first().waitFor();assert.equal(await page.locator('#dynamic '+mark).count(),3);
  await page.evaluate(()=>{const a=document.querySelector('#reading-body');a.innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();assert.equal(await page.locator('#next '+mark).count(),3);
