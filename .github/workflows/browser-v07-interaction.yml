@@ -5,6 +5,7 @@ on:
       - 'browser-extension/**'
       - 'scripts/test-browser-daily-reading-v051.mjs'
       - 'scripts/test-browser-ui-v07.mjs'
+      - 'scripts/*browser-language-eval-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
 permissions:
   contents: read
@@ -22,3 +23,5 @@ jobs:
       - run: node scripts/test-browser-daily-reading-v051.mjs
 
       - run: node scripts/test-browser-ui-v07.mjs
+
+      - run: node scripts/test-browser-language-eval-v07.mjs
