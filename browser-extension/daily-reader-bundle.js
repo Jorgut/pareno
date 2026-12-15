@@ -20,20 +20,27 @@ function scan(){if(!enabled)return;observer?.disconnect();try{
  const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
  const nodes=[];let chars=0;while(walk.nextNode()&&nodes.length<2000){const n=walk.currentNode;if(chars+n.length>50000)break;chars+=n.length;nodes.push(n)}
  const word=/[\p{L}\p{N}\p{M}_]/u;
- for(const node of nodes){if(left<=0)break;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
+ // Rank eligible unique terms across the bounded readable region, not paragraph by paragraph.
+ const candidates=new Map(),knownTerms=new Set();let order=0;
+ const priority=row=>{const state=feedback.get(feedbackKey(row));return state==='unfamiliar'?3:state==='unsure'?2:1};
+ for(const node of nodes){const nodeOrder=order++;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
  // First reserve all full phrase occurrences, even if already known or annotated.
  const reserved=[];
  for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;reserved.push({...row,at,end})}}
  reserved.sort((a,b)=>(b.end-b.at)-(a.end-a.at)||a.at-b.at||a.term.localeCompare(b.term));
  const full=[];for(const p of reserved){if(!full.some(x=>p.at<x.end&&p.end>x.at))full.push(p)}
- for(const p of full)if(!seen.has(p.term)&&feedback.get(feedbackKey(p))!=='known')matches.push(p);
- for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=single.get(match[0]);if(!row||seen.has(row.term)||feedback.get(feedbackKey(row))==='known')continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;matches.push({...row,at,end})}
- matches.sort((a,b)=>Number(Boolean(b.domain))-Number(Boolean(a.domain))||Number(feedback.get(feedbackKey(b))==='unfamiliar')-Number(feedback.get(feedbackKey(a))==='unfamiliar')||a.at-b.at||b.term.length-a.term.length);
- const selected=[];for(const m of matches){if(left<=0)break;if(seen.has(m.term)||selected.some(x=>m.at<x.end&&m.end>x.at))continue;seen.add(m.term);selected.push(m);left--}
- selected.sort((a,b)=>a.at-b.at);
- for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
+ for(const p of full){if(feedback.get(feedbackKey(p))==='known'){knownTerms.add(p.term);continue}if(!seen.has(p.term))matches.push(p)}
+ for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=single.get(match[0]);if(!row)continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;if(feedback.get(feedbackKey(row))==='known'){knownTerms.add(row.term);continue}if(!seen.has(row.term))matches.push({...row,at,end})}
+ // Phrase reservation guarantees non-overlap before unique-term ranking.
+ for(const m of matches){if(!candidates.has(m.term))candidates.set(m.term,{...m,node,nodeOrder,priority:priority(m)})}
  }
- const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0});
+ const ranked=[...candidates.values()].sort((a,b)=>b.priority-a.priority||Number(Boolean(b.domain))-Number(Boolean(a.domain))||a.nodeOrder-b.nodeOrder||a.at-b.at||b.term.length-a.term.length);
+ const selectedByNode=new Map();
+ for(const m of ranked.slice(0,left)){const list=selectedByNode.get(m.node)||[];list.push(m);selectedByNode.set(m.node,list);left--}
+ for(const [node,selected] of selectedByNode){
+ for(const m of selected.sort((a,b)=>b.end-a.end)){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
+ }
+ const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0,eligibleNewTerms:candidates.size,knownTermsSkipped:knownTerms.size,ranking:'feedback-first-v1',gradeCoverage:'unverified'});
  }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
  function schedule(){if(timer!=null)return;timer=setTimeout(()=>{timer=null;scan()},250)}
  async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;if(pageMode==='paused'){publish('page-paused');return}if(pageMode!=='once'&&(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin))){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
