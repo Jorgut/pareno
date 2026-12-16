@@ -16,15 +16,18 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{
- browser=await chromium.launch();const page=await browser.newPage({viewport:{width:340,height:800}}),errors=[];
+ browser=await chromium.launch();const page=await browser.newPage({viewport:{width:360,height:600}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
-  const state={languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{schema:1,level:'B1',density:10,unknownGrades:true},parenoDailySites:[],parenoBrowserSetupV1:{schema:1,step:0,dismissed:true},selections:['one saved selection']};
+  const state={languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{schema:1,level:'B1',density:10,unknownGrades:true},parenoDailySites:[],parenoBrowserSetupV1:{schema:1,step:0,dismissed:false},selections:['one saved selection']};
   globalThis.__calls={scripts:0,saved:0};
   globalThis.chrome={runtime:{getURL:p=>new URL(p,location.href).href,getManifest:()=>({version:'0.9.0'})},tabs:{query:async()=>[{id:1,url:'https://example.org/article'}]},storage:{local:{get:async keys=>{if(keys==='selections')__calls.saved++;return Object.fromEntries((Array.isArray(keys)?keys:[keys]).map(k=>[k,state[k]]))},set:async v=>Object.assign(state,v),remove:async k=>{delete state[k]}}},scripting:{executeScript:async()=>{__calls.scripts++;return [{result:{term:'spatial perception',rect:{left:0,bottom:0,top:0}}}]}}};
  });
  await page.goto('http://127.0.0.1:'+server.address().port+'/popup.html');
  await page.waitForFunction(()=>performance.getEntriesByName('pareno-popup-preferences-ready').length===1&&performance.getEntriesByName('pareno-popup-site-ready').length===1);
+ await page.locator('#setup-guide').waitFor();
+ const layout=await page.evaluate(()=>({width:document.body.getBoundingClientRect().width,annotateBottom:document.querySelector('#annotate').getBoundingClientRect().bottom,guideTop:document.querySelector('#setup-guide').getBoundingClientRect().top,viewport:innerHeight}));
+ assert.equal(layout.width,360);assert.ok(layout.annotateBottom<=layout.viewport,JSON.stringify(layout));assert.ok(layout.guideTop>=layout.annotateBottom,JSON.stringify(layout));
  assert.equal(await page.locator('#level').inputValue(),'B1');assert.equal(await page.locator('#density').inputValue(),'10');
  assert.equal(dictionaryRequests,0);assert.deepEqual(await page.evaluate(()=>__calls),{scripts:0,saved:0});
  await page.locator('#level').selectOption('A2');await page.getByText('Reading preferences saved locally.').waitFor();assert.equal(dictionaryRequests,0);
