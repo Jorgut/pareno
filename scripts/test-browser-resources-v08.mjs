@@ -73,6 +73,36 @@ try{
  assert.equal(diag.packInstalled,true);assert.equal(diag.studyGradeEntries,6336);
  await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
  assert.equal(await page.locator('#body').textContent(),text);
+ // Compare the same real-resource snapshots and synthetic long article with the frozen R04 bundle.
+ const baselinePath=process.argv[4];if(!baselinePath)throw Error('Provide the pinned R04 baseline bundle');
+ const baseline=await readFile(baselinePath,'utf8'),current=await readFile(join(dir,'daily-reader-bundle.js'),'utf8');
+ const sentence='Building envelope thermal comfort embodied carbon eventual consistency race condition customer acquisition cost confidence interval. '+text+'. ';
+ const paragraphs=Array.from({length:Math.floor(40000/(sentence.length*2))},()=>sentence.repeat(2));
+ const original=paragraphs.join('');
+ assert.ok(original.length>=30000&&original.length<=50000,'Long article must remain within bounded scan scope');
+ const results={baseline:[],optimized:[]};let expectedMarks=null;
+ for(let i=0;i<6;i++){
+  for(const [kind,source] of (i%2===0?[['baseline',baseline],['optimized',current]]:[['optimized',current],['baseline',baseline]])){
+   await page.goto('https://example.org/benchmark');
+   await page.evaluate(({pack,study,paragraphs})=>{
+    const root=document.querySelector('#body');for(const text of paragraphs){const p=document.createElement('p');p.textContent=text;root.append(p)}
+    const settings={parenoDailySites:[location.origin],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:60,unknownGrades:true},parenoDailyBilingualV1:pack,parenoDailyStudyV1:study};
+    globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>structuredClone(Object.fromEntries(keys.filter(k=>k in settings).map(k=>[k,settings[k]])))},onChanged:{addListener(){}}}});
+   },{pack,study,paragraphs});
+   const t=performance.now();await page.addScriptTag({content:source});
+   await page.waitForFunction(()=>globalThis.__parenoDailyStatus?.state==='annotated');
+   const elapsed=performance.now()-t,diag=await page.evaluate(()=>globalThis.__parenoDailyStatus);
+   const keys=await page.locator('[data-pareno-daily-v051]').evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
+   if(expectedMarks===null)expectedMarks=keys;else assert.deepEqual(keys,expectedMarks,'Optimization must preserve annotation order and identities');
+   assert.ok(diag.scannedNodes<=2000&&diag.scannedChars<=50000&&keys.length<=60);
+   if(kind==='optimized')assert.ok(Number.isFinite(diag.scanMs)&&diag.scanMs>=0);
+   await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
+   assert.equal(await page.locator('#body').textContent(),original);
+   if(i>0)results[kind].push({elapsedMs:Math.round(elapsed*10)/10,scanMs:diag.scanMs??null});
+  }
+ }
+ const summary=Object.fromEntries(Object.entries(results).map(([key,rows])=>{const values=rows.map(r=>r.elapsedMs).sort((a,b)=>a-b);return [key,{trials:rows.length,medianMs:values[2],maxMs:values[4],samples:rows}]}));
+ console.log(JSON.stringify({status:'long-article-comparison',characters:original.length,paragraphs:paragraphs.length,annotationCount:expectedMarks.length,studyForms:study.count,bilingualEntries:pack.entries.length,...summary,scope:'synthetic article, actual imported resource snapshots, same Chromium process, alternating order, first pair warmup excluded; wall-clock injection-to-ready, not live-site performance'}));
  await panel.bringToFront();await panel.locator('#study-remove').click();
  await poll(async()=>!(await stored(STUDY_KEY)),'study removal');
  assert.deepEqual(await stored(PACK_KEY),pack);
