@@ -42,6 +42,9 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await dialog.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(41, 43, 38)');
  const bounds=await dialog.boundingBox();assert.ok(bounds&&bounds.x>=7&&bounds.y>=7&&bounds.x+bounds.width<=313&&bounds.y+bounds.height<=233);
  await page.mouse.move(1,1);await page.waitForTimeout(450);assert.equal(await dialog.count(),1);
+ await page.setViewportSize({width:340,height:260});await page.waitForTimeout(100);assert.equal(await dialog.count(),1);
+ const resized=await dialog.boundingBox();assert.ok(resized&&resized.x>=7&&resized.y>=7&&resized.x+resized.width<=333&&resized.y+resized.height<=253);
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(100);assert.equal(await dialog.count(),1);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
  assert.equal(await annotation.evaluate(el=>document.activeElement===el),true);
  await page.emulateMedia({colorScheme:'light'});await annotation.focus();await page.keyboard.press('Space');await dialog.waitFor();
