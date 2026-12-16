@@ -40,3 +40,5 @@ HUD baseline a46469d passed all nine jobs. The existing 10,000 ECDICT candidate 
 
 ## P02.5 standalone ZIP from source archive
 Add explicit --source-archive packaging mode with reviewed 59-path inventory outside extension directory. It works without .git; both modes require identical file lists, same deterministic ZIP and preflight. CI creates clean git archive and byte-compares outputs. No independent binary download is uploaded due to previous storage quota constraint. Users with Python can generate the independent package locally; actual browser package remains version 0.9.0-beta.1. No release or deployment. Latest CI pending.
+
+P02.5 result at a8153e0: standard CI, native extension, pinned resources and independent ZIP generation passed; reader-fixture failed HUD drag timeout at line 27 (49808302010 / 153458271388). Replace shadow-header pointer capture dependency with scoped window capture listeners during drag; clean up on release/cancel. Fix candidate pending regression, not a proven native root cause.

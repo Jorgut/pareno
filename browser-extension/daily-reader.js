@@ -54,11 +54,13 @@ function updateHUD(){
   // Drag the title and snap to a viewport corner. Only the corner enum is saved.
   let drag=null;
   brand.title='Drag to a screen corner';
-  brand.addEventListener('pointerdown',e=>{if(!e.isTrusted||e.button!==0)return;e.preventDefault();const r=host.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};brand.setPointerCapture(e.pointerId)});
-  brand.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=host.getBoundingClientRect();host.style.right=host.style.bottom='auto';host.style.left=Math.max(0,Math.min(innerWidth-r.width,e.clientX-drag.dx))+'px';host.style.top=Math.max(0,Math.min(innerHeight-r.height,e.clientY-drag.dy))+'px'});
-  brand.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;const corner=(e.clientY<innerHeight/2?'top':'bottom')+'-'+(e.clientX<innerWidth/2?'left':'right');saveHUD({...hudPrefs,corner})});
-  brand.addEventListener('pointercancel',()=>{drag=null;placeHUD()});
-  brand.addEventListener('lostpointercapture',()=>{if(drag){drag=null;placeHUD()}});
+  // Listen on the document while dragging: movement outside the shadow header
+  // must continue even if native pointer capture is unavailable or retargeted.
+  const cancelDrag=()=>{if(!drag)return;drag=null;window.removeEventListener('pointermove',moveDrag,true);window.removeEventListener('pointerup',endDrag,true);window.removeEventListener('pointercancel',cancelDrag,true);placeHUD()};
+  const moveDrag=e=>{if(!drag||drag.id!==e.pointerId)return;if(!host.isConnected){cancelDrag();return}const r=host.getBoundingClientRect();host.style.right=host.style.bottom='auto';host.style.left=Math.max(0,Math.min(innerWidth-r.width,e.clientX-drag.dx))+'px';host.style.top=Math.max(0,Math.min(innerHeight-r.height,e.clientY-drag.dy))+'px'};
+  const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;cancelDrag();if(!host.isConnected)return;const corner=(e.clientY<innerHeight/2?'top':'bottom')+'-'+(e.clientX<innerWidth/2?'left':'right');saveHUD({...hudPrefs,corner})};
+  brand.addEventListener('pointerdown',e=>{if(!e.isTrusted||e.button!==0)return;e.preventDefault();const r=host.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};window.addEventListener('pointermove',moveDrag,true);window.addEventListener('pointerup',endDrag,true);window.addEventListener('pointercancel',cancelDrag,true)});
+
   button('Pause','toggle',async()=>{if(pageMode==='paused'){pageMode=resumeMode;await configure()}else{resumeMode=pageMode;pageMode='paused';await configure()}});
   button('Rescan','rescan',async()=>{if(pageMode==='paused')pageMode=resumeMode;await configure()});
   button('Read selection','region',async()=>{const root=selectedRoot();if(!root){summary.textContent='Select text in one paragraph or note, then press Read selection.';return}manualRoot=root;manualURL=location.href;if(pageMode==='paused')pageMode=resumeMode;await configure()});

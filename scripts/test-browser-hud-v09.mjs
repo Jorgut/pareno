@@ -26,7 +26,7 @@ try{
  await hud.getByRole('combobox',{name:'Position'}).selectOption('top-left');
  await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').style.left==='16px'&&document.querySelector('[data-pareno-hud-v09]').style.top==='16px');
  const brand=await hud.locator('strong').boundingBox();await page.mouse.move(brand.x+brand.width/2,brand.y+brand.height/2);await page.mouse.down();await page.mouse.move(900,650,{steps:12});await page.mouse.up();
- await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.corner==='bottom-right');
+ await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.corner==='bottom-right');assert.equal(await hud.evaluate(el=>el.style.right),'16px');
  await hud.getByRole('combobox',{name:'Density'}).selectOption('10');
  await page.waitForFunction(()=>__parenoDailyStatus.annotations===3);
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.density),30,'page override must not change saved preferences');
