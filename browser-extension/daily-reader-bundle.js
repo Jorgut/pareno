@@ -264,13 +264,21 @@ function reservePhraseRanges(reserved,length){
 async function scan(){
  if(!enabled)return;
  if(unifiedInstalled){const token=++scanGeneration,generation=epoch;const root=chooseArticleRoot();if(root){
- const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const candidates=new Set(),boundary=/[\p{L}\p{N}\p{M}_]/u;let chars=0,nodes=0;
- while(candidates.size<256&&nodes++<2000&&walk.nextNode()){const raw=walk.currentNode.data,lower=raw.toLowerCase();chars+=raw.length;if(chars>50000)break;if(lower.length!==raw.length)continue;
- for(const m of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){if(candidates.size>=256)break;const term=m[0],at=m.index,end=at+term.length;if(unifiedStop.has(term)||single.has(term)||Object.hasOwn(inflectionAliases,term)||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;candidates.add(term)}
+ const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const candidates=new Set(),phraseCandidates=new Set(),localPhraseTerms=new Set(phrases.map(r=>r.term)),boundary=/[\p{L}\p{N}\p{M}_]/u;let chars=0,nodes=0;
+ while((candidates.size<192||phraseCandidates.size<64)&&nodes++<2000&&walk.nextNode()){const raw=walk.currentNode.data,lower=raw.toLowerCase();chars+=raw.length;if(chars>50000)break;if(lower.length!==raw.length)continue;
+ // Exact, contiguous, ASCII-space phrases only. Never join separate nodes
+ // or cross punctuation. Reserve a separate bounded phrase-query budget.
+ const tokens=[...lower.matchAll(/[a-z][a-z'-]{0,39}/g)].filter(m=>!boundary.test(raw[m.index-1]||'')&&!boundary.test(raw[m.index+m[0].length]||''));
+ for(let i=0;i<tokens.length;i++){const m=tokens[i],term=m[0];if(candidates.size<192&&term.length>=2&&!unifiedStop.has(term)&&!single.has(term)&&!(inflectionAliases[term]&&single.get(inflectionAliases[term])?.source==='editorial'))candidates.add(term);
+ if(phraseCandidates.size>=64)continue;
+ for(let n=4;n>=2;n--){if(i+n>tokens.length||phraseCandidates.size>=64)continue;const group=tokens.slice(i,i+n);if(group.every(x=>unifiedStop.has(x[0])))continue;
+ const phrase=group.map(x=>x[0]).join(' '),at=m.index,end=group.at(-1).index+group.at(-1)[0].length;
+ if(phrase.length<=80&&lower.slice(at,end)===phrase&&!localPhraseTerms.has(phrase))phraseCandidates.add(phrase)}
  }
- const requested=[...candidates],signature=requested.join('\n');if(signature!==unifiedSignature){try{
+ }
+ const requested=[...candidates,...phraseCandidates],allowed=new Set(requested),signature=requested.join('\n');if(signature!==unifiedSignature){try{
  const result=await chrome.runtime.sendMessage({type:unifiedType,action:'lookup',terms:requested});if(!enabled||generation!==epoch||token!==scanGeneration)return;if(root!==chooseArticleRoot()){schedule();return}
- if(result?.ok&&result.installed&&Array.isArray(result.rows)){const next=new Map();for(const r of result.rows){if(candidates.has(r?.term)&&['FreeDict','Kaikki'].includes(r.source)&&typeof r.gloss==='string'&&r.gloss.length>0&&r.gloss.length<=160)next.set(r.term,{term:r.term,gloss:r.gloss,source:r.source,definitionLocale:'zh'})}
+ if(result?.ok&&result.installed&&Array.isArray(result.rows)){const next=new Map();for(const r of result.rows){if(allowed.has(r?.term)&&['FreeDict','Kaikki'].includes(r.source)&&typeof r.gloss==='string'&&r.gloss.length>0&&r.gloss.length<=160)next.set(r.term,{term:r.term,gloss:r.gloss,source:r.source,definitionLocale:'zh'})}
  const saved=await api.local.get([...next.values()].map(feedbackKey));if(!enabled||generation!==epoch||token!==scanGeneration)return;for(const [k,v] of Object.entries(saved))if(['known','unfamiliar','unsure'].includes(v))feedback.set(k,v);unifiedRows=next;unifiedSignature=signature;
  }else{unifiedRows.clear();unifiedSignature=null;if(result?.ok&&!result.installed)unifiedInstalled=false}
  }catch{if(!enabled||generation!==epoch||token!==scanGeneration)return;unifiedRows.clear();unifiedSignature=null}
@@ -291,7 +299,7 @@ function scanLocal(){if(!enabled)return;const scanStart=performance.now();observ
  for(const node of nodes){const nodeOrder=order++;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
  // First reserve all full phrase occurrences, even if already known or annotated.
  const reserved=[];
- for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;reserved.push({...row,at,end})}}
+ for(const row of [...phrases,...[...unifiedRows.values()].filter(r=>r.term.includes(' '))]){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;reserved.push({...row,at,end})}}
  reserved.sort((a,b)=>(b.end-b.at)-(a.end-a.at)||a.at-b.at||a.term.localeCompare(b.term));
  const {full,occupied}=reservePhraseRanges(reserved,raw.length);
  for(const p of full){if(feedback.get(feedbackKey(p))==='known'){knownTerms.add(p.term);continue}if(!seen.has(p.term))matches.push(p)}
@@ -331,7 +339,7 @@ function wordAt(x,y,target){
  const caret=document.caretPositionFromPoint?.(x,y),range=caret?null:document.caretRangeFromPoint?.(x,y),node=caret?.offsetNode||range?.startContainer,offset=caret?.offset??range?.startOffset;
  if(!node||node.nodeType!==3||!node.parentElement||!root.contains(node.parentElement)||node.parentElement.closest(excluded)||!Number.isInteger(offset)||node.length>20000)return null;
  const raw=node.data,lower=raw.toLowerCase(),boundary=/[\p{L}\p{N}\p{M}_]/u,phraseHits=[];
- for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(offset<at||offset>end||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(rect)phraseHits.push({node,row,rect})}}
+ for(const row of [...phrases,...[...unifiedRows.values()].filter(r=>r.term.includes(' '))]){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(offset<at||offset>end||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(rect)phraseHits.push({node,row,rect})}}
  if(phraseHits.length)return phraseHits.sort((a,b)=>b.row.term.length-a.row.term.length)[0];
  for(const m of raw.matchAll(/[a-zA-Z][a-zA-Z'-]{1,39}/g)){
   const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;if(boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const term=m[0].toLowerCase(),row=resolveSingle(term);if(!row)return null;
