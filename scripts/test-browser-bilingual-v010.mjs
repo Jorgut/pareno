@@ -25,10 +25,22 @@ try{
  const p95=a=>a.sort((a,b)=>a-b)[Math.ceil(a.length*.95)-1];return {coldP95Ms:p95(cold),warmP95Ms:p95(warm),...reader.stats()}
  },{terms:manifest.shards.map(s=>s.first)});
  assert.equal(result.forms,BILINGUAL_PIN.forms);assert.ok(result.cachedShards<=3);
+ // A real extension page opened as a browser tab has an internal top-frame
+ // sender. Exercise the actual MV3 worker and installed IDB, offline.
+ const workerTerms=[];for(const sh of manifest.shards){const data=JSON.parse(await readFile(join(dir,sh.file),'utf8'));const term=Object.keys(data).find(k=>/^[a-z]{6,18}$/.test(k)&&data[k].some(r=>r.source===2&&r.definitions[0].length<=160)&&!data[k].some(r=>r.source===1));if(term)workerTerms.push(term);if(workerTerms.length===6)break}assert.equal(workerTerms.length,6);
+ const bridge=await panel.evaluate(async terms=>{
+ const type='pareno-bilingual-v010',send=(action,terms)=>chrome.runtime.sendMessage({type,action,...(terms?{terms}:{})});
+ const status=await send('status'),begin=performance.now(),result=await send('lookup',terms),batchMs=performance.now()-begin;
+ const over=await send('lookup',Array.from({length:257},(_,i)=>'x'+String(i).replace(/[0-9]/g,n=>String.fromCharCode(97+Number(n)))));const invalid=await send('lookup',['https://example.org/']);
+ return {status,result,over,invalid,batchMs}
+ },workerTerms);
+ assert.deepEqual(bridge.status,{ok:true,installed:true});assert.equal(bridge.result.rows.length,6);assert.ok(bridge.result.rows.every(r=>r.source==='Kaikki'&&r.definitionLocale==='zh'&&r.gloss.length<=160));assert.deepEqual(bridge.over,{ok:false});assert.deepEqual(bridge.invalid,{ok:false});
+
  // Failed reimport must preserve previous verified inventory.
  const badDir=join(profile,'corrupt-fixture');await mkdir(badDir);const badPath=join(badDir,manifest.shards.at(-1).file);await writeFile(badPath,Buffer.alloc(manifest.shards.at(-1).bytes));await panel.locator('#bilingual-files').setInputFiles([...files.slice(0,-1),badPath]);await panel.locator('#bilingual-install').click();await status.filter({hasText:'Shard checksum mismatch'}).waitFor({timeout:120000});
  await panel.locator('#lookup').click();await cards.first().waitFor();assert.equal(await cards.count(),expected.length);
  await panel.locator('#bilingual-remove').click();await status.filter({hasText:'not installed'}).waitFor();
  const missing=await panel.evaluate(async()=>{const {createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return createBilingualReader().lookup('focus')});assert.deepEqual(missing,[]);
- console.log(JSON.stringify({status:'native-bilingual-index-passed',installMs,...result,offline:true,sourceRecords:expected.length,corruptReimportPreserved:true,removed:true,scope:'Chromium extension IndexedDB and sidepanel lookup; not webpage annotation'}));
+ const workerMissing=await panel.evaluate(()=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'lookup',terms:['focus']}));assert.deepEqual(workerMissing,{ok:true,installed:false,rows:[]});
+ console.log(JSON.stringify({status:'native-bilingual-index-passed',installMs,...result,offline:true,workerBatchMs:Math.round(bridge.batchMs*10)/10,workerMatches:bridge.result.rows.length,oversizedRejected:true,workerRemovalPassed:true,sourceRecords:expected.length,corruptReimportPreserved:true,removed:true,scope:'Chromium extension IndexedDB and sidepanel lookup; not webpage annotation'}));
 }finally{await ctx?.close();await rm(profile,{recursive:true,force:true})}
