@@ -1,9 +1,9 @@
 // Local guide progress only. Never requests permissions or alters reader preferences.
 export const SETUP_KEY='parenoBrowserSetupV1';
 export const setupSteps=Object.freeze([
- Object.freeze({title:'Choose your languages',description:'Choose a target and support language in Reading preferences. Automatic page hints currently support English with Simplified Chinese; other pairs use the local sample.',action:'Open language preferences',target:'target'}),
- Object.freeze({title:'Set reading preferences',description:'Choose your preferred level and annotation limit. A level is a reading preference, not a proficiency assessment. Keep ungraded vocabulary enabled for the current English–Chinese pilot.',action:'Open reading preferences',target:'level'}),
- Object.freeze({title:'Try reading on a website',description:'Open a standard HTTPS article. Select Enable automatic reading only if you want to grant access to this site, or use Annotate this page for a one-time attempt. Check reading status to see the actual result. You can finish this guide without granting permission.',action:'Open site controls',target:'daily-on'})
+ Object.freeze({title:'Choose your languages',description:'Choose your languages. Automatic reading currently supports English with Simplified Chinese.',action:'Open language preferences',target:'target'}),
+ Object.freeze({title:'Set reading preferences',description:'Choose a preferred level and annotation limit. Keep ungraded vocabulary enabled. A level is not a proficiency assessment.',action:'Open reading preferences',target:'level'}),
+ Object.freeze({title:'Try reading on a website',description:'Open an HTTPS article. Annotate once, or enable automatic reading with optional site access. Check reading status to verify the result.',action:'Open site controls',target:'daily-on'})
 ]);
 export function normalizeSetup(value){
  if(!value||value.schema!==1)return {schema:1,step:0,dismissed:false};

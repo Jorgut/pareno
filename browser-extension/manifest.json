@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PARENO Browser (Beta)",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "Local reading assistance and vocabulary learning. English–Simplified Chinese automatic reading pilot.",
   "permissions": [
     "activeTab",
@@ -10,7 +10,13 @@
     "sidePanel"
   ],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "brand/icon-16.png",
+      "32": "brand/icon-32.png",
+      "48": "brand/icon-48.png",
+      "128": "brand/icon-128.png"
+    }
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'"
@@ -21,5 +27,11 @@
   "optional_host_permissions": [
     "https://*/*"
   ],
-  "version_name": "0.7.0-beta.1"
+  "version_name": "0.9.0-beta.1",
+  "icons": {
+    "16": "brand/icon-16.png",
+    "32": "brand/icon-32.png",
+    "48": "brand/icon-48.png",
+    "128": "brand/icon-128.png"
+  }
 }

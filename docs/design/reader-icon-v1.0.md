@@ -16,6 +16,6 @@ The Reader series uses a distinct `P.` monogram: an ivory vertical stem and sepa
 
 ## Use
 
-Use this design on Reader-specific promotional, documentation, and application surfaces. Preserve the existing PARENO family icon (three ivory text lines and gold caret) at `brand/pareno-app-icon.svg`; Reader does not replace the parent brand, Desktop or Conversation identity. At small sizes, review legibility and optical alignment on target devices before exporting raster application icon sizes.
+Use this design on Reader-specific promotional, documentation, and application surfaces. Preserve the existing PARENO family icon (three ivory text lines and gold caret) at `brand/pareno-app-icon.svg`; Reader does not replace the parent brand or Desktop identity. Browser and Conversation use separate approved br/cv icons with common geometry as documented in [V1.3](browser-conversation-icon-v1.3.md). Dictionary uses the independent [B2 R40 mark](dictionary-icon-v1.3.md). At small sizes, review legibility and optical alignment on target devices before exporting raster application icon sizes.
 
 The Reader application is still in development. Brand approval does not indicate application release or native device acceptance.
