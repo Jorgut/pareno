@@ -48,7 +48,14 @@ jobs:
           node-version: 22
       - run: npm install --no-save --package-lock=false playwright@1.51.0
       - run: npx playwright install --with-deps chromium
-      - run: xvfb-run -a node scripts/test-browser-native-v07.mjs
+      - name: Build and preflight exact candidate package
+        run: |
+          python3 scripts/package-browser-v07.py
+          python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
+          mkdir -p "$RUNNER_TEMP/pareno-beta-unpacked"
+          python3 -m zipfile -e artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip "$RUNNER_TEMP/pareno-beta-unpacked"
+      - name: Native extension smoke from the extracted ZIP
+        run: xvfb-run -a node scripts/test-browser-native-v07.mjs "$RUNNER_TEMP/pareno-beta-unpacked"
   beta-package:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

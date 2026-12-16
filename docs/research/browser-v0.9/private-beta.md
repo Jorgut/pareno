@@ -19,3 +19,6 @@ Browser/Conversation V1.3 commit f329249 passed CI 49785682213, Conversation bro
 
 ## P02 site authorization recovery and acceptance
 Brand baseline ec5d67e passed all nine jobs. P02 commit 872f792 fixes partial enable/disable cleanup and adds 12 simulated failure-path tests. Add [native acceptance protocol](native-site-acceptance.md) and original controlled HTTPS fixture (not deployed). Actual Chrome toolbar, real permission dialog and X/Medium/Substack remain unverified. No new permissions or release.
+
+## P02 candidate delivery checkpoint
+Browser QA 49798689282 at cf06769 passed all four jobs, including actual resource imports and native source extension. ZIP: 59 files, 115512 bytes, SHA-256 6684589949e9e3eadaec70a2b1a7ef53384bae5774ad0beb8cb75eeade87df1d, structural preflight passed, no artifact uploaded. Added native smoke from extracted ZIP without changing extension contents or permissions. See native-site-acceptance.md for exact source archive and manual test. New CI pending. No public release or deployment.
