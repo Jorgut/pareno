@@ -2,9 +2,9 @@
 """Deterministic unpacked-extension ZIP from tracked files only; no release/upload."""
 import hashlib,json,pathlib,subprocess,zipfile
 root=pathlib.Path("browser-extension")
-out=pathlib.Path("artifacts/browser-v07/PARENO-Browser-0.7.0-beta.1.zip")
 manifest=json.loads((root/"manifest.json").read_text())
-assert manifest["manifest_version"]==3 and manifest["version"]=="0.7.0"
+assert manifest["manifest_version"]==3 and manifest["version"]=="0.9.0" and manifest["version_name"]=="0.9.0-beta.1"
+out=pathlib.Path("artifacts/browser-v09/PARENO-Browser-"+manifest["version_name"]+".zip")
 assert set(manifest["permissions"])=={"activeTab","scripting","storage","sidePanel"}
 assert manifest["optional_host_permissions"]==["https://*/*"]
 assert not manifest.get("host_permissions")
