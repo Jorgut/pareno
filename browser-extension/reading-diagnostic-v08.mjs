@@ -3,11 +3,12 @@ const states=new Set(['annotated','no-matches','no-readable-root','no-readable-t
 const modes=new Set(['auto','once','paused']);
 const rootKinds=new Set(['x-article','medium-story','substack-post','article','primary-column','main','none']);
 const counts=['annotations','scannedNodes','scannedChars','dictionaryEntries','frequencyEntries','studyGradeEntries','eligibleNewTerms','knownTermsSkipped'];
-const builds=new Set(['v08-diagnostics-1']);
+const builds=new Set(['v08-diagnostics-1','v08-performance-1']);
 export function buildReadingReport(status={},version=''){
  const report={schema:1,kind:'pareno-reading-diagnostic',extensionVersion:/^\d+\.\d+\.\d+$/.test(version)?version:'unknown',state:states.has(status.state)?status.state:'check-failed',readerBuild:builds.has(status.readerBuild)?status.readerBuild:'unknown-or-legacy',pageMode:modes.has(status.pageMode)?status.pageMode:null,rootKind:rootKinds.has(status.rootKind)?status.rootKind:null};
  for(const k of counts)report[k]=Number.isSafeInteger(status[k])&&status[k]>=0&&status[k]<=1_000_000?status[k]:null;
  for(const k of ['packInstalled','budgetReached'])report[k]=typeof status[k]==='boolean'?status[k]:null;
+ report.scanMs=Number.isFinite(status.scanMs)&&status.scanMs>=0&&status.scanMs<=60000?Math.round(status.scanMs*10)/10:null;
  report.contextualSenseGradesVerified=false;
  return report;
 }
