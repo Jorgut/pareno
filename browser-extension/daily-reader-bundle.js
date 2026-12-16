@@ -8,9 +8,58 @@ const publishingExcluded=',form,[role="dialog"],[role="comment"],[data-testid="r
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']'+(publishingPlatform?publishingExcluded:'');
 let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,frequencyEntries=0,studyGrades=new Map(),preferredLevel='unset',pageMode='auto',tipAnchor=null,tipPinned=false;
 const revision='v052-phrase-1';
-function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,readerBuild:'v08-accessibility-1',state,pageMode,rootKind:activeRoot?.matches('[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]')?'x-article':activeRoot&&publishingPlatform==='medium'?'medium-story':activeRoot&&publishingPlatform==='substack'?'substack-post':activeRoot?.matches('article')?'article':activeRoot?.matches('[data-testid="primaryColumn"]')?'primary-column':activeRoot?'main':'none',dictionaryEntries:terms.length,packInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
+function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,readerBuild:'v09-hud-1',state,pageMode,rootKind:activeRoot&&activeRoot===manualRoot?'manual-region':activeRoot?.matches('[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]')?'x-article':activeRoot&&publishingPlatform==='medium'?'medium-story':activeRoot&&publishingPlatform==='substack'?'substack-post':activeRoot?.matches('article')?'article':activeRoot?.matches('[data-testid="primaryColumn"]')?'primary-column':activeRoot?'main':'none',dictionaryEntries:terms.length,packInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra};if(hudReady)updateHUD()}
+let hudReady=false;
 publish('starting');
 const api=globalThis.chrome?.storage;if(!api)return;
+
+// Page-local reading controls. Only an explicitly enabled site or one-time
+// reader command can create this HUD; it never grants host permissions.
+let hud=null,hudDismissed=false,hudBusy=false,manualRoot=null,manualURL=null;
+function validManualRoot(root){
+ return root instanceof HTMLElement&&root.isConnected&&root!==document.body&&root!==document.documentElement&&
+ !root.matches('main,[role="main"],nav,aside,header,footer')&&!root.closest(excluded)&&
+ !root.querySelector('input,textarea,select,[contenteditable],[role="textbox"],form,[role="dialog"]')&&
+ root.textContent.trim().length>0&&root.textContent.length<=4000&&visibleElement(root,new WeakMap());
+}
+function selectedRoot(){
+ const selection=window.getSelection();if(!selection||selection.isCollapsed||selection.rangeCount!==1||selection.toString().trim().length<3)return null;
+ const range=selection.getRangeAt(0),n=range.commonAncestorContainer;
+ const root=(n.nodeType===1?n:n.parentElement)?.closest('p,blockquote,article,section,div');
+ return validManualRoot(root)?root:null;
+}
+function removeHUD(){hud?.remove();hud=null}
+function updateHUD(){
+ const status=globalThis.__parenoDailyStatus;if(!status)return;
+ if(status.state==='site-off'){removeHUD();manualRoot=null;manualURL=null;return}
+ if(hudDismissed)return;
+ if(!hud?.isConnected){
+  const host=document.createElement('div');host.setAttribute('data-pareno-hud-v09','');host.style.cssText='all:initial;position:fixed;bottom:16px;right:16px;z-index:2147483646;pointer-events:auto;max-width:calc(100vw - 32px);';
+  const shadow=host.attachShadow({mode:'open'});
+  const panel=document.createElement('section');panel.setAttribute('aria-label','PARENO reading controls');
+  const style=document.createElement('style');style.textContent=':host{color-scheme:light dark}section{box-sizing:border-box;width:min(280px,calc(100vw - 32px));background:#faf9f5;color:#22221f;border:1px solid #b4afa3;border-radius:12px;padding:10px;font:12px/1.4 system-ui;box-shadow:0 4px 18px #0002}header{display:flex;align-items:center;justify-content:space-between;gap:8px}strong{letter-spacing:.08em}button{font:inherit;min-height:32px;border:1px solid #b4afa3;border-radius:7px;padding:5px 8px;background:#eeece5;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #795b23;outline-offset:2px}button:disabled{opacity:.5}button[data-action=toggle]{background:#22221f;color:#faf9f5}#actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}#summary{margin:6px 0 0;overflow-wrap:anywhere}#details{margin:6px 0 0}#details[hidden]{display:none} @media(prefers-color-scheme:dark){section{background:#21231f;color:#f2efe5;border-color:#787b6d}button{background:#30332c;border-color:#787b6d}button[data-action=toggle]{background:#e4cda0;color:#24231f}button:focus-visible{outline-color:#e4cda0}} @media(forced-colors:active){section,button{background:Canvas;color:CanvasText;border-color:ButtonText}button:focus-visible{outline-color:Highlight}}';
+  const header=document.createElement('header'),brand=document.createElement('strong');brand.textContent='PARENO';header.append(brand);
+  const summary=document.createElement('p');summary.id='summary';summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
+  const details=document.createElement('p');details.id='details';details.hidden=true;
+  const actions=document.createElement('div');actions.id='actions';
+  const button=(label,action,fn,parent=actions)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.addEventListener('pointerdown',e=>{if(action==='region')e.preventDefault()});b.addEventListener('click',async e=>{if(!e.isTrusted||hudBusy)return;e.stopPropagation();hudBusy=true;try{await fn()}catch{summary.textContent='Local reading action unavailable.'}finally{hudBusy=false}});parent.append(b);return b};
+  button('Hide','hide',()=>{hudDismissed=true;removeHUD()},header);
+  button('Pause','toggle',async()=>{if(pageMode==='paused'){pageMode='once';await configure()}else{pageMode='paused';await configure()}});
+  button('Rescan','rescan',async()=>{pageMode='once';await configure()});
+  button('Read selection','region',async()=>{const root=selectedRoot();if(!root){summary.textContent='Select text in one paragraph or note, then press Read selection.';return}manualRoot=root;manualURL=location.href;pageMode='once';await configure()});
+  button('Info','info',()=>{details.hidden=!details.hidden});
+  button('Auto region','auto-region',async()=>{manualRoot=null;manualURL=null;pageMode='once';await configure()});
+  panel.append(header,summary,actions,details);shadow.append(style,panel);document.documentElement.append(host);hud=host;
+ }
+ const root=hud.shadowRoot,summary=root.querySelector('#summary'),details=root.querySelector('#details');
+ const messages={'starting':'Preparing reading…','annotated':status.annotations+' vocabulary hints','no-readable-root':'No supported article region. Select text to read.','no-readable-text':'No readable text. Select a paragraph.','no-matches':'No matching words in the local dictionary.','page-paused':'Reading paused · original text','language-mismatch':'Set English → Simplified Chinese in the extension.','ungraded-disabled':'Enable ungraded vocabulary in settings.','scan-error':'Reading failed. Rescan or check settings.','configuration-error':'Reading settings unavailable.'};
+ summary.textContent=messages[status.state]||'Reading status: '+status.state;
+ details.textContent=(status.packInstalled?'Bilingual pack':'Editorial sample')+' · '+status.dictionaryEntries+' entries · '+(status.scannedChars||0)+' characters scanned. Manage resources in the extension.';
+ root.querySelector('[data-action=toggle]').textContent=pageMode==='paused'?'Resume':'Pause';
+ root.querySelector('[data-action=auto-region]').hidden=!manualRoot;
+}
+
+hudReady=true;
 function hideTip(restoreFocus=false){const anchor=tipAnchor;clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null;tipAnchor=null;tipPinned=false;if(restoreFocus===true&&anchor?.isConnected)anchor.focus({preventScroll:true})}
 // Original, bounded editorial inflection inventory; no generic suffix guessing.
 const inflectionAliases=/* morphology:start */{"evaluates":"evaluate","evaluated":"evaluate","evaluating":"evaluate","persuades":"persuade","persuaded":"persuade","persuading":"persuade","prototypes":"prototype","prototyped":"prototype","prototyping":"prototype","prioritizes":"prioritize","prioritized":"prioritize","prioritizing":"prioritize","streamlines":"streamline","streamlined":"streamline","streamlining":"streamline","consolidates":"consolidate","consolidated":"consolidate","consolidating":"consolidate","differentiates":"differentiate","differentiated":"differentiate","differentiating":"differentiate","synthesizes":"synthesize","synthesized":"synthesize","synthesizing":"synthesize","persists":"persist","persisted":"persist","persisting":"persist","occupants":"occupant","constraints":"constraint","hypotheses":"hypothesis","methodologies":"methodology","inferences":"inference","assumptions":"assumption","frameworks":"framework","affordances":"affordance","repositories":"repository","stakeholders":"stakeholder","deliverables":"deliverable","incentives":"incentive","bottlenecks":"bottleneck","annotations":"annotation","counterexamples":"counterexample","invariants":"invariant","anecdotes":"anecdote","rubrics":"rubric","implications":"implication","typologies":"typology","corpora":"corpus","premises":"premise","revisions":"revision","metaphors":"metaphor","thresholds":"threshold","contingencies":"contingency","subscriptions":"subscription","regressions":"regression","acquisitions":"acquisition"}/* morphology:end */;
@@ -166,7 +215,7 @@ const xArticleSelectors=['[data-testid="twitterArticleRichTextView"]','[data-tes
 // Custom publication domains remain on the generic reader path.
 const mediumSelectors=['article [data-testid="storyContent"]','article [data-testid="storyBody"]','article[data-testid="post-content"]'];
 const substackSelectors=['.body.markup','.available-content .body','article .body_html','article .post-content'];
-function chooseArticleRoot(){const cache=new WeakMap();const selectors=xHost()?xArticleSelectors:publishingPlatform==='medium'?mediumSelectors:publishingPlatform==='substack'?substackSelectors:[...xArticleSelectors,'article','[data-testid="primaryColumn"]','main, [role="main"]'];for(const selector of selectors){let best=null,score=0;for(const root of [...document.querySelectorAll(selector)].slice(0,12)){if(root.closest(excluded))continue;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}if(chars>score){best=root;score=chars}}if(best){if(publishingPlatform){const candidates=[...document.querySelectorAll(selector)].slice(0,13).filter(r=>!r.closest(excluded)&&visibleElement(r,cache));if(candidates.length!==1)return null}return best}}return null}
+function chooseArticleRoot(){if(manualRoot){if(manualURL===location.href&&validManualRoot(manualRoot))return manualRoot;manualRoot=null;manualURL=null}const cache=new WeakMap();const selectors=xHost()?xArticleSelectors:publishingPlatform==='medium'?mediumSelectors:publishingPlatform==='substack'?substackSelectors:[...xArticleSelectors,'article','[data-testid="primaryColumn"]','main, [role="main"]'];for(const selector of selectors){let best=null,score=0;for(const root of [...document.querySelectorAll(selector)].slice(0,12)){if(root.closest(excluded))continue;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}if(chars>score){best=root;score=chars}}if(best){if(publishingPlatform){const candidates=[...document.querySelectorAll(selector)].slice(0,13).filter(r=>!r.closest(excluded)&&visibleElement(r,cache));if(candidates.length!==1)return null}return best}}return null}
 function articleRoot(){return activeRoot?.isConnected?activeRoot:null}
 /* phrase-occupancy:start */
 // Preserve longest-first reservation semantics with bounded character occupancy.
@@ -252,7 +301,7 @@ document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(
  // Explicit extension-world commands, never page messages or DOM events.
  globalThis.__parenoDailyControl=async mode=>{
   if(!['once','paused','auto'].includes(mode))throw Error('Unsupported reading action');
-  pageMode=mode;
+  pageMode=mode;hudDismissed=false;
   try{await configure()}catch{enabled=false;clear();publish('configuration-error')}
   return globalThis.__parenoDailyStatus;
  };
