@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'scripts/dictionary-v010-kaikki-audit.py'
+      - 'scripts/dictionary-v010-build-index.py'
+      - 'scripts/test-bilingual-index-v010.mjs'
+      - 'website/public/lab/multilingual/bilingual-index-v010.mjs'
       - 'tests/test_dictionary_v010_kaikki.py'
       - 'docs/research/dictionary-v0.10/**'
       - '.github/workflows/dictionary-v010-corpus.yml'
@@ -22,4 +25,9 @@ jobs:
       - run: python scripts/dictionary-v010-freedict-audit.py
       - run: python scripts/research-ecdict-v051.py
       - run: python scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-v010/d01/candidate.json --ecdict artifacts/browser-v051/ecdict/candidate.json
+      - run: python scripts/dictionary-v010-build-index.py --freedict artifacts/dictionary-v010/d01/candidate.json --kaikki artifacts/dictionary-v010/d022/candidate.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-bilingual-index-v010.mjs artifacts/dictionary-v010/d03
       - run: git diff --exit-code
