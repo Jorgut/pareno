@@ -6,7 +6,15 @@ on:
       - 'scripts/test-browser-daily-reading-v051.mjs'
       - 'scripts/test-browser-ui-v07.mjs'
       - 'scripts/test-browser-native-v07.mjs'
+      - 'scripts/test-browser-x-v08.mjs'
+      - 'scripts/test-browser-publishing-v08.mjs'
+      - 'scripts/test-browser-resources-v08.mjs'
+      - 'scripts/lexical-v04d-data.py'
+      - 'scripts/lexical-v04d-grading.py'
+      - 'scripts/lexical-v04e-frequency.py'
+      - 'scripts/lexical-v04e-study-lists.py'
       - 'scripts/package-browser-v07.py'
+      - 'scripts/preflight-browser-store-v08.py'
       - 'scripts/*browser-language-eval-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
 permissions:
@@ -23,6 +31,8 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.0
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-daily-reading-v051.mjs
+      - run: node scripts/test-browser-x-v08.mjs
+      - run: node scripts/test-browser-publishing-v08.mjs
 
       - run: node scripts/test-browser-ui-v07.mjs
 
@@ -45,3 +55,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/package-browser-v07.py
+      - run: python3 scripts/preflight-browser-store-v08.py artifacts/browser-v07/PARENO-Browser-0.7.0-beta.1.zip
+
+  pinned-resource-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --package-lock=false playwright@1.51.0
+      - run: npx playwright install --with-deps chromium
+      - name: Reproduce existing pinned English study lists
+        run: |
+          python3 -m pip install wordfreq==3.1.1 openpyxl==3.1.5 et-xmlfile==2.0.0
+          python3 scripts/lexical-v04d-data.py --source oewn
+          python3 scripts/lexical-v04e-frequency.py --locale en
+          python3 scripts/lexical-v04d-grading.py --source cefr
+          python3 scripts/lexical-v04e-study-lists.py
+      - name: Retrieve pinned ECDICT CSV for isolated research
+        run: |
+          mkdir -p "$RUNNER_TEMP/pareno-research"
+          curl --fail --location --retry 2 --max-time 180 -o "$RUNNER_TEMP/pareno-research/ecdict.csv" https://raw.githubusercontent.com/skywind3000/ECDICT/39cfb9672c0906b63569e0453c2e6abfb9ab182a/ecdict.csv
+          echo "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc  $RUNNER_TEMP/pareno-research/ecdict.csv" | sha256sum -c -
+      - name: Retrieve frozen R04 reader for comparison
+        run: |
+          git fetch --depth=1 origin e1d1a32da6a35d1b8bbc8d88be0a3b7d3714735b
+          git show e1d1a32da6a35d1b8bbc8d88be0a3b7d3714735b:browser-extension/daily-reader-bundle.js > "$RUNNER_TEMP/pareno-research/r04-bundle.js"
+      - name: Native resource installation and isolated reading regression
+        run: xvfb-run -a node scripts/test-browser-resources-v08.mjs "$RUNNER_TEMP/pareno-research/ecdict.csv" artifacts/lexical-v04d/v04e "$RUNNER_TEMP/pareno-research/r04-bundle.js"

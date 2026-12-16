@@ -56,3 +56,6 @@ el('daily-dictionary').onclick=()=>{chrome.tabs.create({url:chrome.runtime.getUR
 // Optional onboarding. Existing preference and site actions remain authoritative.
 import {bindSetupGuide} from './setup-guide.mjs';
 bindSetupGuide(document,chrome.storage.local).catch(()=>{});
+
+import {bindDiagnosticReport} from './reading-diagnostic-v08.mjs';
+bindDiagnosticReport(document,{version:chrome.runtime.getManifest().version,read:async()=>{try{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id||!tab.url)return {state:'unsupported-page'};let site;try{site=dailySite(tab.url)}catch{return {state:'unsupported-page'}}return await readDailyStatus(chrome,site,tab.id)}catch{return {state:'check-failed'}}}});
