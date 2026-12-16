@@ -1,9 +1,10 @@
 // Controlled Notes-like page, not a captured Substack DOM.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
 const bundle=await readFile('browser-extension/daily-reader-bundle.js','utf8');
 const browser=await chromium.launch();
+const out='artifacts/hud-v12';await mkdir(out,{recursive:true});const measurements=[];
 try{
  const context=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'});
  await context.route('**/*',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="note"><p id="body">Empirical methodology and inference.</p></div><div id="reply"><p>Provocative nonfiction.</p><textarea>rubric</textarea></div></main>'}));
@@ -38,6 +39,10 @@ try{
   const rect=await hud.locator('header').boundingBox();
   assert.ok(rect.x>=0&&rect.x+rect.width<=width,'HUD outside viewport '+width);
   assert.equal(rect.height,38);
+  const overflow=await hud.locator('header').evaluate(el=>el.scrollWidth>el.clientWidth);
+  assert.equal(overflow,false,'toolbar contents overflow '+width);
+  measurements.push({width,height:rect.height,toolbarWidth:rect.width});
+  await page.screenshot({path:out+'/viewport-'+width+'.png'});
  }
  await page.setViewportSize({width:1024,height:768});
  await hud.getByRole('combobox',{name:'Reading assistance level'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');
@@ -46,7 +51,13 @@ try{
  const theme=hud.getByRole('combobox',{name:'Theme'});await theme.focus();await page.keyboard.press('End');
  await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.skin==='ink');
  assert.equal(await hud.locator('section').getAttribute('data-skin'),'ink');
-
+ for(const [key,skin] of [['Home','champagne'],['ArrowDown','paper'],['End','ink']]){
+  await theme.focus();await page.keyboard.press(key);
+  await page.waitForFunction(v=>__settings.parenoHUDPreferencesV1.skin===v,skin);
+  await page.screenshot({path:out+'/theme-'+skin+'.png'});
+ }
+ await writeFile(out+'/geometry.json',JSON.stringify({scope:'controlled DOM with mocked storage; not installed extension or live Substack',measurements},null,2));
+ 
  async function choosePosition(key,expected){await position.focus();await page.keyboard.press(key);await page.waitForFunction(v=>__settings.parenoHUDPreferencesV1?.corner===v,expected)}
  await choosePosition('End','top-left');
  await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').style.left==='16px'&&document.querySelector('[data-pareno-hud-v09]').style.top==='16px');
