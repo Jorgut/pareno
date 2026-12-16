@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "releaseAccepted": false,
+  "sources": [
+    {
+      "id": "freedict-eng-zho",
+      "role": "bilingual-candidate",
+      "version": "2026.12.07",
+      "sourceLocale": "en",
+      "targetLocale": "zh",
+      "advertisedHeadwords": 19345,
+      "archiveBytes": 860560,
+      "archiveSHA512": "ae8b9f9448822bf37f3160e31745400b2b885d38f2af1ea78a54a54761dc9f640523a493f15cd0ad76742b1eca2e429c63687c88af0024eaf6fffafb9541c225",
+      "url": "https://download.freedict.org/dictionaries/eng-zho/2026.12.07/freedict-eng-zho-2026.12.07.src.tar.xz",
+      "catalog": "https://freedict.org/freedict-database.json",
+      "upstream": "https://www.wikdict.com/",
+      "rights": "review-required",
+      "distributionApproved": false
+    },
+    {
+      "id": "ecdict",
+      "role": "bilingual-candidate",
+      "version": "39cfb9672c0906b63569e0453c2e6abfb9ab182a",
+      "sourceLocale": "en",
+      "targetLocale": "zh-Hans",
+      "sourceSHA256": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc",
+      "candidateSHA256": "5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed",
+      "observedCandidateHeadwords": 10000,
+      "rights": "MIT declared; upstream data provenance review required",
+      "distributionApproved": false
+    },
+    {
+      "id": "kaikki-zhwiktionary",
+      "role": "bilingual-candidate",
+      "sourceLocale": "en",
+      "targetLocale": "zh",
+      "catalog": "https://kaikki.org/zhwiktionary/",
+      "rights": "per-dump source/attribution/share-alike review required",
+      "distributionApproved": false
+    },
+    {
+      "id": "oewn",
+      "role": "english-definitions",
+      "observedForms": 131798,
+      "rights": "existing CC BY 4.0 resource; reuse pinned manifest",
+      "distributionApproved": false
+    },
+    {
+      "id": "cefr-j",
+      "role": "headword-pos-grade-evidence",
+      "rights": "existing version 1.6 research index; no inferred sense grades",
+      "distributionApproved": false
+    },
+    {
+      "id": "wordfreq",
+      "role": "frequency-evidence",
+      "rights": "3.1.1 code Apache-2.0, data CC BY-SA 4.0; separate attribution",
+      "distributionApproved": false
+    }
+  ]
+}
