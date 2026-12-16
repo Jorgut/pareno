@@ -20,10 +20,29 @@ export async function parseFreeDict(bytes){
 export async function installFreeDict(storage,bytes,consent){if(consent!==true)throw Error('Explicit local installation required.');const p=await parseFreeDict(bytes);await storage.set({[FREE_KEY]:p});return p.entries.length}
 export async function removeFreeDict(storage,consent){if(consent!==true)throw Error('Explicit removal required.');await storage.remove(FREE_KEY)}
 export async function freeDictStatus(storage){const p=(await storage.get(FREE_KEY))[FREE_KEY];return p?.schema===1&&p.digest===FREE_DIGEST&&p.entries?.length===FREE_COUNT?FREE_COUNT:0}
-export function bindFreeDict(doc,storage,serial){
+export function bindFreeDict(doc,storage,serial,registry){
  const el=id=>doc.getElementById(id),status=el('freedict-status'),file=el('freedict-file'),install=el('freedict-install'),remove=el('freedict-remove');
- const refresh=async()=>{const n=await freeDictStatus(storage);status.textContent=n?'17,938 FreeDict candidate headwords installed locally. Chinese script unverified.':'FreeDict candidate not installed.'};
+ const refresh=async()=>{const n=registry?(await registry.status(FREE_ID))?.count||0:await freeDictStatus(storage);status.textContent=n?'17,938 FreeDict candidate headwords installed locally. Chinese script unverified.':'FreeDict candidate not installed.'};
  const run=fn=>serial(async()=>{install.disabled=remove.disabled=file.disabled=true;try{await fn();await refresh()}catch(e){status.textContent=e.message}finally{install.disabled=remove.disabled=file.disabled=false}});
- install.onclick=()=>run(async()=>{const f=file.files?.[0];if(!f||f.size!==FREE_BYTES)throw Error('Select exact D01 candidate.json (942101 bytes).');await installFreeDict(storage,new Uint8Array(await f.arrayBuffer()),true);file.value=''});
- remove.onclick=()=>run(()=>removeFreeDict(storage,true));refresh().catch(()=>{status.textContent='FreeDict status unavailable.'});
+ install.onclick=()=>run(async()=>{const f=file.files?.[0];if(!f||f.size!==FREE_BYTES)throw Error('Select exact D01 candidate.json (942101 bytes).');const bytes=new Uint8Array(await f.arrayBuffer());if(registry)await registry.install(FREE_ID,bytes,true);else await installFreeDict(storage,bytes,true);file.value=''});
+ remove.onclick=()=>run(()=>registry?registry.remove(FREE_ID,true):removeFreeDict(storage,true));refresh().catch(()=>{status.textContent='FreeDict status unavailable.'});
 }
+
+ // Reuse the shared resource registry for lookup rather than invent another
+ // resource identity. A translation bundle is a headword record, not a sense.
+ export const FREE_ID='freedict-eng-zho-v010';
+ export function registerFreeDict(registry,storage){
+ const manifest={id:FREE_ID,locales:['en'],version:'2026.12.07',digest:FREE_DIGEST,count:FREE_COUNT,bytes:FREE_BYTES,license:'CC-BY-SA-4.0',attribution:'Wiktionary contributors; Karl Bartel / WikDict via DBnary and FreeDict',definitionLocale:'zh',scope:'FreeDict / WikDict · CC BY-SA 4.0 · Chinese script unverified · translation equivalents, not contextual senses'};
+ let cached=null,index=null;
+ const read=async()=>{const p=(await storage.get(FREE_KEY))[FREE_KEY];return p?.schema===1&&p.digest===FREE_DIGEST&&p.entries?.length===FREE_COUNT?p:null};
+ registry.register(manifest,{
+ status:async()=>await read()?{digest:FREE_DIGEST,count:FREE_COUNT}:null,
+ install:async(bytes,digest,consent)=>{if(digest!==FREE_DIGEST)throw Error('Wrong FreeDict edition');const n=await installFreeDict(storage,bytes,consent);cached=index=null;return n},
+ remove:async consent=>{await removeFreeDict(storage,consent);cached=index=null},
+ query:async(locale,term)=>{if(locale!=='en')return [];const p=await read();if(!p){cached=index=null;return []}
+ // A single immutable approved digest identifies the edition. Storage reads
+ // still occur, but the lookup map is reused for the same installed edition.
+ if(cached!==p.digest||!index){index=new Map(p.entries.map(e=>[e.term,e]));cached=p.digest}
+ const hit=index.get(term.trim().toLowerCase());return hit?[{id:'headword:'+hit.term,definitions:[hit.gloss]}]:[]}
+ });return registry;
+ }

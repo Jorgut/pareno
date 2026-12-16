@@ -23,17 +23,21 @@ try{
  await hud.getByRole('button',{name:'Expand',exact:true}).waitFor();assert.equal(await hud.getByRole('button',{name:'Pause',exact:true}).isVisible(),false);
  assert.deepEqual(await page.evaluate(()=>__settings.parenoHUDPreferencesV1),{corner:'bottom-right',collapsed:true});
  await hud.getByRole('button',{name:'Expand',exact:true}).click();
- await hud.getByRole('combobox',{name:'Position'}).selectOption('top-left');
+ // selectOption dispatches synthetic change events; the HUD intentionally
+ // rejects them. Use trusted keyboard actions and assert each saved value.
+ const position=hud.getByRole('combobox',{name:'Position'});
+ async function choosePosition(key,expected){await position.focus();await page.keyboard.press(key);await page.waitForFunction(v=>__settings.parenoHUDPreferencesV1?.corner===v,expected)}
+ await choosePosition('End','top-left');
  await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').style.left==='16px'&&document.querySelector('[data-pareno-hud-v09]').style.top==='16px');
  const brand=await hud.locator('strong').boundingBox();await page.mouse.move(brand.x+brand.width/2,brand.y+brand.height/2);await page.mouse.down();await page.mouse.move(900,650,{steps:12});await page.mouse.up();
  await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.corner==='bottom-right');assert.equal(await hud.evaluate(el=>el.style.right),'16px');
- await hud.getByRole('combobox',{name:'Density'}).selectOption('10');
+ await hud.getByRole('combobox',{name:'Density'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#density').value==='10');
  await page.waitForFunction(()=>__parenoDailyStatus.annotations===3);
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.density),30,'page override must not change saved preferences');
- await hud.getByRole('combobox',{name:'Position'}).selectOption('top-right');
+ await choosePosition('End','top-left');await choosePosition('ArrowUp','top-right');
  await hud.getByRole('button',{name:'Hide',exact:true}).click();await page.evaluate(()=>__parenoDailyControl('once'));await hud.waitFor();
  assert.equal(await hud.getByRole('combobox',{name:'Position'}).inputValue(),'top-right');
- await hud.getByRole('combobox',{name:'Position'}).selectOption('bottom-right');
+ await choosePosition('Home','bottom-right');
 
  await hud.getByRole('button',{name:'Pause',exact:true}).click();
  await hud.getByText('Reading paused · original text').waitFor();assert.equal(await page.locator(mark).count(),0);assert.equal(await page.locator('#body').textContent(),'Empirical methodology and inference.');

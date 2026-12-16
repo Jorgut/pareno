@@ -4,7 +4,8 @@ import {bindShardedPanel} from './sharded-resource-panel.mjs';
 import {bindCoreSettingsPanel} from './core-settings-panel.mjs';
 import {bindParallelPanel} from './parallel-panel.mjs';
 import {createBrowserRegistry,ENGLISH_ID,CHINESE_ID,JAPANESE_ID} from './resource-adapters.mjs';
-const resources=registerShardedResources(createBrowserRegistry());
+import {registerFreeDict} from './freedict-pack-v010.mjs';
+const resources=registerFreeDict(registerShardedResources(createBrowserRegistry()),chrome.storage.local);
 import {localVoices,speakLocal} from './speech.mjs';
 import {lookup,localeOptions} from './lookup.mjs';
 import {offlineStarterStatus,importStarter,removeStarter,lookupStarter} from './shared/offline-starter-v04d.mjs';
@@ -81,4 +82,4 @@ import {bindDailyFeedbackBackup} from './daily-feedback-backup-v07.mjs';
 bindDailyFeedbackBackup(document,chrome.storage.local,serial);
 
 import {bindFreeDict} from './freedict-pack-v010.mjs';
-bindFreeDict(document,chrome.storage.local,serial);
+bindFreeDict(document,chrome.storage.local,serial,resources);

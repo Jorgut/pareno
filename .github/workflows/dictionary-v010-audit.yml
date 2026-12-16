@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/dictionary-v010-freedict-audit.py'
+      - 'scripts/dictionary-v010-normalize.py'
       - 'scripts/test-browser-freedict-v010.mjs'
       - 'browser-extension/**'
       - 'tests/test_dictionary_v010_audit.py'
@@ -22,6 +23,8 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_dictionary_v010_audit.py
       - run: python scripts/dictionary-v010-freedict-audit.py
+      - run: python -m pip install OpenCC==1.1.9
+      - run: python scripts/dictionary-v010-normalize.py artifacts/dictionary-v010/d01/candidate.json
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
