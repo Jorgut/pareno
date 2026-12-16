@@ -7,3 +7,6 @@ Remaining P02: actual Mac Chrome, toolbar grant/revoke, X/Medium/Substack and #3
 
 ## Browser-specific icon revision (2026-12-16)
 The user requested replacing the family icon's gold caret with a pair of parentheses. Retain all three original ivory lines and rounded dark background; gold symmetric curved strokes replace the caret. Master: brand/pareno-browser-icon.svg; byte-identical extension master: browser-extension/brand/browser-icon.svg. Four actual PNG assets (16/32/48/128) replace the provisional family rasters. Reader and Conversation masters remain unchanged. Exact bracket geometry is a candidate interpretation of the user's direction, pending visual confirmation. Prior provisional icon candidate e806e6a passed CI 49756057625 and Browser QA 49756057622; new asset revision still requires fresh CI. No permission, functionality, version or public release change.
+
+## Shared product identity decision
+User confirmed Conversation reuses Browser's parentheses icon, not the reverse. Prior Browser icon build db38e09 passed CI 49756984343 and Browser QA 49756984404. Conversation Lab existing icon references now point to the byte-identical Browser master copy. Parent brand, Desktop and Reader masters preserved. New shared-asset tests pending. No deployment.
