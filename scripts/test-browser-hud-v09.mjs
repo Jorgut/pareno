@@ -8,7 +8,7 @@ try{
  const context=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'});
  await context.route('**/*',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="note"><p id="body">Empirical methodology and inference.</p></div><div id="reply"><p>Provocative nonfiction.</p><textarea>rubric</textarea></div></main>'}));
  const page=await context.newPage();await page.goto('https://substack.com/note/c-123');
- await page.evaluate(()=>{const state={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>Object.fromEntries(keys.filter(k=>k in state).map(k=>[k,state[k]]))},onChanged:{addListener(){}}}})});
+ await page.evaluate(()=>{const state=globalThis.__settings={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>Object.fromEntries(keys.filter(k=>k in state).map(k=>[k,state[k]]))},onChanged:{addListener(fn){globalThis.__change=fn}}}})});
  await page.addScriptTag({content:bundle});
  const hud=page.locator('[data-pareno-hud-v09]'),mark='[data-pareno-daily-v051]';
  await page.waitForFunction(()=>__parenoDailyStatus.state==='site-off');assert.equal(await hud.count(),0);
@@ -26,5 +26,8 @@ try{
  await hud.getByRole('button',{name:'Hide',exact:true}).click();assert.equal(await hud.count(),0);
  await page.evaluate(()=>__parenoDailyControl('once'));await hud.waitFor();
  await page.evaluate(()=>__parenoDailyControl('auto'));await page.waitForFunction(()=>__parenoDailyStatus.state==='site-off');assert.equal(await hud.count(),0);
+ await page.evaluate(()=>{__settings.parenoDailySites=[location.origin];return __parenoDailyControl('auto')});await hud.waitFor();
+ await hud.getByRole('button',{name:'Pause',exact:true}).click();await hud.getByText('Reading paused · original text').waitFor();
+ await page.evaluate(()=>{__settings.parenoDailySites=[];__change({parenoDailySites:{}},'local')});await page.waitForFunction(()=>__parenoDailyStatus.state==='site-off');assert.equal(await hud.count(),0);
  console.log('P02 HUD fixture: explicit activation, no feed fallback, manual paragraph reading, pause/resume, restore, hide/reopen, site-off cleanup passed.');
 }finally{await browser.close()}
