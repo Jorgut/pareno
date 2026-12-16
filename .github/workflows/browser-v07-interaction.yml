@@ -14,6 +14,7 @@ on:
       - 'scripts/lexical-v04e-frequency.py'
       - 'scripts/lexical-v04e-study-lists.py'
       - 'scripts/package-browser-v07.py'
+      - 'scripts/preflight-browser-store-v08.py'
       - 'scripts/*browser-language-eval-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
 permissions:
@@ -54,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/package-browser-v07.py
+      - run: python3 scripts/preflight-browser-store-v08.py artifacts/browser-v07/PARENO-Browser-0.7.0-beta.1.zip
 
   pinned-resource-acceptance:
     runs-on: ubuntu-24.04
