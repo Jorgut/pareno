@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Structural preflight, not store approval. No network, submission or policy certification."""
-import argparse, hashlib, json, pathlib, re, zipfile
+import argparse, hashlib, json, pathlib, re, zipfile, struct
 from html.parser import HTMLParser
 class Scripts(HTMLParser):
  def __init__(self):
@@ -35,6 +35,13 @@ def inspect(path,license_path):
    if n.endswith((".csv",".sqlite",".db",".zip",".xlsx")):issues.append("unexpected source-resource payload: "+n)
   icons=m.get("icons",{})
   missing_icons=[str(size) for size in (16,32,48,128) if icons.get(str(size)) not in names]
+  for size in (16,32,48,128):
+   p=icons.get(str(size))
+   if p in names:
+    data=z.read(p)
+    if len(data)<24 or data[:8]!=b'\x89PNG\r\n\x1a\n' or data[12:16]!=b'IHDR' or struct.unpack('>II',data[16:24])!=(size,size):issues.append('invalid PNG dimensions: '+str(size))
+  if m.get('action',{}).get('default_icon')!=icons:issues.append('toolbar icon mapping differs')
+  if missing_icons:issues.append('missing private-beta icon sizes')
   blockers=["publisher identity/contact and developer account confirmation","public HTTPS privacy policy and dashboard disclosures","human source-rights and research-feature review","actual live Chrome site and permission acceptance (#33)","independent language validation and accessibility review","approved listing assets and final submission authorization"]
   if missing_icons:blockers.append("manifest icon assets missing: "+", ".join(missing_icons))
   return {"schema":1,"status":"structural-preflight","package":path.name,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"files":len(names),"manifestVersion":m.get("manifest_version"),"extensionVersion":m.get("version"),"structuralChecksPassed":not issues,"issues":issues,"releaseBlockers":blockers,"submissionReady":False,"scope":"limited package inspection, not full source/security/license audit or Chrome Web Store approval"}
