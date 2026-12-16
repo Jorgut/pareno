@@ -5,6 +5,7 @@ on:
       - 'browser-extension/**'
       - 'scripts/test-browser-daily-reading-v051.mjs'
       - 'scripts/test-browser-ui-v07.mjs'
+      - 'scripts/test-browser-popup-startup-v09.mjs'
       - 'scripts/test-browser-native-v07.mjs'
       - 'scripts/test-browser-x-v08.mjs'
       - 'scripts/test-browser-publishing-v08.mjs'
@@ -35,6 +36,7 @@ jobs:
       - run: node scripts/test-browser-publishing-v08.mjs
 
       - run: node scripts/test-browser-ui-v07.mjs
+      - run: node scripts/test-browser-popup-startup-v09.mjs
 
       - run: node scripts/test-browser-language-eval-v07.mjs
 

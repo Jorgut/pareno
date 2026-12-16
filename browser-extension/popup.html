@@ -16,7 +16,7 @@
   <section class="popup-section" aria-labelledby="site-heading">
     <h1 id="site-heading">Reading assistance</h1>
     <p id="daily-site" class="site-label"></p>
-    <p id="daily-status" role="status" aria-live="polite" class="reading-status"></p>
+    <p id="daily-status" role="status" aria-live="polite" class="reading-status">Checking local site settings…</p>
     <div class="action-grid"><button id="daily-on" disabled>Enable automatic reading</button><button id="daily-off" disabled>Disable on this site</button></div>
     <button id="daily-check" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="icons-v07.svg#status"></use></svg>Check reading status</button>
     <details id="reading-report"><summary>Reading diagnostic</summary><p class="hint">Generate a local report with counts and status only. No page text or website address.</p><button id="report-refresh" type="button">Generate report</button><label>Review report<textarea id="report-output" readonly rows="8" spellcheck="false"></textarea></label><button id="report-download" type="button" disabled>Download report</button><p id="report-status" role="status" aria-live="polite"></p></details>
@@ -43,7 +43,7 @@
     <button id="save" disabled>Save selection locally</button>
     <p class="hint">Selection lookup uses the local sample. Page reading uses the daily glossary and optional bilingual pack.</p>
   </section>
-  <section class="popup-section" aria-labelledby="saved-heading"><h2 id="saved-heading">Saved selections</h2><ul id="items"></ul><button id="clear">Remove all</button></section>
+  <section class="popup-section"><details id="saved-selections"><summary id="saved-heading">Saved selections</summary><ul id="items"></ul><button id="clear">Remove all</button></details></section>
   <footer class="hint">Beta · Data stays on this device <button id="setup-reopen" class="text-action" type="button">Show setup guide</button></footer>
 </main><script type="module" src="popup.js"></script>
 </body></html>
