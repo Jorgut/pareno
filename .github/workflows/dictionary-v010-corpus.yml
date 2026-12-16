@@ -5,6 +5,9 @@ on:
       - 'scripts/dictionary-v010-kaikki-audit.py'
       - 'scripts/dictionary-v010-build-index.py'
       - 'scripts/test-bilingual-index-v010.mjs'
+      - 'scripts/test-browser-bilingual-v010.mjs'
+      - 'browser-extension/bilingual-store-v010.mjs'
+      - 'browser-extension/shared/*v010.mjs'
       - 'website/public/lab/multilingual/bilingual-index-v010.mjs'
       - 'tests/test_dictionary_v010_kaikki.py'
       - 'docs/research/dictionary-v0.10/**'
@@ -15,7 +18,7 @@ permissions:
 jobs:
   bilingual-corpus:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,4 +33,8 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-bilingual-index-v010.mjs artifacts/dictionary-v010/d03
+      - run: cmp website/public/lab/multilingual/range-manifest-v010.mjs browser-extension/shared/range-manifest-v010.mjs && cmp website/public/lab/multilingual/bilingual-index-v010.mjs browser-extension/shared/bilingual-index-v010.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node scripts/test-browser-bilingual-v010.mjs artifacts/dictionary-v010/d03
       - run: git diff --exit-code

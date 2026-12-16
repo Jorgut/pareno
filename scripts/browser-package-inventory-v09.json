@@ -3,6 +3,7 @@
   "files": [
     "browser-extension/LICENSE.txt",
     "browser-extension/README.md",
+    "browser-extension/bilingual-store-v010.mjs",
     "browser-extension/brand/browser-icon.svg",
     "browser-extension/brand/family-icon.svg",
     "browser-extension/brand/icon-128.png",
@@ -44,6 +45,7 @@
     "browser-extension/setup-guide.mjs",
     "browser-extension/sharded-resource-adapters.mjs",
     "browser-extension/sharded-resource-panel.mjs",
+    "browser-extension/shared/bilingual-index-v010.mjs",
     "browser-extension/shared/contextual-v04d.mjs",
     "browser-extension/shared/core-profile-bridge-v05.mjs",
     "browser-extension/shared/domain-lexicon-v04d.mjs",
@@ -53,6 +55,7 @@
     "browser-extension/shared/offline-starter-v04d.mjs",
     "browser-extension/shared/pack-runtime-v04d.mjs",
     "browser-extension/shared/parallel-reading-v05.mjs",
+    "browser-extension/shared/range-manifest-v010.mjs",
     "browser-extension/shared/reading-policy-v05.mjs",
     "browser-extension/shared/resource-registry-v05.mjs",
     "browser-extension/shared/sharded-pins-v05.mjs",

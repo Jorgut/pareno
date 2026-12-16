@@ -1,6 +1,6 @@
 // Research reader: reuse V0.4e verifier and UTF-8 range lookup.
 // The caller supplies a reviewed manifest pin and trusted local read adapter.
-import {verifyManifest,findShard} from './full-pack-v04e.mjs';
+import {verifyManifest,findShard} from './range-manifest-v010.mjs';
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
 const decoder=new TextDecoder('utf-8',{fatal:true});
 export async function openBilingualIndex(manifestBytes,pin,readShard,{cacheSize=3}={}){

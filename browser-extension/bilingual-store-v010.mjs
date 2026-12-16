@@ -1,0 +1,54 @@
+// Separate bilingual research store. No corpus network requests or new permissions.
+import {verifyManifest} from './shared/range-manifest-v010.mjs';
+import {openBilingualIndex} from './shared/bilingual-index-v010.mjs';
+export const BILINGUAL_PIN=Object.freeze({"locale":"en","version":"v010-bilingual-1","forms":80969,"senseLinks":120459,"manifestSHA256":"c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f","manifestBytes":6141,"totalShardBytes":26452623,"largestShardBytes":994233,"shards":27}),BILINGUAL_ID='pareno-bilingual-en-zh-v010';
+const DB='pareno-bilingual-v010',GEN='generation',MANIFEST='manifest.json';
+const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function tx(mode,fn){const db=await open();try{return await new Promise((resolve,reject)=>{const t=db.transaction('files',mode),s=t.objectStore('files');let value,error;t.oncomplete=()=>resolve(value);t.onabort=t.onerror=()=>reject(error||t.error||Error('Dictionary storage failed'));const abort=e=>{error=e;t.abort()};try{fn(s,v=>{value=v},abort)}catch(e){abort(e)}})}finally{db.close()}}
+function snapshot(key){return tx('readonly',(s,done)=>{const a=s.get(GEN),b=s.get(key);b.onsuccess=()=>done({generation:a.result??null,file:b.result})})}
+async function replace(files,expected){await tx('readwrite',(s,done,abort)=>{const r=s.get(GEN);r.onsuccess=()=>{if((r.result??null)!==expected){abort(Error('Dictionary changed in another panel. Retry.'));return}s.clear();for(const [k,v] of files)s.put(v,k);s.put(crypto.randomUUID(),GEN)}})}
+async function verifiedManifest(bytes){const m=await verifyManifest(bytes,BILINGUAL_PIN);if(m.definitionLocale!=='zh'||m.distributionApproved!==false||m.shards.length!==BILINGUAL_PIN.shards||m.shards.some(s=>s.bytes>1000000))throw Error('Unexpected bilingual inventory');return m}
+export async function bilingualStatus(){const s=await snapshot(MANIFEST);if(!s.file)return null;const m=await verifiedManifest(new Uint8Array(await s.file.arrayBuffer()));return {digest:BILINGUAL_PIN.manifestSHA256,count:m.forms,generation:s.generation}}
+export async function installBilingual(bytes,readShard,consent,progress=()=>{}){
+ if(consent!==true||typeof readShard!=='function')throw Error('Explicit local import required');
+ const start=await snapshot(MANIFEST),m=await verifiedManifest(bytes),files=[[MANIFEST,new Blob([bytes])]];let count=0;
+ for(const s of m.shards){const raw=await readShard(s.file);if(!(raw instanceof Uint8Array)||raw.length!==s.bytes||await hash(raw)!==s.sha256)throw Error('Shard checksum mismatch: '+s.file);files.push([s.file,new Blob([raw])]);count+=s.forms;progress(count,m.forms)}
+ await replace(files,start.generation);return m.forms;
+}
+export async function removeBilingual(consent){if(consent!==true)throw Error('Explicit removal required');await replace([],(await snapshot(MANIFEST)).generation)}
+export function createBilingualReader(){
+ let current=null;
+ return {async lookup(term){
+ for(let i=0;i<3;i++){
+ const start=await snapshot(MANIFEST);if(!start.file){current=null;return []}
+ try{
+ if(!current||current.generation!==start.generation){
+ const generation=start.generation;
+ const index=await openBilingualIndex(new Uint8Array(await start.file.arrayBuffer()),BILINGUAL_PIN,async name=>{
+ const s=await snapshot(name);if(s.generation!==generation)throw Error('Dictionary generation changed');if(!s.file)throw Error('Missing dictionary shard');return new Uint8Array(await s.file.arrayBuffer());
+ });
+ current={generation,index};
+ }
+ const rows=await current.index.lookup(term);if((await snapshot(MANIFEST)).generation===start.generation)return rows;
+ }catch(e){if((await snapshot(MANIFEST)).generation===start.generation)throw e}
+ current=null;
+ }throw Error('Dictionary changed during lookup; retry.');
+ },stats:()=>current?.index.stats()??{cachedShards:0,shardReads:0}}
+}
+export function registerBilingual(registry){
+ const reader=createBilingualReader();
+ registry.register({id:BILINGUAL_ID,version:BILINGUAL_PIN.version,locales:['en'],format:'sharded-v1',count:BILINGUAL_PIN.forms,bytes:BILINGUAL_PIN.totalShardBytes,digest:BILINGUAL_PIN.manifestSHA256,definitionLocale:'zh',license:'Source-specific; local research only',attribution:'PARENO editorial; Wiktionary contributors; WikDict / FreeDict; Kaikki / Wiktextract',scope:'Unified bilingual research index'},{
+ status:bilingualStatus,install:async()=>{throw Error('Select manifest and shards')},
+ installSharded:installBilingual,remove:removeBilingual,
+ query:async(locale,term)=>locale==='en'?(await reader.lookup(term)).map(r=>({...r,id:r.source+':'+r.id,upstream:{source:r.source,id:r.id,version:r.version,digest:r.digest,license:r.license,attribution:r.attribution,definitionLocale:r.definitionLocale},definitions:r.definitions})):[]});
+ return registry;
+}
+export function bindBilingual(doc,registry,serial,onChange){
+ const el=id=>doc.getElementById(id),file=el('bilingual-files'),status=el('bilingual-status'),install=el('bilingual-install'),remove=el('bilingual-remove');
+ const refresh=async()=>{const s=await registry.status(BILINGUAL_ID);status.textContent=s?'80,969 bilingual headwords installed locally. Lookup only; webpage annotation pending.':'Unified bilingual dictionary not installed.'};
+ const run=fn=>serial(async()=>{file.disabled=install.disabled=remove.disabled=true;try{await fn();await refresh();onChange?.()}catch(e){status.textContent=e.message}finally{file.disabled=install.disabled=remove.disabled=false}});
+ install.onclick=()=>run(async()=>{const selected=Array.from(file.files||[]),map=new Map(selected.map(f=>[f.name,f])),mf=map.get(MANIFEST);if(selected.length!==28||map.size!==28||!mf||mf.size!==BILINGUAL_PIN.manifestBytes)throw Error('Select the exact manifest and all 27 shards.');
+ await registry.installSharded(BILINGUAL_ID,new Uint8Array(await mf.arrayBuffer()),async name=>{const f=map.get(name);if(!f)throw Error('Missing shard: '+name);return new Uint8Array(await f.arrayBuffer())},true,(done,total)=>{status.textContent='Verifying '+done.toLocaleString('en-US')+' / '+total.toLocaleString('en-US')+' headwords'});file.value=''});
+ remove.onclick=()=>run(()=>registry.remove(BILINGUAL_ID,true));refresh().catch(e=>{status.textContent=e.message});
+}
