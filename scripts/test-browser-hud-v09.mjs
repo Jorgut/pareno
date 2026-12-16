@@ -13,6 +13,7 @@ try{
  const hud=page.locator('[data-pareno-hud-v09]'),mark='[data-pareno-daily-v051]';
  await page.waitForFunction(()=>__parenoDailyStatus.state==='site-off');assert.equal(await hud.count(),0);
  await page.evaluate(()=>__parenoDailyControl('once'));await hud.waitFor();
+ await hud.getByRole('button',{name:'Expand',exact:true}).click();
  await hud.getByText('No supported article region. Select text to read.').waitFor();
  assert.equal(await page.locator(mark).count(),0);
  await page.evaluate(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#body'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
@@ -20,12 +21,23 @@ try{
  await page.waitForFunction(()=>__parenoDailyStatus.rootKind==='manual-region'&&__parenoDailyStatus.annotations===3);
  assert.equal(await page.locator('#reply '+mark).count(),0);
  await hud.getByRole('button',{name:'Collapse',exact:true}).click();
- await hud.getByRole('button',{name:'Expand',exact:true}).waitFor();assert.equal(await hud.getByRole('button',{name:'Pause',exact:true}).isVisible(),false);
- assert.deepEqual(await page.evaluate(()=>__settings.parenoHUDPreferencesV1),{corner:'bottom-right',collapsed:true});
+ await hud.getByRole('button',{name:'Expand',exact:true}).waitFor();assert.equal(await hud.getByRole('button',{name:'Pause',exact:true}).isVisible(),true);
+ assert.equal(await hud.locator('#drawer').isVisible(),false);
+ assert.deepEqual(await page.evaluate(()=>__settings.parenoHUDPreferencesV1),{corner:'bottom-right',collapsed:true,skin:'champagne'});
  await hud.getByRole('button',{name:'Expand',exact:true}).click();
  // selectOption dispatches synthetic change events; the HUD intentionally
  // rejects them. Use trusted keyboard actions and assert each saved value.
  const position=hud.getByRole('combobox',{name:'Position'});
+ const geometry=await hud.locator('header').boundingBox();assert.equal(geometry.height,38);
+ assert.equal(await hud.locator('strong svg').getAttribute('viewBox'),'0 0 1024 1024');
+ assert.equal(await hud.locator('strong svg rect[height="80"]').count(),3);
+ await hud.getByRole('combobox',{name:'Reading assistance level'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');
+ await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#hud-level').value==='A1');
+ assert.equal(await page.evaluate(()=>__settings.readingPrefs.level),undefined);
+ const theme=hud.getByRole('combobox',{name:'Theme'});await theme.focus();await page.keyboard.press('End');
+ await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.skin==='ink');
+ assert.equal(await hud.locator('section').getAttribute('data-skin'),'ink');
+
  async function choosePosition(key,expected){await position.focus();await page.keyboard.press(key);await page.waitForFunction(v=>__settings.parenoHUDPreferencesV1?.corner===v,expected)}
  await choosePosition('End','top-left');
  await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').style.left==='16px'&&document.querySelector('[data-pareno-hud-v09]').style.top==='16px');
@@ -36,6 +48,7 @@ try{
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.density),30,'page override must not change saved preferences');
  await choosePosition('End','top-left');await choosePosition('ArrowUp','top-right');
  await hud.getByRole('button',{name:'Hide',exact:true}).click();await page.evaluate(()=>__parenoDailyControl('once'));await hud.waitFor();
+ assert.equal(await hud.locator('section').getAttribute('data-skin'),'ink');
  assert.equal(await hud.getByRole('combobox',{name:'Position'}).inputValue(),'top-right');
  await choosePosition('Home','bottom-right');
 
@@ -50,6 +63,7 @@ try{
  await hud.getByRole('button',{name:'Pause',exact:true}).click();await hud.getByText('Reading paused · original text').waitFor();
  await page.evaluate(()=>{__settings.parenoDailySites=[];__change({parenoDailySites:{}},'local')});await page.waitForFunction(()=>__parenoDailyStatus.state==='site-off');assert.equal(await hud.count(),0);
  await page.evaluate(()=>{__settings.languagePrefs={target:'fr',support:'en'};return __parenoDailyControl('once')});
+ if(await hud.getByRole('button',{name:'Expand',exact:true}).isVisible())await hud.getByRole('button',{name:'Expand',exact:true}).click();
  await hud.getByRole('button',{name:'Use EN → 中文',exact:true}).click();
  await page.waitForFunction(()=>__parenoDailyStatus.state==='no-readable-root');
  assert.deepEqual(await page.evaluate(()=>__settings.languagePrefs),{target:'fr',support:'en'});
