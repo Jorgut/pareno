@@ -7,6 +7,7 @@ on:
       - 'scripts/test-browser-ui-v07.mjs'
       - 'scripts/test-browser-native-v07.mjs'
       - 'scripts/test-browser-x-v08.mjs'
+      - 'scripts/test-browser-publishing-v08.mjs'
       - 'scripts/package-browser-v07.py'
       - 'scripts/*browser-language-eval-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
@@ -25,6 +26,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-daily-reading-v051.mjs
       - run: node scripts/test-browser-x-v08.mjs
+      - run: node scripts/test-browser-publishing-v08.mjs
 
       - run: node scripts/test-browser-ui-v07.mjs
 
