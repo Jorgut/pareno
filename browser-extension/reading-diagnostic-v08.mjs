@@ -1,7 +1,7 @@
 // Explicit, local, allowlisted diagnostic. Never serialize a raw tab, URL or page text.
 const states=new Set(['annotated','no-matches','no-readable-root','no-readable-text','language-mismatch','ungraded-disabled','permission-missing','registration-missing','script-unavailable','page-paused','starting','scan-error','configuration-error','site-off','unsupported-page','check-failed']);
 const modes=new Set(['auto','once','paused']);
-const rootKinds=new Set(['x-article','article','primary-column','main','none']);
+const rootKinds=new Set(['x-article','medium-story','substack-post','article','primary-column','main','none']);
 const counts=['annotations','scannedNodes','scannedChars','dictionaryEntries','frequencyEntries','studyGradeEntries','eligibleNewTerms','knownTermsSkipped'];
 const builds=new Set(['v08-diagnostics-1']);
 export function buildReadingReport(status={},version=''){
