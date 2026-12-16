@@ -23,16 +23,19 @@ try{
  const panel=await context.newPage(),errors=[];panel.on('pageerror',e=>errors.push(e.message));
  await panel.goto('chrome-extension://'+extensionId+'/sidepanel.html');
  const stored=key=>panel.evaluate(async key=>(await chrome.storage.local.get(key))[key]??null,key);
+ // Poll from Node; waitForFunction uses string evaluation disallowed by MV3 CSP.
+ const poll=async(fn,label,timeout=30000)=>{const deadline=performance.now()+timeout;while(performance.now()<deadline){if(await fn())return;await new Promise(r=>setTimeout(r,100))}throw Error('Timed out: '+label)};
+ const statusIncludes=(id,value)=>async()=>((await panel.locator('#'+id).textContent())||'').includes(value);
  await panel.locator('#daily-dictionary summary').click();
  const begin=performance.now();
  await panel.locator('#daily-pack-file').setInputFiles(resolve(csv));
  await panel.locator('#daily-pack-install').click();
- await panel.waitForFunction(()=>document.querySelector('#daily-pack-status').textContent.includes('10,000 bilingual candidate entries installed locally.'),{},{timeout:180000});
+ await poll(statusIncludes('daily-pack-status','10,000 bilingual candidate entries installed locally.'),'ECDICT import',180000);
  const pack=await stored(PACK_KEY);assert.equal(pack.digest,PACK_DIGEST);assert.equal(pack.entries.length,10000);
  const installMs=performance.now()-begin;
  await panel.locator('#daily-pack-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.alloc(1043871)});
  await panel.locator('#daily-pack-install').click();
- await panel.waitForFunction(()=>document.querySelector('#daily-pack-status').textContent.includes('digest mismatch'));
+ await poll(statusIncludes('daily-pack-status','digest mismatch'),'ECDICT corrupt input rejection');
  assert.deepEqual(await stored(PACK_KEY),pack,'failed import must preserve existing pack');
  await panel.locator('#study-dictionary summary').click();
  const tiers=[];
@@ -40,14 +43,14 @@ try{
   const file=resolve(studyDir,'en-study-'+edition.count+'.json'),bytes=await readFile(file);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),edition.digest);
   const t=performance.now();await panel.locator('#study-file').setInputFiles(file);await panel.locator('#study-install').click();
-  await panel.waitForFunction(async({key,digest})=>(await chrome.storage.local.get(key))[key]?.digest===digest,{key:STUDY_KEY,digest:edition.digest},{timeout:30000});
+  await poll(async()=> (await stored(STUDY_KEY))?.digest===edition.digest,'study tier '+edition.count);
   const p=await stored(STUDY_KEY);assert.equal(p.entries.length,edition.graded);assert.equal(p.count,edition.count);
   tiers.push({forms:edition.count,gradedForms:p.entries.length,installMs:Math.round(performance.now()-t)});
  }
  const study=await stored(STUDY_KEY);
  await panel.locator('#study-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.alloc(STUDY_PACKS[0].bytes)});
  await panel.locator('#study-install').click();
- await panel.waitForFunction(()=>document.querySelector('#study-status').textContent.includes('checksum mismatch'));
+ await poll(statusIncludes('study-status','checksum mismatch'),'study corrupt input rejection');
  assert.deepEqual(await stored(STUDY_KEY),study);
  // Actual verified imported entries, separate intercepted fixture for the content script.
  const glossary=JSON.parse(await readFile(join(dir,'daily-glossary.json'),'utf8'));
@@ -71,10 +74,10 @@ try{
  await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
  assert.equal(await page.locator('#body').textContent(),text);
  await panel.bringToFront();await panel.locator('#study-remove').click();
- await panel.waitForFunction(async key=>!(await chrome.storage.local.get(key))[key],STUDY_KEY);
+ await poll(async()=>!(await stored(STUDY_KEY)),'study removal');
  assert.deepEqual(await stored(PACK_KEY),pack);
  await panel.locator('#daily-pack-remove').click();
- await panel.waitForFunction(async key=>!(await chrome.storage.local.get(key))[key],PACK_KEY);
+ await poll(async()=>!(await stored(PACK_KEY)),'ECDICT removal');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({status:'real-pinned-resource-native-import-passed',bilingualEntries:pack.entries.length,bilingualInstallMs:Math.round(installMs),mergedDictionaryEntries:diag.dictionaryEntries,studyTiers:tiers,actualResourceFixtureMatches:marks.length,restored:true,corruptedImportsPreservedExisting:true,independentRemoval:true,totalMs:Math.round(performance.now()-start),scope:'native extension UI import; content-script fixture uses verified imported snapshot with mocked storage; not live site or independent language accuracy'}));
 }finally{await context?.close();await rm(profile,{recursive:true,force:true})}
