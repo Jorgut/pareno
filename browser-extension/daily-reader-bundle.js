@@ -16,6 +16,12 @@ const api=globalThis.chrome?.storage;if(!api)return;
 // Page-local reading controls. Only an explicitly enabled site or one-time
 // reader command can create this HUD; it never grants host permissions.
 let hud=null,hudDismissed=false,hudBusy=false,manualRoot=null,manualURL=null,resumeMode='auto',authorizedForHUD=false;
+const HUD_KEY='parenoHUDPreferencesV1',corners=['bottom-right','bottom-left','top-right','top-left'];
+let hudPrefs={corner:'bottom-right',collapsed:false},hudPrefsLoaded=false,hudDensity=null,hudLanguageOverride=false;
+function normalizeHUD(v){return {corner:corners.includes(v?.corner)?v.corner:'bottom-right',collapsed:v?.collapsed===true}}
+function placeHUD(){if(!hud)return;const [vertical,horizontal]=hudPrefs.corner.split('-');for(const k of ['top','bottom','left','right'])hud.style[k]='auto';hud.style[vertical]='16px';hud.style[horizontal]='16px'}
+async function saveHUD(next){hudPrefs=normalizeHUD(next);placeHUD();updateHUD();try{await api.local.set({[HUD_KEY]:hudPrefs})}catch{if(hud)hud.shadowRoot.querySelector('#summary').textContent='Layout changed for this page; preference could not be saved.'}}
+
 function validManualRoot(root){
  return root instanceof HTMLElement&&root.isConnected&&root!==document.body&&root!==document.documentElement&&
  !root.matches('main,[role="main"],nav,aside,header,footer')&&!root.closest(excluded)&&
@@ -31,25 +37,41 @@ function selectedRoot(){
 function removeHUD(){hud?.remove();hud=null}
 function updateHUD(){
  const status=globalThis.__parenoDailyStatus;if(!status)return;
- if(status.state==='site-off'||!authorizedForHUD){removeHUD();manualRoot=null;manualURL=null;return}
+ if(status.state==='site-off'||!authorizedForHUD){removeHUD();manualRoot=null;manualURL=null;hudDensity=null;hudLanguageOverride=false;return}
  if(hudDismissed)return;
  if(!hud?.isConnected){
   const host=document.createElement('div');host.setAttribute('data-pareno-hud-v09','');host.style.cssText='all:initial;position:fixed;bottom:16px;right:16px;z-index:2147483646;pointer-events:auto;max-width:calc(100vw - 32px);';
   const shadow=host.attachShadow({mode:'open'});
   const panel=document.createElement('section');panel.setAttribute('aria-label','PARENO reading controls');
-  const style=document.createElement('style');style.textContent=':host{color-scheme:light dark}section{box-sizing:border-box;width:min(280px,calc(100vw - 32px));background:#faf9f5;color:#22221f;border:1px solid #b4afa3;border-radius:12px;padding:10px;font:12px/1.4 system-ui;box-shadow:0 4px 18px #0002}header{display:flex;align-items:center;justify-content:space-between;gap:8px}strong{letter-spacing:.08em}button{font:inherit;min-height:32px;border:1px solid #b4afa3;border-radius:7px;padding:5px 8px;background:#eeece5;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #795b23;outline-offset:2px}button:disabled{opacity:.5}button[data-action=toggle]{background:#22221f;color:#faf9f5}#actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}#summary{margin:6px 0 0;overflow-wrap:anywhere}#details{margin:6px 0 0}#details[hidden]{display:none} @media(max-height:320px){section{width:min(220px,calc(100vw - 32px));padding:6px}#actions button:not([data-action=toggle]):not([data-action=region]){display:none}} @media(prefers-color-scheme:dark){section{background:#21231f;color:#f2efe5;border-color:#787b6d}button{background:#30332c;border-color:#787b6d}button[data-action=toggle]{background:#e4cda0;color:#24231f}button:focus-visible{outline-color:#e4cda0}} @media(forced-colors:active){section,button{background:Canvas;color:CanvasText;border-color:ButtonText}button:focus-visible{outline-color:Highlight}}';
+  const style=document.createElement('style');style.textContent=':host{color-scheme:light dark}section{box-sizing:border-box;width:min(280px,calc(100vw - 32px));background:#faf9f5;color:#22221f;border:1px solid #b4afa3;border-radius:12px;padding:10px;font:12px/1.4 system-ui;box-shadow:0 4px 18px #0002}header{display:flex;align-items:center;justify-content:space-between;gap:8px}strong{letter-spacing:.08em}button{font:inherit;min-height:32px;border:1px solid #b4afa3;border-radius:7px;padding:5px 8px;background:#eeece5;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #795b23;outline-offset:2px}button:disabled{opacity:.5}select{font:inherit;color:inherit;background:inherit;border:1px solid #b4afa3;border-radius:6px;min-height:32px;max-width:100%}select:focus-visible{outline:2px solid currentColor;outline-offset:2px}#quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}#quick[hidden],#actions[hidden],#summary[hidden],button[hidden]{display:none!important}section[data-collapsed=true]{width:max-content;max-width:calc(100vw - 32px)}strong{cursor:grab;touch-action:none;user-select:none}strong:active{cursor:grabbing}button[data-action=toggle]{background:#22221f;color:#faf9f5}#actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}#summary{margin:6px 0 0;overflow-wrap:anywhere}#details{margin:6px 0 0}#details[hidden]{display:none} @media(max-height:320px){section{width:min(220px,calc(100vw - 32px));padding:6px}#actions button:not([data-action=toggle]):not([data-action=region]){display:none}} @media(prefers-color-scheme:dark){section{background:#21231f;color:#f2efe5;border-color:#787b6d}button{background:#30332c;border-color:#787b6d}button[data-action=toggle]{background:#e4cda0;color:#24231f}button:focus-visible{outline-color:#e4cda0}} @media(forced-colors:active){section,button{background:Canvas;color:CanvasText;border-color:ButtonText}button:focus-visible{outline-color:Highlight}}';
   const header=document.createElement('header'),brand=document.createElement('strong');brand.textContent='PARENO';header.append(brand);
   const summary=document.createElement('p');summary.id='summary';summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
   const details=document.createElement('p');details.id='details';details.hidden=true;
   const actions=document.createElement('div');actions.id='actions';
   const button=(label,action,fn,parent=actions)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.addEventListener('pointerdown',e=>{if(action==='region')e.preventDefault()});b.addEventListener('click',async e=>{if(!e.isTrusted||hudBusy)return;e.stopPropagation();hudBusy=true;try{await fn()}catch{summary.textContent='Local reading action unavailable.'}finally{hudBusy=false}});parent.append(b);return b};
+  const fold=button('Collapse','collapse',()=>saveHUD({...hudPrefs,collapsed:!hudPrefs.collapsed}),header);
+  fold.setAttribute('aria-controls','actions quick');
   button('Hide','hide',()=>{hudDismissed=true;removeHUD()},header);
+  // Drag the title and snap to a viewport corner. Only the corner enum is saved.
+  let drag=null;
+  brand.title='Drag to a screen corner';
+  brand.addEventListener('pointerdown',e=>{if(!e.isTrusted||e.button!==0)return;e.preventDefault();const r=host.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};brand.setPointerCapture(e.pointerId)});
+  brand.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=host.getBoundingClientRect();host.style.right=host.style.bottom='auto';host.style.left=Math.max(0,Math.min(innerWidth-r.width,e.clientX-drag.dx))+'px';host.style.top=Math.max(0,Math.min(innerHeight-r.height,e.clientY-drag.dy))+'px'});
+  brand.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;const corner=(e.clientY<innerHeight/2?'top':'bottom')+'-'+(e.clientX<innerWidth/2?'left':'right');saveHUD({...hudPrefs,corner})});
+  brand.addEventListener('pointercancel',()=>{drag=null;placeHUD()});
+  brand.addEventListener('lostpointercapture',()=>{if(drag){drag=null;placeHUD()}});
   button('Pause','toggle',async()=>{if(pageMode==='paused'){pageMode=resumeMode;await configure()}else{resumeMode=pageMode;pageMode='paused';await configure()}});
   button('Rescan','rescan',async()=>{if(pageMode==='paused')pageMode=resumeMode;await configure()});
   button('Read selection','region',async()=>{const root=selectedRoot();if(!root){summary.textContent='Select text in one paragraph or note, then press Read selection.';return}manualRoot=root;manualURL=location.href;if(pageMode==='paused')pageMode=resumeMode;await configure()});
   button('Info','info',()=>{details.hidden=!details.hidden});
   button('Auto region','auto-region',async()=>{manualRoot=null;manualURL=null;if(pageMode==='paused')pageMode=resumeMode;await configure()});
-  panel.append(header,summary,actions,details);shadow.append(style,panel);document.documentElement.append(host);hud=host;
+  const quick=document.createElement('div');quick.id='quick';
+  const select=(label,values,fn)=>{const wrapper=document.createElement('label');wrapper.textContent=label+' ';const input=document.createElement('select');input.setAttribute('aria-label',label);for(const [value,text] of values){const option=document.createElement('option');option.value=value;option.textContent=text;input.append(option)}input.addEventListener('change',async e=>{if(!e.isTrusted||hudBusy)return;hudBusy=true;try{await fn(input.value)}catch{summary.textContent='Local reading action unavailable.'}finally{hudBusy=false}});wrapper.append(input);quick.append(wrapper);return input};
+  select('Position',corners.map(x=>[x,x.replace('-',' ')]),corner=>saveHUD({...hudPrefs,corner})).id='position';
+  select('Density',[['default','Default'],['10','Low · 10'],['30','Medium · 30'],['60','High · 60']],async value=>{hudDensity=value==='default'?null:Number(value);await configure()}).id='density';
+  button('Use EN → 中文','language',async()=>{hudLanguageOverride=true;await configure()},quick);
+  button('Use saved languages','language-reset',async()=>{hudLanguageOverride=false;await configure()},quick);
+  panel.append(header,summary,actions,details,quick);shadow.append(style,panel);document.documentElement.append(host);hud=host;placeHUD();
  }
  const root=hud.shadowRoot,summary=root.querySelector('#summary'),details=root.querySelector('#details');
  const messages={'starting':'Preparing reading…','annotated':status.annotations+' vocabulary hints','no-readable-root':'No supported article region. Select text to read.','no-readable-text':'No readable text. Select a paragraph.','no-matches':'No eligible new words. Check Info for dictionary coverage.','page-paused':'Reading paused · original text','language-mismatch':'Set English → Simplified Chinese in the extension.','ungraded-disabled':'Enable ungraded vocabulary in settings.','scan-error':'Reading failed. Rescan or check settings.','configuration-error':'Reading settings unavailable.'};
@@ -57,6 +79,13 @@ function updateHUD(){
  details.textContent=(status.packInstalled?'Bilingual pack':'Editorial sample')+' · '+status.dictionaryEntries+' entries · '+(status.scannedChars||0)+' characters scanned. Manage resources in the extension.';
  root.querySelector('[data-action=toggle]').textContent=pageMode==='paused'?'Resume':'Pause';
  root.querySelector('[data-action=auto-region]').hidden=!manualRoot;
+ const collapsed=hudPrefs.collapsed;
+ root.querySelector('section').dataset.collapsed=String(collapsed);
+ const fold=root.querySelector('[data-action=collapse]');fold.textContent=collapsed?'Expand':'Collapse';fold.setAttribute('aria-expanded',String(!collapsed));
+ for(const id of ['summary','actions','quick'])root.querySelector('#'+id).hidden=collapsed;
+ if(collapsed)details.hidden=true;
+ root.querySelector('#position').value=hudPrefs.corner;root.querySelector('#density').value=hudDensity===null?'default':String(hudDensity);
+ root.querySelector('[data-action=language]').hidden=status.state!=='language-mismatch';root.querySelector('[data-action=language-reset]').hidden=!hudLanguageOverride;
 }
 
 hudReady=true;
@@ -262,7 +291,7 @@ function scan(){if(!enabled)return;const scanStart=performance.now();observer?.d
  const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0,eligibleNewTerms:candidates.size,knownTermsSkipped:knownTerms.size,ranking:'feedback-first-v1',gradeCoverage:'unverified',studyMatchedTerms:[...candidates.values()].filter(r=>studyGrades.has(r.term)&&r.matchKind!=='inflection').length});
  }catch{publish('scan-error')}finally{if(globalThis.__parenoDailyStatus)globalThis.__parenoDailyStatus.scanMs=Math.round((performance.now()-scanStart)*10)/10;if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-hidden','inert','style','class','data-testid','data-component-name','role','contenteditable']})}}
  function schedule(){if(timer!=null)return;timer=setTimeout(()=>{timer=null;scan()},250)}
- async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyStudyV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;frequencyEntries=0;studyGrades=new Map();preferredLevel='unset';const siteEnabled=Array.isArray(s.parenoDailySites)&&s.parenoDailySites.includes(location.origin);authorizedForHUD=siteEnabled||pageMode==='once'||(pageMode==='paused'&&resumeMode==='once');if(!authorizedForHUD){publish('site-off');return}if(pageMode==='paused'){publish('page-paused');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}studyGrades=readStudyGrades(s.parenoDailyStudyV1);preferredLevel=sourceLevels.includes(s.readingPrefs?.level)?s.readingPrefs.level:'unset';publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
+ async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyStudyV1',HUD_KEY]);if(generation!==epoch)return;if(!hudPrefsLoaded){hudPrefs=normalizeHUD(s[HUD_KEY]);hudPrefsLoaded=true}clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;frequencyEntries=0;studyGrades=new Map();preferredLevel='unset';const siteEnabled=Array.isArray(s.parenoDailySites)&&s.parenoDailySites.includes(location.origin);authorizedForHUD=siteEnabled||pageMode==='once'||(pageMode==='paused'&&resumeMode==='once');if(!authorizedForHUD){publish('site-off');return}if(pageMode==='paused'){publish('page-paused');return}if(!hudLanguageOverride&&((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans')){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}studyGrades=readStudyGrades(s.parenoDailyStudyV1);preferredLevel=sourceLevels.includes(s.readingPrefs?.level)?s.readingPrefs.level:'unset';publish('starting');limit=hudDensity??([10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30);const p=s.parenoDailyBilingualV1,merged=new Map();
  packInstalled=p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000;if(packInstalled)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT',frequencyRank:Number.isInteger(e.frequencyRank)&&e.frequencyRank>=1500&&e.frequencyRank<=30000?e.frequencyRank:null})}
  for(const e of globalThis.__parenoDailyGlossary.entries){
  // General draft is fallback only: preserve an installed ECDICT entry and its
@@ -311,6 +340,6 @@ document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(
   try{await configure()}catch{enabled=false;clear();publish('configuration-error')}
   return globalThis.__parenoDailyStatus;
  };
- api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyStudyV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear();publish('configuration-error')})});
+ api.onChanged.addListener((changes,area)=>{if(area==='local'&&HUD_KEY in changes){hudPrefs=normalizeHUD(changes[HUD_KEY]?.newValue);placeHUD();if(hud)updateHUD()}if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyStudyV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear();publish('configuration-error')})});
  configure().catch(()=>{enabled=false;clear();publish('configuration-error')});
 })();
