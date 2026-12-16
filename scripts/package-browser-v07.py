@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Deterministic unpacked-extension ZIP from tracked files only; no release/upload."""
-import hashlib,json,pathlib,subprocess,zipfile
+"""Deterministic extension-only ZIP from the approved source inventory; no release/upload."""
+import argparse,hashlib,json,pathlib,subprocess,zipfile
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--source-archive',action='store_true',help='Use the pinned inventory in an extracted GitHub source archive without .git')
+args=parser.parse_args()
 root=pathlib.Path("browser-extension")
 manifest=json.loads((root/"manifest.json").read_text())
 assert manifest["manifest_version"]==3 and manifest["version"]=="0.9.0" and manifest["version_name"]=="0.9.0-beta.1"
@@ -8,11 +11,22 @@ out=pathlib.Path("artifacts/browser-v09/PARENO-Browser-"+manifest["version_name"
 assert set(manifest["permissions"])=={"activeTab","scripting","storage","sidePanel"}
 assert manifest["optional_host_permissions"]==["https://*/*"]
 assert not manifest.get("host_permissions")
-tracked=subprocess.check_output(["git","ls-files","-z","browser-extension/"]).decode().split("\0")
+inventory=json.loads(pathlib.Path("scripts/browser-package-inventory-v09.json").read_text())
+assert inventory["schema"]==1
+tracked=inventory["files"]
+assert len(tracked)==len(set(tracked))
+for name in tracked:
+ p=pathlib.PurePosixPath(name)
+ assert not p.is_absolute() and p.parts[0]=="browser-extension" and len(p.parts)>1 and ".." not in p.parts and "\\" not in name
+if args.source_archive:
+ actual=sorted(p.as_posix() for p in root.rglob("*") if p.is_file() or p.is_symlink())
+else:
+ actual=sorted(filter(None,subprocess.check_output(["git","ls-files","-z","browser-extension/"]).decode().split("\0")))
+if sorted(tracked)!=actual:raise ValueError("Source inventory mismatch; use the exact approved archive or update the inventory through review.")
 files=[]
 for name in sorted(filter(None,tracked)):
  p=pathlib.Path(name)
- if p.is_symlink() or not p.is_file():raise ValueError("Invalid tracked path: "+name)
+ if p.is_symlink() or any(parent.is_symlink() for parent in p.parents) or not p.is_file():raise ValueError("Invalid tracked path: "+name)
  rel=p.relative_to(root)
  if any(part.startswith(".") for part in rel.parts):continue
  if p.suffix.lower() not in {".js",".mjs",".json",".css",".html",".svg",".png",".ico",".md",".txt"}:raise ValueError("Unexpected extension file: "+name)

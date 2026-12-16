@@ -17,3 +17,13 @@ setDailySite snapshots prior permission/registration, requests in the original c
 
 ## Verified downloadable source candidate
 Commit cf06769919e9d0bad56118573fe832f25a8c9a9d: [source ZIP](https://github.com/Jorgut/pareno/archive/cf06769919e9d0bad56118573fe832f25a8c9a9d.zip). Browser QA 49798689282 all four jobs passed, plugin and website passed in 49798689066. Package job 153424851777 produced 59 files / 115512 bytes / SHA-256 6684589949e9e3eadaec70a2b1a7ef53384bae5774ad0beb8cb75eeade87df1d; structuralChecksPassed=true, submissionReady=false. No downloadable Actions artifact was uploaded. Source archive is distinct from the candidate ZIP; select its browser-extension folder. To reproduce candidate from a real Git checkout use the package script and preflight documented above. Exact ZIP smoke newly added: package, preflight, extract to temporary directory and launch actual unpacked MV3 from that directory, not from the source checkout. Latest test pending; no live website or native permission prompt claim. For a quick source-archive check, select an existing install's original path only after export/backup, or use a new test profile to avoid confusing saved settings.
+
+## Create an extension-only ZIP without Git (Mac / Linux)
+From the exact extracted GitHub source archive, open Terminal at the project root, with Python 3 installed. Run:
+
+```sh
+python3 scripts/package-browser-v07.py --source-archive
+python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
+```
+
+The result is the independent ZIP at `artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip`. Extract it, select the folder containing manifest.json in Chrome Load unpacked. The inventory lists exactly 59 extension files. Source archive mode rejects extras, omissions, unexpected extensions and symlinks; it is not a cryptographic authentication of an untrusted source archive. Download the exact reviewed commit from GitHub. CI compares bytes between a Git checkout build and a clean source archive build. No automatic artifact upload, no public release, no quota change. For users without Python, select the original browser-extension subfolder directly.
