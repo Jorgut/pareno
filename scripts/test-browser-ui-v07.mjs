@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 const root=new URL('../browser-extension/',import.meta.url);
-const files=new Set(['popup.html','sidepanel.html','popup.css','sidepanel.css','design-tokens-v07.css','components-v07.css','icons-v07.svg']);
-const types={html:'text/html; charset=utf-8',css:'text/css',svg:'image/svg+xml'};
+const files=new Set(['popup.html','sidepanel.html','popup.css','sidepanel.css','design-tokens-v07.css','components-v07.css','icons-v07.svg','brand/icon-32.png']);
+const types={html:'text/html; charset=utf-8',css:'text/css',svg:'image/svg+xml',png:'image/png'};
 const server=createServer(async(req,res)=>{
  const name=new URL(req.url,'http://localhost').pathname.slice(1);
  if(!files.has(name)){res.writeHead(404);res.end();return}
@@ -23,6 +23,7 @@ try{
    await page.setViewportSize({width:name==='popup'?340:240,height:800});
    await page.goto('http://127.0.0.1:'+server.address().port+'/'+name+'.html');
    await page.locator('main').waitFor();
+   await page.waitForFunction(()=>{const img=document.querySelector('img.brand-mark');return img?.complete&&img.naturalWidth===32&&img.naturalHeight===32});
    const expected=mode==='dark'?'rgb(33, 35, 31)':'rgb(250, 249, 245)';
    assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),expected);
    assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),name+' horizontal overflow');
