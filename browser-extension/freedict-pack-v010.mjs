@@ -17,14 +17,32 @@ export async function parseFreeDict(bytes){
  });
  return {schema:1,digest:hash,entries};
 }
+export const NORMALIZED_DIGEST='1f11153515d8263bf470f45cef88a94f6c7fbf8d76248b528fe947cbad719d7a',NORMALIZED_BYTES=2286011;
+function boundedGloss(values){let result='';for(const v of [...new Set(values)]){const next=result?result+'；'+v:v;if(next.length>320)break;result=next}if(!result)throw Error('No displayable translation.');return result}
+export async function parseNormalizedFreeDict(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length!==NORMALIZED_BYTES)throw Error('Select exact normalized-candidate.json.');
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(hash!==NORMALIZED_DIGEST)throw Error('Normalized FreeDict checksum mismatch.');
+ const p=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(p.schema!==1||p.source!=='freedict-eng-zho'||p.version!=='2026.12.07'||p.originalSHA256!==FREE_DIGEST||p.converter!=='OpenCC 1.1.9'||p.license!=='CC-BY-SA-4.0'||p.conversionIsNotHumanVerified!==true||p.distributionApproved!==false||p.entries?.length!==FREE_COUNT)throw Error('Unexpected normalized FreeDict edition.');
+ const seen=new Set(),valid=v=>typeof v==='string'&&v.length<=320&&/[\u3400-\u9fff\u{20000}-\u{323af}]/u.test(v);
+ let links=0;const entries=p.entries.map(e=>{
+ if(!/^[a-z][a-z' -]{0,79}$/.test(e.term)||seen.has(e.term)||!Array.isArray(e.translations)||!e.translations.length||!e.translations.every(v=>['original','zh-Hans','zh-Hant'].every(k=>valid(v[k]))))throw Error('Invalid normalized row.');
+ seen.add(e.term);links+=e.translations.length;
+ return {term:e.term,gloss:boundedGloss(e.translations.map(v=>v.original)),hans:boundedGloss(e.translations.map(v=>v['zh-Hans'])),hant:boundedGloss(e.translations.map(v=>v['zh-Hant']))}
+ });
+ if(links!==24504)throw Error('Unexpected translation count.');
+ return {schema:1,digest:FREE_DIGEST,normalizedDigest:hash,entries};
+}
+export async function installNormalizedFreeDict(storage,bytes,consent){if(consent!==true)throw Error('Explicit local installation required.');const p=await parseNormalizedFreeDict(bytes);await storage.set({[FREE_KEY]:p});return p.entries.length}
 export async function installFreeDict(storage,bytes,consent){if(consent!==true)throw Error('Explicit local installation required.');const p=await parseFreeDict(bytes);await storage.set({[FREE_KEY]:p});return p.entries.length}
 export async function removeFreeDict(storage,consent){if(consent!==true)throw Error('Explicit removal required.');await storage.remove(FREE_KEY)}
 export async function freeDictStatus(storage){const p=(await storage.get(FREE_KEY))[FREE_KEY];return p?.schema===1&&p.digest===FREE_DIGEST&&p.entries?.length===FREE_COUNT?FREE_COUNT:0}
 export function bindFreeDict(doc,storage,serial,registry){
  const el=id=>doc.getElementById(id),status=el('freedict-status'),file=el('freedict-file'),install=el('freedict-install'),remove=el('freedict-remove');
- const refresh=async()=>{const n=registry?(await registry.status(FREE_ID))?.count||0:await freeDictStatus(storage);status.textContent=n?'17,938 FreeDict candidate headwords installed locally. Chinese script unverified.':'FreeDict candidate not installed.'};
+ const refresh=async()=>{const n=registry?(await registry.status(FREE_ID))?.count||0:await freeDictStatus(storage);const p=(await storage.get(FREE_KEY))[FREE_KEY];status.textContent=n?(p?.normalizedDigest===NORMALIZED_DIGEST?'17,938 FreeDict headwords · OpenCC converted Simplified/Traditional · human review pending.':'17,938 FreeDict candidate headwords installed locally. Chinese script unverified.'):'FreeDict candidate not installed.'};
  const run=fn=>serial(async()=>{install.disabled=remove.disabled=file.disabled=true;try{await fn();await refresh()}catch(e){status.textContent=e.message}finally{install.disabled=remove.disabled=file.disabled=false}});
- install.onclick=()=>run(async()=>{const f=file.files?.[0];if(!f||f.size!==FREE_BYTES)throw Error('Select exact D01 candidate.json (942101 bytes).');const bytes=new Uint8Array(await f.arrayBuffer());if(registry)await registry.install(FREE_ID,bytes,true);else await installFreeDict(storage,bytes,true);file.value=''});
+ install.onclick=()=>run(async()=>{const f=file.files?.[0];if(!f||![FREE_BYTES,NORMALIZED_BYTES].includes(f.size))throw Error('Select exact original or normalized candidate JSON.');const bytes=new Uint8Array(await f.arrayBuffer());if(f.size===NORMALIZED_BYTES)await installNormalizedFreeDict(storage,bytes,true);else if(registry)await registry.install(FREE_ID,bytes,true);else await installFreeDict(storage,bytes,true);file.value=''});
  remove.onclick=()=>run(()=>registry?registry.remove(FREE_ID,true):removeFreeDict(storage,true));refresh().catch(()=>{status.textContent='FreeDict status unavailable.'});
 }
 
@@ -42,7 +60,7 @@ export function bindFreeDict(doc,storage,serial,registry){
  query:async(locale,term)=>{if(locale!=='en')return [];const p=await read();if(!p){cached=index=null;return []}
  // A single immutable approved digest identifies the edition. Storage reads
  // still occur, but the lookup map is reused for the same installed edition.
- if(cached!==p.digest||!index){index=new Map(p.entries.map(e=>[e.term,e]));cached=p.digest}
- const hit=index.get(term.trim().toLowerCase());return hit?[{id:'headword:'+hit.term,definitions:[hit.gloss]}]:[]}
+ const identity=p.digest+':'+(p.normalizedDigest||'original');if(cached!==identity||!index){index=new Map(p.entries.map(e=>[e.term,e]));cached=identity}
+ const hit=index.get(term.trim().toLowerCase());return hit?[{id:'headword:'+hit.term,definitions:[hit.gloss],...(p.normalizedDigest===NORMALIZED_DIGEST?{scriptVariants:{'zh-Hans':hit.hans,'zh-Hant':hit.hant}}:{})}]:[]}
  });return registry;
  }
