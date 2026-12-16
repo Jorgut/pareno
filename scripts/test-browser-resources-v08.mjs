@@ -1,0 +1,80 @@
+// Native extension UI imports real pinned resources. External sites are not accessed by the browser.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {PACK_KEY,PACK_DIGEST} from '../browser-extension/daily-bilingual-pack.mjs';
+import {STUDY_KEY,STUDY_PACKS} from '../browser-extension/daily-study-pack-v07.mjs';
+const [csv,studyDir]=process.argv.slice(2);
+if(!csv||!studyDir)throw Error('Usage: test-browser-resources-v08.mjs PINNED.csv STUDY_LIST_DIRECTORY');
+const dir=resolve('browser-extension'),profile=await mkdtemp(join(tmpdir(),'pareno-resources-'));
+let context;
+const start=performance.now();
+try{
+ context=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:false,args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
+ const manager=context.pages()[0]||await context.newPage();
+ await manager.goto('chrome://extensions/');
+ const items=manager.locator('extensions-item');await items.first().waitFor({state:'attached',timeout:15000});
+ let extensionId;
+ for(let i=0;i<40&&!extensionId;i++){extensionId=await items.evaluateAll(xs=>xs.find(el=>el.data?.name==='PARENO Browser (Beta)')?.data?.id);if(!extensionId)await manager.waitForTimeout(250)}
+ assert.match(extensionId,/^[a-p]{32}$/);
+ const panel=await context.newPage(),errors=[];panel.on('pageerror',e=>errors.push(e.message));
+ await panel.goto('chrome-extension://'+extensionId+'/sidepanel.html');
+ const stored=key=>panel.evaluate(async key=>(await chrome.storage.local.get(key))[key]??null,key);
+ await panel.locator('#daily-dictionary summary').click();
+ const begin=performance.now();
+ await panel.locator('#daily-pack-file').setInputFiles(resolve(csv));
+ await panel.locator('#daily-pack-install').click();
+ await panel.waitForFunction(()=>document.querySelector('#daily-pack-status').textContent.includes('10,000 bilingual candidate entries installed locally.'),{},{timeout:180000});
+ const pack=await stored(PACK_KEY);assert.equal(pack.digest,PACK_DIGEST);assert.equal(pack.entries.length,10000);
+ const installMs=performance.now()-begin;
+ await panel.locator('#daily-pack-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.alloc(1043871)});
+ await panel.locator('#daily-pack-install').click();
+ await panel.waitForFunction(()=>document.querySelector('#daily-pack-status').textContent.includes('digest mismatch'));
+ assert.deepEqual(await stored(PACK_KEY),pack,'failed import must preserve existing pack');
+ await panel.locator('#study-dictionary summary').click();
+ const tiers=[];
+ for(const edition of STUDY_PACKS){
+  const file=resolve(studyDir,'en-study-'+edition.count+'.json'),bytes=await readFile(file);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),edition.digest);
+  const t=performance.now();await panel.locator('#study-file').setInputFiles(file);await panel.locator('#study-install').click();
+  await panel.waitForFunction(async({key,digest})=>(await chrome.storage.local.get(key))[key]?.digest===digest,{key:STUDY_KEY,digest:edition.digest},{timeout:30000});
+  const p=await stored(STUDY_KEY);assert.equal(p.entries.length,edition.graded);assert.equal(p.count,edition.count);
+  tiers.push({forms:edition.count,gradedForms:p.entries.length,installMs:Math.round(performance.now()-t)});
+ }
+ const study=await stored(STUDY_KEY);
+ await panel.locator('#study-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.alloc(STUDY_PACKS[0].bytes)});
+ await panel.locator('#study-install').click();
+ await panel.waitForFunction(()=>document.querySelector('#study-status').textContent.includes('checksum mismatch'));
+ assert.deepEqual(await stored(STUDY_KEY),study);
+ // Actual verified imported entries, separate intercepted fixture for the content script.
+ const glossary=JSON.parse(await readFile(join(dir,'daily-glossary.json'),'utf8'));
+ const builtIn=new Set(glossary.entries.map(r=>r.term));
+ const terms=pack.entries.filter(r=>/^[a-z]{5,15}$/.test(r.term)&&!builtIn.has(r.term)).slice(0,6).map(r=>r.term);
+ assert.equal(terms.length,6);
+ const text=terms.join(' ');
+ await context.route('https://example.org/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><article id="body"></article>'}));
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('https://example.org/fixture');
+ await page.evaluate(({pack,study,text})=>{
+  document.querySelector('#body').textContent=text;
+  const settings={parenoDailySites:[location.origin],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:60,unknownGrades:true},parenoDailyBilingualV1:pack,parenoDailyStudyV1:study};
+  globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>structuredClone(Object.fromEntries(keys.filter(k=>k in settings).map(k=>[k,settings[k]])))},onChanged:{addListener(){}}}});
+ },{pack,study,text});
+ await page.addScriptTag({content:await readFile(join(dir,'daily-reader-bundle.js'),'utf8')});
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus?.state==='annotated');
+ const marks=await page.locator('[data-pareno-daily-v051]').evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
+ assert.deepEqual(marks,terms);
+ const diag=await page.evaluate(()=>globalThis.__parenoDailyStatus);
+ assert.equal(diag.packInstalled,true);assert.equal(diag.studyGradeEntries,6336);
+ await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
+ assert.equal(await page.locator('#body').textContent(),text);
+ await panel.bringToFront();await panel.locator('#study-remove').click();
+ await panel.waitForFunction(async key=>!(await chrome.storage.local.get(key))[key],STUDY_KEY);
+ assert.deepEqual(await stored(PACK_KEY),pack);
+ await panel.locator('#daily-pack-remove').click();
+ await panel.waitForFunction(async key=>!(await chrome.storage.local.get(key))[key],PACK_KEY);
+ assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({status:'real-pinned-resource-native-import-passed',bilingualEntries:pack.entries.length,bilingualInstallMs:Math.round(installMs),mergedDictionaryEntries:diag.dictionaryEntries,studyTiers:tiers,actualResourceFixtureMatches:marks.length,restored:true,corruptedImportsPreservedExisting:true,independentRemoval:true,totalMs:Math.round(performance.now()-start),scope:'native extension UI import; content-script fixture uses verified imported snapshot with mocked storage; not live site or independent language accuracy'}));
+}finally{await context?.close();await rm(profile,{recursive:true,force:true})}
