@@ -29,8 +29,17 @@ try{
  // rejects them. Use trusted keyboard actions and assert each saved value.
  const position=hud.getByRole('combobox',{name:'Position'});
  const geometry=await hud.locator('header').boundingBox();assert.equal(geometry.height,38);
- assert.equal(await hud.locator('strong svg').getAttribute('viewBox'),'0 0 1024 1024');
+ assert.equal(await hud.locator('strong svg').getAttribute('viewBox'),'168 300 688 488');
  assert.equal(await hud.locator('strong svg rect[height="80"]').count(),3);
+ assert.equal(await hud.locator('strong svg rect').count(),3,'no app icon background');
+ assert.equal(await hud.locator('strong svg rect[fill="currentColor"]').count(),3);
+ for(const width of [320,390,768,1024,1440,2560]){
+  await page.setViewportSize({width,height:768});
+  const rect=await hud.locator('header').boundingBox();
+  assert.ok(rect.x>=0&&rect.x+rect.width<=width,'HUD outside viewport '+width);
+  assert.equal(rect.height,38);
+ }
+ await page.setViewportSize({width:1024,height:768});
  await hud.getByRole('combobox',{name:'Reading assistance level'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');
  await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#hud-level').value==='A1');
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.level),undefined);
