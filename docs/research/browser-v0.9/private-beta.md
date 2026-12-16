@@ -13,3 +13,6 @@ User confirmed Conversation reuses Browser's parentheses icon, not the reverse. 
 
 ## Approved V1.3 icon integration
 User approved separate Browser (br) and Conversation (cv), both using C line weight 80 and refined outlined glyphs. See ../../design/browser-conversation-icon-v1.3.md. Exact approved source/PNG bytes committed, three Conversation Lab references updated. Historical empty-parentheses design preserved in Git history. New regression results pending; no deploy.
+
+## Dictionary B2 brand approval
+Browser/Conversation V1.3 commit f329249 passed CI 49785682213, Conversation browser 49785682216 and Browser QA 49785682336. User approved Dictionary B2 Unified R40 on 2026-12-16. Add exact SVG master, static website copy, three small-size samples and consolidated brand inventory. Update both READMEs, not runtime or manifest. Larger PNG exports remain in approved local design package. Latest brand test/CI pending; no merge, deployment or release.
