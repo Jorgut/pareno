@@ -14,8 +14,13 @@
       "url": "https://download.freedict.org/dictionaries/eng-zho/2026.12.07/freedict-eng-zho-2026.12.07.src.tar.xz",
       "catalog": "https://freedict.org/freedict-database.json",
       "upstream": "https://www.wikdict.com/",
-      "rights": "review-required",
-      "distributionApproved": false
+      "rights": "TEI declares CC BY-SA 4.0; attribution/share-alike distribution review pending",
+      "distributionApproved": false,
+      "observedEligibleHeadwords": 17938,
+      "observedTranslationLinks": 24504,
+      "payloadSHA256": "b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771",
+      "payloadBytes": 942101,
+      "scriptVerified": false
     },
     {
       "id": "ecdict",

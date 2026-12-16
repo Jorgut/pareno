@@ -79,3 +79,6 @@ bindStudyPack(document,chrome.storage.local,serial).catch(()=>{el('study-status'
 
 import {bindDailyFeedbackBackup} from './daily-feedback-backup-v07.mjs';
 bindDailyFeedbackBackup(document,chrome.storage.local,serial);
+
+import {bindFreeDict} from './freedict-pack-v010.mjs';
+bindFreeDict(document,chrome.storage.local,serial);

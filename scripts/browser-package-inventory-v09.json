@@ -26,6 +26,7 @@
     "browser-extension/design-tokens-v07.css",
     "browser-extension/design-tokens-v07.json",
     "browser-extension/dictionary.json",
+    "browser-extension/freedict-pack-v010.mjs",
     "browser-extension/full-index.mjs",
     "browser-extension/icons-v07.svg",
     "browser-extension/japanese-research-index.mjs",

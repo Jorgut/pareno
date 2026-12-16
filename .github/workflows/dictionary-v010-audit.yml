@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/dictionary-v010-freedict-audit.py'
+      - 'scripts/test-browser-freedict-v010.mjs'
+      - 'browser-extension/**'
       - 'tests/test_dictionary_v010_audit.py'
       - 'docs/research/dictionary-v0.10/**'
       - '.github/workflows/dictionary-v010-audit.yml'
@@ -12,7 +14,7 @@ permissions:
 jobs:
   source-audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,4 +22,10 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_dictionary_v010_audit.py
       - run: python scripts/dictionary-v010-freedict-audit.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: xvfb-run -a node scripts/test-browser-freedict-v010.mjs artifacts/dictionary-v010/d01/candidate.json
       - run: git diff --exit-code
