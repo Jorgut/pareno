@@ -1,0 +1,25 @@
+name: Dictionary V0.10 D02.2 bilingual corpus audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/dictionary-v010-kaikki-audit.py'
+      - 'tests/test_dictionary_v010_kaikki.py'
+      - 'docs/research/dictionary-v0.10/**'
+      - '.github/workflows/dictionary-v010-corpus.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bilingual-corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_dictionary_v010_kaikki.py
+      - run: python scripts/dictionary-v010-freedict-audit.py
+      - run: python scripts/research-ecdict-v051.py
+      - run: python scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-v010/d01/candidate.json --ecdict artifacts/browser-v051/ecdict/candidate.json
+      - run: git diff --exit-code

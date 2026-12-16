@@ -20,7 +20,18 @@
       "observedTranslationLinks": 24504,
       "payloadSHA256": "b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771",
       "payloadBytes": 942101,
-      "scriptVerified": false
+      "scriptVerified": false,
+      "normalizedCandidateSHA256": "1f11153515d8263bf470f45cef88a94f6c7fbf8d76248b528fe947cbad719d7a",
+      "normalizedCandidateBytes": 2286011,
+      "normalization": {
+        "engine": "OpenCC 1.1.9",
+        "simplifiedChanged": 6106,
+        "traditionalChanged": 9755,
+        "simplifiedCollisions": 2171,
+        "traditionalCollisions": 2124,
+        "roundtripDifferences": 135,
+        "humanVerified": false
+      }
     },
     {
       "id": "ecdict",
@@ -39,9 +50,18 @@
       "role": "bilingual-candidate",
       "sourceLocale": "en",
       "targetLocale": "zh",
-      "catalog": "https://kaikki.org/zhwiktionary/",
+      "catalog": "https://kaikki.org/zhwiktionary/rawdata.html",
       "rights": "per-dump source/attribution/share-alike review required",
-      "distributionApproved": false
+      "distributionApproved": false,
+      "dumpDate": "2026-12-01",
+      "extractedDate": "2026-12-13",
+      "extractorRevisions": [
+        "f8658ba",
+        "b42dc9f"
+      ],
+      "url": "https://kaikki.org/zhwiktionary/raw-wiktextract-data.jsonl.gz",
+      "licenseDeclaration": "CC BY-SA and GFDL per Kaikki catalog; source attribution and exact applicable terms pending review",
+      "snapshotStatus": "catalog edition observed; raw digest not yet observed"
     },
     {
       "id": "oewn",
