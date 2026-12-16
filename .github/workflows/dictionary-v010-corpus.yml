@@ -6,6 +6,8 @@ on:
       - 'scripts/dictionary-v010-build-index.py'
       - 'scripts/test-bilingual-index-v010.mjs'
       - 'scripts/test-browser-bilingual-v010.mjs'
+      - 'scripts/test-browser-unified-reading-v010.mjs'
+      - 'browser-extension/bilingual-worker-v010.mjs'
       - 'browser-extension/bilingual-store-v010.mjs'
       - 'browser-extension/shared/*v010.mjs'
       - 'website/public/lab/multilingual/bilingual-index-v010.mjs'
@@ -37,4 +39,5 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: xvfb-run -a node scripts/test-browser-bilingual-v010.mjs artifacts/dictionary-v010/d03
+      - run: node scripts/test-browser-unified-reading-v010.mjs
       - run: git diff --exit-code

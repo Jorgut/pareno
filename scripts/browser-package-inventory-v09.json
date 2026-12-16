@@ -4,6 +4,7 @@
     "browser-extension/LICENSE.txt",
     "browser-extension/README.md",
     "browser-extension/bilingual-store-v010.mjs",
+    "browser-extension/bilingual-worker-v010.mjs",
     "browser-extension/brand/browser-icon.svg",
     "browser-extension/brand/family-icon.svg",
     "browser-extension/brand/icon-128.png",

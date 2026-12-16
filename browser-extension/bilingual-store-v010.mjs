@@ -19,9 +19,10 @@ export async function installBilingual(bytes,readShard,consent,progress=()=>{}){
 export async function removeBilingual(consent){if(consent!==true)throw Error('Explicit removal required');await replace([],(await snapshot(MANIFEST)).generation)}
 export function createBilingualReader(){
  let current=null;
- return {async lookup(term){
+ return {async lookup(term){return (await this.lookupMany([term]))[0]||[]},async lookupMany(terms){
+ if(!Array.isArray(terms)||terms.length>256||terms.some(t=>typeof t!=='string'||!t.trim()||t.length>256))throw Error('Invalid batch');
  for(let i=0;i<3;i++){
- const start=await snapshot(MANIFEST);if(!start.file){current=null;return []}
+ const start=await snapshot(MANIFEST);if(!start.file){current=null;return terms.map(()=>[])}
  try{
  if(!current||current.generation!==start.generation){
  const generation=start.generation;
@@ -30,7 +31,7 @@ export function createBilingualReader(){
  });
  current={generation,index};
  }
- const rows=await current.index.lookup(term);if((await snapshot(MANIFEST)).generation===start.generation)return rows;
+ const active=current.index,rows=new Array(terms.length);for(const [term,i] of terms.map((term,i)=>[term,i]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0))rows[i]=await active.lookup(term);if((await snapshot(MANIFEST)).generation===start.generation)return rows;
  }catch(e){if((await snapshot(MANIFEST)).generation===start.generation)throw e}
  current=null;
  }throw Error('Dictionary changed during lookup; retry.');
@@ -46,8 +47,8 @@ export function registerBilingual(registry){
 }
 export function bindBilingual(doc,registry,serial,onChange){
  const el=id=>doc.getElementById(id),file=el('bilingual-files'),status=el('bilingual-status'),install=el('bilingual-install'),remove=el('bilingual-remove');
- const refresh=async()=>{const s=await registry.status(BILINGUAL_ID);status.textContent=s?'80,969 bilingual headwords installed locally. Lookup only; webpage annotation pending.':'Unified bilingual dictionary not installed.'};
- const run=fn=>serial(async()=>{file.disabled=install.disabled=remove.disabled=true;try{await fn();await refresh();onChange?.()}catch(e){status.textContent=e.message}finally{file.disabled=install.disabled=remove.disabled=false}});
+ const refresh=async()=>{const s=await registry.status(BILINGUAL_ID);status.textContent=s?'80,969 bilingual headwords installed locally. Lookup and bounded English–Chinese research reading.':'Unified bilingual dictionary not installed.'};
+ const run=fn=>serial(async()=>{file.disabled=install.disabled=remove.disabled=true;try{await fn();await refresh();await chrome.storage.local.set({parenoBilingualGenerationV010:crypto.randomUUID()});onChange?.()}catch(e){status.textContent=e.message}finally{file.disabled=install.disabled=remove.disabled=false}});
  install.onclick=()=>run(async()=>{const selected=Array.from(file.files||[]),map=new Map(selected.map(f=>[f.name,f])),mf=map.get(MANIFEST);if(selected.length!==28||map.size!==28||!mf||mf.size!==BILINGUAL_PIN.manifestBytes)throw Error('Select the exact manifest and all 27 shards.');
  await registry.installSharded(BILINGUAL_ID,new Uint8Array(await mf.arrayBuffer()),async name=>{const f=map.get(name);if(!f)throw Error('Missing shard: '+name);return new Uint8Array(await f.arrayBuffer())},true,(done,total)=>{status.textContent='Verifying '+done.toLocaleString('en-US')+' / '+total.toLocaleString('en-US')+' headwords'});file.value=''});
  remove.onclick=()=>run(()=>registry.remove(BILINGUAL_ID,true));refresh().catch(e=>{status.textContent=e.message});
