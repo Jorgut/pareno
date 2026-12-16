@@ -5,7 +5,7 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  const raw=await readFile('browser-extension/daily-reader-bundle.js','utf8');const glossary=JSON.parse(await readFile('browser-extension/daily-glossary.json','utf8'));assert.ok(glossary.entries.length>=150);
  await page.evaluate(()=>{let listeners=[];let settings={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>structuredClone(Array.isArray(keys)?Object.fromEntries(keys.filter(k=>k in settings).map(k=>[k,settings[k]])):settings)},onChanged:{addListener:f=>listeners.push(f)}}});globalThis.setPilotSettings=patch=>{Object.assign(settings,patch);for(const f of listeners)f(patch,'local')}});
  await page.addScriptTag({content:raw});await page.waitForTimeout(300);const mark='span[data-pareno-daily-v051]';assert.equal(await page.locator(mark).count(),0);
- await page.evaluate(()=>setPilotSettings({parenoDailySites:[location.origin]}));await page.locator('#first '+mark).first().waitFor();const diag=await page.evaluate(()=>globalThis.__parenoDailyStatus);assert.equal(diag.state,'annotated');assert.equal(diag.readerBuild,'v08-performance-1');assert.ok(Number.isFinite(diag.scanMs)&&diag.scanMs>=0);assert.equal(diag.rootKind,'article');assert.equal(diag.packInstalled,false);assert.equal(diag.dictionaryEntries,glossary.entries.length);assert.ok(diag.scannedChars>0);assert.equal(await page.locator('#first '+mark).count(),3);assert.equal(await page.locator('#second '+mark).count(),2);assert.equal(await page.locator('#decoy '+mark+', nav '+mark+', [contenteditable] '+mark+', [hidden] '+mark+', a '+mark).count(),0);
+ await page.evaluate(()=>setPilotSettings({parenoDailySites:[location.origin]}));await page.locator('#first '+mark).first().waitFor();const diag=await page.evaluate(()=>globalThis.__parenoDailyStatus);assert.equal(diag.state,'annotated');assert.equal(diag.readerBuild,'v08-accessibility-1');assert.ok(Number.isFinite(diag.scanMs)&&diag.scanMs>=0);assert.equal(diag.rootKind,'article');assert.equal(diag.packInstalled,false);assert.equal(diag.dictionaryEntries,glossary.entries.length);assert.ok(diag.scannedChars>0);assert.equal(await page.locator('#first '+mark).count(),3);assert.equal(await page.locator('#second '+mark).count(),2);assert.equal(await page.locator('#decoy '+mark+', nav '+mark+', [contenteditable] '+mark+', [hidden] '+mark+', a '+mark).count(),0);
  // A SPA can hide its old article without changing text or removing DOM nodes.
  await page.evaluate(()=>{const alt=document.createElement('article');alt.id='alternate';alt.hidden=true;alt.innerHTML='<p>Empirical methodology and inference.</p>';document.querySelector('main').append(alt);document.querySelector('#reading-body').hidden=true;alt.hidden=false});
  await page.waitForFunction(()=>document.querySelectorAll('#alternate [data-pareno-daily-v051]').length===3);
@@ -51,7 +51,20 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.equal(await dialog.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(250, 249, 245)');
  await dialog.getByRole('button',{name:'Close',exact:true}).click();await dialog.waitFor({state:'detached'});
  assert.equal(await annotation.evaluate(el=>document.activeElement===el),true);
- await page.setViewportSize({width:1280,height:720});
+ // R06: actual inline mark readability and keyboard focus, including forced colors.
+ assert.equal(await annotation.getAttribute('aria-haspopup'),'dialog');
+ const markStyle=await annotation.evaluate(el=>({opacity:getComputedStyle(el).opacity,scale:parseFloat(getComputedStyle(el).fontSize)/parseFloat(getComputedStyle(el.parentElement).fontSize),outline:getComputedStyle(el).outlineStyle}));
+ assert.equal(markStyle.opacity,'1');assert.ok(Math.abs(markStyle.scale-.85)<.02);assert.equal(markStyle.outline,'solid');
+ await page.emulateMedia({forcedColors:'active',colorScheme:'light'});await annotation.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+ assert.equal(await dialog.getAttribute('aria-modal'),'false');
+ assert.ok(await dialog.getByRole('button',{name:'Speak',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).minHeight)>=40));
+ assert.equal(await dialog.getByRole('button',{name:'Speak',exact:true}).evaluate(el=>el.getRootNode().activeElement===el),true);
+ await page.keyboard.press('Tab');
+ assert.equal(await dialog.getByRole('button',{name:'known',exact:true}).evaluate(el=>el.getRootNode().activeElement===el),true);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ assert.equal(await annotation.evaluate(el=>document.activeElement===el),true);
+ await page.emulateMedia({forcedColors:'none'});await page.setViewportSize({width:1280,height:720});
+ console.log('R06 annotation size, full opacity, focus, dialog semantics, forced colors and keyboard actions passed');
  console.log('P03 tooltip: dark/light palette, viewport bounds, pinned hover, Escape and Close focus restoration');
 
  // P07: eleven distinct early terms compete with later user-prioritized vocabulary.
