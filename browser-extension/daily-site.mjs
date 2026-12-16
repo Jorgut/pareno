@@ -1,8 +1,63 @@
 // User-granted exact HTTPS host; no default broad access.
 export function dailySite(url){const u=new URL(url);if(u.protocol!=='https:'||u.port||!u.hostname||u.username||u.password)throw Error('Open a standard HTTPS article first.');return {origin:u.origin,pattern:u.origin+'/*',id:'pareno-daily-'+Array.from(u.hostname,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')}}
+// Change only this origin, preserving unrelated sites read at the point of mutation.
+async function updateEnabled(api,site,on){
+ const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+ const sites=Array.isArray(parenoDailySites)?parenoDailySites:[];
+ await api.storage.local.set({parenoDailySites:on?[...new Set([...sites,site.origin])]:sites.filter(x=>x!==site.origin)});
+}
+async function unregisterIfPresent(api,site){
+ if((await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length)
+  await api.scripting.unregisterContentScripts({ids:[site.id]});
+}
 export async function setDailySite(api,site,tabId,on){
- if(on){if(!(await api.permissions.request({origins:[site.pattern]})))throw Error('Site permission not granted.');const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');await api.storage.local.set({parenoDailySites:[...new Set([...parenoDailySites,site.origin])]});try{const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});if(!scripts.length)await api.scripting.registerContentScripts([{id:site.id,matches:[site.pattern],js:['daily-reader-bundle.js'],runAt:'document_idle',persistAcrossSessions:true}]);await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']})}catch(e){await api.storage.local.set({parenoDailySites:parenoDailySites});throw e}}
- else{const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');await api.storage.local.set({parenoDailySites:parenoDailySites.filter(x=>x!==site.origin)});const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});if(scripts.length)await api.scripting.unregisterContentScripts({ids:[site.id]});await api.permissions.remove({origins:[site.pattern]})}
+ const origins={origins:[site.pattern]};
+ if(on){
+  // Start the permission request synchronously in the user gesture; do not await
+  // storage or permission probes first. The preceding contains probe captures
+  // prior access without removing an already-authorized origin on rollback.
+  const prior=Promise.resolve(api.permissions.contains(origins)).then(Boolean,()=>null);
+  const grant=api.permissions.request(origins);
+  if(!(await grant))throw Error('Site permission not granted.');
+  const hadPermission=await prior;
+  let hadSite=null,hadScript=null,changedSite=false;
+  try{
+   const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+   hadSite=Array.isArray(parenoDailySites)&&parenoDailySites.includes(site.origin);
+   hadScript=(await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length>0;
+   if(!hadScript)await api.scripting.registerContentScripts([{id:site.id,matches:[site.pattern],js:['daily-reader-bundle.js'],runAt:'document_idle',persistAcrossSessions:true}]);
+   changedSite=!hadSite;
+   await updateEnabled(api,site,true);
+   await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']});
+  }catch{
+   let incomplete=hadPermission===null;
+   const attempt=async fn=>{try{await fn()}catch{incomplete=true}};
+   if(changedSite)await attempt(()=>updateEnabled(api,site,false));
+   if(hadScript===false)await attempt(async()=>{
+    await unregisterIfPresent(api,site);
+    if((await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length)throw Error('registration remains');
+   });
+   if(hadPermission===false)await attempt(async()=>{
+    await api.permissions.remove(origins);
+    if(await api.permissions.contains(origins))throw Error('permission remains');
+   });
+   throw Error(incomplete?'Reading could not start; access cleanup is incomplete. Review Chrome extension site access.':'Reading could not start. New site access was rolled back; reload the article and try again.');
+  }
+ }else{
+  let incomplete=false;
+  const attempt=async fn=>{try{await fn()}catch{incomplete=true}};
+  // Attempt every cleanup step even if an earlier operation fails.
+  await attempt(()=>updateEnabled(api,site,false));
+  await attempt(()=>unregisterIfPresent(api,site));
+  await attempt(()=>api.permissions.remove(origins));
+  await attempt(async()=>{
+   const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+   if(parenoDailySites.includes(site.origin))throw Error('site remains');
+  });
+  await attempt(async()=>{if((await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length)throw Error('registration remains')});
+  await attempt(async()=>{if(await api.permissions.contains(origins))throw Error('permission remains')});
+  if(incomplete)throw Error('Site access cleanup is incomplete. Review Chrome extension site access and retry.');
+ }
 }
 
 // Read-only aggregate diagnostic from the extension's isolated world. No text or URL exported.
