@@ -89,6 +89,24 @@ try{
  assert.deepEqual(await page.evaluate(()=>__settings.languagePrefs),{target:'fr',support:'en'});
  await hud.getByRole('button',{name:'Use saved languages',exact:true}).click();
  await page.waitForFunction(()=>__parenoDailyStatus.state==='language-mismatch');
+ // Device emulation exercises CSS pixels, touch targets and real raster output.
+ const deviceResults=[];
+ for(const [width,dpr,touch] of [[320,1,true],[390,2,true],[390,3,true],[1024,1,false],[1440,2,false]]){
+  const device=await browser.newContext({viewport:{width,height:768},deviceScaleFactor:dpr,hasTouch:touch,serviceWorkers:'block',reducedMotion:'reduce'});
+  await device.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><article><p>Empirical methodology and inference.</p></article>'}));
+  const p=await device.newPage();await p.goto('https://example.org/reading');
+  await p.evaluate(()=>{const state={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>Object.fromEntries(keys.filter(k=>k in state).map(k=>[k,state[k]])),set:async patch=>Object.assign(state,patch)},onChanged:{addListener(){}}}})});
+  await p.addScriptTag({content:bundle});await p.waitForFunction(()=>__parenoDailyStatus.state==='site-off');
+  const start=Date.now();await p.evaluate(()=>__parenoDailyControl('once'));const h=p.locator('[data-pareno-hud-v09]');await h.waitFor();const activationMs=Date.now()-start;
+  const metrics=await h.locator('header').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,overflow:el.scrollWidth>el.clientWidth,coarse:matchMedia('(pointer:coarse)').matches,dpr:devicePixelRatio,targets:[...el.querySelectorAll('button,select')].map(x=>({width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height}))}));
+  assert.equal(metrics.dpr,dpr);assert.equal(metrics.coarse,touch);assert.equal(metrics.height,touch?56:38);assert.equal(metrics.overflow,false);
+  if(touch)for(const target of metrics.targets){assert.ok(target.width>=44&&target.height>=44,JSON.stringify(target))}
+  await p.screenshot({path:out+'/device-'+width+'-'+dpr+'x.png'});
+  if(touch){await h.getByRole('button',{name:'Expand',exact:true}).tap();await h.locator('#drawer').waitFor();await h.getByRole('button',{name:'Pause',exact:true}).tap();await p.waitForFunction(()=>__parenoDailyStatus.state==='page-paused')}
+  deviceResults.push({width,dpr,touch,activationMs,...metrics});await device.close();
+ }
+ await writeFile(out+'/devices.json',JSON.stringify({scope:'emulated devices, mocked storage, controlled article; activation is fixture wall time, not installed extension startup',deviceResults},null,2));
+ console.log('HUD device metrics',JSON.stringify(deviceResults));
  console.log('P02 HUD layout: collapse, keyboard-accessible corner selector, trusted pointer drag, local layout persistence and document-local overrides passed.');
  console.log('P02 HUD fixture: explicit activation, no feed fallback, manual paragraph reading, pause/resume, restore, hide/reopen, site-off cleanup passed.');
 }finally{await browser.close()}
