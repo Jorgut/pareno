@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/package-browser-v07.py
-      - run: python3 scripts/preflight-browser-store-v08.py artifacts/browser-v07/PARENO-Browser-0.7.0-beta.1.zip
+      - run: python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
 
   pinned-resource-acceptance:
     runs-on: ubuntu-24.04
