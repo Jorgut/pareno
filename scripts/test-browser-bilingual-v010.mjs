@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,mkdtemp,rm,writeFile,mkdir} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {BILINGUAL_PIN} from '../browser-extension/bilingual-store-v010.mjs';
@@ -26,7 +26,7 @@ try{
  },{terms:manifest.shards.map(s=>s.first)});
  assert.equal(result.forms,BILINGUAL_PIN.forms);assert.ok(result.cachedShards<=3);
  // Failed reimport must preserve previous verified inventory.
- await panel.locator('#bilingual-files').setInputFiles([...files.slice(0,-1),{name:manifest.shards.at(-1).file,mimeType:'application/json',buffer:Buffer.alloc(manifest.shards.at(-1).bytes)}]);await panel.locator('#bilingual-install').click();await status.filter({hasText:'Shard checksum mismatch'}).waitFor({timeout:120000});
+ const badDir=join(profile,'corrupt-fixture');await mkdir(badDir);const badPath=join(badDir,manifest.shards.at(-1).file);await writeFile(badPath,Buffer.alloc(manifest.shards.at(-1).bytes));await panel.locator('#bilingual-files').setInputFiles([...files.slice(0,-1),badPath]);await panel.locator('#bilingual-install').click();await status.filter({hasText:'Shard checksum mismatch'}).waitFor({timeout:120000});
  await panel.locator('#lookup').click();await cards.first().waitFor();assert.equal(await cards.count(),expected.length);
  await panel.locator('#bilingual-remove').click();await status.filter({hasText:'not installed'}).waitFor();
  const missing=await panel.evaluate(async()=>{const {createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return createBilingualReader().lookup('focus')});assert.deepEqual(missing,[]);
