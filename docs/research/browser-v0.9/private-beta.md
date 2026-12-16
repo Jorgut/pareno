@@ -10,3 +10,6 @@ The user requested replacing the family icon's gold caret with a pair of parenth
 
 ## Shared product identity decision
 User confirmed Conversation reuses Browser's parentheses icon, not the reverse. Prior Browser icon build db38e09 passed CI 49756984343 and Browser QA 49756984404. Conversation Lab existing icon references now point to the byte-identical Browser master copy. Parent brand, Desktop and Reader masters preserved. New shared-asset tests pending. No deployment.
+
+## Approved V1.3 icon integration
+User approved separate Browser (br) and Conversation (cv), both using C line weight 80 and refined outlined glyphs. See ../../design/browser-conversation-icon-v1.3.md. Exact approved source/PNG bytes committed, three Conversation Lab references updated. Historical empty-parentheses design preserved in Git history. New regression results pending; no deploy.
