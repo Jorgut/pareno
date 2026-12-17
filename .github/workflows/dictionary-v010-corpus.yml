@@ -69,6 +69,13 @@ jobs:
       - run: node scripts/test-browser-unified-reading-v010.mjs
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4
+        with:
+          name: pareno-browser-beta-internal-test
+          path: browser-wxt/.output/chrome-mv3/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: d05-cefr-coverage-metadata
