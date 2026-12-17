@@ -10,13 +10,13 @@ const manifest=JSON.parse(await readFile(join(dir,'manifest.json'),'utf8'));
 const files=[join(dir,'manifest.json'),...manifest.shards.map(s=>join(dir,s.file))];
 const probe='focus',shard=manifest.shards.find(s=>s.first<=probe&&probe<=s.last),expected=JSON.parse(await readFile(join(dir,shard.file),'utf8'))[probe];assert.ok(expected.length);
 try{
- await cp(resolve('browser-extension'),ext,{recursive:true});
+ await cp(resolve(process.env.PARENO_EXTENSION_ROOT||'browser-extension'),ext,{recursive:true});
  const mf=join(ext,'manifest.json'),config=JSON.parse(await readFile(mf,'utf8'));
  config.host_permissions=['http://127.0.0.1/*'];await writeFile(mf,JSON.stringify(config));
  ctx=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:false,args:['--disable-extensions-except='+ext,'--load-extension='+ext]});
  const manager=ctx.pages()[0]||await ctx.newPage();await manager.goto('chrome://extensions/');
  const items=manager.locator('extensions-item');await items.first().waitFor({state:'attached'});let id;
- for(let i=0;i<40&&!id;i++){id=await items.evaluateAll(xs=>xs.find(e=>e.data?.name==='PARENO Browser (Beta)')?.data?.id);if(!id)await manager.waitForTimeout(250)}assert.match(id,/^[a-p]{32}$/);
+ for(let i=0;i<40&&!id;i++){id=await items.evaluateAll((xs,name)=>xs.find(e=>e.data?.name===name)?.data?.id,config.name);if(!id)await manager.waitForTimeout(250)}assert.match(id,/^[a-p]{32}$/);
  const panel=await ctx.newPage();await panel.goto('chrome-extension://'+id+'/sidepanel.html');await panel.locator('#bilingual-dictionary summary').click();
  const status=panel.locator('#bilingual-status');await panel.locator('#bilingual-files').setInputFiles(files);const t=performance.now();await panel.locator('#bilingual-install').click();await status.filter({hasText:'80,969 bilingual headwords installed locally'}).waitFor({timeout:120000});const installMs=Math.round(performance.now()-t);
  await panel.locator('#bilingual-files').setInputFiles(files.slice(0,-1));await panel.locator('#bilingual-install').click();await status.filter({hasText:'Select the exact manifest'}).waitFor();
