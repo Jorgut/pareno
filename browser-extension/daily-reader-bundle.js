@@ -85,15 +85,15 @@ function updateHUD(){
   fold.setAttribute('aria-controls','drawer');
   const hide=button('Hide','hide',()=>{hudDismissed=true;removeHUD()},header);hide.textContent='×';hide.setAttribute('aria-label','Hide');
   // Move continuously, then persist normalized viewport coordinates.
-  let drag=null;
+  let drag=null,suppressBrandClick=false;
   brand.title='Click to minimize · Drag to move';brand.tabIndex=0;brand.setAttribute('role','button');brand.setAttribute('aria-controls','drawer');
   const toggleMinimized=()=>saveHUD({...hudPrefs,minimized:!hudPrefs.minimized});
   const cleanup=()=>{drag=null;hudDragging=false;window.removeEventListener('pointermove',moveDrag,true);window.removeEventListener('pointerup',endDrag,true);window.removeEventListener('pointercancel',cancelDrag,true);window.removeEventListener('blur',cancelDrag);brand.style.cursor='grab';if(hudDragCleanup===cleanup)hudDragCleanup=null};
-  const cancelDrag=()=>{cleanup();placeHUD()};
+  const cancelDrag=()=>{suppressBrandClick=true;cleanup();placeHUD()};
   const moveDrag=e=>{if(!drag||drag.id!==e.pointerId)return;if(!host.isConnected){cleanup();return}e.preventDefault();if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;drag.moved=true;positionHUD(e.clientX-drag.dx,e.clientY-drag.dy)};
-  const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;moveDrag(e);if(!host.isConnected){cleanup();return}if(!drag.moved){cleanup();toggleMinimized();return}const r=host.getBoundingClientRect(),p=hudFraction(r.left,r.top);cleanup();saveHUD({...hudPrefs,corner:'free',...p})};
-  brand.addEventListener('pointerdown',e=>{if(!e.isTrusted||e.button!==0||drag)return;e.preventDefault();const r=host.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,startX:e.clientX,startY:e.clientY,moved:false};hudDragging=true;hudDragCleanup=cleanup;brand.style.cursor='grabbing';window.addEventListener('pointermove',moveDrag,true);window.addEventListener('pointerup',endDrag,true);window.addEventListener('pointercancel',cancelDrag,true);window.addEventListener('blur',cancelDrag)});
-  brand.addEventListener('click',e=>{e.stopPropagation();if(e.isTrusted&&e.detail===0)toggleMinimized()});
+  const endDrag=e=>{if(!drag||drag.id!==e.pointerId)return;moveDrag(e);if(!host.isConnected){cleanup();return}if(!drag.moved){cleanup();return}suppressBrandClick=true;const r=host.getBoundingClientRect(),p=hudFraction(r.left,r.top);cleanup();saveHUD({...hudPrefs,corner:'free',...p})};
+  brand.addEventListener('pointerdown',e=>{if(!e.isTrusted||e.button!==0||drag)return;suppressBrandClick=false;try{brand.setPointerCapture(e.pointerId)}catch{}const r=host.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,startX:e.clientX,startY:e.clientY,moved:false};hudDragging=true;hudDragCleanup=cleanup;brand.style.cursor='grabbing';window.addEventListener('pointermove',moveDrag,true);window.addEventListener('pointerup',endDrag,true);window.addEventListener('pointercancel',cancelDrag,true);window.addEventListener('blur',cancelDrag)});
+  brand.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!e.isTrusted)return;if(suppressBrandClick&&e.detail!==0){suppressBrandClick=false;return}suppressBrandClick=false;toggleMinimized()});
   brand.addEventListener('keydown',e=>{if(e.isTrusted&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();toggleMinimized();return}const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta||!e.isTrusted)return;e.preventDefault();const r=host.getBoundingClientRect(),step=e.shiftKey?40:10,p=hudFraction(r.left+delta[0]*step,r.top+delta[1]*step);saveHUD({...hudPrefs,corner:'free',...p})});
 
   const toggle=button('Pause','toggle',async()=>{if(pageMode==='paused'){pageMode=resumeMode;await configure()}else{resumeMode=pageMode;pageMode='paused';await configure()}});
