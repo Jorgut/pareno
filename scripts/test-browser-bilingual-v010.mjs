@@ -161,6 +161,27 @@ try{
  assert.equal(contextReport.checks.length,70);
  for(const c of contextReport.checks){assert.equal(c.actual,c.expected,JSON.stringify(c));assert.equal(c.selected,c.expectedId);assert.equal(c.approved,false)}
  console.log('Native context provenance contracts',JSON.stringify({probes:10,checks:70,offline:true,syntheticCues:true,independentAccuracyVerified:false,automaticAnnotation:false}));
+ // Optional advanced grade import must be user-controlled and work without network.
+ if(process.argv[4]){
+  const gradeFile=resolve(process.argv[4]),gradeStatus=panel.locator('#advanced-grade-status');
+  await panel.locator('#advanced-grade-dictionary > summary').click();
+  await panel.locator('#advanced-grade-file').setInputFiles(gradeFile);
+  await panel.locator('#advanced-grade-install').click();
+  await gradeStatus.filter({hasText:'1,954 headwords'}).waitFor();
+  const imported=await panel.evaluate(async()=>{const p=(await chrome.storage.local.get('parenoAdvancedGradeV010')).parenoAdvancedGradeV010;return {forms:p.entries.length,records:p.entries.reduce((n,r)=>n+r.grades.length,0),bad:p.entries.some(r=>r.grades.some(g=>!g.pos||g.pos==='vern'))}});
+  assert.deepEqual(imported,{forms:1954,records:2095,bad:false});
+  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.studyGradeEntries===1954);
+  assert.match(await hud.locator('#details').textContent(),/Octanove C1\/C2/);
+  await mark.waitFor();
+  const badGrade=join(profile,'bad-grade.csv');await writeFile(badGrade,Buffer.alloc(46462));
+  await panel.locator('#advanced-grade-file').setInputFiles(badGrade);await panel.locator('#advanced-grade-install').click();
+  await gradeStatus.filter({hasText:'exact audited Octanove'}).waitFor();
+  assert.equal(await panel.evaluate(async()=>((await chrome.storage.local.get('parenoAdvancedGradeV010')).parenoAdvancedGradeV010?.entries?.length)),1954);
+  await panel.locator('#advanced-grade-remove').click();await gradeStatus.filter({hasText:'No advanced grade resource installed'}).waitFor();
+  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.studyGradeEntries===0);
+  await mark.waitFor();
+  console.log('Native advanced grade resource',JSON.stringify({forms:1954,records:2095,offline:true,invalidImportPreserved:true,removed:true,dictionaryPreserved:true}));
+ }
  // Native worker research inspection must preserve exact rows and fail closed.
  const inspection=await panel.evaluate(term=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term}),probe);
  assert.equal(inspection.ok,true);assert.equal(inspection.installed,true);assert.equal(inspection.result.lookupTerm,probe);
