@@ -1,2 +1,2 @@
-import {bindBilingualWorker} from '../public/bilingual-worker-core-v010.mjs';
+import {bindBilingualWorker} from '../generated-worker/bilingual-worker-core-v010.mjs';
 export default defineBackground(()=>{bindBilingualWorker()});
