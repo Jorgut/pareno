@@ -116,6 +116,51 @@ try{
   const sorted=results.map(r=>r.ms).sort((a,b)=>a-b);
   console.log('Native morphology research integration',JSON.stringify({probes:cases.length,exact:groups.exact.length,unique:groups.unique.length,ambiguous:groups.ambiguous.length,p95Ms:sorted[Math.ceil(sorted.length*.95)-1],offline:true,automaticAnnotation:false,independentAccuracyVerified:false}));
  }
+ // D05.5: real sense identities + deliberately synthetic cue contracts.
+ // This verifies ranking and provenance, NOT linguistic WSD accuracy.
+ const contextTerms=[];
+ for(const sh of manifest.shards){
+  const data=JSON.parse(await readFile(join(dir,sh.file),'utf8'));
+  for(const [key,rows] of Object.entries(data)){
+   if(/^[a-z]{3,20}$/.test(key)&&rows.filter(r=>r.source===2).length>=2)contextTerms.push(key);
+   if(contextTerms.length>=20)break;
+  }
+  if(contextTerms.length>=20)break;
+ }
+ assert.ok(contextTerms.length>=10);
+ const contextReport=await panel.evaluate(async terms=>{
+  const {createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));
+  const {createLanguageEngine}=await import(chrome.runtime.getURL('shared/language-engine-v010.mjs'));
+  const reader=createBilingualReader(),engine=createLanguageEngine({reader});
+  const checks=[];let probes=0;
+  for(const term of terms){
+   const rows=(await reader.lookup(term)).filter(r=>r.source==='kaikki-zhwiktionary'&&r.kind==='extracted-sense'&&r.term===term);
+   if(rows.length<2)continue;
+   const [first,second]=rows;
+   const cueWords=['copper','lantern','orchard','velvet'].filter(w=>w!==term);
+   if(cueWords.length!==4)continue;
+   const cue=(row,cues)=>({term,source:row.source,id:row.id,version:row.version,digest:row.digest,reviewed:true,cues});
+   const e1=cue(first,cueWords.slice(0,2)),e2=cue(second,cueWords.slice(2));
+   const run=async(left,right,evidence,expected,selected=null)=>{
+    const text=left+' '+term+' '+right,start=left.length+1;
+    const r=await engine.inspect({term,text,start,end:start+term.length,evidence});
+    checks.push({term,expected,actual:r.context.status,selected:r.context.selected?.id??null,expectedId:selected,approved:r.annotationApproved});
+   };
+   await run('copper lantern','nearby',[e1,e2],'research-candidate',first.id);
+   await run('orchard velvet','nearby',[e1,e2],'research-candidate',second.id);
+   await run('copper lantern','nearby',[],'abstain');
+   await run('copper lantern','nearby',[{...e1,digest:'invalid'}],'abstain');
+   await run('copper lantern','nearby',[{...e1,reviewed:false}],'abstain');
+   await run('copper lantern','orchard velvet',[e1,e2],'abstain');
+   await run('copper lantern.','nearby',[e1,e2],'abstain');
+   probes++;if(probes===10)break;
+  }
+  return {probes,checks};
+ },contextTerms);
+ assert.equal(contextReport.probes,10);
+ assert.equal(contextReport.checks.length,70);
+ for(const c of contextReport.checks){assert.equal(c.actual,c.expected,JSON.stringify(c));assert.equal(c.selected,c.expectedId);assert.equal(c.approved,false)}
+ console.log('Native context provenance contracts',JSON.stringify({probes:10,checks:70,offline:true,syntheticCues:true,independentAccuracyVerified:false,automaticAnnotation:false}));
  // Native worker research inspection must preserve exact rows and fail closed.
  const inspection=await panel.evaluate(term=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term}),probe);
  assert.equal(inspection.ok,true);assert.equal(inspection.installed,true);assert.equal(inspection.result.lookupTerm,probe);
