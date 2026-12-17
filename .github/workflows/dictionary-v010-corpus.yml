@@ -2,7 +2,7 @@ name: Dictionary V0.10 D02.2 bilingual corpus audit
 on:
   push:
     branches: ['feat/dictionary-v0.10-unified']
-    paths: ['scripts/test-browser-bilingual-v010.mjs','scripts/test-reading-support-v010.mjs','scripts/test-grade-evidence-v010.mjs','scripts/dictionary-v010-natural-reading-coverage.mjs','browser-extension/shared/grade-evidence-v010.mjs','browser-extension/advanced-grade-pack-v010.mjs','browser-extension/sidepanel.html','browser-extension/sidepanel.js','browser-extension/daily-reader.js','browser-extension/daily-reader-bundle.js','scripts/dictionary-v010-advanced-grade-audit.py','browser-extension/shared/reading-support-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
+    paths: ['scripts/test-browser-bilingual-v010.mjs','scripts/test-reading-support-v010.mjs','scripts/test-grade-evidence-v010.mjs','scripts/dictionary-v010-natural-reading-coverage.mjs','browser-extension/shared/grade-evidence-v010.mjs','browser-extension/advanced-grade-pack-v010.mjs','browser-extension/bilingual-worker*.mjs','scripts/prepare-browser-wxt.mjs','scripts/check-browser-wxt.mjs','browser-wxt/**','browser-extension/sidepanel.html','browser-extension/sidepanel.js','browser-extension/daily-reader.js','browser-extension/daily-reader-bundle.js','scripts/dictionary-v010-advanced-grade-audit.py','browser-extension/shared/reading-support-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
   pull_request:
     paths:
       - 'scripts/dictionary-v010-kaikki-audit.py'
@@ -57,6 +57,13 @@ jobs:
       - run: curl --fail --silent --show-error --max-time 60 https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv -o artifacts/dictionary-v010/d06/octanove-local.csv
       - run: echo '18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380  artifacts/dictionary-v010/d06/octanove-local.csv' | sha256sum --check
       - run: xvfb-run -a node scripts/test-browser-bilingual-v010.mjs artifacts/dictionary-v010/d03 artifacts/dictionary-v010/d04/morphology-candidate.json artifacts/dictionary-v010/d06/octanove-local.csv
+      - run: node scripts/prepare-browser-wxt.mjs
+      - run: npm install --prefix browser-wxt --no-audit --no-fund
+      - run: npm run --prefix browser-wxt build
+      - run: node scripts/check-browser-wxt.mjs
+      - run: xvfb-run -a node scripts/test-browser-bilingual-v010.mjs artifacts/dictionary-v010/d03 artifacts/dictionary-v010/d04/morphology-candidate.json artifacts/dictionary-v010/d06/octanove-local.csv
+        env:
+          PARENO_EXTENSION_ROOT: browser-wxt/.output/chrome-mv3
       - run: rm -f artifacts/dictionary-v010/d06/octanove-local.csv
         if: always()
       - run: node scripts/test-browser-unified-reading-v010.mjs
