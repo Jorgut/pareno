@@ -2,7 +2,7 @@ name: Dictionary V0.10 D02.2 bilingual corpus audit
 on:
   push:
     branches: ['feat/dictionary-v0.10-unified']
-    paths: ['scripts/test-browser-bilingual-v010.mjs','scripts/test-reading-support-v010.mjs','browser-extension/shared/reading-support-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
+    paths: ['scripts/test-browser-bilingual-v010.mjs','scripts/test-reading-support-v010.mjs','scripts/dictionary-v010-advanced-grade-audit.py','browser-extension/shared/reading-support-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
   pull_request:
     paths:
       - 'scripts/dictionary-v010-kaikki-audit.py'
@@ -45,6 +45,7 @@ jobs:
       - run: python scripts/lexical-v04d-grading.py --source cefr
       - run: python scripts/export-cefr-daily-v052.py
       - run: node scripts/test-reading-support-v010.mjs artifacts/lexical-v04d/cefr-daily-v052.json artifacts/dictionary-v010/d03
+      - run: python scripts/dictionary-v010-advanced-grade-audit.py --cefr artifacts/lexical-v04d/cefr-daily-v052.json --index artifacts/dictionary-v010/d03
       - run: node scripts/test-bilingual-index-v010.mjs artifacts/dictionary-v010/d03
       - run: cmp website/public/lab/multilingual/range-manifest-v010.mjs browser-extension/shared/range-manifest-v010.mjs && cmp website/public/lab/multilingual/bilingual-index-v010.mjs browser-extension/shared/bilingual-index-v010.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
@@ -56,5 +57,7 @@ jobs:
         if: always()
         with:
           name: d05-cefr-coverage-metadata
-          path: artifacts/dictionary-v010/d05/cefr-coverage.json
+          path: |
+            artifacts/dictionary-v010/d05/cefr-coverage.json
+            artifacts/dictionary-v010/d06/coverage.json
           if-no-files-found: warn
