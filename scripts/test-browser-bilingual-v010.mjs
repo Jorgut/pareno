@@ -170,7 +170,7 @@ try{
   await gradeStatus.filter({hasText:'1,954 headwords'}).waitFor();
   const imported=await panel.evaluate(async()=>{const p=(await chrome.storage.local.get('parenoAdvancedGradeV010')).parenoAdvancedGradeV010;return {forms:p.entries.length,records:p.entries.reduce((n,r)=>n+r.grades.length,0),bad:p.entries.some(r=>r.grades.some(g=>!g.pos||g.pos==='vern'))}});
   assert.deepEqual(imported,{forms:1954,records:2095,bad:false});
-  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.studyGradeEntries===1954);
+  await hud.locator('#details').filter({hasText:'Octanove C1/C2 headword evidence'}).waitFor({state:'attached'});
   assert.match(await hud.locator('#details').textContent(),/Octanove C1\/C2/);
   await mark.waitFor();
   const badGrade=join(profile,'bad-grade.csv');await writeFile(badGrade,Buffer.alloc(46462));
@@ -178,7 +178,7 @@ try{
   await gradeStatus.filter({hasText:'exact audited Octanove'}).waitFor();
   assert.equal(await panel.evaluate(async()=>((await chrome.storage.local.get('parenoAdvancedGradeV010')).parenoAdvancedGradeV010?.entries?.length)),1954);
   await panel.locator('#advanced-grade-remove').click();await gradeStatus.filter({hasText:'No advanced grade resource installed'}).waitFor();
-  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.studyGradeEntries===0);
+  await hud.locator('#details').filter({hasText:'No grade resource installed; level ranking unavailable.'}).waitFor({state:'attached'});
   await mark.waitFor();
   console.log('Native advanced grade resource',JSON.stringify({forms:1954,records:2095,offline:true,invalidImportPreserved:true,removed:true,dictionaryPreserved:true}));
  }
