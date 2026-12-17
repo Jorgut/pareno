@@ -22,11 +22,17 @@ def main():
  if len(raw)!=46462 or hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!=BLOB:raise ValueError("Pinned Octanove blob mismatch")
  reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
  if reader.fieldnames!=["headword","pos","CEFR","notes"]:raise ValueError("Unexpected schema")
- advanced=collections.defaultdict(set);rows=collections.Counter();pairs=set()
+ advanced=collections.defaultdict(set);rows=collections.Counter();pairs=set();quarantined=[];raw_rows=0
+ allowed_pos={'noun','verb','adjective','adverb','preposition','conjunction'}
  for row in reader:
   term,pos,level=norm(row["headword"]),row["pos"].strip(),row["CEFR"].strip()
-  if not term or not pos or level not in ("C1","C2"):raise ValueError("Invalid grade row")
+  raw_rows+=1
+  if not term or level not in ("C1","C2"):raise ValueError("Invalid headword or grade")
+  if pos not in allowed_pos:
+   quarantined.append((term,pos,level));continue
   pairs.add((term,pos,level));advanced[term].add(level);rows[level]+=1
+ # The pinned source contains exactly these two known POS defects. Any drift fails closed.
+ if raw_rows!=2136 or sorted(quarantined)!=[('batter','','C1'),('remonstrate','vern','C2')]:raise ValueError('Unexpected source defects; re-audit required')
  baseline=json.loads(a.cefr.read_bytes())
  if baseline["sourceSHA256"]!="c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a" or baseline["scheme"]!="CEFR-J 1.6" or len(baseline["entries"])!=7801:raise ValueError("Invalid CEFR-J baseline")
  base=collections.defaultdict(set)
@@ -48,7 +54,7 @@ def main():
  before,after=count(base),count(combined)
  assert before=={"A1":770,"A2":855,"B1":1468,"B2":1524,"C1":0,"C2":0,"conflict":533,"ungraded":75819}
  overlap=forms&base.keys()&advanced.keys()
- report={"scope":"aggregate headword evidence coverage, not linguistic accuracy or release approval","source":{"name":"Octanove Vocabulary Profile C1/C2 1.0","commit":COMMIT,"gitBlobSHA1":BLOB,"sha256":hashlib.sha256(raw).hexdigest(),"url":URL,"license":"CC BY-SA 4.0","attribution":"Octanove Labs / Open Language Profiles","rows":dict(rows),"distinctHeadwordPOSLevel":len(pairs),"distinctHeadwords":len(advanced)},"dictionaryForms":len(forms),"before":before,"after":after,"advancedMatches":len(forms&advanced.keys()),"newlyCovered":len((forms&advanced.keys())-base.keys()),"crossSourceConflicts":len(overlap),"consistentBefore":sum(before[l] for l in LEVELS),"consistentAfter":sum(after[l] for l in LEVELS),"independentAccuracyVerified":False,"distributionApproved":False}
+ report={"scope":"aggregate headword evidence coverage, not linguistic accuracy or release approval","source":{"name":"Octanove Vocabulary Profile C1/C2 1.0","commit":COMMIT,"gitBlobSHA1":BLOB,"sha256":hashlib.sha256(raw).hexdigest(),"url":URL,"license":"CC BY-SA 4.0","attribution":"Octanove Labs / Open Language Profiles","rows":dict(rows),"rawRows":raw_rows,"quarantinedRows":len(quarantined),"quarantineReasons":{"missingPOS":1,"invalidPOS":1},"distinctHeadwordPOSLevel":len(pairs),"distinctHeadwords":len(advanced)},"dictionaryForms":len(forms),"before":before,"after":after,"advancedMatches":len(forms&advanced.keys()),"newlyCovered":len((forms&advanced.keys())-base.keys()),"crossSourceConflicts":len(overlap),"consistentBefore":sum(before[l] for l in LEVELS),"consistentAfter":sum(after[l] for l in LEVELS),"independentAccuracyVerified":False,"distributionApproved":False}
  a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
  print(json.dumps(report))
 if __name__=="__main__":main()
