@@ -45,6 +45,6 @@ jobs:
       - run: cmp website/public/lab/multilingual/range-manifest-v010.mjs browser-extension/shared/range-manifest-v010.mjs && cmp website/public/lab/multilingual/bilingual-index-v010.mjs browser-extension/shared/bilingual-index-v010.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
-      - run: xvfb-run -a node scripts/test-browser-bilingual-v010.mjs artifacts/dictionary-v010/d03
+      - run: xvfb-run -a node scripts/test-browser-bilingual-v010.mjs artifacts/dictionary-v010/d03 artifacts/dictionary-v010/d04/morphology-candidate.json
       - run: node scripts/test-browser-unified-reading-v010.mjs
       - run: git diff --exit-code
