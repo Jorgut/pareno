@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {readFile,mkdtemp,rm,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdtemp,rm,writeFile,mkdir,cp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
+import {createServer} from 'node:http';
 import {BILINGUAL_PIN} from '../browser-extension/bilingual-store-v010.mjs';
-const dir=resolve(process.argv[2]),ext=resolve('browser-extension'),profile=await mkdtemp(join(tmpdir(),'pareno-bilingual-'));let ctx;
+const dir=resolve(process.argv[2]),profile=await mkdtemp(join(tmpdir(),'pareno-bilingual-')),ext=join(profile,'extension');let ctx,server;
 const manifest=JSON.parse(await readFile(join(dir,'manifest.json'),'utf8'));
 const files=[join(dir,'manifest.json'),...manifest.shards.map(s=>join(dir,s.file))];
 const probe='focus',shard=manifest.shards.find(s=>s.first<=probe&&probe<=s.last),expected=JSON.parse(await readFile(join(dir,shard.file),'utf8'))[probe];assert.ok(expected.length);
 try{
+ await cp(resolve('browser-extension'),ext,{recursive:true});
+ const mf=join(ext,'manifest.json'),config=JSON.parse(await readFile(mf,'utf8'));
+ config.host_permissions=['http://127.0.0.1/*'];await writeFile(mf,JSON.stringify(config));
  ctx=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:false,args:['--disable-extensions-except='+ext,'--load-extension='+ext]});
  const manager=ctx.pages()[0]||await ctx.newPage();await manager.goto('chrome://extensions/');
  const items=manager.locator('extensions-item');await items.first().waitFor({state:'attached'});let id;
@@ -40,6 +44,31 @@ try{
  assert.equal(phraseBatch.ok,true);assert.deepEqual(phraseBatch.rows.map(r=>r.term),phraseTerms);
 
 
+ // Join the installed corpus, real MV3 worker and isolated content script.
+ // The only manifest change is a loopback-only fixture grant.
+ const editorial=JSON.parse(await readFile('browser-extension/daily-glossary.json','utf8'));
+ const editorialText=JSON.stringify(editorial).toLowerCase();
+ const unique=workerTerms.filter(t=>!editorialText.includes('"'+t+'"'));
+ assert.ok(unique.length>=1,'Need an independent non-editorial corpus probe');
+ const term=unique[0],expectedRow=bridge.result.rows.find(r=>r.term===term);
+ assert.ok(expectedRow);
+ const fixtureText='The '+term+' appears in this research example.';
+ server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><article><p id="probe">'+fixtureText+'</p></article><aside>Private unrelated words</aside>')});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+ await ctx.setOffline(false);
+ await panel.evaluate(async origin=>{await chrome.storage.local.set({parenoDailySites:[origin],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{schema:1,level:'unset',density:60,unknownGrades:true}})},origin);
+ const page=await ctx.newPage();await page.goto(origin);
+ await ctx.setOffline(true);
+ const tab=await panel.evaluate(async origin=>(await chrome.tabs.query({})).find(t=>t.url?.startsWith(origin))?.id,origin);assert.ok(tab);
+ const begin=performance.now();
+ await panel.evaluate(tab=>chrome.scripting.executeScript({target:{tabId:tab},files:['daily-reader-bundle.js']}),tab);
+ const mark=page.locator('[data-pareno-daily-v051="'+term+'"]');await mark.waitFor();
+ assert.equal(await mark.textContent(),'（'+expectedRow.gloss+'）');assert.match(await mark.getAttribute('title'),/Kaikki/);
+ assert.equal(await page.locator('aside [data-pareno-daily-v051]').count(),0);
+ const nativePageMs=performance.now()-begin;
+ const hud=page.locator('[data-pareno-hud-v09]');await hud.getByRole('button',{name:'Pause',exact:true}).click();await mark.waitFor({state:'detached'});assert.equal(await page.locator('#probe').textContent(),fixtureText);
+ await hud.getByRole('button',{name:'Resume',exact:true}).click();await mark.waitFor();
+ console.log('Native corpus webpage integration',JSON.stringify({term,source:expectedRow.source,gloss:expectedRow.gloss,nativePageMs,offline:true,realWorker:true,realIndexedDB:true}));
  // Native worker research inspection must preserve exact rows and fail closed.
  const inspection=await panel.evaluate(term=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term}),probe);
  assert.equal(inspection.ok,true);assert.equal(inspection.installed,true);assert.equal(inspection.result.lookupTerm,probe);
@@ -51,9 +80,10 @@ try{
  const badDir=join(profile,'corrupt-fixture');await mkdir(badDir);const badPath=join(badDir,manifest.shards.at(-1).file);await writeFile(badPath,Buffer.alloc(manifest.shards.at(-1).bytes));await panel.locator('#bilingual-files').setInputFiles([...files.slice(0,-1),badPath]);await panel.locator('#bilingual-install').click();await status.filter({hasText:'Shard checksum mismatch'}).waitFor({timeout:120000});
  await panel.locator('#lookup').click();await cards.first().waitFor();assert.equal(await cards.count(),expected.length);
  await panel.locator('#bilingual-remove').click();await status.filter({hasText:'not installed'}).waitFor();
+ await mark.waitFor({state:'detached'});assert.ok((await page.locator('#probe').textContent()).includes(term));await page.close();
  const missing=await panel.evaluate(async()=>{const {createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return createBilingualReader().lookup('focus')});assert.deepEqual(missing,[]);
  const inspectionMissing=await panel.evaluate(()=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term:'focus'}));
  assert.deepEqual(inspectionMissing,{ok:true,installed:false,result:null});
  const workerMissing=await panel.evaluate(()=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'lookup',terms:['focus']}));assert.deepEqual(workerMissing,{ok:true,installed:false,rows:[]});
  console.log(JSON.stringify({status:'native-bilingual-index-passed',installMs,...result,offline:true,workerBatchMs:Math.round(bridge.batchMs*10)/10,workerMatches:bridge.result.rows.length,workerPhraseMatches:phraseBatch.rows.length,oversizedRejected:true,workerRemovalPassed:true,researchInspectionPassed:true,sourceRecords:expected.length,corruptReimportPreserved:true,removed:true,scope:'Chromium extension IndexedDB and sidepanel lookup; not webpage annotation'}));
-}finally{await ctx?.close();await rm(profile,{recursive:true,force:true})}
+}finally{await ctx?.close();if(server)await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true})}
