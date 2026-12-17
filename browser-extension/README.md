@@ -21,6 +21,14 @@ python3 scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-
 python3 scripts/dictionary-v010-build-index.py --freedict artifacts/dictionary-v010/d01/candidate.json --kaikki artifacts/dictionary-v010/d022/candidate.json
 ```
 
+To create a single-file resource after building the index, run:
+
+```sh
+python3 scripts/pack-bilingual-v010.py artifacts/dictionary-v010/d03 artifacts/dictionary-v010/PARENO-en-zh.pareno-dict
+```
+
+In the updated Browser candidate, select this one .pareno-dict file instead of the 28 JSON files. Expected size: 26,458,776 bytes. Import still validates the original pinned manifest and every shard before replacing the existing dictionary. The one-file importer is under CI verification and is not available in the older artifact linked above. No third-party resource is uploaded by this workflow.
+
 The Kaikki compressed source alone is about 230 MB. If upstream snapshots or checksums change, stop; do not bypass verification. In the sidepanel, open Resources / Unified English–Chinese dictionary (research), select manifest.json plus all 27 shards under artifacts/dictionary-v010/d03, and click Install unified dictionary. The manifest must match SHA-256 c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f. Local import and offline lookups were verified in CI.
 
 For C1/C2 headword evidence, download the exact [Octanove CSV](https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv) from its pinned source and use Resources / Advanced English grades (research). The optional existing CEFR-J study list supplies A1–B2 evidence separately. Advanced resource import/removal preserves the bilingual dictionary. A reading preference is not an assessment of proficiency.
