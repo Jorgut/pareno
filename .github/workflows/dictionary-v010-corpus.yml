@@ -2,7 +2,7 @@ name: Dictionary V0.10 D02.2 bilingual corpus audit
 on:
   push:
     branches: ['feat/dictionary-v0.10-unified']
-    paths: ['scripts/test-browser-bilingual-v010.mjs','scripts/test-reading-support-v010.mjs','scripts/test-grade-evidence-v010.mjs','browser-extension/shared/grade-evidence-v010.mjs','scripts/dictionary-v010-advanced-grade-audit.py','browser-extension/shared/reading-support-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
+    paths: ['scripts/test-browser-bilingual-v010.mjs','scripts/test-reading-support-v010.mjs','scripts/test-grade-evidence-v010.mjs','scripts/dictionary-v010-natural-reading-coverage.mjs','browser-extension/shared/grade-evidence-v010.mjs','scripts/dictionary-v010-advanced-grade-audit.py','browser-extension/shared/reading-support-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
   pull_request:
     paths:
       - 'scripts/dictionary-v010-kaikki-audit.py'
@@ -47,6 +47,7 @@ jobs:
       - run: node scripts/test-reading-support-v010.mjs artifacts/lexical-v04d/cefr-daily-v052.json artifacts/dictionary-v010/d03
       - run: python scripts/dictionary-v010-advanced-grade-audit.py --cefr artifacts/lexical-v04d/cefr-daily-v052.json --index artifacts/dictionary-v010/d03 --local-test-evidence artifacts/dictionary-v010/d06/local-test-evidence.json
       - run: node scripts/test-grade-evidence-v010.mjs artifacts/dictionary-v010/d06/local-test-evidence.json artifacts/dictionary-v010/d06/coverage.json artifacts/dictionary-v010/d03
+      - run: node scripts/dictionary-v010-natural-reading-coverage.mjs artifacts/dictionary-v010/d06/local-test-evidence.json artifacts/dictionary-v010/d03
       - run: rm -f artifacts/dictionary-v010/d06/local-test-evidence.json
         if: always()
       - run: node scripts/test-bilingual-index-v010.mjs artifacts/dictionary-v010/d03
@@ -63,4 +64,5 @@ jobs:
           path: |
             artifacts/dictionary-v010/d05/cefr-coverage.json
             artifacts/dictionary-v010/d06/coverage.json
+            artifacts/dictionary-v010/d06/natural-reading-coverage.json
           if-no-files-found: warn
