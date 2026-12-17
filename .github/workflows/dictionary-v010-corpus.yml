@@ -1,5 +1,8 @@
 name: Dictionary V0.10 D02.2 bilingual corpus audit
 on:
+  push:
+    branches: ['feat/dictionary-v0.10-unified']
+    paths: ['scripts/test-browser-bilingual-v010.mjs','.github/workflows/dictionary-v010-corpus.yml']
   pull_request:
     paths:
       - 'scripts/dictionary-v010-kaikki-audit.py'
