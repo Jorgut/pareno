@@ -2,7 +2,7 @@ name: Browser HUD V1.2 QA
 on:
   push:
     branches: ['feat/dictionary-v0.10-unified']
-    paths: ['browser-extension/**','scripts/test-browser-hud-v09.mjs','scripts/test-browser-daily-reading-v051.mjs','scripts/test-daily-extension-registration-v051.mjs','.github/workflows/browser-hud-v12.yml','tests/browser-icon-brand-v09.test.mjs']
+    paths: ['browser-extension/**','scripts/test-browser-hud-v09.mjs','scripts/test-browser-daily-reading-v051.mjs','scripts/test-browser-publishing-v08.mjs','scripts/test-daily-extension-registration-v051.mjs','.github/workflows/browser-hud-v12.yml','tests/browser-icon-brand-v09.test.mjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-hud-v09.mjs
       - run: node scripts/test-browser-daily-reading-v051.mjs
+      - run: node scripts/test-browser-publishing-v08.mjs
       - run: xvfb-run -a node scripts/test-daily-extension-registration-v051.mjs
       - uses: actions/upload-artifact@v4
         if: always()
