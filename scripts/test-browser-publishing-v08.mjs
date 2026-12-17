@@ -45,4 +45,38 @@ try{
    console.log('V0.8 R03 '+config.kind+': feed exclusion, explicit body selection, nested controls, delayed content, multiple-root abstention, visibility cleanup and pause restoration passed.');
   }finally{await context.close()}
  }
+ // UAT screenshot-inspired structural alternatives, not actual captured DOM.
+ for(const config of [
+  {host:'medium.com',path:'/publication/story-example',kind:'medium-story',wrap:html=>'<article id="longform"><section>'+html+'</section></article>',block:'p'},
+  {host:'x.com',path:'/i/article/123456789',kind:'x-article',wrap:html=>'<div data-testid="primaryColumn"><article><div class="DraftEditor-editorContainer" contenteditable="false">'+html+'</div></article></div>',block:'div data-block="true"'}
+ ]){
+  const context=await browser.newContext({serviceWorkers:'block'});
+  try{
+   const paragraphs=['Empirical methodology supports careful evaluation of research evidence across different professional contexts.','A preliminary hypothesis requires independent validation before the results support a broader interpretation.','Provocative nonfiction encourages readers to consider alternative perspectives and evaluate the available information.'];
+   const tag=config.block.split(' ')[0];
+   const prose=paragraphs.map(t=>'<'+config.block+'>'+t+'</'+tag+'>').join('');
+   await context.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><article id="feed"><p>Provocative nonfiction and inference.</p></article><div id="mount"></div><div id="other"></div><div contenteditable="true" id="editor">Empirical methodology.</div></main>'}));
+   const page=await context.newPage();await page.goto('https://'+config.host+config.path);
+   await page.evaluate(()=>{const settings={parenoDailySites:[location.origin],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:60,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>Object.fromEntries(keys.filter(k=>k in settings).map(k=>[k,settings[k]]))},onChanged:{addListener(){}}}})});
+   await page.addScriptTag({content:bundle});
+   await page.waitForFunction(()=>globalThis.__parenoDailyStatus?.state==='no-readable-root');
+   await page.evaluate(html=>{document.querySelector('#mount').innerHTML=html},config.wrap(prose));
+   await page.waitForFunction(()=>document.querySelectorAll('#mount [data-pareno-daily-v051]').length>=3);
+   assert.equal((await page.evaluate(()=>globalThis.__parenoDailyStatus)).rootKind,config.kind);
+   assert.equal(await page.locator('#feed [data-pareno-daily-v051],#editor [data-pareno-daily-v051]').count(),0);
+   await page.evaluate(html=>{document.querySelector('#other').innerHTML=html},config.wrap(prose));
+   await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
+   await page.evaluate(()=>{document.querySelector('#other').hidden=true});
+   await page.waitForFunction(()=>document.querySelectorAll('#mount [data-pareno-daily-v051]').length>=3);
+   if(config.host==='x.com'){
+    await page.evaluate(()=>{history.pushState({},'', '/home');document.querySelector('#mount').setAttribute('class','navigation-change')});
+    await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
+   }else{
+    await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
+    assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);
+   }
+   assert.equal(await page.locator('#feed').textContent(),'Provocative nonfiction and inference.');
+   console.log('UAT structural alternative '+config.kind+': visible longform, readonly DOM, feed/editor exclusion, ambiguity and restoration passed.');
+  }finally{await context.close()}
+ }
 }finally{await browser.close()}
