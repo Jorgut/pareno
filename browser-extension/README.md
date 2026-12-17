@@ -1,15 +1,32 @@
-# PARENO Browser · 0.9.0-beta.1 (private candidate)
-Install only from the exact tested Git commit. Extract the repository source archive and select its browser-extension directory in chrome://extensions → Developer mode → Load unpacked. Existing unpacked installs should be backed up before changing paths; a different extension ID can have separate storage. No Chrome Web Store release.
-Optional local English–Simplified Chinese automatic reading, individual HTTPS site grant, one-time annotations, vocabulary familiarity and local resource import. Bundled 256 editorial terms; optional pinned bilingual resource and separate CEFR-J evidence. No proficiency or contextual accuracy guarantee. Restore original text and disable site access separately. No remote code or automatic resource download; external documentation/download links are user-triggered.
-For a deterministic private candidate ZIP, from a real Git checkout run python3 scripts/package-browser-v07.py then python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip. Source archives without .git can be loaded unpacked directly but cannot run the tracked-file packaging script.
-See docs/research/browser-v0.9/private-beta.md. Real Chrome website acceptance, privacy/public support, source rights and final brand approval are pending. Do not submit or distribute publicly.
+# PARENO Browser · 0.9.0-beta.1 (internal test)
+## Verified installation candidate, 2026-12-17
 
-## Create an extension-only ZIP without Git (Mac / Linux)
-From the exact extracted GitHub source archive, open Terminal at the project root, with Python 3 installed. Run:
+Tested source revision: `6ac0fc5d663981fa509f156b08a7f03feb25f718`.
+[Download the WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50072271671/artifacts/17123634498).
+[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50072271671).
+Artifact retention: 2026-12-31 UTC. Requires repository access. Not a public release.
+
+1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
+2. Extract the artifact. Open chrome://extensions/, enable Developer mode and choose Load unpacked. Select the directory containing manifest.json.
+3. On an English HTTPS article, open the extension popup and explicitly enable automatic reading for that site. Choose English / Simplified Chinese and a reading preference. The HUD offers pause, resume and density controls. Check site authorization if no hints appear.
+
+## Optional local research resources
+
+The default contains **450 editorial rows**, not the full 80,969-form index. Full dictionary data is not bundled in the test artifact. Generate the local research files from the exact tested source revision using Python 3 and network access to the pinned upstream sources:
 
 ```sh
-python3 scripts/package-browser-v07.py --source-archive
-python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
+python3 scripts/dictionary-v010-freedict-audit.py
+python3 scripts/research-ecdict-v051.py
+python3 scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-v010/d01/candidate.json --ecdict artifacts/browser-v051/ecdict/candidate.json
+python3 scripts/dictionary-v010-build-index.py --freedict artifacts/dictionary-v010/d01/candidate.json --kaikki artifacts/dictionary-v010/d022/candidate.json
 ```
 
-The result is the independent ZIP at `artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip`. Extract it, select the folder containing manifest.json in Chrome Load unpacked. The inventory lists exactly 59 extension files. Source archive mode rejects extras, omissions, unexpected extensions and symlinks; it is not a cryptographic authentication of an untrusted source archive. Download the exact reviewed commit from GitHub. CI compares bytes between a Git checkout build and a clean source archive build. No automatic artifact upload, no public release, no quota change. For users without Python, select the original browser-extension subfolder directly.
+The Kaikki compressed source alone is about 230 MB. If upstream snapshots or checksums change, stop; do not bypass verification. In the sidepanel, open Resources / Unified English–Chinese dictionary (research), select manifest.json plus all 27 shards under artifacts/dictionary-v010/d03, and click Install unified dictionary. The manifest must match SHA-256 c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f. Local import and offline lookups were verified in CI.
+
+For C1/C2 headword evidence, download the exact [Octanove CSV](https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv) from its pinned source and use Resources / Advanced English grades (research). The optional existing CEFR-J study list supplies A1–B2 evidence separately. Advanced resource import/removal preserves the bilingual dictionary. A reading preference is not an assessment of proficiency.
+
+## Acceptance scope
+
+WXT artifact passed offline native Chromium fixture tests for actual dictionary import, worker lookup, webpage hints, phrase boundaries, pause/resume, corrupt-import rejection and resource removal. The test does not establish actual third-party website compatibility, physical-device performance, independent linguistic accuracy or distribution approval. Chinese glosses may contain mixed scripts. Morphology and contextual candidate evaluation remain research-only. No Chrome Web Store release.
+
+Earlier V0.7/V0.8 deterministic packaging scripts have a historical fixed inventory; do not use them as evidence of this WXT artifact's validity. For current build verification, use scripts/prepare-browser-wxt.mjs and scripts/check-browser-wxt.mjs and the Browser Beta package smoke workflow. See docs/research/dictionary-v0.10/README.md for corpus provenance and research history.
