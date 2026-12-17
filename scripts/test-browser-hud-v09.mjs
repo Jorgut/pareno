@@ -82,8 +82,8 @@ try{
  await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.corner==='free');
  const moved=await hud.locator('header').boundingBox();assert.ok(Math.abs(moved.x-before.x-dx)<1&&Math.abs(moved.y-before.y-dy)<1,'must not snap');
  const saved=await page.evaluate(()=>__settings.parenoHUDPreferencesV1);assert.ok(saved.x>0&&saved.x<1&&saved.y>0&&saved.y<1);
- for(const width of [390,768,1440,1024]){await page.setViewportSize({width,height:600});await withinViewport();const r=await hud.locator('header').boundingBox();assert.ok(Math.abs(r.x-(16+saved.x*(width-r.width-32)))<1)}
- await page.setViewportSize({width:1024,height:768});await hud.locator('strong').focus();await page.keyboard.press('ArrowRight');
+ for(const width of [390,768,1440,1024]){await page.setViewportSize({width,height:600});await page.waitForFunction(x=>{const r=document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('header').getBoundingClientRect();return Math.abs(r.x-(16+x*(innerWidth-r.width-32)))<1},saved.x);await withinViewport();const r=await hud.locator('header').boundingBox();assert.ok(Math.abs(r.x-(16+saved.x*(width-r.width-32)))<1)}
+ await page.setViewportSize({width:1024,height:768});await page.waitForFunction(y=>{const r=document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('header').getBoundingClientRect();return Math.abs(r.y-(16+y*(innerHeight-r.height-32)))<1},saved.y);await hud.locator('strong').focus();await page.keyboard.press('ArrowRight');
  const keyed=await hud.locator('header').boundingBox();assert.ok(Math.abs(keyed.x-moved.x-10)<1);
  await page.screenshot({path:out+'/free-position.png'});
  // Brand click is independent of settings folding and reading pause.
