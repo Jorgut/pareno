@@ -4,12 +4,12 @@ const platformHost=location.hostname.toLowerCase();
 const hostWithin=base=>platformHost===base||platformHost.endsWith('.'+base);
 const publishingPlatform=hostWithin('medium.com')?'medium':hostWithin('substack.com')?'substack':null;
 const publishingExcluded=',form,[role="dialog"],[role="comment"],[data-testid="responses"],[data-testid="comments"],[data-testid="recommendations"],[data-component-name="SubscribeWidget"],[data-component-name="SubscribeWidgetToDOM"],.subscription-widget,.paywall,.comments';
-const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']'+(publishingPlatform?publishingExcluded:'');
+const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']'+(publishingPlatform?publishingExcluded:'');
 let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,freeDictInstalled=false,frequencyEntries=0,studyGrades=new Map(),preferredLevel='unset',pageMode='auto',tipAnchor=null,tipPinned=false;
 const revision='v052-phrase-1';
 let unifiedInstalled=false,unifiedRows=new Map(),unifiedSignature=null,scanGeneration=0;const unifiedSignal='parenoBilingualGenerationV010',unifiedType='pareno-bilingual-v010';
 const unifiedStop=new Set('the and for are was were has have had not but with from into this that these those they them their there then than when where what which who why how you your our out about all one two some any can could will would should may might must just very more most less many much over under such each other only also been being does did doing its his her she him'.split(' '));
-function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,readerBuild:'v09-hud-1',state,pageMode,rootKind:activeRoot&&activeRoot===manualRoot?'manual-region':activeRoot?.matches('[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]')?'x-article':activeRoot&&publishingPlatform==='medium'?'medium-story':activeRoot&&publishingPlatform==='substack'?'substack-post':activeRoot?.matches('article')?'article':activeRoot?.matches('[data-testid="primaryColumn"]')?'primary-column':activeRoot?'main':'none',dictionaryEntries:unifiedInstalled?80969:terms.length,packInstalled:packInstalled||freeDictInstalled||unifiedInstalled,unifiedInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra};if(hudReady)updateHUD()}
+function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,readerBuild:'v09-hud-1',state,pageMode,rootKind:activeRoot&&activeRoot===manualRoot?'manual-region':activeRoot&&xHost()?'x-article':activeRoot&&publishingPlatform==='medium'?'medium-story':activeRoot&&publishingPlatform==='substack'?'substack-post':activeRoot?.matches('article')?'article':activeRoot?.matches('[data-testid="primaryColumn"]')?'primary-column':activeRoot?'main':'none',dictionaryEntries:unifiedInstalled?80969:terms.length,packInstalled:packInstalled||freeDictInstalled||unifiedInstalled,unifiedInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra};if(hudReady)updateHUD()}
 let hudReady=false;
 publish('starting');
 const api=globalThis.chrome?.storage;if(!api)return;
@@ -258,12 +258,46 @@ function visibleElement(e,cache){if(!e)return true;if(cache.has(e))return cache.
 function eligibleText(n,cache){const p=n.parentElement;return Boolean(p&&!p.closest(excluded)&&n.data.trim()&&n.data.length<=20000&&visibleElement(p,cache))}
 // X timeline cards are also article elements. Only explicit long-form containers qualify on X.
 const xHost=()=>['x.com','www.x.com','twitter.com','www.twitter.com'].includes(location.hostname.toLowerCase());
-const xArticleSelectors=['[data-testid="twitterArticleRichTextView"]','[data-testid="twitterArticleReadView"]'];
+const xArticleSelectors=['[data-testid="twitterArticleRichTextView"]','[data-testid="twitterArticleReadView"]','[data-testid="primaryColumn"] [data-testid="twitterArticleBody"]','[data-testid="primaryColumn"] [data-testid="articleBody"]'];
+const xArticleRoute=()=>/^\/(?:i|[a-z0-9_]+)\/article\/\d+\/?$/i.test(location.pathname);
 // Explicit body signals only on known publisher hosts; no feed-wide fallback.
 // Custom publication domains remain on the generic reader path.
 const mediumSelectors=['article [data-testid="storyContent"]','article [data-testid="storyBody"]','article[data-testid="post-content"]'];
 const substackSelectors=['.body.markup','.available-content .body','article .body_html','article .post-content'];
-function chooseArticleRoot(){if(manualRoot){if(manualURL===location.href&&validManualRoot(manualRoot))return manualRoot;manualRoot=null;manualURL=null}const cache=new WeakMap();const selectors=xHost()?xArticleSelectors:publishingPlatform==='medium'?mediumSelectors:publishingPlatform==='substack'?substackSelectors:[...xArticleSelectors,'article','[data-testid="primaryColumn"]','main, [role="main"]'];for(const selector of selectors){let best=null,score=0;for(const root of [...document.querySelectorAll(selector)].slice(0,12)){if(root.closest(excluded))continue;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}if(chars>score){best=root;score=chars}}if(best){if(publishingPlatform){const candidates=[...document.querySelectorAll(selector)].slice(0,13).filter(r=>!r.closest(excluded)&&visibleElement(r,cache));if(candidates.length!==1)return null}return best}}return null}
+// Strong explicit selectors stay first. A semantic fallback is bounded to a
+// substantial, visible, unique long-form region, never a timeline or whole page.
+function proseRoot(root,cache){
+ if(root.closest(excluded)||!visibleElement(root,cache))return false;
+ const blocks=[...root.querySelectorAll('p,blockquote,[data-block="true"]')].slice(0,100);
+ let chars=0,count=0;
+ for(const block of blocks){if(block.closest(excluded)||!visibleElement(block,cache)||blocks.some(other=>other!==block&&block.contains(other)))continue;
+ const walk=document.createTreeWalker(block,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ let size=0;while(walk.nextNode()&&size<4000)size+=walk.currentNode.length;
+ if(size>=50){chars+=size;count++}
+ }
+ return count>=3&&chars>=300;
+}
+function chooseArticleRoot(){
+ if(manualRoot){if(manualURL===location.href&&validManualRoot(manualRoot))return manualRoot;manualRoot=null;manualURL=null}
+ const cache=new WeakMap(),strict=xHost()||!!publishingPlatform;
+ const selectors=xHost()?xArticleSelectors:publishingPlatform==='medium'?mediumSelectors:publishingPlatform==='substack'?substackSelectors:[...xArticleSelectors,'article','[data-testid="primaryColumn"]','main, [role="main"]'];
+ for(const selector of selectors){
+  let best=null,score=0;const candidates=[...document.querySelectorAll(selector)].slice(0,13).filter(r=>!r.closest(excluded)&&visibleElement(r,cache));
+  for(const root of candidates.slice(0,12)){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;
+   while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}
+   if(chars>score){best=root;score=chars}
+  }
+  if(best){if(strict&&candidates.length!==1)return null;return best}
+ }
+ const fallback=publishingPlatform==='medium'?'article':xHost()&&xArticleRoute()?'[data-testid="primaryColumn"] .DraftEditor-editorContainer,[data-testid="primaryColumn"] article':null;
+ if(!fallback)return null;
+ const roots=[...document.querySelectorAll(fallback)];
+ if(roots.length>12)return null;
+ const substantial=roots.filter(r=>proseRoot(r,cache));
+ const innermost=substantial.filter(r=>!substantial.some(other=>other!==r&&r.contains(other)));
+ return innermost.length===1?innermost[0]:null;
+}
 function articleRoot(){return activeRoot?.isConnected?activeRoot:null}
 /* phrase-occupancy:start */
 // Preserve longest-first reservation semantics with bounded character occupancy.
