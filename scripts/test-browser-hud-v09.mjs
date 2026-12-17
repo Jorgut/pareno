@@ -86,6 +86,29 @@ try{
  await page.setViewportSize({width:1024,height:768});await hud.locator('strong').focus();await page.keyboard.press('ArrowRight');
  const keyed=await hud.locator('header').boundingBox();assert.ok(Math.abs(keyed.x-moved.x-10)<1);
  await page.screenshot({path:out+'/free-position.png'});
+ // Brand click is independent of settings folding and reading pause.
+ const beforeMin=await page.evaluate(()=>({...__settings.parenoHUDPreferencesV1}));
+ await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).click();
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).waitFor();
+ assert.equal(await hud.locator('#drawer').isVisible(),false);
+ assert.equal(await hud.getByRole('button',{name:'Pause',exact:true}).isVisible(),false);
+ assert.equal(await page.locator(mark).count(),3);
+ assert.equal((await hud.locator('header').boundingBox()).width,38);
+ await page.screenshot({path:out+'/minimized.png'});
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).click();
+ await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>__settings.parenoHUDPreferencesV1),beforeMin);
+ assert.equal(await hud.locator('#drawer').isVisible(),true);
+ await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).focus();await page.keyboard.press('Enter');
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).waitFor();
+ const mini=await hud.locator('strong').boundingBox();
+ await page.mouse.move(mini.x+mini.width/2,mini.y+mini.height/2);await page.mouse.down();await page.mouse.move(mini.x+mini.width/2+40,mini.y+mini.height/2+30,{steps:8});await page.mouse.up();
+ await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.minimized===true&&__settings.parenoHUDPreferencesV1.corner==='free');
+ assert.equal(await hud.getByRole('button',{name:'Restore toolbar',exact:true}).isVisible(),true);
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).focus();await page.keyboard.press('Space');
+ await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).waitFor();await withinViewport();
+ console.log('HUD minimize: trusted click, reading unchanged, keyboard restore, independent drawer and minimized drag passed.');
+
  await hud.getByRole('combobox',{name:'Density'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#density').value==='10');
  await page.waitForFunction(()=>__parenoDailyStatus.annotations===3);
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.density),30,'page override must not change saved preferences');
@@ -125,7 +148,7 @@ try{
   assert.equal(metrics.dpr,dpr);assert.equal(metrics.coarse,touch);assert.equal(metrics.height,touch?56:38);assert.equal(metrics.overflow,false);
   if(touch)for(const target of metrics.targets){assert.ok(target.width>=44&&target.height>=44,JSON.stringify(target))}
   await p.screenshot({path:out+'/device-'+width+'-'+dpr+'x.png'});
-  if(touch){await h.getByRole('button',{name:'Expand',exact:true}).tap();await h.locator('#drawer').waitFor();await h.getByRole('button',{name:'Pause',exact:true}).tap();await p.waitForFunction(()=>__parenoDailyStatus.state==='page-paused')}
+  if(touch){await h.getByRole('button',{name:'Minimize toolbar',exact:true}).tap();await h.getByRole('button',{name:'Restore toolbar',exact:true}).waitFor();assert.equal((await h.locator('header').boundingBox()).width,56);await h.getByRole('button',{name:'Restore toolbar',exact:true}).tap();await h.getByRole('button',{name:'Expand',exact:true}).tap();await h.locator('#drawer').waitFor();await h.getByRole('button',{name:'Pause',exact:true}).tap();await p.waitForFunction(()=>__parenoDailyStatus.state==='page-paused')}
   deviceResults.push({viewportWidth:width,dpr,touch,activationMs,...metrics,toolbarWidth:metrics.width});await device.close();
  }
  await writeFile(out+'/devices.json',JSON.stringify({scope:'emulated devices, mocked storage, controlled article; activation is fixture wall time, not installed extension startup',deviceResults},null,2));
