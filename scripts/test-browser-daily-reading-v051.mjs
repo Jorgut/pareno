@@ -76,7 +76,7 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
   const prefix='parenoDailyFeedbackV1:editorial-'+version+':';
   setPilotSettings({readingPrefs:{level:'A1',density:10,unknownGrades:true},[prefix+'empirical']:'unfamiliar',[prefix+'methodology']:'unsure',[prefix+'inference']:'known'});
  },{terms:priorityTerms,version});
- await page.waitForFunction(()=>globalThis.__parenoDailyStatus.ranking==='feedback-first-v1'&&globalThis.__parenoDailyStatus.eligibleNewTerms===13&&globalThis.__parenoDailyStatus.annotations===10);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.ranking==='feedback-then-grade-v2'&&globalThis.__parenoDailyStatus.eligibleNewTerms===13&&globalThis.__parenoDailyStatus.annotations===10);
  const rankedTerms=await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
  assert.ok(rankedTerms.includes('empirical'));assert.ok(rankedTerms.includes('methodology'));assert.ok(!rankedTerms.includes('inference'));
  const ranking=await page.evaluate(()=>globalThis.__parenoDailyStatus);
@@ -152,6 +152,11 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'B2',density:10,unknownGrades:true}}));
  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===10&&!document.querySelector('[data-pareno-daily-v051="perspective"]'));
  assert.deepEqual(await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051'))),gradeWords.slice(0,10));
+ await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'C1',density:10,unknownGrades:true}}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===10&&!document.querySelector('[data-pareno-daily-v051="perspective"]'));
+ assert.deepEqual(await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051'))),gradeWords.slice(0,10));
+ assert.match(await page.locator('[data-pareno-hud-v09]').locator('#details').textContent(),/no C1\/C2 source grades/);
+
  await page.evaluate(()=>setPilotSettings({parenoDailySites:[],parenoDailyStudyV1:null}));
  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='site-off');
  assert.equal(await page.locator('#reading-body p').textContent(),gradeWords.join(' '));
