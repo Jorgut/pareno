@@ -1,4 +1,4 @@
-import {chromium} from 'playwright';import assert from 'node:assert/strict';import {createServer} from 'node:http';import {mkdtemp,cp,readFile,writeFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import {createServer} from 'node:http';import {mkdtemp,cp,readFile,writeFile,rm,mkdir} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';
 const tmp=await mkdtemp(join(tmpdir(),'pareno-daily-')),root=join(tmp,'extension');
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><article><p>Nonfiction needs a provocative thought and a rubric.</p><textarea>private anecdote</textarea></article>')});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,pattern='http://127.0.0.1/*';
@@ -37,5 +37,18 @@ let ctx;try{
  const command=mode=>panel.evaluate(async({targetTab,mode})=>{if(mode!=='paused')await chrome.scripting.executeScript({target:{tabId:targetTab},files:['daily-reader-bundle.js']});const [r]=await chrome.scripting.executeScript({target:{tabId:targetTab},func:async m=>globalThis.__parenoDailyControl(m),args:[mode]});return r.result},{targetTab,mode});
  const result=await command('once');assert.equal(result.state,'annotated');assert.equal(result.pageMode,'once');assert.ok(result.annotations>0);assert.deepEqual(await panel.evaluate(async()=>(await chrome.storage.local.get('parenoDailySites')).parenoDailySites),[]);await page.locator('[data-pareno-daily-v051]').first().waitFor();
  const paused=await command('paused');assert.equal(paused.state,'page-paused');assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);await command('once');await page.locator('[data-pareno-daily-v051]').first().waitFor();await page.reload();assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);console.log('Manual page annotation uses daily reader; pause and reload restore original without persistent site opt-in');
+ // Measure actual injection and first annotation on fresh documents, not popup or browser process cold start.
+ const samples=[];
+ for(let i=0;i<10;i++){
+  await page.reload();assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);
+  const begin=performance.now();const status=await command('once');await page.locator('[data-pareno-daily-v051]').first().waitFor();
+  assert.equal(status.state,'annotated');samples.push(performance.now()-begin);
+ }
+ const sorted=[...samples].sort((a,b)=>a-b);
+ const evidence={scope:'installed MV3 extension, fresh local fixture document, warm browser and extension; excludes native permission prompt and popup startup',samplesMs:samples,p50Ms:sorted[Math.ceil(sorted.length*.5)-1],p95Ms:sorted[Math.ceil(sorted.length*.95)-1]};
+ console.log('Native injection performance',JSON.stringify(evidence));
+ await mkdir('artifacts/hud-v12',{recursive:true});
+ await writeFile('artifacts/hud-v12/native-injection.json',JSON.stringify(evidence,null,2));
+ await page.screenshot({path:'artifacts/hud-v12/native-extension.png'});
  console.log('Installed extension registration, reload, dynamic content and opt-out passed (fixture-only host grant; native permission dialog not exercised)');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(tmp,{recursive:true,force:true})}
