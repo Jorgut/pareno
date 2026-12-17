@@ -78,7 +78,9 @@ import {bindReadingSettings} from './settings-panel-v07.mjs';
 bindReadingSettings(document,chrome).catch(()=>{el('settings-status').textContent='Settings unavailable.'});
 
 import {bindStudyPack} from './daily-study-pack-v07.mjs';
+import {bindAdvancedGrades} from './advanced-grade-pack-v010.mjs';
 bindStudyPack(document,chrome.storage.local,serial).catch(()=>{el('study-status').textContent='Study list unavailable.'});
+bindAdvancedGrades(document,chrome.storage.local,serial).catch(()=>{el('advanced-grade-status').textContent='Advanced grade resource unavailable.'});
 
 import {bindDailyFeedbackBackup} from './daily-feedback-backup-v07.mjs';
 bindDailyFeedbackBackup(document,chrome.storage.local,serial);
