@@ -86,6 +86,36 @@ try{
  await hud.getByRole('button',{name:'Pause',exact:true}).click();await phraseMark.waitFor({state:'detached'});assert.equal(await page.locator('#phrase-probe').textContent(),phraseRow.term+'.');
  await hud.getByRole('button',{name:'Resume',exact:true}).click();await phraseMark.waitFor();
  console.log('Native corpus phrase integration',JSON.stringify({term:phraseRow.term,source:phraseRow.source,overlapSuppressed:true,punctuationBoundary:true,nodeBoundary:true,offline:true}));
+ // Research-only morphology integration against actual installed IndexedDB.
+ // The audited payload is supplied by CI, never persisted or enabled in page annotations.
+ if(process.argv[3]){
+  const payload=JSON.parse(await readFile(resolve(process.argv[3]),'utf8'));
+  assert.equal(payload.distributionApproved,false);
+  const vocabulary=new Set();
+  for(const sh of manifest.shards){const data=JSON.parse(await readFile(join(dir,sh.file),'utf8'));for(const key of Object.keys(data))vocabulary.add(key)}
+  const groups={exact:[],unique:[],ambiguous:[]};
+  for(const entry of payload.entries){
+   const lemmas=[...new Set(entry.relations.map(r=>r.lemma))];
+   const group=vocabulary.has(entry.surface)?'exact':lemmas.length===1?'unique':'ambiguous';
+   if(groups[group].length<20)groups[group].push({term:entry.surface,lemma:lemmas.length===1?lemmas[0]:null,group});
+  }
+  for(const group of Object.values(groups))assert.equal(group.length,20,'Missing real morphology probe group');
+  const cases=Object.values(groups).flat();
+  const results=await panel.evaluate(async({payload,cases})=>{
+   const {createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));
+   const {createLanguageEngine}=await import(chrome.runtime.getURL('shared/language-engine-v010.mjs'));
+   const engine=createLanguageEngine({reader:createBilingualReader(),morphologyPayload:payload});
+   const results=[];for(const c of cases){const t=performance.now();const r=await engine.inspect({term:c.term});results.push({term:c.term,lookupTerm:r.lookupTerm,status:r.morphology.status,rows:r.rows.length,approved:r.annotationApproved,ms:performance.now()-t})}return results;
+  },{payload,cases});
+  for(const [i,c] of cases.entries()){
+   const result=results[i];assert.equal(result.approved,false);
+   if(c.group==='exact'){assert.equal(result.status,'exact-headword');assert.equal(result.lookupTerm,c.term);assert.ok(result.rows>0)}
+   if(c.group==='unique'){assert.equal(result.status,'candidate');assert.equal(result.lookupTerm,c.lemma);assert.ok(result.rows>0)}
+   if(c.group==='ambiguous'){assert.equal(result.status,'ambiguous');assert.equal(result.lookupTerm,c.term);assert.equal(result.rows,0)}
+  }
+  const sorted=results.map(r=>r.ms).sort((a,b)=>a-b);
+  console.log('Native morphology research integration',JSON.stringify({probes:cases.length,exact:groups.exact.length,unique:groups.unique.length,ambiguous:groups.ambiguous.length,p95Ms:sorted[Math.ceil(sorted.length*.95)-1],offline:true,automaticAnnotation:false,independentAccuracyVerified:false}));
+ }
  // Native worker research inspection must preserve exact rows and fail closed.
  const inspection=await panel.evaluate(term=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term}),probe);
  assert.equal(inspection.ok,true);assert.equal(inspection.installed,true);assert.equal(inspection.result.lookupTerm,probe);
