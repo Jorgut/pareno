@@ -27,3 +27,22 @@ const glossary=JSON.parse(await readFile(source+'/daily-glossary.json','utf8'));
 const bundle='globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+await readFile(source+'/daily-reader.js','utf8');
 if(bundle!==await readFile(source+'/daily-reader-bundle.js','utf8'))throw Error('Committed runtime bundle differs from source');
 await writeFile(base+'/public/daily-reader-bundle.js',bundle);
+
+// Local Full research build, explicitly opted in by the builder.
+// Always remove stale embedded data when preparing the standard Lite build.
+const embedded=base+'/public/embedded-dictionary-v010';
+await rm(embedded,{recursive:true,force:true});
+if(process.env.PARENO_EMBEDDED_INDEX){
+ const {createHash}=await import('node:crypto');
+ const {join}=await import('node:path');
+ const {verifyManifest}=await import('../browser-extension/shared/range-manifest-v010.mjs');
+ const {BILINGUAL_PIN}=await import('../browser-extension/bilingual-store-v010.mjs');
+ const root=process.env.PARENO_EMBEDDED_INDEX,bytes=await readFile(join(root,'manifest.json'));
+ const m=await verifyManifest(bytes,BILINGUAL_PIN);
+ if(m.distributionApproved!==false||m.definitionLocale!=='zh'||m.shards.length!==27)throw Error('Invalid local research index');
+ // Verify before writing anything to the extension build directory.
+ for(const sh of m.shards){const data=await readFile(join(root,sh.file));if(data.length!==sh.bytes||createHash('sha256').update(data).digest('hex')!==sh.sha256)throw Error('Embedded shard checksum mismatch: '+sh.file)}
+ await mkdir(embedded,{recursive:true});await writeFile(embedded+'/manifest.json',bytes);
+ for(const sh of m.shards)await copyFile(join(root,sh.file),embedded+'/'+sh.file);
+ console.log('Full local research build: '+m.forms+' dictionary forms; distribution approval pending.');
+}
