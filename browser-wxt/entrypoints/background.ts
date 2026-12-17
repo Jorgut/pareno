@@ -1,2 +1,2 @@
-export default defineBackground(()=>{ // Reserved for future opt-in provider operations. No page access or network.
-});
+import {bindBilingualWorker} from '../public/bilingual-worker-core-v010.mjs';
+export default defineBackground(()=>{bindBilingualWorker()});
