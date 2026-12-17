@@ -16,6 +16,17 @@ export async function installBilingual(bytes,readShard,consent,progress=()=>{}){
  for(const s of m.shards){const raw=await readShard(s.file);if(!(raw instanceof Uint8Array)||raw.length!==s.bytes||await hash(raw)!==s.sha256)throw Error('Shard checksum mismatch: '+s.file);files.push([s.file,new Blob([raw])]);count+=s.forms;progress(count,m.forms)}
  await replace(files,start.generation);return m.forms;
 }
+// Single-file container; retain exact manifest and shard checks and atomic replacement.
+export async function openLocalBilingualPack(file){
+ if(!(file instanceof Blob)||file.size!==12+BILINGUAL_PIN.manifestBytes+BILINGUAL_PIN.totalShardBytes)throw Error('Dictionary resource size mismatch.');
+ const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
+ if(new TextDecoder().decode(head.slice(0,8))!=='PRENO010'||new DataView(head.buffer).getUint32(8)!==BILINGUAL_PIN.manifestBytes)throw Error('Invalid dictionary resource header.');
+ const bytes=new Uint8Array(await file.slice(12,12+BILINGUAL_PIN.manifestBytes).arrayBuffer()),m=await verifiedManifest(bytes);
+ const ranges=new Map();let offset=12+bytes.length;
+ for(const shard of m.shards){ranges.set(shard.file,[offset,offset+shard.bytes]);offset+=shard.bytes}
+ if(offset!==file.size)throw Error('Dictionary resource length mismatch.');
+ return {bytes,readShard:async name=>{const range=ranges.get(name);if(!range)throw Error('Missing shard');return new Uint8Array(await file.slice(...range).arrayBuffer())}};
+}
 export async function removeBilingual(consent){if(consent!==true)throw Error('Explicit removal required');await replace([],(await snapshot(MANIFEST)).generation)}
 export function createBilingualReader(){
  let current=null;
@@ -49,7 +60,10 @@ export function bindBilingual(doc,registry,serial,onChange){
  const el=id=>doc.getElementById(id),file=el('bilingual-files'),status=el('bilingual-status'),install=el('bilingual-install'),remove=el('bilingual-remove');
  const refresh=async()=>{const s=await registry.status(BILINGUAL_ID);status.textContent=s?'80,969 bilingual headwords installed locally. Lookup and bounded English–Chinese research reading.':'Unified bilingual dictionary not installed.'};
  const run=fn=>serial(async()=>{file.disabled=install.disabled=remove.disabled=true;try{await fn();await refresh();await chrome.storage.local.set({parenoBilingualGenerationV010:crypto.randomUUID()});onChange?.()}catch(e){status.textContent=e.message}finally{file.disabled=install.disabled=remove.disabled=false}});
- install.onclick=()=>run(async()=>{const selected=Array.from(file.files||[]),map=new Map(selected.map(f=>[f.name,f])),mf=map.get(MANIFEST);if(selected.length!==28||map.size!==28||!mf||mf.size!==BILINGUAL_PIN.manifestBytes)throw Error('Select the exact manifest and all 27 shards.');
+ install.onclick=()=>run(async()=>{const selected=Array.from(file.files||[]);if(selected.length===1&&selected[0].name.toLowerCase().endsWith('.pareno-dict')){
+ const pack=await openLocalBilingualPack(selected[0]);
+ await registry.installSharded(BILINGUAL_ID,pack.bytes,pack.readShard,true,(done,total)=>{status.textContent='Verifying '+done.toLocaleString('en-US')+' / '+total.toLocaleString('en-US')+' headwords'});file.value='';return;
+ }const map=new Map(selected.map(f=>[f.name,f])),mf=map.get(MANIFEST);if(selected.length!==28||map.size!==28||!mf||mf.size!==BILINGUAL_PIN.manifestBytes)throw Error('Select the exact manifest and all 27 shards.');
  await registry.installSharded(BILINGUAL_ID,new Uint8Array(await mf.arrayBuffer()),async name=>{const f=map.get(name);if(!f)throw Error('Missing shard: '+name);return new Uint8Array(await f.arrayBuffer())},true,(done,total)=>{status.textContent='Verifying '+done.toLocaleString('en-US')+' / '+total.toLocaleString('en-US')+' headwords'});file.value=''});
  remove.onclick=()=>run(()=>registry.remove(BILINGUAL_ID,true));refresh().catch(e=>{status.textContent=e.message});
 }
