@@ -69,6 +69,23 @@ try{
  const hud=page.locator('[data-pareno-hud-v09]');await hud.getByRole('button',{name:'Pause',exact:true}).click();await mark.waitFor({state:'detached'});assert.equal(await page.locator('#probe').textContent(),fixtureText);
  await hud.getByRole('button',{name:'Resume',exact:true}).click();await mark.waitFor();
  console.log('Native corpus webpage integration',JSON.stringify({term,source:expectedRow.source,gloss:expectedRow.gloss,nativePageMs,offline:true,realWorker:true,realIndexedDB:true}));
+ // Native phrase probes: use real corpus rows, not mocked runtime messages.
+ const phraseRow=phraseBatch.rows.find(r=>!editorialText.includes('"'+r.term+'"'));
+ assert.ok(phraseRow,'Independent phrase corpus probe missing');
+ await page.evaluate(phrase=>{
+  const article=document.querySelector('article');
+  const p=document.createElement('p');p.id='phrase-probe';p.textContent=phrase+'.';article.append(p);
+  const split=document.createElement('p');split.id='phrase-split';split.textContent=phrase.replace(' ', ', ')+'.';article.append(split);
+  const nodes=document.createElement('p');nodes.id='phrase-nodes';const words=phrase.split(' ');nodes.append(words.shift()+' ');const span=document.createElement('span');span.textContent=words.join(' ')+'.';nodes.append(span);article.append(nodes);
+ },phraseRow.term);
+ const phraseMark=page.locator('#phrase-probe [data-pareno-daily-v051="'+phraseRow.term+'"]');
+ await phraseMark.waitFor();assert.equal(await phraseMark.textContent(),'（'+phraseRow.gloss+'）');
+ assert.equal(await page.locator('#phrase-probe [data-pareno-daily-v051]').count(),1,'Longest phrase must suppress component annotations');
+ assert.equal(await page.locator('#phrase-split [data-pareno-daily-v051="'+phraseRow.term+'"]').count(),0);
+ assert.equal(await page.locator('#phrase-nodes [data-pareno-daily-v051="'+phraseRow.term+'"]').count(),0);
+ await hud.getByRole('button',{name:'Pause',exact:true}).click();await phraseMark.waitFor({state:'detached'});assert.equal(await page.locator('#phrase-probe').textContent(),phraseRow.term+'.');
+ await hud.getByRole('button',{name:'Resume',exact:true}).click();await phraseMark.waitFor();
+ console.log('Native corpus phrase integration',JSON.stringify({term:phraseRow.term,source:phraseRow.source,overlapSuppressed:true,punctuationBoundary:true,nodeBoundary:true,offline:true}));
  // Native worker research inspection must preserve exact rows and fail closed.
  const inspection=await panel.evaluate(term=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term}),probe);
  assert.equal(inspection.ok,true);assert.equal(inspection.installed,true);assert.equal(inspection.result.lookupTerm,probe);
@@ -80,7 +97,7 @@ try{
  const badDir=join(profile,'corrupt-fixture');await mkdir(badDir);const badPath=join(badDir,manifest.shards.at(-1).file);await writeFile(badPath,Buffer.alloc(manifest.shards.at(-1).bytes));await panel.locator('#bilingual-files').setInputFiles([...files.slice(0,-1),badPath]);await panel.locator('#bilingual-install').click();await status.filter({hasText:'Shard checksum mismatch'}).waitFor({timeout:120000});
  await panel.locator('#lookup').click();await cards.first().waitFor();assert.equal(await cards.count(),expected.length);
  await panel.locator('#bilingual-remove').click();await status.filter({hasText:'not installed'}).waitFor();
- await mark.waitFor({state:'detached'});assert.ok((await page.locator('#probe').textContent()).includes(term));await page.close();
+ await mark.waitFor({state:'detached'});await phraseMark.waitFor({state:'detached'});assert.ok((await page.locator('#probe').textContent()).includes(term));assert.equal(await page.locator('#phrase-probe').textContent(),phraseRow.term+'.');await page.close();
  const missing=await panel.evaluate(async()=>{const {createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return createBilingualReader().lookup('focus')});assert.deepEqual(missing,[]);
  const inspectionMissing=await panel.evaluate(()=>chrome.runtime.sendMessage({type:'pareno-bilingual-v010',action:'inspect',term:'focus'}));
  assert.deepEqual(inspectionMissing,{ok:true,installed:false,result:null});
