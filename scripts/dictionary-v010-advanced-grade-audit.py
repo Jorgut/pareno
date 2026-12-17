@@ -11,6 +11,7 @@ def main():
  p.add_argument("--cefr",type=pathlib.Path,required=True)
  p.add_argument("--index",type=pathlib.Path,required=True)
  p.add_argument("--source",type=pathlib.Path)
+ p.add_argument("--local-test-evidence",type=pathlib.Path,help="Temporary CI research input; never publish or bundle")
  p.add_argument("--output",type=pathlib.Path,default=pathlib.Path("artifacts/dictionary-v010/d06/coverage.json"))
  a=p.parse_args()
  if a.source:
@@ -56,5 +57,10 @@ def main():
  overlap=forms&base.keys()&advanced.keys()
  report={"scope":"aggregate headword evidence coverage, not linguistic accuracy or release approval","source":{"name":"Octanove Vocabulary Profile C1/C2 1.0","commit":COMMIT,"gitBlobSHA1":BLOB,"sha256":hashlib.sha256(raw).hexdigest(),"url":URL,"license":"CC BY-SA 4.0","attribution":"Octanove Labs / Open Language Profiles","rows":dict(rows),"rawRows":raw_rows,"quarantinedRows":len(quarantined),"quarantineReasons":{"missingPOS":1,"invalidPOS":1},"distinctHeadwordPOSLevel":len(pairs),"distinctHeadwords":len(advanced)},"dictionaryForms":len(forms),"before":before,"after":after,"advancedMatches":len(forms&advanced.keys()),"newlyCovered":len((forms&advanced.keys())-base.keys()),"crossSourceConflicts":len(overlap),"consistentBefore":sum(before[l] for l in LEVELS),"consistentAfter":sum(after[l] for l in LEVELS),"independentAccuracyVerified":False,"distributionApproved":False}
  a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
+ if a.local_test_evidence:
+  records=[dict(term=norm(r["term"]),pos=r["pos"],level=r["level"],source="cefr-j",version="1.6",digest=baseline["sourceSHA256"]) for r in baseline["entries"]]
+  records.extend(dict(term=t,pos=p,level=l,source="octanove",version="1.0",digest=BLOB) for t,p,l in sorted(pairs))
+  a.local_test_evidence.parent.mkdir(parents=True,exist_ok=True)
+  a.local_test_evidence.write_text(json.dumps(records,ensure_ascii=False),encoding="utf-8")
  print(json.dumps(report))
 if __name__=="__main__":main()
