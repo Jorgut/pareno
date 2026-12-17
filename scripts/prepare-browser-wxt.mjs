@@ -14,6 +14,9 @@ for(const name of ['popup','sidepanel']){
 }
 for(const f of ['popup.html','sidepanel.html','popup.js','sidepanel.js','popup.css','sidepanel.css','lookup.mjs'])await rm(base+'/entrypoints/'+f,{force:true});
 await mkdir(base+'/public',{recursive:true});
+const lib=base+'/generated-worker';await rm(lib,{recursive:true,force:true});await mkdir(lib,{recursive:true});
+for(const f of modules)await copyFile(source+'/'+f,lib+'/'+f);
+await cp(source+'/shared',lib+'/shared',{recursive:true});
 // Public module copies support the same local research diagnostics as raw MV3.
 for(const f of modules)await copyFile(source+'/'+f,base+'/public/'+f);
 await cp(source+'/shared',base+'/public/shared',{recursive:true});
