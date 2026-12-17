@@ -58,19 +58,42 @@ try{
  }
  await writeFile(out+'/geometry.json',JSON.stringify({scope:'controlled DOM with mocked storage; not installed extension or live Substack',measurements},null,2));
  
- async function choosePosition(key,expected){await position.focus();await page.keyboard.press(key);await page.waitForFunction(v=>__settings.parenoHUDPreferencesV1?.corner===v,expected)}
- await choosePosition('End','top-left');
- await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').style.left==='16px'&&document.querySelector('[data-pareno-hud-v09]').style.top==='16px');
- const brand=await hud.locator('strong').boundingBox();await page.mouse.move(brand.x+brand.width/2,brand.y+brand.height/2);await page.mouse.down();await page.mouse.move(900,650,{steps:12});await page.mouse.up();
- await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.corner==='bottom-right');assert.equal(await hud.evaluate(el=>el.style.right),'16px');
+ const positions=['bottom-right','bottom-left','top-right','top-left','top-center','middle-left','center','middle-right','bottom-center','free'];
+ async function choosePosition(expected){
+  await position.focus();await page.keyboard.press('Home');
+  await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1?.corner==='bottom-right');
+  for(let i=1;i<=positions.indexOf(expected);i++){
+   await position.focus();await page.keyboard.press('ArrowDown');await page.waitForFunction(v=>__settings.parenoHUDPreferencesV1?.corner===v,positions[i]);
+  }
+ }
+ async function withinViewport(){
+  const header=await hud.locator('header').boundingBox(),drawer=await hud.locator('#drawer').boundingBox(),vp=page.viewportSize();
+  for(const r of [header,drawer].filter(Boolean))assert.ok(r.x>=-1&&r.y>=-1&&r.x+r.width<=vp.width+1&&r.y+r.height<=vp.height+1,JSON.stringify({r,vp}));
+ }
+ for(const preset of ['top-center','center','bottom-center','middle-left','middle-right']){
+  await choosePosition(preset);const rect=await hud.locator('header').boundingBox();
+  if(preset.includes('center'))assert.ok(Math.abs(rect.x+rect.width/2-512)<1);
+  if(preset.startsWith('middle')||preset==='center')assert.ok(Math.abs(rect.y+rect.height/2-384)<1);
+  await withinViewport();
+ }
+ await choosePosition('top-left');
+ const brand=await hud.locator('strong').boundingBox(),before=await hud.locator('header').boundingBox();
+ const dx=317,dy=219;await page.mouse.move(brand.x+brand.width/2,brand.y+brand.height/2);await page.mouse.down();await page.mouse.move(brand.x+brand.width/2+dx,brand.y+brand.height/2+dy,{steps:12});await page.mouse.up();
+ await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.corner==='free');
+ const moved=await hud.locator('header').boundingBox();assert.ok(Math.abs(moved.x-before.x-dx)<1&&Math.abs(moved.y-before.y-dy)<1,'must not snap');
+ const saved=await page.evaluate(()=>__settings.parenoHUDPreferencesV1);assert.ok(saved.x>0&&saved.x<1&&saved.y>0&&saved.y<1);
+ for(const width of [390,768,1440,1024]){await page.setViewportSize({width,height:600});await withinViewport();const r=await hud.locator('header').boundingBox();assert.ok(Math.abs(r.x-(16+saved.x*(width-r.width-32)))<1)}
+ await page.setViewportSize({width:1024,height:768});await hud.locator('strong').focus();await page.keyboard.press('ArrowRight');
+ const keyed=await hud.locator('header').boundingBox();assert.ok(Math.abs(keyed.x-moved.x-10)<1);
+ await page.screenshot({path:out+'/free-position.png'});
  await hud.getByRole('combobox',{name:'Density'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#density').value==='10');
  await page.waitForFunction(()=>__parenoDailyStatus.annotations===3);
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.density),30,'page override must not change saved preferences');
- await choosePosition('End','top-left');await choosePosition('ArrowUp','top-right');
+ await choosePosition('top-right');
  await hud.getByRole('button',{name:'Hide',exact:true}).click();await page.evaluate(()=>__parenoDailyControl('once'));await hud.waitFor();
  assert.equal(await hud.locator('section').getAttribute('data-skin'),'ink');
  assert.equal(await hud.getByRole('combobox',{name:'Position'}).inputValue(),'top-right');
- await choosePosition('Home','bottom-right');
+ await choosePosition('bottom-right');
 
  await hud.getByRole('button',{name:'Pause',exact:true}).click();
  await hud.getByText('Reading paused · original text').waitFor();assert.equal(await page.locator(mark).count(),0);assert.equal(await page.locator('#body').textContent(),'Empirical methodology and inference.');
@@ -103,10 +126,10 @@ try{
   if(touch)for(const target of metrics.targets){assert.ok(target.width>=44&&target.height>=44,JSON.stringify(target))}
   await p.screenshot({path:out+'/device-'+width+'-'+dpr+'x.png'});
   if(touch){await h.getByRole('button',{name:'Expand',exact:true}).tap();await h.locator('#drawer').waitFor();await h.getByRole('button',{name:'Pause',exact:true}).tap();await p.waitForFunction(()=>__parenoDailyStatus.state==='page-paused')}
-  deviceResults.push({width,dpr,touch,activationMs,...metrics});await device.close();
+  deviceResults.push({viewportWidth:width,dpr,touch,activationMs,...metrics,toolbarWidth:metrics.width});await device.close();
  }
  await writeFile(out+'/devices.json',JSON.stringify({scope:'emulated devices, mocked storage, controlled article; activation is fixture wall time, not installed extension startup',deviceResults},null,2));
  console.log('HUD device metrics',JSON.stringify(deviceResults));
- console.log('P02 HUD layout: collapse, keyboard-accessible corner selector, trusted pointer drag, local layout persistence and document-local overrides passed.');
+ console.log('P02 HUD layout: collapse, nine preset positions, arbitrary pointer drag, keyboard movement, responsive viewport containment, local layout persistence and document-local overrides passed.');
  console.log('P02 HUD fixture: explicit activation, no feed fallback, manual paragraph reading, pause/resume, restore, hide/reopen, site-off cleanup passed.');
 }finally{await browser.close()}
