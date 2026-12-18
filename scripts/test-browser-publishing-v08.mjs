@@ -27,6 +27,18 @@ try{
    await page.waitForFunction(()=>document.querySelectorAll('#body [data-pareno-daily-v051]').length===2);
    assert.equal(await page.locator(mark).count(),2,'only body text may be annotated');
    assert.equal((await page.evaluate(()=>globalThis.__parenoDailyStatus)).rootKind,config.kind);
+   // Printing the page must preserve glosses while removing the fixed overlay.
+   const hud=page.locator('[data-pareno-hud-v09]');
+   await page.locator(mark).first().click();
+   const tip=page.locator('[data-pareno-hover-v051]');
+   await tip.waitFor();
+   await page.emulateMedia({media:'print'});
+   assert.equal(await hud.isVisible(),false);
+   assert.equal(await tip.isVisible(),false);
+   assert.equal(await page.locator(mark).count(),2);
+   await page.emulateMedia({media:'screen'});
+   assert.equal(await hud.isVisible(),true);
+   await page.keyboard.press('Escape');
    await page.evaluate(()=>{const p=document.createElement('p');p.textContent='A preliminary hypothesis needs validation.';document.querySelector('#body').append(p)});
    await page.waitForFunction(()=>document.querySelectorAll('#body [data-pareno-daily-v051]').length===5);
    await page.evaluate(html=>{document.querySelector('#other').innerHTML=html},config.duplicate);
@@ -48,6 +60,7 @@ try{
  // UAT screenshot-inspired structural alternatives, not actual captured DOM.
  for(const config of [
   {host:'medium.com',path:'/publication/story-example',kind:'medium-story',wrap:html=>'<article id="longform"><section>'+html+'</section></article>',block:'p'},
+  {host:'medium.com',path:'/publication/story-without-article',kind:'medium-story',wrap:html=>'<section itemprop="articleBody">'+html+'</section>',block:'p',scriptGuard:true},
   {host:'x.com',path:'/i/article/123456789',kind:'x-article',wrap:html=>'<div data-testid="primaryColumn"><article><div class="DraftEditor-editorContainer" contenteditable="false">'+html+'</div></article></div>',block:'div data-block="true"'}
  ]){
   const context=await browser.newContext({serviceWorkers:'block'});
@@ -68,6 +81,18 @@ try{
    await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
    await page.evaluate(()=>{document.querySelector('#other').hidden=true});
    await page.waitForFunction(()=>document.querySelectorAll('#mount [data-pareno-daily-v051]').length>=3);
+   if(config.scriptGuard){
+    // Independent, original Cyrillic fixture with English names/terms; no
+    // article text from the user's screenshots enters the repository.
+    const mixed='<p>В этом исследовании обсуждаются новые подходы к проектированию городской среды и сохранению природного наследия.</p><p>Участники предлагают оценивать результаты работы с учётом особенностей местных сообществ. Empirical methodology.</p><p>Исследователи подчёркивают важность сотрудничества, открытых данных и последовательной проверки выводов.</p>';
+    await page.evaluate(html=>{document.querySelector('#mount').innerHTML=html},config.wrap(mixed));
+    await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='page-language-unsupported');
+    assert.equal(await page.locator(mark).count(),0);
+    await page.evaluate(html=>{document.querySelector('#mount').innerHTML=html},config.wrap(prose));
+    await page.waitForFunction(()=>document.querySelectorAll('#mount [data-pareno-daily-v051]').length>=3);
+    await page.evaluate(()=>{history.pushState({},'', '/tag/architecture');document.querySelector('#mount').className='route-changed'});
+    await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
+   }
    if(config.host==='x.com'){
     await page.evaluate(()=>{history.pushState({},'', '/home');document.querySelector('#mount').setAttribute('class','navigation-change')});
     await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
