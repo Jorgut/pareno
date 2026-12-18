@@ -161,6 +161,38 @@ try{
  assert.equal(contextReport.checks.length,70);
  for(const c of contextReport.checks){assert.equal(c.actual,c.expected,JSON.stringify(c));assert.equal(c.selected,c.expectedId);assert.equal(c.approved,false)}
  console.log('Native context provenance contracts',JSON.stringify({probes:10,checks:70,offline:true,syntheticCues:true,independentAccuracyVerified:false,automaticAnnotation:false}));
+
+ // Direct source CEFR-J import on actual installed extension, no wordfreq pack.
+ if(process.argv[6]){
+  const localCEFR=resolve(process.argv[6]),studyStatus=panel.locator('#study-status');
+  await panel.locator('#study-dictionary > summary').click();
+  await panel.locator('#study-file').setInputFiles(localCEFR);
+  await panel.locator('#study-install').click();
+  await studyStatus.filter({hasText:'6,864 CEFR-J headwords'}).waitFor();
+  const installed=await panel.evaluate(async()=> (await chrome.storage.local.get('parenoDailyStudyV1')).parenoDailyStudyV1);
+  assert.equal(installed.digest,'500c7f5bbe73f6f21afcf563f986fd6244b2b4121de654393c07fb9adeecd4f9');
+  assert.equal(installed.entries.length,6864);assert.equal(installed.entries.reduce((n,r)=>n+r.grades.length,0),7801);
+  const editorialTerms=new Set(editorial.entries.filter(r=>/^[a-z]{4,25}$/.test(r.term)).map(r=>r.term));
+  const articleText=(await page.locator('article').innerText()).toLowerCase();
+  const actual=installed.entries.find(r=>editorialTerms.has(r.term)&&r.grades.every(g=>g.level==='B1')&&!articleText.includes(r.term));
+  assert.ok(actual,'Need real B1 source/editorial intersection');
+  await page.evaluate(t=>{const p=document.createElement('p');p.id='cefr-probe';p.textContent=t+'.';document.querySelector('article').append(p)},actual.term);
+  const cefrMark=page.locator('#cefr-probe [data-pareno-daily-v051="'+actual.term+'"]');
+  const pref=(level,unknownGrades)=>panel.evaluate(({level,unknownGrades})=>chrome.storage.local.set({readingPrefs:{schema:1,level,density:60,unknownGrades}}),{level,unknownGrades});
+  await pref('A1',false);await cefrMark.waitFor();
+  await pref('B1',false);await cefrMark.waitFor({state:'detached'});
+  assert.equal(await page.locator('#cefr-probe').textContent(),actual.term+'.');
+  await pref('A1',false);await cefrMark.waitFor();
+  const corrupt=join(profile,'bad-cefr.json');await writeFile(corrupt,Buffer.alloc(362610));
+  await panel.locator('#study-file').setInputFiles(corrupt);
+  await panel.locator('#study-install').click();await studyStatus.filter({hasText:'checksum mismatch'}).waitFor();
+  assert.equal(await panel.evaluate(async()=> (await chrome.storage.local.get('parenoDailyStudyV1')).parenoDailyStudyV1.digest),'500c7f5bbe73f6f21afcf563f986fd6244b2b4121de654393c07fb9adeecd4f9');
+  await page.evaluate(()=>document.querySelector('#cefr-probe').remove());
+  await pref('unset',true);await mark.waitFor();
+  await panel.locator('#study-remove').click();await studyStatus.filter({hasText:'No optional study list installed'}).waitFor();
+  await mark.waitFor();
+  console.log('Native direct CEFR-J import, 6864 headwords, 7801 source rows, strict A1/B1 preference, corrupt replacement refusal and removal passed');
+ }
  // Optional advanced grade import must be user-controlled and work without network.
  if(process.argv[4]){
   const gradeFile=resolve(process.argv[4]),gradeStatus=panel.locator('#advanced-grade-status');
