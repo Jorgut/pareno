@@ -1,9 +1,9 @@
 # PARENO Browser · 0.9.0-beta.1 (internal test)
-## Verified installation candidate, 2026-12-17
+## Verified installation candidate, 2026-12-18
 
-Tested source revision: `8c27e4599d07c29c50405668537bff5bda4a0b1a`.
-[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50106364386/artifacts/17141730782).
-[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50106364386).
+Tested source revision: `bffab7d70a2d0d425c96dea312f0ea3d5994e7eb`.
+[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50232229226/artifacts/17197084169).
+[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50232229226).
 Lite artifact retention: 14 days after generation. Requires repository access. Not a public release.
 
 1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
@@ -18,9 +18,9 @@ From the project root of the current development branch, with Python 3, Node.js 
 bash scripts/build-browser-full-local.sh
 ```
 
-The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50106364386](https://github.com/Jorgut/pareno/actions/runs/50106364386). The local ZIP was 7,312,265 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (24 ms on the CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
+The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50232229226](https://github.com/Jorgut/pareno/actions/runs/50232229226). The local ZIP was 7,312,265 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (17.7 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
 
-HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50106433505](https://github.com/Jorgut/pareno/actions/runs/50106433505) passed. Real X and Medium compatibility still requires user retest.
+HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50232494651](https://github.com/Jorgut/pareno/actions/runs/50232494651) passed. The real installed MV3 and WXT packages also passed click-to-minimize, drag while minimized, preserve annotations, reload with exact saved position and state, and restore via real Chrome storage at `8c3cf62365b63156167ec25f67d489e5bffcc905` ([HUD QA](https://github.com/Jorgut/pareno/actions/runs/50232494651), [WXT smoke](https://github.com/Jorgut/pareno/actions/runs/50232494710)). [Native screenshots and geometry evidence](https://github.com/Jorgut/pareno/actions/runs/50232494651/artifacts/17198536485). Playwright 1.56.1 passed all three active acceptance workflows. Real X and Medium compatibility still requires user retest.
 
 ## Real-site acceptance (manual, before release)
 
