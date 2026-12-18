@@ -1,9 +1,9 @@
 # PARENO Browser · 0.9.0-beta.1 (internal test)
 ## Verified installation candidate, 2026-12-18
 
-Tested source revision: `28f98e5aec92e7a2c950c6a794a6e17b74c2648a`.
-[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50233971488/artifacts/17198643968).
-[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50233971488).
+Tested source revision: `f575febd26f9de50cb75148bf32b81a99a198075`.
+[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50234531822/artifacts/17199375966).
+[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50234531822).
 Lite artifact retention: 14 days after generation. Requires repository access. Not a public release.
 
 1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
@@ -18,7 +18,7 @@ From the project root of the current development branch, with Python 3, Node.js 
 bash scripts/build-browser-full-local.sh
 ```
 
-The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50233971488](https://github.com/Jorgut/pareno/actions/runs/50233971488). The local ZIP was 7,312,838 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (17.7 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
+The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822). The local ZIP was 7,313,879 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (22.4 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
 
 HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50232494651](https://github.com/Jorgut/pareno/actions/runs/50232494651) passed. The real installed MV3 and WXT packages also passed click-to-minimize, drag while minimized, preserve annotations, reload with exact saved position and state, and restore via real Chrome storage at `8c3cf62365b63156167ec25f67d489e5bffcc905` ([HUD QA](https://github.com/Jorgut/pareno/actions/runs/50232494651), [WXT smoke](https://github.com/Jorgut/pareno/actions/runs/50232494710)). [Native screenshots and geometry evidence](https://github.com/Jorgut/pareno/actions/runs/50232494651/artifacts/17198536485). Playwright 1.56.1 passed all three active acceptance workflows. Real X and Medium compatibility still requires user retest.
 
@@ -28,9 +28,9 @@ The installed reader now enforces the shared research policy: consistently grade
 
 Verified strict filtering: [HUD/controlled reading QA](https://github.com/Jorgut/pareno/actions/runs/50233971481), [WXT native package smoke](https://github.com/Jorgut/pareno/actions/runs/50233971467), [raw/WXT native with actual Octanove C1 source evidence](https://github.com/Jorgut/pareno/actions/runs/50233971488). The earlier research inventory audit found 5,348 consistent grade matches, 669 conflicting forms and 74,952 ungraded forms among 80,969 dictionary forms.
 
-### Direct A1–B2 source grade import (new candidate)
+### Direct A1–B2 source grade import (verified)
 
-The direct CEFR-J import at `f575febd26f9de50cb75148bf32b81a99a198075` uses the existing local research source and avoids building wordfreq study lists. Native acceptance is being verified in [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822). Use the development branch with the direct importer, not the older verified Lite download above.
+The direct CEFR-J import at `f575febd26f9de50cb75148bf32b81a99a198075` uses the existing local research source and avoids building wordfreq study lists. Native raw and WXT acceptance passed in [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822), including real B1 headword response to A1/B1 preferences, corrupt replacement refusal and explicit removal. Both [HUD QA](https://github.com/Jorgut/pareno/actions/runs/50234531799) and [WXT package smoke](https://github.com/Jorgut/pareno/actions/runs/50234531812) passed. The latest Lite download above includes the direct importer, not the actual grade data.
 
 From the project root:
 
