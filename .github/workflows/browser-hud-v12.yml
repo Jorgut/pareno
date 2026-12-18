@@ -18,7 +18,7 @@ jobs:
       - run: node --check browser-extension/daily-reader.js
       - run: node --check browser-extension/daily-reader-bundle.js
       - run: node --test tests/browser-icon-brand-v09.test.mjs
-      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-hud-v09.mjs
       - run: node scripts/test-browser-daily-reading-v051.mjs
