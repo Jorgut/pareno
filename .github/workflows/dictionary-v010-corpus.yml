@@ -53,7 +53,7 @@ jobs:
         if: always()
       - run: node scripts/test-bilingual-index-v010.mjs artifacts/dictionary-v010/d03
       - run: cmp website/public/lab/multilingual/range-manifest-v010.mjs browser-extension/shared/range-manifest-v010.mjs && cmp website/public/lab/multilingual/bilingual-index-v010.mjs browser-extension/shared/bilingual-index-v010.mjs
-      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: curl --fail --silent --show-error --max-time 60 https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv -o artifacts/dictionary-v010/d06/octanove-local.csv
       - run: echo '18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380  artifacts/dictionary-v010/d06/octanove-local.csv' | sha256sum --check
