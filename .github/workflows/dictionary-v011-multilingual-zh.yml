@@ -1,0 +1,29 @@
+name: Browser V0.11 multilingual Chinese corpus audit
+on:
+  push:
+    branches: ['feat/dictionary-v0.10-unified']
+    paths: ['scripts/dictionary-v011-multilingual-zh.py','tests/test_dictionary_v011_multilingual_zh.py','.github/workflows/dictionary-v011-multilingual-zh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_dictionary_v011_multilingual_zh.py
+      - run: python scripts/dictionary-v011-multilingual-zh.py
+      - name: Reproduce from the identical verified archive
+        run: |
+          python scripts/dictionary-v011-multilingual-zh.py --archive artifacts/dictionary-v011/multilingual-zh/zh-extract.jsonl.gz --output artifacts/dictionary-v011/repro
+          cmp artifacts/dictionary-v011/multilingual-zh/audit.json artifacts/dictionary-v011/repro/audit.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: v011-multilingual-chinese-audit-metadata-only
+          path: artifacts/dictionary-v011/multilingual-zh/audit.json
+          retention-days: 14
