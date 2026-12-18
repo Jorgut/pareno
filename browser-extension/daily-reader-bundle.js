@@ -133,12 +133,12 @@ window.addEventListener('resize',()=>{placeHUD();cancelAnimationFrame(hudResizeF
 // Animate visual chrome without layout animation or ongoing geometry polling.
 // Keep the final hit targets and accessibility state valid from the first frame.
 function animateHUD(previous,oldRect,oldDrawer){
- if(!hud||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ if(!hud)return;
  const root=hud.shadowRoot,header=root.querySelector('header'),drawer=root.querySelector('#drawer'),now=header.getBoundingClientRect();
- if(typeof header.animate!=='function')return;
- const options={duration:170,easing:'cubic-bezier(.2,.75,.2,1)'};
  for(const ghost of root.querySelectorAll('[data-hud-motion]'))ghost.remove();
- for(const el of [header,drawer])for(const animation of el.getAnimations())animation.cancel();
+ for(const el of [header,drawer])for(const animation of (el.getAnimations?.()??[]))animation.cancel();
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||typeof header.animate!=='function')return;
+ const options={duration:170,easing:'cubic-bezier(.2,.75,.2,1)'};
  if(previous.minimized!==hudPrefs.minimized){
   const ghost=document.createElement('div'),css=getComputedStyle(header);ghost.setAttribute('data-hud-motion','');ghost.setAttribute('aria-hidden','true');
   ghost.style.cssText='position:fixed;pointer-events:none;box-sizing:border-box;z-index:-1;transform-origin:top left;left:'+oldRect.left+'px;top:'+oldRect.top+'px;width:'+oldRect.width+'px;height:'+oldRect.height+'px;border:'+css.border+';border-radius:999px;background:'+css.background+';box-shadow:'+css.boxShadow;
