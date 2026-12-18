@@ -1,3 +1,4 @@
+import {bindMultilingualPanel,lookupMultilingual,supported,formatMultilingual} from './multilingual-zh-v011.mjs';
 import {bindDailyPack} from './daily-pack-panel.mjs';
 import {registerShardedResources} from './sharded-resource-adapters.mjs';
 import {bindShardedPanel} from './sharded-resource-panel.mjs';
@@ -31,12 +32,14 @@ el('remove').onclick=()=>packAction(()=>removeStarter(true));
 const same=(a,b)=>['locale','source','version','digest','id'].every(k=>a[k]===b[k]);
 async function search(){const g=++generation,term=el('term').value.trim(),locale=el('target').value,support=el('support').value;el('results').replaceChildren();if(!term){el('results').textContent='Enter a word or phrase.';return}try{const {d,hash}=await ready;
 const demo=lookup(d,term,locale,support).map(r=>({definitions:[r.definition],gloss:r.gloss,scope:'Original demo dictionary',ref:{locale,source:d.id,version:d.version,digest:hash,id:r.senseId}}));
+const multi=supported(locale)&&['zh-Hans','zh-Hant'].includes(support)?await lookupMultilingual(locale,term):null;
 const all=await resources.lookup({locale,term});const bilingual=all.filter(r=>r.ref.source===BILINGUAL_ID),full=all.filter(r=>r.ref.source!==BILINGUAL_ID);const offline=term&&!full.length?await lookupStarter('reader',locale,term):[];const rows=[...demo,...full,...offline.map(r=>({...r,scope:'Open English WordNet · local starter · English definitions · '+r.license,ref:{locale,source:r.source,version:r.version,digest:r.digest,id:r.id}}))];
 const professional=term&&['en','zh-Hans'].includes(locale)?lookupDomain({term,locale}):[];const ranked=rankContext(rows,el('context').value,term);const state=await load();if(g!==generation)return;
 for(const {sense:r} of ranked.ranked){const a=n('article');a.className='sense';a.dir='auto';a.append(n('strong',r.gloss||term));if(r.reading)a.append(n('p',r.reading));const variant=r.scriptVariants?.[support];const definition=n('p',variant||r.definitions.join(' · '));if(variant)definition.lang=support;a.append(definition,n('small',variant?'FreeDict / WikDict · CC BY-SA 4.0 · OpenCC converted · human review pending':r.scope));const status=n('p','Feedback: '+(state.items.find(x=>same(x,r.ref))?.state??'not recorded'));a.append(status);for(const v of ['known','unfamiliar','unsure','remove']){const b=n('button',v);b.onclick=()=>serial(async()=>{try{const old=await load();await save(v==='remove'?deleteLearning(old,r.ref,true):recordLearning(old,r.ref,v,true));status.textContent='Feedback: '+(v==='remove'?'not recorded':v)}catch(e){status.textContent=e.message}});a.append(b)}el('results').append(a)}
 for(const r of professional){const a=n('article');a.className='sense';a.append(n('strong',r.term),n('p',r.gloss||''),n('p',r.definition||''),n('small','Professional editorial draft · unreviewed'));el('results').append(a)}
 for(const r of bilingual){const a=n('article');a.className='sense';a.dataset.bilingualSource=r.upstream.source;a.append(n('strong',term));const p=n('p',r.definitions.join(' · '));p.lang=r.upstream.definitionLocale;a.append(p,n('small',r.upstream.source+' · '+r.upstream.license+' · '+r.upstream.attribution+' · research lookup; source feedback unchanged'));el('results').append(a)}
-if(!rows.length&&!professional.length&&!bilingual.length)el('results').textContent='No exact entry in the local demo dictionary.';else if(el('context').value)el('results').prepend(n('small','English context ranking: '+ranked.grade+'; no automatic sense selection.'));
+if(multi?.installed){const a=n('article');a.className='sense';a.dataset.multilingualChinese='true';const p=n('p',formatMultilingual(multi));p.style.whiteSpace='pre-wrap';a.append(p);el('results').prepend(a)}
+if(!rows.length&&!professional.length&&!bilingual.length&&!multi?.installed)el('results').textContent='No exact entry in the local demo dictionary.';else if(el('context').value)el('results').prepend(n('small','English context ranking: '+ranked.grade+'; no automatic sense selection.'));
 }catch(e){if(g===generation)el('results').textContent='Local resource unavailable: '+e.message}}
 el('lookup').onclick=search;
 for(const k of ['target','support'])el(k).onchange=()=>{generation++;el('results').replaceChildren();chrome.storage.local.set({languagePrefs:{target:el('target').value,support:el('support').value}}).catch(()=>{el('results').textContent='Preferences not saved.'})};
@@ -89,3 +92,5 @@ import {bindFreeDict} from './freedict-pack-v010.mjs';
 bindFreeDict(document,chrome.storage.local,serial,resources);
 
 bindBilingual(document,resources,serial,()=>{generation++;el('results').replaceChildren()});
+
+bindMultilingualPanel(document,serial,()=>{generation++;el('results').replaceChildren()});

@@ -187,6 +187,24 @@ async function translateSelectedReading(){
  }catch{if(active())output.textContent='Local translation failed. Retry after the model is available or choose another pair.'}finally{try{translator?.destroy?.()}catch{}}
 }
 
+// User-initiated offline lexical lookup. No page scan, grade claim, translation API or corpus transfer.
+async function lookupSelectedMultilingual(){
+ const output=hud?.shadowRoot.querySelector('#translation-result');if(!output)return;
+ const selection=window.getSelection(),region=selectedRoot(),source=pageLanguage.code,support=readingSupportLocale;
+ if(!region||!activeRoot?.contains(region)||!selection||selection.isCollapsed){output.textContent='Select a word or phrase in the article.';return}
+ if(!['ja','ko','ru','es'].includes(source)||!['zh-Hans','zh-Hant'].includes(support)||['unknown','mixed','preference'].includes(pageLanguage.status)){output.textContent='Confirm a supported source language and Chinese support.';return}
+ const text=selection.toString().trim();if(!text||text.length>256){output.textContent='Select up to 256 characters.';return}
+ const request=++translationEpoch,url=location.href,active=()=>request===translationEpoch&&output.isConnected&&url===location.href&&source===pageLanguage.code&&support===readingSupportLocale;
+ output.textContent='Looking up locally…';
+ try{
+  const result=await chrome.runtime.sendMessage({type:'pareno-multilingual-zh-v011',action:'lookup',locale:source,text});
+  if(!active())return;
+  if(!result?.ok){output.textContent='Local dictionary lookup failed.';return}
+  if(!result.installed){output.textContent='Install the matching local Chinese-gloss dictionary in Resources.';return}
+  const found=result.rows.filter(r=>r.kind!=='unknown');
+  output.textContent=found.length?found.map(r=>r.term+(r.kind==='explicit-form'?' → '+r.lemma:r.kind==='ambiguous-form'?' → '+r.candidates.join(' / '):'')+': '+(r.glosses.join('；')||(r.kind==='ambiguous-form'?'Ambiguous form; no meaning selected.':'No direct gloss found.'))).join('\n')+'\nChinese Wiktionary via Kaikki · candidate meanings · Chinese script unverified · grades unavailable.':'No exact dictionary entry or explicit word-form relation.';
+ }catch{if(active())output.textContent='Local dictionary lookup unavailable.'}
+}
 function removeHUD(){translationEpoch++;hudDragCleanup?.();hud?.remove();hud=null}
 function updateHUD(){
  const status=globalThis.__parenoDailyStatus;if(!status)return;
@@ -222,6 +240,7 @@ function updateHUD(){
   button('Rescan','rescan',async()=>{if(pageMode==='paused')pageMode=resumeMode;await configure()});
   button('Read selection','region',async()=>{const root=selectedRoot();if(!root){summary.textContent='Select text in one paragraph or note, then press Read selection.';return}manualRoot=root;manualURL=location.href;if(pageMode==='paused')pageMode=resumeMode;await configure()});
   button('Translate selection','translate',translateSelectedReading);
+  button('Look up selection','lookup-multi',lookupSelectedMultilingual);
   button('Info','info',()=>{details.hidden=!details.hidden});
   button('Auto region','auto-region',async()=>{manualRoot=null;manualURL=null;if(pageMode==='paused')pageMode=resumeMode;await configure()});
   const quick=document.createElement('div');quick.id='quick';
@@ -246,7 +265,7 @@ function updateHUD(){
   const drawer=document.createElement('div');drawer.id='drawer';drawer.append(sourceStatus,summary,actions,translationResult,details,quick);panel.append(header,drawer);shadow.append(style,panel);document.documentElement.append(host);hud=host;placeHUD();
  }
  const root=hud.shadowRoot,summary=root.querySelector('#summary'),details=root.querySelector('#details');
- const messages={'starting':'Preparing reading…','annotated':status.annotations+' vocabulary hints','no-readable-root':'No supported article region. Select text to read.','no-readable-text':'No readable text. Select a paragraph.','no-matches':'No eligible new words. Check Info for dictionary coverage.','page-paused':'Reading paused · original text','language-mismatch':'The saved language pair is not supported by automatic reading. English → Simplified Chinese is available; Traditional Chinese needs the normalized pack.','page-language-unsupported':'No graded vocabulary resource is active for this source language. Translate a selection if the local translator supports the pair.','page-language-unknown':'Source language is uncertain. Choose Page source manually.','page-language-mixed':'Mixed-language text detected. Choose the language of the selection manually.','same-language':'Source and support language match; no translation is needed.','scan-error':'Reading failed. Rescan or check settings.','configuration-error':'Reading settings unavailable.'};
+ const messages={'starting':'Preparing reading…','annotated':status.annotations+' vocabulary hints','no-readable-root':'No supported article region. Select text to read.','no-readable-text':'No readable text. Select a paragraph.','no-matches':'No eligible new words. Check Info for dictionary coverage.','page-paused':'Reading paused · original text','language-mismatch':'The saved language pair is not supported by automatic reading. English → Simplified Chinese is available; Traditional Chinese needs the normalized pack.','page-language-unsupported':'No graded vocabulary resource is active. Look up a selection with an installed Chinese-gloss dictionary, or translate locally.','page-language-unknown':'Source language is uncertain. Choose Page source manually.','page-language-mixed':'Mixed-language text detected. Choose the language of the selection manually.','same-language':'Source and support language match; no translation is needed.','scan-error':'Reading failed. Rescan or check settings.','configuration-error':'Reading settings unavailable.'};
  summary.textContent=messages[status.state]||'Reading status: '+status.state;
  details.textContent=(status.unifiedInstalled?'Unified research pack':status.packInstalled?'Bilingual pack':'Editorial sample')+' · '+status.dictionaryEntries+' entries · '+(status.scannedChars||0)+' characters scanned. '+(advancedGradeInstalled?'Octanove C1/C2 headword evidence; conflicts remain unknown.':studyGrades.size?'CEFR-J A1–B2 headword evidence; no C1/C2 source grades.':'No grade resource installed; level ranking unavailable.')+(includeUngraded?' Unknown grades included.':' Unknown grades excluded from automatic hints.')+(status.withinPreferenceSkipped?' Within preference: '+status.withinPreferenceSkipped+' skipped.':'')+(status.ungradedSkipped?' Unknown grades: '+status.ungradedSkipped+' skipped.':'')+' Manage resources in the extension.';
  const languageStatus=root.querySelector('#page-language-status'),f=languageFramework(pageLanguage.code),levelSelect=root.querySelector('#hud-level'),frameworkKey=f?.name??'none';
@@ -256,6 +275,7 @@ function updateHUD(){
  root.querySelector('#page-source').value=sourceOverride;
  const toggle=root.querySelector('[data-action=toggle]');toggle.textContent=pageMode==='paused'?'Resume':'Read';toggle.setAttribute('aria-label',pageMode==='paused'?'Resume':'Pause');toggle.setAttribute('aria-pressed',String(pageMode!=='paused'));
  root.querySelector('[data-action=auto-region]').hidden=!manualRoot;
+ root.querySelector('[data-action=lookup-multi]').hidden=!['ja','ko','ru','es'].includes(pageLanguage.code)||!['zh-Hans','zh-Hant'].includes(readingSupportLocale);
  const minimized=hudPrefs.minimized===true,collapsed=minimized||hudPrefs.collapsed;
  const brand=root.querySelector('strong');brand.setAttribute('aria-label',minimized?'Restore toolbar':'Minimize toolbar');brand.setAttribute('aria-expanded',String(!minimized));brand.title=minimized?'Click to restore · Drag to move':'Click to minimize · Drag to move';root.querySelector('section').dataset.minimized=String(minimized);
  root.querySelector('section').dataset.collapsed=String(collapsed);
