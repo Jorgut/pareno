@@ -82,6 +82,7 @@ try{
    await page.evaluate(()=>{document.querySelector('#other').hidden=true});
    await page.waitForFunction(()=>document.querySelectorAll('#mount [data-pareno-daily-v051]').length>=3);
    if(config.scriptGuard){
+    const mark='[data-pareno-daily-v051]';
     // Independent, original Cyrillic fixture with English names/terms; no
     // article text from the user's screenshots enters the repository.
     const mixed='<p>В этом исследовании обсуждаются новые подходы к проектированию городской среды и сохранению природного наследия.</p><p>Участники предлагают оценивать результаты работы с учётом особенностей местных сообществ. Empirical methodology.</p><p>Исследователи подчёркивают важность сотрудничества, открытых данных и последовательной проверки выводов.</p>';
