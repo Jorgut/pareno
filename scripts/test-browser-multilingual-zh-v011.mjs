@@ -4,12 +4,13 @@ import {readFile,mkdtemp,rm,writeFile,cp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createServer} from 'node:http';
-import {MULTILINGUAL_PINS,selectionTerms} from '../browser-extension/multilingual-zh-v011.mjs';
+import {MULTILINGUAL_PINS,selectionTerms,inlineGloss} from '../browser-extension/multilingual-zh-v011.mjs';
 const dir=resolve(process.argv[2]),profile=await mkdtemp(join(tmpdir(),'pareno-multi-')),ext=join(profile,'extension');
 let ctx,server;
 const sources={ja:['読む','学習','図書館','設計'],ko:['읽다','공부','도서관','설계'],ru:['читать','обучение','библиотека','архитектура'],es:['leer','aprendizaje','biblioteca','arquitectura']};
 assert.ok(selectionTerms('ja','日本語を読む').length>1);assert.ok(selectionTerms('ko','책을 읽다').length>1);assert.deepEqual(selectionTerms('es','cafe\u0301'),['café']);assert.throws(()=>selectionTerms('en','word'));assert.throws(()=>selectionTerms('ru','а'.repeat(257)));
-const probes={},formProbes={};
+const probes={},formProbes={},autoProbes={};let nativeProbes=null;
+assert.equal(inlineGloss([{glosses:['阅读','阅读']}]),'阅读');assert.equal(inlineGloss([{glosses:['词一','词二','词三']}]),null);assert.equal(inlineGloss([{glosses:['only English']}]),null);
 const gradePath=process.argv[3]&&resolve(process.argv[3]);let gradeRows=null,gradeKnown=null,gradeConflict=null;
 if(gradePath){const payload=JSON.parse(await readFile(gradePath,'utf8'));gradeRows=new Map();for(const e of payload.entries){if(!gradeRows.has(e.term))gradeRows.set(e.term,new Set());gradeRows.get(e.term).add(e.band)}gradeKnown=[...gradeRows].find(([,b])=>b.size===1)[0];gradeConflict=[...gradeRows].find(([,b])=>b.size>1)[0]}
 try{
@@ -22,6 +23,10 @@ try{
  for(const locale of Object.keys(sources)){
   const path=join(dir,locale+'.json'),payload=JSON.parse(await readFile(path,'utf8')),map=new Map(payload.entries.map(e=>[e.term,e.senses])),term=(locale==='ko'&&gradeRows?sources[locale].find(t=>map.has(t)&&gradeRows.get(t)?.size===1):null)||sources[locale].find(t=>map.has(t));assert.ok(term);
   probes[locale]={term,gloss:map.get(term)[0].glosses[0]};
+  const script={ja:/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{M}ー々]+$/u,ko:/^[\p{Script=Hangul}\p{M}]+$/u,ru:/^[\p{Script=Cyrillic}\p{M}]+$/u,es:/^[\p{Script=Latin}\p{M}]+$/u}[locale],seg=new Intl.Segmenter(locale,{granularity:'word'});
+  const eligible=e=>e.term.length>=2&&e.term.length<=14&&e.term===e.term.normalize('NFC')&&script.test(e.term)&&!(locale==='ru'&&/[іїєґў]/iu.test(e.term))&&[...seg.segment(e.term)].length===1&&inlineGloss(e.senses);
+  const a=payload.entries.find(e=>sources[locale].includes(e.term)&&eligible(e))||payload.entries.find(eligible);assert.ok(a,'Missing inline candidate '+locale);autoProbes[locale]={term:a.term,gloss:inlineGloss(a.senses)};
+  if(locale==='ko'&&gradeRows){nativeProbes={};for(const band of ['beginner','advanced','conflict','unknown']){const found=payload.entries.find(e=>eligible(e)&&(band==='conflict'?gradeRows.get(e.term)?.size>1:band==='unknown'?!gradeRows.has(e.term):gradeRows.get(e.term)?.size===1&&gradeRows.get(e.term).has(band)));assert.ok(found,'Missing native preview candidate '+band);nativeProbes[band]={term:found.term,gloss:inlineGloss(found.senses)}}}
   const form=payload.forms.find(f=>!map.has(f.surface)&&f.lemmas.length===1&&map.has(f.lemmas[0])&&f.surface.length<80);if(form)formProbes[locale]=form;
   await panel.locator('#multi-zh-locale').selectOption(locale);await panel.locator('#multi-zh-file').setInputFiles(path);
   const started=performance.now();await panel.locator('#multi-zh-install').click();await panel.locator('#multi-zh-status').filter({hasText:'headwords installed locally'}).waitFor({timeout:180000});
@@ -64,6 +69,37 @@ try{
   await page.evaluate(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#probe'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
   await hud.getByRole('button',{name:'Look up selection',exact:true}).click();await hud.locator('#translation-result').filter({hasText:probes[locale].gloss}).waitFor();
   assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);
+ }
+ // Real automatic candidate previews: default off, opt-in per language, original
+ // article text preserved, no gloss in explicitly different-language children.
+ const localeLabels={ja:'Japanese',ko:'Korean',ru:'Russian',es:'Spanish'};
+ const bodies={...fixtures,es:'Este artículo en español examina la historia de la arquitectura y las ciudades. El estudio permite comprender muchas ideas importantes de la cultura española.'};
+ const resetArticle=async (locale,words)=>page.evaluate(({locale,body,words})=>{document.documentElement.lang=locale;const p=document.querySelector('article p');p.replaceChildren(document.createTextNode(body+' '));for(const word of words){const span=document.createElement('span');span.dataset.probe=word;span.textContent=word;p.append(span,document.createTextNode(' '))}const other=document.createElement('span');other.lang=locale==='ja'?'ko':'ja';other.id='other-lang';other.textContent=words[0];p.append(other);return document.querySelector('article').textContent},{locale,body:bodies[locale],words});
+ const setMode=async(locale,mode)=>panel.evaluate(({locale,mode})=>chrome.storage.local.set({['parenoMultiInlineV012:'+locale]:mode}),{locale,mode});
+ const marks=()=>page.locator('[data-pareno-multi-inline]');
+ for(const locale of Object.keys(autoProbes)){
+  const probe=autoProbes[locale],before=await resetArticle(locale,[probe.term]);await hud.locator('#page-language-status').filter({hasText:localeLabels[locale]}).waitFor();
+  await hud.locator('#multi-inline').waitFor();assert.equal(await hud.locator('#multi-inline').inputValue(),'off');assert.equal(await marks().count(),0);
+  await setMode(locale,'preview');
+  const hit=page.locator('[data-pareno-multi-inline="'+locale+'"][data-pareno-daily-v051="'+probe.term+'"]').filter({hasText:probe.gloss}).first();await hit.waitFor({timeout:30000});
+  assert.equal(await page.locator('#other-lang [data-pareno-multi-inline]').count(),0);assert.ok(await marks().count()<=30);
+  if(locale==='es'){
+   await hit.click();const tip=page.locator('[data-pareno-hover-v051]');await tip.getByText('Exam grade unavailable',{exact:false}).waitFor();await tip.getByRole('button',{name:'known',exact:true}).click();await page.waitForFunction(term=>{const host=document.querySelector('[data-pareno-hud-v09]');return host?.shadowRoot.querySelector('#details').textContent.includes('Known skipped: 1.')&&![...document.querySelectorAll('[data-pareno-multi-inline="es"]')].some(m=>m.getAttribute('data-pareno-daily-v051')===term)},probe.term);
+   const feedback=await panel.evaluate(async term=>Object.entries(await chrome.storage.local.get(null)).filter(([k,v])=>k.startsWith('parenoMultiFeedbackV012:es:')&&k.endsWith(':'+term)&&v==='known'),probe.term);assert.equal(feedback.length,1);
+  }
+  await setMode(locale,'off');await marks().first().waitFor({state:'detached'});assert.equal(await page.locator('article').textContent(),before);
+  console.log(locale+' inline preview, exact candidate, exclusion, density and restored source passed.');
+ }
+ if(gradePath){
+  const words=Object.values(nativeProbes).map(x=>x.term);await resetArticle('ko',words);await hud.locator('#page-language-status').filter({hasText:'Korean'}).waitFor();await setMode('ko','beginner');
+  const marker=term=>page.locator('[data-pareno-multi-inline="ko"][data-pareno-daily-v051="'+term+'"]');
+  await marker(nativeProbes.advanced.term).waitFor({timeout:30000});for(const b of ['beginner','unknown','conflict'])assert.equal(await marker(nativeProbes[b].term).count(),0,b);
+  assert.match(await hud.locator('#summary').textContent(),/candidate hints/);
+  // TOPIK preference is independently retained when native-band reading is enabled.
+  await panel.evaluate(()=>chrome.storage.local.set({'parenoReadingLevelV011:ko':{framework:'TOPIK',level:'4'}}));await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#hud-level').value==='4');
+  await panel.locator('#krdict-band-remove').click();await panel.locator('#krdict-band-status').filter({hasText:'not installed'}).waitFor();await hud.locator('#summary').filter({hasText:'Install KRDict'}).waitFor();assert.equal(await marks().count(),0);
+  await panel.locator('#krdict-band-file').setInputFiles(gradePath);await panel.locator('#krdict-band-install').click();await panel.locator('#krdict-band-status').filter({hasText:'10,022 headwords installed'}).waitFor();await marker(nativeProbes.advanced.term).waitFor({timeout:30000});await setMode('ko','off');await marks().first().waitFor({state:'detached'});
+  console.log('KRDict threshold, unknown/conflict abstention, TOPIK independence, resource removal and reinstallation passed.');
  }
  // Remove one locale and confirm independent availability of the others.
  await panel.locator('#multi-zh-locale').selectOption('es');await panel.locator('#multi-zh-remove').click();await panel.locator('#multi-zh-status').filter({hasText:'not installed'}).waitFor();

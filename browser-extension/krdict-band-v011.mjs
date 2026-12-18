@@ -26,7 +26,7 @@ export async function installKrdict(file,consent){
 export async function removeKrdict(consent){if(consent!==true)throw Error('Explicit removal required');await tx('readwrite',s=>s.clear())}
 export async function krdictStatus(){return tx('readonly',(s,done)=>{const r=s.get('digest');r.onsuccess=()=>done(r.result===KRDICT_PIN.digest)})}
 export async function lookupKrdictBands(terms){
- if(!Array.isArray(terms)||terms.length>12||terms.some(t=>typeof t!=='string'||!t||t.length>256))throw Error('Invalid grade query');
+ if(!Array.isArray(terms)||terms.length>128||terms.some(t=>typeof t!=='string'||!t||t.length>256))throw Error('Invalid grade query');
  return tx('readonly',(s,done)=>{const r=s.get('digest');r.onsuccess=()=>{
   if(r.result!==KRDICT_PIN.digest){done(null);return}
   const result=new Map();let left=terms.length;if(!left){done(result);return}

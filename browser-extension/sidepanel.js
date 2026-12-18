@@ -93,7 +93,8 @@ bindFreeDict(document,chrome.storage.local,serial,resources);
 
 bindBilingual(document,resources,serial,()=>{generation++;el('results').replaceChildren()});
 
-bindMultilingualPanel(document,serial,()=>{generation++;el('results').replaceChildren()});
+const notifyInlineResource=()=>{generation++;el('results').replaceChildren();chrome.storage.local.set({parenoMultiResourceV012:crypto.randomUUID()}).catch(()=>{})};
+bindMultilingualPanel(document,serial,notifyInlineResource);
 
 import {bindKrdictPanel} from './krdict-band-v011.mjs';
-bindKrdictPanel(document,serial,()=>{generation++;el('results').replaceChildren()});
+bindKrdictPanel(document,serial,notifyInlineResource);
