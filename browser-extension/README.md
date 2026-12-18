@@ -31,7 +31,7 @@ Use the Full local build for vocabulary coverage tests; the Lite artifact is for
 | X and Medium: enable reading on each site, open English text | Eligible unfamiliar words receive annotations; record representative missing or incorrect glosses |
 | Click the PARENO HUD icon twice | Collapse to icon, restore without losing settings |
 | Drag when expanded and collapsed; resize the window; reload | HUD stays reachable, retains placement, and does not toggle on a drag |
-| Switch A1 / B2 / Off | Annotation density updates; Off removes annotations; preference is not a proficiency assessment |
+| With local CEFR grade evidence installed, switch A1 / B2 | Known-grade eligibility responds to the selected preference; unknown grades remain distinguishable; preference is not a proficiency assessment |
 | Pause/resume; navigate within a single-page site | Hints stop/resume cleanly without duplicate overlays |
 | Disconnect network after the article loads and look up a word | Full dictionary lookup works offline |
 
