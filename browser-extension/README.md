@@ -1,9 +1,9 @@
 # PARENO Browser · 0.9.0-beta.1 (internal test)
 ## Verified installation candidate, 2026-12-17
 
-Tested source revision: `4e1d03e90c09a56ad3b3f2a3d35cba64a8b76632`.
-[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50099062296/artifacts/17137468965).
-[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50099062296).
+Tested source revision: `8c27e4599d07c29c50405668537bff5bda4a0b1a`.
+[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50106364386/artifacts/17141730782).
+[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50106364386).
 Lite artifact retention: 14 days after generation. Requires repository access. Not a public release.
 
 1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
@@ -18,13 +18,28 @@ From the project root of the current development branch, with Python 3, Node.js 
 bash scripts/build-browser-full-local.sh
 ```
 
-The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The previous successful native Full CI run verified 80,969 forms, zero initial shard reads, one shard read for first lookup, and offline webpage annotations without import. The new one-command wrapper itself awaits CI. The Lite download does not contain those shards.
+The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50106364386](https://github.com/Jorgut/pareno/actions/runs/50106364386). The local ZIP was 7,312,265 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (24 ms on the CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
 
-HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50099062202](https://github.com/Jorgut/pareno/actions/runs/50099062202) passed. Real X and Medium compatibility still requires user retest.
+HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50106433505](https://github.com/Jorgut/pareno/actions/runs/50106433505) passed. Real X and Medium compatibility still requires user retest.
+
+## Real-site acceptance (manual, before release)
+
+Use the Full local build for vocabulary coverage tests; the Lite artifact is for UI smoke tests. Record the revision, browser/OS, site, reading preference, observed words and result. Do not share private account data or article text unnecessarily.
+
+| Check | Expected result |
+| --- | --- |
+| X and Medium: enable reading on each site, open English text | Eligible unfamiliar words receive annotations; record representative missing or incorrect glosses |
+| Click the PARENO HUD icon twice | Collapse to icon, restore without losing settings |
+| Drag when expanded and collapsed; resize the window; reload | HUD stays reachable, retains placement, and does not toggle on a drag |
+| Switch A1 / B2 / Off | Annotation density updates; Off removes annotations; preference is not a proficiency assessment |
+| Pause/resume; navigate within a single-page site | Hints stop/resume cleanly without duplicate overlays |
+| Disconnect network after the article loads and look up a word | Full dictionary lookup works offline |
+
+CI fixture checks are not evidence that these real-site tests passed. Record physical-device results separately.
 
 ## Optional local research resources
 
-The default contains **450 editorial rows**, not the full 80,969-form index. Full dictionary data is not bundled in the test artifact. Generate the local research files from the exact tested source revision using Python 3 and network access to the pinned upstream sources:
+The Lite download contains **450 editorial rows**, not the full 80,969-form index. Full dictionary data is not bundled in the test artifact. Generate the local research files from the exact tested source revision using Python 3 and network access to the pinned upstream sources:
 
 ```sh
 python3 scripts/dictionary-v010-freedict-audit.py
