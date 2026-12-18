@@ -1,9 +1,9 @@
 # PARENO Browser · 0.9.0-beta.1 (internal test)
 ## Verified installation candidate, 2026-12-18
 
-Tested source revision: `bffab7d70a2d0d425c96dea312f0ea3d5994e7eb`.
-[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50232229226/artifacts/17197084169).
-[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50232229226).
+Tested source revision: `28f98e5aec92e7a2c950c6a794a6e17b74c2648a`.
+[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50233971488/artifacts/17198643968).
+[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50233971488).
 Lite artifact retention: 14 days after generation. Requires repository access. Not a public release.
 
 1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
@@ -18,9 +18,31 @@ From the project root of the current development branch, with Python 3, Node.js 
 bash scripts/build-browser-full-local.sh
 ```
 
-The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50232229226](https://github.com/Jorgut/pareno/actions/runs/50232229226). The local ZIP was 7,312,265 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (17.7 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
+The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50233971488](https://github.com/Jorgut/pareno/actions/runs/50233971488). The local ZIP was 7,312,838 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (17.7 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
 
 HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50232494651](https://github.com/Jorgut/pareno/actions/runs/50232494651) passed. The real installed MV3 and WXT packages also passed click-to-minimize, drag while minimized, preserve annotations, reload with exact saved position and state, and restore via real Chrome storage at `8c3cf62365b63156167ec25f67d489e5bffcc905` ([HUD QA](https://github.com/Jorgut/pareno/actions/runs/50232494651), [WXT smoke](https://github.com/Jorgut/pareno/actions/runs/50232494710)). [Native screenshots and geometry evidence](https://github.com/Jorgut/pareno/actions/runs/50232494651/artifacts/17198536485). Playwright 1.56.1 passed all three active acceptance workflows. Real X and Medium compatibility still requires user retest.
+
+## Reading preference and grade evidence
+
+The installed reader now enforces the shared research policy: consistently graded words at or below the selected level are excluded from automatic hints, even with unused annotation capacity. Conflicting or absent headword grades obey Include ungraded vocabulary. Explicit known/unfamiliar feedback overrides the selection policy. Hover lookup remains available even when an automatic hint is excluded. No inference of learner proficiency or contextual sense grades. Full dictionary data does not automatically install the separate grade sources.
+
+Verified strict filtering: [HUD/controlled reading QA](https://github.com/Jorgut/pareno/actions/runs/50233971481), [WXT native package smoke](https://github.com/Jorgut/pareno/actions/runs/50233971467), [raw/WXT native with actual Octanove C1 source evidence](https://github.com/Jorgut/pareno/actions/runs/50233971488). The earlier research inventory audit found 5,348 consistent grade matches, 669 conflicting forms and 74,952 ungraded forms among 80,969 dictionary forms.
+
+### Direct A1–B2 source grade import (new candidate)
+
+The direct CEFR-J import at `f575febd26f9de50cb75148bf32b81a99a198075` uses the existing local research source and avoids building wordfreq study lists. Native acceptance is being verified in [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822). Use the development branch with the direct importer, not the older verified Lite download above.
+
+From the project root:
+
+```sh
+python3 -m venv .venv-pareno-grade
+source .venv-pareno-grade/bin/activate
+python -m pip install openpyxl==3.1.5
+python scripts/lexical-v04d-grading.py --source cefr
+python scripts/export-cefr-daily-v052.py
+```
+
+Open Resources → English study list · CEFR-J evidence (research). Select `artifacts/lexical-v04d/cefr-daily-v052.json` and explicitly install. The exact pinned export contains 7,801 POS/level rows across 6,864 normalized headwords, 362,610 bytes, SHA-256 `500c7f5bbe73f6f21afcf563f986fd6244b2b4121de654393c07fb9adeecd4f9`. It replaces the existing optional A1–B2 study list only; the bilingual dictionary, Octanove resource and learning feedback remain separate. No automatic downloads or redistribution. If the upstream archive or export changes, stop rather than bypassing the checksum. Keep Include ungraded vocabulary on for broader coverage; with no grade pack installed and unknown grades excluded, ungraded terms receive no automatic hint unless explicitly unfamiliar.
 
 ## Real-site acceptance (manual, before release)
 
