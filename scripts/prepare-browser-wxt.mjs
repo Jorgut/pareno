@@ -24,7 +24,11 @@ await cp(source+'/brand',base+'/public/brand',{recursive:true});
 for(const f of styles)await copyFile(source+'/'+f,base+'/public/'+f);
 await copyFile(source+'/dictionary.json',base+'/public/dictionary.json');
 const glossary=JSON.parse(await readFile(source+'/daily-glossary.json','utf8'));
-const bundle='globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+await readFile(source+'/daily-reader.js','utf8');
+const readerSource=await readFile(source+'/daily-reader.js','utf8');
+const canonicalPolicy=(await readFile(source+'/shared/reading-support-v010.mjs','utf8')).trim().replace('export function readingSupport','function readingSupport');
+const runtimePolicy=readerSource.split('/* reading-support:start */')[1]?.split('/* reading-support:end */')[0]?.trim();
+if(runtimePolicy!==canonicalPolicy)throw Error('Classic content-script reading policy differs from shared policy');
+const bundle='globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+readerSource;
 if(bundle!==await readFile(source+'/daily-reader-bundle.js','utf8'))throw Error('Committed runtime bundle differs from source');
 await writeFile(base+'/public/daily-reader-bundle.js',bundle);
 

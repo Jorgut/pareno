@@ -170,6 +170,26 @@ try{
   await gradeStatus.filter({hasText:'1,954 headwords'}).waitFor();
   const imported=await panel.evaluate(async()=>{const p=(await chrome.storage.local.get('parenoAdvancedGradeV010')).parenoAdvancedGradeV010;return {forms:p.entries.length,records:p.entries.reduce((n,r)=>n+r.grades.length,0),bad:p.entries.some(r=>r.grades.some(g=>!g.pos||g.pos==='vern'))}});
   assert.deepEqual(imported,{forms:1954,records:2095,bad:false});
+  // Independent of fabricated grade fixtures: choose a real, unambiguous C1
+  // grade from the imported pinned CSV, intersected with original editorial rows.
+  const actualGrades=await panel.evaluate(async()=> (await chrome.storage.local.get('parenoAdvancedGradeV010')).parenoAdvancedGradeV010.entries);
+  const editorialTerms=new Set(editorial.entries.filter(r=>/^[a-z]{4,25}$/.test(r.term)).map(r=>r.term));
+  const gradeProbe=actualGrades.find(r=>editorialTerms.has(r.term)&&r.grades.every(g=>g.level==='C1')&&r.term!==term);
+  assert.ok(gradeProbe,'Need a real C1 editorial headword intersection');
+  await page.evaluate(term=>{const p=document.createElement('p');p.id='grade-probe';p.textContent=term+'.';document.querySelector('article').append(p)},gradeProbe.term);
+  const gradeMark=page.locator('#grade-probe [data-pareno-daily-v051="'+gradeProbe.term+'"]');
+  const setPreference=(level,unknownGrades)=>panel.evaluate(({level,unknownGrades})=>chrome.storage.local.set({readingPrefs:{schema:1,level,density:60,unknownGrades}}),{level,unknownGrades});
+  await setPreference('B2',false);
+  await gradeMark.waitFor();
+  await mark.waitFor({state:'detached'});
+  await setPreference('C1',false);
+  await gradeMark.waitFor({state:'detached'});
+  assert.equal(await page.locator('#grade-probe').textContent(),gradeProbe.term+'.');
+  await setPreference('B2',false);await gradeMark.waitFor();
+  await page.evaluate(()=>document.querySelector('#grade-probe').remove());
+  await setPreference('unset',true);await mark.waitFor();
+  console.log('Native strict grade preference with pinned Octanove C1 evidence, unknown exclusion and restoration passed');
+
   await hud.locator('#details').filter({hasText:'Octanove C1/C2 headword evidence'}).waitFor({state:'attached'});
   assert.match(await hud.locator('#details').textContent(),/Octanove C1\/C2/);
   await mark.waitFor();
