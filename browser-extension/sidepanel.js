@@ -94,3 +94,6 @@ bindFreeDict(document,chrome.storage.local,serial,resources);
 bindBilingual(document,resources,serial,()=>{generation++;el('results').replaceChildren()});
 
 bindMultilingualPanel(document,serial,()=>{generation++;el('results').replaceChildren()});
+
+import {bindKrdictPanel} from './krdict-band-v011.mjs';
+bindKrdictPanel(document,serial,()=>{generation++;el('results').replaceChildren()});

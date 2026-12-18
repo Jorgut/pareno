@@ -1,3 +1,4 @@
+import {lookupKrdictBands,formatKrdictBand} from './krdict-band-v011.mjs';
 // Observed corpus audit 50247671020; local research only. No remote acquisition.
 export const MULTILINGUAL_PINS=Object.freeze({
   "ja": {
@@ -91,7 +92,9 @@ export async function lookupMultilingual(locale,text){
   return {term,kind:'unknown',glosses:[],grade:null};
  });
  // Exact phrase/word hit wins over its component tokens. No sense selection.
- return {installed:true,source:SOURCE,definitionLocale:'zh',gradeEvidence:'none',rows:rows[0]?.kind==='exact'?rows.slice(0,1):rows};
+ const visible=rows[0]?.kind==='exact'?rows.slice(0,1):rows;
+ const native=locale==='ko'?await lookupKrdictBands(visible.filter(r=>r.kind==='exact').map(r=>r.term)):null;
+ return {installed:true,source:SOURCE,definitionLocale:'zh',gradeEvidence:native?'krdict-native-band':'none',rows:visible.map(r=>({...r,...(native?.has(r.term)?{nativeBandEvidence:native.get(r.term)}:{})}))};
 }
 export function bindMultilingualWorker(){
  let pending=0;
@@ -105,7 +108,7 @@ export function formatMultilingual(result){
  if(!result.installed)return 'Install the matching local Chinese-gloss dictionary in Resources.';
  const found=result.rows.filter(r=>r.kind!=='unknown');
  if(!found.length)return 'No exact dictionary entry or explicit word-form relation.';
- return found.map(r=>r.term+(r.kind==='explicit-form'?' → '+r.lemma:r.kind==='ambiguous-form'?' → '+r.candidates.join(' / '):'')+': '+(r.glosses.join('；')||(r.kind==='ambiguous-form'?'Ambiguous form; no meaning selected.':'No direct gloss found.'))).join('\n')+'\nChinese Wiktionary via Kaikki · candidate meanings · Chinese script unverified · grades unavailable.';
+ return found.map(r=>r.term+(r.kind==='explicit-form'?' → '+r.lemma:r.kind==='ambiguous-form'?' → '+r.candidates.join(' / '):'')+': '+(r.glosses.join('；')||(r.kind==='ambiguous-form'?'Ambiguous form; no meaning selected.':'No direct gloss found.'))+formatKrdictBand(r.nativeBandEvidence)).join('\n')+'\nChinese Wiktionary via Kaikki · candidate meanings · Chinese script unverified · exam grades unavailable.';
 }
 export function bindMultilingualPanel(doc,serial,onChange){
  const e=id=>doc.getElementById(id),select=e('multi-zh-locale'),file=e('multi-zh-file'),status=e('multi-zh-status'),install=e('multi-zh-install'),remove=e('multi-zh-remove');

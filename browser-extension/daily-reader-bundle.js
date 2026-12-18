@@ -203,7 +203,7 @@ async function lookupSelectedMultilingual(){
   if(!result?.ok){output.textContent='Local dictionary lookup failed.';return}
   if(!result.installed){output.textContent='Install the matching local Chinese-gloss dictionary in Resources.';return}
   const found=result.rows.filter(r=>r.kind!=='unknown');
-  output.textContent=found.length?found.map(r=>r.term+(r.kind==='explicit-form'?' → '+r.lemma:r.kind==='ambiguous-form'?' → '+r.candidates.join(' / '):'')+': '+(r.glosses.join('；')||(r.kind==='ambiguous-form'?'Ambiguous form; no meaning selected.':'No direct gloss found.'))).join('\n')+'\nChinese Wiktionary via Kaikki · candidate meanings · Chinese script unverified · grades unavailable.':'No exact dictionary entry or explicit word-form relation.';
+  output.textContent=found.length?found.map(r=>r.term+(r.kind==='explicit-form'?' → '+r.lemma:r.kind==='ambiguous-form'?' → '+r.candidates.join(' / '):'')+': '+(r.glosses.join('；')||(r.kind==='ambiguous-form'?'Ambiguous form; no meaning selected.':'No direct gloss found.'))+(r.nativeBandEvidence?' [KRDict: '+(r.nativeBandEvidence.band||(r.nativeBandEvidence.status==='conflict'?'conflicting bands: '+r.nativeBandEvidence.bands.join(' / '):'ungraded'))+'; not TOPIK]':'')).join('\n')+'\nChinese Wiktionary via Kaikki · candidate meanings · Chinese script unverified · exam grades unavailable.':'No exact dictionary entry or explicit word-form relation.';
  }catch{if(active())output.textContent='Local dictionary lookup unavailable.'}
 }
 function removeHUD(){translationEpoch++;hudDragCleanup?.();hud?.remove();hud=null}
