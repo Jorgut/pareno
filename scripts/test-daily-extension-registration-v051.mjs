@@ -86,5 +86,14 @@ let ctx;try{
  await mkdir('artifacts/hud-v12',{recursive:true});
  await writeFile('artifacts/hud-v12/native-injection.json',JSON.stringify(evidence,null,2));
  await page.screenshot({path:'artifacts/hud-v12/native-extension.png'});
+ // Actual installed MV3 content-script detection across naturally written synthetic
+ // samples; no fake native API and no external page requests.
+ const nativeLanguages=[
+ ['ja','日本語の新聞や本を読むことは、言葉の意味だけでなく、文化や社会の背景を理解するためにも重要です。建築家は地域の歴史や人々の暮らしを調査し、公共空間の設計に反映させます。'],
+ ['ko','한국어로 쓰인 글을 읽으며 새로운 어휘를 배우는 것은 매우 중요합니다. 건축가는 도시의 역사와 주민들의 일상생활을 자세히 조사하고, 그 결과를 새로운 공공 공간의 설계에 반영합니다.'],
+ ['ru','В этой статье исследователи обсуждают развитие городской среды. Они изучают историю архитектуры, привычки людей и общественные пространства, чтобы лучше понять, как меняется повседневная жизнь жителей города.'],
+ ['es','Este artículo analiza la historia de la arquitectura y la vida cotidiana en las ciudades. Los investigadores estudian los espacios públicos para comprender cómo las personas utilizan los edificios y cómo se relacionan con su comunidad.']
+ ];
+ for(const [code,passage] of nativeLanguages){await page.evaluate(text=>document.querySelector('article p').textContent=text,passage);const result=await command('once');assert.equal(result.sourceLanguage,code);assert.equal(result.state,'page-language-unsupported');assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);console.log('Installed native language route',code,result.sourceLanguageBasis,result.gradeFramework)}
  console.log('Installed extension registration, reload, dynamic content and opt-out passed (fixture-only host grant; native permission dialog not exercised)');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(tmp,{recursive:true,force:true})}

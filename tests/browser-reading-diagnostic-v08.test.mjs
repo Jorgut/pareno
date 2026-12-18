@@ -13,5 +13,5 @@ test('V0.8 rejects arbitrary strings, malformed counters and legacy markers',()=
  for(const k of ['pageMode','rootKind','annotations','scannedChars','dictionaryEntries','knownTermsSkipped','packInstalled','scanMs'])assert.equal(r[k],null,k);
 });
 test('V0.8 no supported article and unavailable permission remain distinct',()=>{
- for(const state of ['unsupported-page','permission-missing','registration-missing','no-readable-root','no-matches','ungraded-disabled','page-language-unsupported'])assert.equal(buildReadingReport({state}).state,state);
+ for(const state of ['unsupported-page','permission-missing','registration-missing','no-readable-root','no-matches','ungraded-disabled','page-language-unsupported','page-language-mixed','page-language-unknown','same-language'])assert.equal(buildReadingReport({state}).state,state);
 });

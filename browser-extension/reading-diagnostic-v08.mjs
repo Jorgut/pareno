@@ -1,5 +1,5 @@
 // Explicit, local, allowlisted diagnostic. Never serialize a raw tab, URL or page text.
-const states=new Set(['annotated','no-matches','no-readable-root','no-readable-text','language-mismatch','page-language-unsupported','ungraded-disabled','permission-missing','registration-missing','script-unavailable','page-paused','starting','scan-error','configuration-error','site-off','unsupported-page','check-failed']);
+const states=new Set(['annotated','no-matches','no-readable-root','no-readable-text','language-mismatch','page-language-unsupported','page-language-mixed','page-language-unknown','same-language','ungraded-disabled','permission-missing','registration-missing','script-unavailable','page-paused','starting','scan-error','configuration-error','site-off','unsupported-page','check-failed']);
 const modes=new Set(['auto','once','paused']);
 const rootKinds=new Set(['x-article','medium-story','substack-post','article','primary-column','main','manual-region','none']);
 const counts=['annotations','scannedNodes','scannedChars','dictionaryEntries','frequencyEntries','studyGradeEntries','eligibleNewTerms','knownTermsSkipped'];
