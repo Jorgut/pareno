@@ -46,8 +46,8 @@ function detectPageFallback(sample,metadata,preferred){
   if(ranked[0][1]>=3&&ranked[0][1]-ranked[1][1]>=2)return pageLanguageResult(ranked[0][0],'tentative','lexical-cues');
   if(metadata&&['en','es','fr','de','it','pt','nl'].includes(metadata))return pageLanguageResult(metadata,'declared','article-lang');
   // Legacy English reading preference is a visibly labelled fallback on short
-  // Latin-only snippets, not a detection result. Never use it for non-Latin text.
-  if(preferred==='en'&&n<160&&ranked[0][1]<3)return pageLanguageResult('en','preference','short-latin');
+  // Latin-only snippets or ambiguous ASCII technical lists, not a detection result. Never use it for non-Latin text.
+  if(preferred==='en'&&ranked[0][1]<3&&(n<160||/^[\x00-\x7f]*$/u.test(sample)))return pageLanguageResult('en','preference','ambiguous-latin');
  }
  return pageLanguageResult(null,'unknown','insufficient-evidence');
 }

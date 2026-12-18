@@ -21,10 +21,13 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-browser-hud-v09.mjs
-      - run: node scripts/test-browser-daily-reading-v051.mjs
-      - run: node scripts/test-browser-publishing-v08.mjs
       - run: node scripts/test-browser-page-language-v011.mjs
+      - run: node scripts/test-browser-daily-reading-v051.mjs
+        if: success() || failure()
+      - run: node scripts/test-browser-publishing-v08.mjs
+        if: success() || failure()
       - run: xvfb-run -a node scripts/test-daily-extension-registration-v051.mjs
+        if: success() || failure()
       - uses: actions/upload-artifact@v4
         if: always()
         with:
