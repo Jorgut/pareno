@@ -48,6 +48,15 @@ try{
  await page.evaluate(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#probe'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
  await hud.getByRole('button',{name:'Look up selection',exact:true}).click();await hud.locator('#translation-result').filter({hasText:probes.es.gloss}).waitFor();
  assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);
+ // Native short CJK word selections use the same HUD and preserve selection on pointerdown.
+ const fixtures={ja:'日本語で文章を読んでいます。建築と都市の歴史について図書館で調べています。',ko:'한국어로 책을 읽고 있습니다. 도시와 건축에 관한 연구 자료를 확인합니다.',ru:'Это русский текст. Исследователи изучают историю архитектуры и городскую культуру.'};
+ for(const [locale,body] of Object.entries(fixtures)){
+  await page.evaluate(({locale,body,term})=>{document.documentElement.lang=locale;const p=document.querySelector('article p');p.replaceChildren(document.createTextNode(body+' '));const span=document.createElement('span');span.id='probe';span.textContent=term;p.append(span)}, {locale,body,term:probes[locale].term});
+  await hud.locator('#page-language-status').filter({hasText:locale==='ja'?'Japanese':locale==='ko'?'Korean':'Russian'}).waitFor();
+  await page.evaluate(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#probe'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
+  await hud.getByRole('button',{name:'Look up selection',exact:true}).click();await hud.locator('#translation-result').filter({hasText:probes[locale].gloss}).waitFor();
+  assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);
+ }
  // Remove one locale and confirm independent availability of the others.
  await panel.locator('#multi-zh-locale').selectOption('es');await panel.locator('#multi-zh-remove').click();await panel.locator('#multi-zh-status').filter({hasText:'not installed'}).waitFor();
  const remaining=await panel.evaluate(async probes=>Object.fromEntries(await Promise.all(Object.entries(probes).map(async ([locale,p])=>[locale,(await chrome.runtime.sendMessage({type:'pareno-multilingual-zh-v011',action:'lookup',locale,text:p.term})).installed]))),probes);

@@ -2,7 +2,7 @@ name: Browser V0.11 multilingual Chinese corpus audit
 on:
   push:
     branches: ['feat/dictionary-v0.10-unified']
-    paths: ['scripts/dictionary-v011-multilingual-zh.py','tests/test_dictionary_v011_multilingual_zh.py','scripts/test-browser-multilingual-zh-v011.mjs','browser-extension/multilingual-zh-v011.mjs','.github/workflows/dictionary-v011-multilingual-zh.yml']
+    paths: ['scripts/dictionary-v011-multilingual-zh.py','tests/test_dictionary_v011_multilingual_zh.py','scripts/test-browser-multilingual-zh-v011.mjs','browser-extension/multilingual-zh-v011.mjs','browser-extension/daily-reader.js','browser-extension/daily-reader-bundle.js','browser-extension/bilingual-worker-v010.mjs','browser-wxt/entrypoints/background.ts','.github/workflows/dictionary-v011-multilingual-zh.yml']
   workflow_dispatch:
 permissions:
   contents: read

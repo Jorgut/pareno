@@ -160,8 +160,8 @@ function validManualRoot(root){
  !root.querySelector('input,textarea,select,[contenteditable],[role="textbox"],form,[role="dialog"]')&&
  root.textContent.trim().length>0&&root.textContent.length<=4000&&visibleElement(root,new WeakMap());
 }
-function selectedRoot(){
- const selection=window.getSelection();if(!selection||selection.isCollapsed||selection.rangeCount!==1||selection.toString().trim().length<3)return null;
+function selectedRoot(minLength=3){
+ const selection=window.getSelection();if(!selection||selection.isCollapsed||selection.rangeCount!==1||selection.toString().trim().length<minLength)return null;
  const range=selection.getRangeAt(0),n=range.commonAncestorContainer;
  const root=(n.nodeType===1?n:n.parentElement)?.closest('p,blockquote,article,section,div');
  return validManualRoot(root)?root:null;
@@ -191,7 +191,7 @@ async function translateSelectedReading(){
 // User-initiated offline lexical lookup. No page scan, grade claim, translation API or corpus transfer.
 async function lookupSelectedMultilingual(){
  const output=hud?.shadowRoot.querySelector('#translation-result');if(!output)return;
- const selection=window.getSelection(),region=selectedRoot(),source=pageLanguage.code,support=readingSupportLocale;
+ const selection=window.getSelection(),region=selectedRoot(1),source=pageLanguage.code,support=readingSupportLocale;
  if(!region||!activeRoot?.contains(region)||!selection||selection.isCollapsed){output.textContent='Select a word or phrase in the article.';return}
  if(!['ja','ko','ru','es'].includes(source)||!['zh-Hans','zh-Hant'].includes(support)||['unknown','mixed','preference'].includes(pageLanguage.status)){output.textContent='Confirm a supported source language and Chinese support.';return}
  const text=selection.toString().trim();if(!text||text.length>256){output.textContent='Select up to 256 characters.';return}
@@ -221,7 +221,7 @@ function updateHUD(){
   const summary=document.createElement('p');summary.id='summary';summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
   const details=document.createElement('p');details.id='details';details.hidden=true;
   const actions=document.createElement('div');actions.id='actions';
-  const button=(label,action,fn,parent=actions)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.addEventListener('pointerdown',e=>{if(action==='region'||action==='translate')e.preventDefault()});b.addEventListener('click',async e=>{if(!e.isTrusted||hudBusy)return;e.stopPropagation();hudBusy=true;try{await fn()}catch{summary.textContent='Local reading action unavailable.'}finally{hudBusy=false}});parent.append(b);return b};
+  const button=(label,action,fn,parent=actions)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.addEventListener('pointerdown',e=>{if(action==='region'||action==='translate'||action==='lookup-multi')e.preventDefault()});b.addEventListener('click',async e=>{if(!e.isTrusted||hudBusy)return;e.stopPropagation();hudBusy=true;try{await fn()}catch{summary.textContent='Local reading action unavailable.'}finally{hudBusy=false}});parent.append(b);return b};
   const fold=button('Settings','collapse',()=>saveHUD({...hudPrefs,collapsed:!hudPrefs.collapsed}),header);fold.textContent='⚙';
   fold.setAttribute('aria-controls','drawer');
   const hide=button('Hide','hide',()=>{hudDismissed=true;removeHUD()},header);hide.textContent='×';hide.setAttribute('aria-label','Hide');
