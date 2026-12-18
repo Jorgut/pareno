@@ -28,6 +28,42 @@ let ctx;try{
  await page.reload();await hud.waitFor();assert.equal(await hud.locator('section').getAttribute('data-skin'),'ink');
  await page.locator('[data-pareno-daily-v051]').first().waitFor();
  console.log('Native HUD transparent mark, pause/resume and real storage theme persistence passed');
+
+ // Verify click-to-minimize with actual MV3 storage and a fresh document.
+ // Keep annotation state independent of HUD display and dragging.
+ await page.bringToFront();
+ const annotationCount=await page.locator('[data-pareno-daily-v051]').count();
+ assert.equal(annotationCount,3);
+ await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).click();
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).waitFor();
+ assert.equal(await hud.getByRole('button',{name:'Pause',exact:true}).isVisible(),false);
+ assert.equal(await hud.locator('#drawer').isVisible(),false);
+ assert.equal(await page.locator('[data-pareno-daily-v051]').count(),annotationCount);
+ await panel.waitForFunction(async()=> (await chrome.storage.local.get('parenoHUDPreferencesV1')).parenoHUDPreferencesV1?.minimized===true);
+ const mini=await hud.locator('header').boundingBox();assert.ok(mini);assert.equal(mini.width,38);
+ const dx=-96,dy=-72;
+ await page.mouse.move(mini.x+mini.width/2,mini.y+mini.height/2);
+ await page.mouse.down();
+ await page.mouse.move(mini.x+mini.width/2+dx,mini.y+mini.height/2+dy,{steps:12});
+ await page.mouse.up();
+ await panel.waitForFunction(async()=>{const h=(await chrome.storage.local.get('parenoHUDPreferencesV1')).parenoHUDPreferencesV1;return h?.minimized===true&&h.corner==='free'&&Number.isFinite(h.x)&&Number.isFinite(h.y)});
+ const moved=await hud.locator('header').boundingBox();
+ assert.ok(Math.abs(moved.x-mini.x-dx)<1&&Math.abs(moved.y-mini.y-dy)<1,'dragging collapsed native HUD must not snap');
+ const beforeReload=await panel.evaluate(async()=> (await chrome.storage.local.get('parenoHUDPreferencesV1')).parenoHUDPreferencesV1);
+ await page.reload();await hud.getByRole('button',{name:'Restore toolbar',exact:true}).waitFor();
+ await page.locator('[data-pareno-daily-v051]').first().waitFor();
+ assert.equal(await page.locator('[data-pareno-daily-v051]').count(),annotationCount);
+ await page.waitForFunction(({x,y})=>{const h=document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('header').getBoundingClientRect();return Math.abs(h.x-x)<1&&Math.abs(h.y-y)<1},{x:moved.x,y:moved.y});
+ assert.deepEqual(await panel.evaluate(async()=> (await chrome.storage.local.get('parenoHUDPreferencesV1')).parenoHUDPreferencesV1),beforeReload);
+ await mkdir('artifacts/hud-v12',{recursive:true});
+ await page.screenshot({path:'artifacts/hud-v12/native-minimized-reload.png'});
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).click();
+ await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).waitFor();
+ await hud.getByRole('button',{name:'Pause',exact:true}).waitFor();
+ await panel.waitForFunction(async()=> (await chrome.storage.local.get('parenoHUDPreferencesV1')).parenoHUDPreferencesV1?.minimized!==true);
+ assert.equal(await page.locator('[data-pareno-daily-v051]').count(),annotationCount);
+ console.log('Native HUD minimized drag, real Chrome storage, reload position/state and independent reading passed');
+
  await page.evaluate(()=>{const p=document.createElement('p');p.id='late';p.textContent='Empirical methodology.';document.querySelector('article').append(p)});await page.locator('#late [data-pareno-daily-v051]').first().waitFor();assert.equal(await page.locator('#late [data-pareno-daily-v051][title*="original editorial draft"]').count(),2);
  if(process.env.PARENO_ECDICT_CANDIDATE){const entry=await panel.evaluate(async()=>{const p=(await chrome.storage.local.get('parenoDailyBilingualV1')).parenoDailyBilingualV1;return p.entries.find(e=>e.term==='applicable')||p.entries.find(e=>e.term==='abandon')||p.entries.find(e=>e.term==='abundant')});assert.ok(entry,'Independent candidate probe missing');await page.evaluate(term=>{const p=document.createElement('p');p.id='candidate-probe';p.textContent=term;document.querySelector('article').append(p)},entry.term);await page.locator('#candidate-probe [title*="ECDICT research resource"]').waitFor();console.log('Pinned candidate lookup passed before live removal');const manager=await ctx.newPage();await manager.goto('chrome-extension://'+id+'/sidepanel.html');await manager.getByText('Daily English Chinese dictionary (research)',{exact:true}).click();await manager.locator('#daily-pack-remove').click();await manager.getByText('Bundled editorial glossary only.',{exact:true}).waitFor();await page.waitForFunction(()=>!document.querySelector('#candidate-probe [data-pareno-daily-v051]'));assert.equal(await page.locator('#candidate-probe').textContent(),entry.term);await page.reload();await page.locator('[data-pareno-daily-v051]').first().waitFor();assert.equal(await page.locator('[title*="ECDICT research resource"]').count(),0);await manager.close();console.log('Pinned 10,000-entry bilingual resource installed via UI, used on page, removed and restored')}
  const wordRect=await page.evaluate(()=>{const w=document.createTreeWalker(document.querySelector('article'),NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(n.parentElement.closest('[data-pareno-daily-v051]'))continue;const i=n.data.toLowerCase().indexOf('provocative');if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+'provocative'.length);const b=r.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}}}return null});assert.ok(wordRect);await page.bringToFront();await page.mouse.move(wordRect.x,wordRect.y);await page.locator('[data-pareno-hover-v051]').waitFor();await page.keyboard.press('Escape');await page.locator('[data-pareno-hover-v051]').waitFor({state:'detached'});console.log('Original-word hover and Escape dismissal passed');
