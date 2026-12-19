@@ -101,8 +101,36 @@ try{
   await panel.locator('#krdict-band-file').setInputFiles(gradePath);await panel.locator('#krdict-band-install').click();await panel.locator('#krdict-band-status').filter({hasText:'10,022 headwords installed'}).waitFor();await marker(nativeProbes.advanced.term).waitFor({timeout:30000});await setMode('ko','off');await marks().first().waitFor({state:'detached'});
   console.log('KRDict threshold, unknown/conflict abstention, TOPIK independence, resource removal and reinstallation passed.');
  }
+ // Mixed tagged regions: language declaration remains explicit, no guessing
+ // untagged or unsupported prose. Per-locale opt-in and one shared density budget.
+ const mixedBefore=await page.evaluate(({bodies,probes})=>{document.documentElement.lang='en';const article=document.querySelector('article');article.replaceChildren();for(const code of ['ja','ko','ru','es']){const p=document.createElement('p');p.id='tag-'+code;p.lang=code;const probe=document.createElement('span');probe.textContent=probes[code].term;p.append(probe,document.createTextNode(' '+bodies[code]));article.append(p)}
+  const untagged=document.createElement('p');untagged.id='untagged';untagged.textContent=probes.ja.term+' '+probes.ko.term+' '+probes.ru.term;article.append(untagged);
+  const foreign=document.createElement('span');foreign.id='mixed-foreign';foreign.lang='zh';foreign.textContent=probes.ja.term;document.querySelector('#tag-ja').append(foreign);
+  return article.textContent
+ },{bodies,probes:autoProbes});
+ await hud.locator('#page-language-status').filter({hasText:'Mixed languages'}).waitFor();
+ for(const code of ['ja','ko','ru','es'])assert.equal(await hud.locator('#mixed-inline-'+code).inputValue(),'off');
+ assert.equal(await marks().count(),0);
+ await panel.evaluate(()=>chrome.storage.local.set({'parenoMultiInlineV012:ja':'preview','parenoMultiInlineV012:ko':'preview'}));
+ const mixedMarker=(code,term)=>page.locator('#tag-'+code+' [data-pareno-multi-inline="'+code+'"][data-pareno-daily-v051="'+term+'"]');
+ await mixedMarker('ja',autoProbes.ja.term).waitFor();await mixedMarker('ko',autoProbes.ko.term).waitFor();
+ assert.ok(await marks().count()<=30);assert.equal(await page.locator('#untagged [data-pareno-multi-inline],#mixed-foreign [data-pareno-multi-inline],#tag-ru [data-pareno-multi-inline],#tag-es [data-pareno-multi-inline]').count(),0);
+ // Language changes invalidate stale hints, even if the article text stays identical.
+ await page.evaluate(()=>document.querySelector('#tag-ja').lang='zh');
+ await mixedMarker('ja',autoProbes.ja.term).waitFor({state:'detached'});await mixedMarker('ko',autoProbes.ko.term).waitFor();
+ assert.equal(await page.locator('#tag-ja [data-pareno-multi-inline]').count(),0);
+ await page.evaluate(()=>document.querySelector('#tag-ja').lang='ja');await mixedMarker('ja',autoProbes.ja.term).waitFor();
+ await setMode('ko','off');await mixedMarker('ko',autoProbes.ko.term).waitFor({state:'detached'});await mixedMarker('ja',autoProbes.ja.term).waitFor();
+ // Enable Spanish independently; known feedback remains only in Spanish.
+ await setMode('es','preview');await hud.locator('#details').filter({hasText:'Spanish'}).waitFor({state:'attached'});
+ assert.equal(await mixedMarker('es',autoProbes.es.term).count(),0);
+ console.log('Mixed tagged sections, independent locale preferences, shared density, untagged/foreign exclusion and tag-change invalidation passed.');
  // Remove one locale and confirm independent availability of the others.
  await panel.locator('#multi-zh-locale').selectOption('es');await panel.locator('#multi-zh-remove').click();await panel.locator('#multi-zh-status').filter({hasText:'not installed'}).waitFor();
+ await hud.locator('#details').filter({hasText:'Missing resources: Spanish'}).waitFor({state:'attached'});await mixedMarker('ja',autoProbes.ja.term).waitFor();
+ assert.equal(await page.locator('#tag-es [data-pareno-multi-inline]').count(),0);
+ await panel.evaluate(()=>chrome.storage.local.set({'parenoMultiInlineV012:ja':'off','parenoMultiInlineV012:es':'off'}));await marks().first().waitFor({state:'detached'});assert.equal(await page.locator('article').textContent(),mixedBefore);
+ console.log('Mixed dictionary removal isolation and original text restoration passed.');
  const remaining=await panel.evaluate(async probes=>Object.fromEntries(await Promise.all(Object.entries(probes).map(async ([locale,p])=>[locale,(await chrome.runtime.sendMessage({type:'pareno-multilingual-zh-v011',action:'lookup',locale,text:p.term})).installed]))),probes);
  assert.deepEqual(remaining,{ja:true,ko:true,ru:true,es:false});
  if(gradePath){await panel.locator('#krdict-band-remove').click();await panel.locator('#krdict-band-status').filter({hasText:'not installed'}).waitFor();const r=await panel.evaluate(term=>chrome.runtime.sendMessage({type:'pareno-multilingual-zh-v011',action:'lookup',locale:'ko',text:term}),probes.ko.term);assert.equal(r.installed,true);assert.equal(r.gradeEvidence,'none');assert.ok(!r.rows[0].nativeBandEvidence);console.log('Korean source-native grade import, conflict abstention, lookup and independent removal passed; no TOPIK inference.')}

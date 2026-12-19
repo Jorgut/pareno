@@ -18,7 +18,10 @@ const pageLevelKey='parenoReadingLevelV011:';
 const multiKey='parenoMultiInlineV012:',multiFeedbackPrefix='parenoMultiFeedbackV012:',multiResourceSignal='parenoMultiResourceV012',multiLocales=['ja','ko','ru','es'],nativeBands=['beginner','intermediate','advanced'];
 let multiPreferences={},multiLast=null;
 const multiMode=locale=>{const mode=multiPreferences[locale];return mode==='preview'||(locale==='ko'&&nativeBands.includes(mode))?mode:'off'};
-const multiPair=()=>multiLocales.includes(pageLanguage.code)&&['zh-Hans','zh-Hant'].includes(readingSupportLocale);
+const chineseSupport=()=>['zh-Hans','zh-Hant'].includes(readingSupportLocale);
+const multiPair=()=>multiLocales.includes(pageLanguage.code)&&chineseSupport();
+const mixedPair=()=>pageLanguage.status==='mixed'&&sourceOverride==='auto'&&chineseSupport();
+const mixedModes=()=>multiLocales.filter(locale=>multiMode(locale)!=='off');
 const multiTrusted=()=>['detected','manual'].includes(pageLanguage.status);
 
 const cefrPageLevels=['A1','A2','B1','B2','C1','C2'];
@@ -71,9 +74,20 @@ function pageSample(root){
  let sample='',nodes=0;while(sample.length<4000&&nodes++<120&&walk.nextNode())sample+=' '+walk.currentNode.data.slice(0,Math.max(0,3999-sample.length));
  return sample.replace(/\s+/gu,' ').trim();
 }
+// Declared language is evidence of a tagged region, not verified detection.
+function explicitMixedRegions(root){
+ const found=new Set(),cache=new WeakMap();let inspected=0;
+ for(const el of root.querySelectorAll('[lang]')){if(++inspected>64)break;if(el.closest(excluded)||!visibleElement(el,cache))continue;const locale=canonicalPageLanguage(el.getAttribute('lang'));if(!multiLocales.includes(locale)||found.has(locale))continue;
+  const sample=pageSample(el),n=(sample.match(/\p{L}/gu)||[]).length;if(n<24)continue;
+  const script={ja:/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu,ko:/\p{Script=Hangul}/gu,ru:/\p{Script=Cyrillic}/gu,es:/\p{Script=Latin}/gu}[locale];
+  if((sample.match(script)||[]).length/n<.7||locale==='ja'&&(sample.match(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length<3||locale==='ru'&&/[іїєґў]/iu.test(sample))continue;
+  found.add(locale);if(found.size>=2)return true
+ }return false
+}
 async function inspectPageLanguage(root){
  if(!root)return pageLanguageResult(null,'unknown','no-region');
  if(sourceOverride!=='auto')return pageLanguageResult(sourceOverride,'manual','user');
+ if(explicitMixedRegions(root))return pageLanguageResult(null,'mixed','explicit-regions');
  const sample=pageSample(root),metadata=canonicalPageLanguage(root.closest('[lang]')?.getAttribute('lang'));
  let hash=2166136261;for(let i=0;i<sample.length;i++)hash=Math.imul(hash^sample.charCodeAt(i),16777619);
  const key=location.href+'|'+sample.length+'|'+hash+'|'+metadata+'|'+configuredSource;
@@ -259,6 +273,11 @@ function updateHUD(){
    const locale=pageLanguage.code;if(!multiLocales.includes(locale)||!(value==='off'||value==='preview'||(locale==='ko'&&nativeBands.includes(value))))return;
    await api.local.set({[multiKey+locale]:value});multiPreferences[locale]=value;await configure();
   }).id='multi-inline';
+   const mixedControls=document.createElement('div');mixedControls.id='mixed-inline-controls';mixedControls.style.cssText='display:none;flex-wrap:wrap;gap:6px;';mixedControls.hidden=true;
+   for(const locale of multiLocales){const control=select(sourceLabel(locale)+' inline',[['off','Off'],['preview','Candidate glosses'],...(locale==='ko'?nativeBands.map(b=>[b,'Above KRDict '+b]):[])],async value=>{
+    if(!mixedPair())return;await api.local.set({[multiKey+locale]:value});multiPreferences[locale]=value;await configure()
+   });control.id='mixed-inline-'+locale;mixedControls.append(control.parentElement)}
+   quick.append(mixedControls);
   button('Use EN → 中文','language',async()=>{hudLanguageOverride=true;await configure()},quick);
   button('Use saved languages','language-reset',async()=>{hudLanguageOverride=false;await configure()},quick);
   const level=select('Reading assistance level',[['unset','Auto'],...cefrPageLevels.map(l=>[l,l])],async value=>{
@@ -276,11 +295,11 @@ function updateHUD(){
   const drawer=document.createElement('div');drawer.id='drawer';drawer.append(sourceStatus,summary,actions,translationResult,details,quick);panel.append(header,drawer);shadow.append(style,panel);document.documentElement.append(host);hud=host;placeHUD();
  }
  const root=hud.shadowRoot,summary=root.querySelector('#summary'),details=root.querySelector('#details');
- const messages={'starting':'Preparing reading…','annotated':status.annotations+' vocabulary hints','no-readable-root':'No supported article region. Select text to read.','no-readable-text':'No readable text. Select a paragraph.','no-matches':'No eligible new words. Check Info for dictionary coverage.','page-paused':'Reading paused · original text','language-mismatch':'The saved language pair is not supported by automatic reading. English → Simplified Chinese is available; Traditional Chinese needs the normalized pack.','page-language-unsupported':'No graded vocabulary resource is active. Look up a selection with an installed Chinese-gloss dictionary, or translate locally.','page-language-unknown':'Source language is uncertain. Choose Page source manually.','page-language-mixed':'Mixed-language text detected. Choose the language of the selection manually.','same-language':'Source and support language match; no translation is needed.','scan-error':'Reading failed. Rescan or check settings.','configuration-error':'Reading settings unavailable.'};
+ const messages={'starting':'Preparing reading…','annotated':status.annotations+' vocabulary hints','no-readable-root':'No supported article region. Select text to read.','no-readable-text':'No readable text. Select a paragraph.','no-matches':'No eligible new words. Check Info for dictionary coverage.','page-paused':'Reading paused · original text','language-mismatch':'The saved language pair is not supported by automatic reading. English → Simplified Chinese is available; Traditional Chinese needs the normalized pack.','page-language-unsupported':'No graded vocabulary resource is active. Look up a selection with an installed Chinese-gloss dictionary, or translate locally.','page-language-unknown':'Source language is uncertain. Choose Page source manually.','page-language-mixed':'Mixed-language text. Enable candidate hints for tagged sections, or choose a source manually.','same-language':'Source and support language match; no translation is needed.','scan-error':'Reading failed. Rescan or check settings.','configuration-error':'Reading settings unavailable.'};
  summary.textContent=messages[status.state]||'Reading status: '+status.state;
  details.textContent=(status.unifiedInstalled?'Unified research pack':status.packInstalled?'Bilingual pack':'Editorial sample')+' · '+status.dictionaryEntries+' entries · '+(status.scannedChars||0)+' characters scanned. '+(advancedGradeInstalled?'Octanove C1/C2 headword evidence; conflicts remain unknown.':studyGrades.size?'CEFR-J A1–B2 headword evidence; no C1/C2 source grades.':'No grade resource installed; level ranking unavailable.')+(includeUngraded?' Unknown grades included.':' Unknown grades excluded from automatic hints.')+(status.withinPreferenceSkipped?' Within preference: '+status.withinPreferenceSkipped+' skipped.':'')+(status.ungradedSkipped?' Unknown grades: '+status.ungradedSkipped+' skipped.':'')+' Manage resources in the extension.';
  const languageStatus=root.querySelector('#page-language-status'),f=languageFramework(pageLanguage.code),levelSelect=root.querySelector('#hud-level'),frameworkKey=f?.name??'none';
- languageStatus.textContent=(pageLanguage.code?sourceLabel(pageLanguage.code)+' → '+sourceLabel(readingSupportLocale):'Source: unknown')+' · '+(pageLanguage.status==='preference'?'English preference, unverified':pageLanguage.status==='manual'?'manual':pageLanguage.status==='detected'?'auto detected':pageLanguage.status)+(f?' · '+f.name:'')+(f&&!(pageLanguage.code==='en'&&englishPairAvailable)?' · level preference only, grades unavailable':'');
+ languageStatus.textContent=(pageLanguage.status==='mixed'?'Mixed languages → '+sourceLabel(readingSupportLocale):pageLanguage.code?sourceLabel(pageLanguage.code)+' → '+sourceLabel(readingSupportLocale):'Source: unknown')+' · '+(pageLanguage.status==='preference'?'English preference, unverified':pageLanguage.status==='manual'?'manual':pageLanguage.status==='detected'?'auto detected':pageLanguage.status)+(f?' · '+f.name:'')+(f&&!(pageLanguage.code==='en'&&englishPairAvailable)?' · level preference only, grades unavailable':'');
  if(levelSelect.dataset.framework!==frameworkKey){levelSelect.replaceChildren(...[['unset',f?'Auto':'—'],...(f?.levels??[]).map(l=>[l,l])].map(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o}));levelSelect.dataset.framework=frameworkKey}
  levelSelect.disabled=!f;levelSelect.title=f?f.name+' reading preference'+(pageLanguage.code!=='en'?' (grade resource not active)':''):'No language-specific grade framework';levelSelect.value=levelForSource(pageLanguage.code);
  root.querySelector('#page-source').value=sourceOverride;
@@ -289,7 +308,9 @@ function updateHUD(){
  root.querySelector('[data-action=lookup-multi]').hidden=!multiPair();
  const mi=root.querySelector('#multi-inline'),ml=pageLanguage.code;mi.parentElement.hidden=!multiPair();mi.disabled=!multiTrusted();
  if(mi.dataset.locale!==ml){mi.replaceChildren(...[['off','Off'],['preview','Candidate glosses (ungraded)'],...(ml==='ko'?nativeBands.map(b=>[b,'Above KRDict '+b]):[])].map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}));mi.dataset.locale=ml}mi.value=multiMode(ml);
- if(status.multiInline){summary.textContent=status.state==='multi-annotated'?status.annotations+' candidate hints · local':status.state==='multi-missing'?'Install the local Chinese-gloss dictionary.':status.state==='multi-grade-missing'?'Install KRDict native lexical bands.':status.state==='multi-no-matches'?'No eligible exact candidate glosses.':messages[status.state]||'Local multilingual reading unavailable.';details.textContent=(status.dictionaryEntries||0)+' candidate headwords · '+(status.scannedChars||0)+' characters scanned. '+(status.multiInline==='preview'?'Preview, unknown grades remain unknown.':'KRDict native bands only; conflicts and ungraded words excluded. Not TOPIK.')+' · Known skipped: '+(status.knownTermsSkipped||0)+'. Chinese script and contextual meanings unverified.'}
+ const mixedControls=root.querySelector('#mixed-inline-controls');mixedControls.style.display=mixedPair()?'flex':'none';mixedControls.hidden=!mixedPair();for(const locale of multiLocales){const input=root.querySelector('#mixed-inline-'+locale);input.value=multiMode(locale);input.disabled=!mixedPair()}
+ if(status.multiInline==='mixed-tagged'){summary.textContent=status.annotations?status.annotations+' candidate hints · tagged sections':status.state==='multi-no-matches'?'No eligible hints in tagged sections.':'No usable local resource for tagged sections.';details.textContent='Explicit language tags only; untagged and unsupported text unchanged. '+(status.mixedLocales||[]).map(l=>sourceLabel(l)).join(', ')+'. '+(status.mixedMissing?.length?'Missing resources: '+status.mixedMissing.map(l=>sourceLabel(l)).join(', ')+'. ':'')+'Known skipped: '+(status.knownTermsSkipped||0)+'. Chinese script and contextual meanings unverified.'}
+ else if(status.multiInline){summary.textContent=status.state==='multi-annotated'?status.annotations+' candidate hints · local':status.state==='multi-missing'?'Install the local Chinese-gloss dictionary.':status.state==='multi-grade-missing'?'Install KRDict native lexical bands.':status.state==='multi-no-matches'?'No eligible exact candidate glosses.':messages[status.state]||'Local multilingual reading unavailable.';details.textContent=(status.dictionaryEntries||0)+' candidate headwords · '+(status.scannedChars||0)+' characters scanned. '+(status.multiInline==='preview'?'Preview, unknown grades remain unknown.':'KRDict native bands only; conflicts and ungraded words excluded. Not TOPIK.')+' · Known skipped: '+(status.knownTermsSkipped||0)+'. Chinese script and contextual meanings unverified.'}
  const minimized=hudPrefs.minimized===true,collapsed=minimized||hudPrefs.collapsed;
  const brand=root.querySelector('strong');brand.setAttribute('aria-label',minimized?'Restore toolbar':'Minimize toolbar');brand.setAttribute('aria-expanded',String(!minimized));brand.title=minimized?'Click to restore · Drag to move':'Click to minimize · Drag to move';root.querySelector('section').dataset.minimized=String(minimized);
  root.querySelector('section').dataset.collapsed=String(collapsed);
@@ -539,14 +560,18 @@ function reservePhraseRanges(reserved,length){
 // confirmation is independent of the study target, and candidate glosses
 // are never reported as an exam grade or contextual translation.
 const multiSelector=selector+'[data-pareno-multi-inline]';
+function multiNodeLocale(root,node,locale,cache){
+ const p=node.parentElement;if(!p||p.closest(excluded)||node.length>20000||!visibleElement(p,cache))return null;
+ const declared=p.closest('[lang]'),code=declared&&declared!==root&&root.contains(declared)?canonicalPageLanguage(declared.getAttribute('lang')):null;
+ if(locale==='mixed')return multiLocales.includes(code)&&multiMode(code)!=='off'?code:null;
+ return code&&code!==locale?null:locale
+}
 function multiTextNodes(root,locale){
- const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
-  const p=n.parentElement;if(!p||p.closest(excluded)||n.length>20000||!visibleElement(p,cache))return NodeFilter.FILTER_REJECT;
-  const declared=p.closest('[lang]');if(declared&&declared!==root&&root.contains(declared)){const code=canonicalPageLanguage(declared.getAttribute('lang'));if(code&&code!==locale)return NodeFilter.FILTER_REJECT}
-  return NodeFilter.FILTER_ACCEPT
+ const cache=new WeakMap(),labels=new Map(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  const code=multiNodeLocale(root,n,locale,cache);if(!code)return NodeFilter.FILTER_REJECT;labels.set(n,code);return NodeFilter.FILTER_ACCEPT
  }});
- const nodes=[];let chars=0;while(nodes.length<1000&&walk.nextNode()){const n=walk.currentNode;if(chars+n.length>40000)break;chars+=n.length;nodes.push(n)}
- return {nodes,chars,signature:nodes.map(n=>n.data).join('')};
+ const nodes=[];let chars=0,prior=null,signature='';while(nodes.length<1000&&walk.nextNode()){const n=walk.currentNode;if(chars+n.length>40000)break;chars+=n.length;nodes.push(n);const code=labels.get(n);if(code!==prior){signature+='\u0000'+code+'\u0000';prior=code}signature+=n.data}
+ return {nodes,labels,chars,signature};
 }
 function multiToken(locale,term){
  if(term.length<2||term.length>80||term!==term.normalize('NFC'))return false;
@@ -559,53 +584,58 @@ function observeReader(){if(enabled)observer?.observe(document.body||document.do
 function removeMultiMarks(){multiLast=null;for(const mark of document.querySelectorAll(multiSelector))mark.remove()}
 function clearInlineBeforeRoute(){if(!multiLast&&!document.querySelector(multiSelector))return;observer?.disconnect();hideTip();removeMultiMarks();observeReader()}
 async function scanMultilingualInline(root,request,startEpoch){
- const locale=pageLanguage.code,mode=multiMode(locale),url=location.href;
- const active=()=>enabled&&request===scanGeneration&&startEpoch===epoch&&url===location.href&&root===chooseArticleRoot()&&pageLanguage.code===locale&&multiMode(locale)===mode&&multiTrusted()&&multiPair();
+ const mixed=mixedPair(),locale=mixed?'mixed':pageLanguage.code,mode=mixed?'mixed-tagged':multiMode(locale),url=location.href;
+ const locales=mixed?mixedModes():[locale],prefSignature=locales.map(l=>l+':'+multiMode(l)).join('|');
+ const active=()=>enabled&&request===scanGeneration&&startEpoch===epoch&&url===location.href&&root===chooseArticleRoot()&&(mixed?mixedPair()&&mixedModes().map(l=>l+':'+multiMode(l)).join('|')===prefSignature:pageLanguage.code===locale&&multiMode(locale)===mode&&multiTrusted()&&multiPair());
  if(!active())return;
  let sample=multiTextNodes(root,locale);
- const marks=Array.from(document.querySelectorAll(multiSelector));
- const validMarks=marks.every(m=>root.contains(m)&&m.previousSibling?.nodeType===3&&m.previousSibling.data.endsWith(m.getAttribute(attr))&&visibleElement(m.parentElement,new WeakMap()));
- if(multiLast?.root===root&&multiLast.locale===locale&&multiLast.mode===mode&&multiLast.signature===sample.signature&&multiLast.annotations===marks.length&&validMarks)return;
+ const marks=Array.from(document.querySelectorAll(multiSelector)),markCache=new WeakMap();
+ const validMarks=marks.every(m=>root.contains(m)&&m.previousSibling?.nodeType===3&&m.previousSibling.data.endsWith(m.getAttribute(attr))&&multiNodeLocale(root,m.previousSibling,locale,markCache)===m.getAttribute('data-pareno-multi-inline'));
+ if(multiLast?.root===root&&multiLast.locale===locale&&multiLast.mode===prefSignature&&multiLast.signature===sample.signature&&multiLast.annotations===marks.length&&validMarks)return;
  observer?.disconnect();try{hideTip();for(const mark of document.querySelectorAll(selector))mark.remove();multiLast=null;activeRoot=root;sample=multiTextNodes(root,locale)}finally{observeReader()}
- const {nodes,chars,signature}=sample,occurrences=new Map(),texts=new Map();let order=0;
+ const {nodes,labels,chars,signature}=sample,occurrences=new Map(locales.map(l=>[l,new Map()])),texts=new Map();let order=0;
  if(typeof Intl.Segmenter!=='function'){publish('scan-error',{multiInline:mode});return}
- const segmenter=new Intl.Segmenter(locale,{granularity:'word'});
- for(const node of nodes){texts.set(node,node.data);for(const seg of segmenter.segment(node.data)){
-  if(!seg.isWordLike||!multiToken(locale,seg.segment)||occurrences.has(seg.segment))continue;
-  occurrences.set(seg.segment,{node,at:seg.index,end:seg.index+seg.segment.length,order:order++});
-  if(occurrences.size>=128)break
- }if(occurrences.size>=128)break}
+ const segmenters=new Map(locales.map(l=>[l,new Intl.Segmenter(l,{granularity:'word'})])),cap=mixed?Math.floor(128/locales.length):128;
+ for(const node of nodes){const code=labels.get(node),matches=occurrences.get(code);texts.set(node,node.data);if(!matches||matches.size>=cap)continue;for(const seg of segmenters.get(code).segment(node.data)){
+  if(!seg.isWordLike||!multiToken(code,seg.segment)||matches.has(seg.segment))continue;
+  matches.set(seg.segment,{node,at:seg.index,end:seg.index+seg.segment.length,order:order++});
+  if(matches.size>=cap)break
+ }}
  const stillCurrent=()=>active()&&multiTextNodes(root,locale).signature===signature&&[...texts].every(([node,text])=>node.isConnected&&node.data===text&&root.contains(node));
- let result;
- try{result=await chrome.runtime.sendMessage({type:'pareno-multilingual-zh-v011',action:'inline-batch',locale,terms:[...occurrences.keys()]})}catch{}
+ const results=await Promise.all(locales.filter(l=>occurrences.get(l).size>0||!mixed).map(async l=>{try{return [l,await chrome.runtime.sendMessage({type:'pareno-multilingual-zh-v011',action:'inline-batch',locale:l,terms:[...occurrences.get(l).keys()]})]}catch{return [l,null]}}));
  if(!stillCurrent()){if(active())schedule();return}
- const finish=(state,extra={})=>{const stats={multiInline:mode,annotations:0,scannedNodes:nodes.length,scannedChars:chars,gradeFramework:languageFramework(locale)?.name??null,nativeGradePreference:mode==='preview'?'unset':mode,...extra};multiLast={root,locale,mode,signature:multiTextNodes(root,locale).signature,annotations:stats.annotations};publish(state,stats)};
- if(!result?.ok){publish('scan-error',{multiInline:mode});return}
- if(!result.installed){finish('multi-missing',{dictionaryEntries:0});return}
- if(mode!=='preview'&&!result.nativeBandsInstalled){finish('multi-grade-missing',{dictionaryEntries:result.headwords});return}
- if(!Array.isArray(result.rows)||!/^([a-f0-9]{64})$/.test(result.digest)){publish('scan-error',{multiInline:mode});return}
- const rows=result.rows.filter(r=>occurrences.has(r?.term)&&typeof r.gloss==='string'&&r.gloss.length>0&&r.gloss.length<=64).map(r=>({...r,...occurrences.get(r.term),source:'Kaikki',definitionLocale:'zh',multiLocale:locale,multiDigest:result.digest}));
+ const finish=(state,extra={})=>{const stats={multiInline:mode,annotations:0,scannedNodes:nodes.length,scannedChars:chars,gradeFramework:mixed?null:languageFramework(locale)?.name??null,nativeGradePreference:mixed||mode==='preview'?'unset':mode,...extra};multiLast={root,locale,mode:prefSignature,signature:multiTextNodes(root,locale).signature,annotations:stats.annotations};publish(state,stats)};
+ let dictionaryEntries=0;const rows=[],missing=[],ready=[];
+ for(const [code,result] of results){
+  const selectedMode=multiMode(code);
+  if(!result?.ok){if(!mixed){publish('scan-error',{multiInline:mode});return}missing.push(code);continue}
+  if(!result.installed){if(!mixed){finish('multi-missing',{dictionaryEntries:0});return}missing.push(code);continue}
+  if(selectedMode!=='preview'&&!result.nativeBandsInstalled){if(!mixed){finish('multi-grade-missing',{dictionaryEntries:result.headwords});return}missing.push(code);continue}
+  if(!Array.isArray(result.rows)||!/^([a-f0-9]{64})$/.test(result.digest)){if(!mixed){publish('scan-error',{multiInline:mode});return}missing.push(code);continue}
+  dictionaryEntries+=result.headwords;ready.push(code);const matches=occurrences.get(code);
+  rows.push(...result.rows.filter(r=>matches.has(r?.term)&&typeof r.gloss==='string'&&r.gloss.length>0&&r.gloss.length<=64).map(r=>({...r,...matches.get(r.term),source:'Kaikki',definitionLocale:'zh',multiLocale:code,multiDigest:result.digest})))
+ }
  const saved=await api.local.get(rows.map(feedbackKey));if(!stillCurrent()){if(active())schedule();return}
  let known=0,within=0,ungraded=0;
  const rank=row=>saved[feedbackKey(row)]==='unfamiliar'?2:saved[feedbackKey(row)]==='unsure'?1:0;
  const eligible=rows.filter(r=>{
   const key=feedbackKey(r),state=saved[key];if(['known','unfamiliar','unsure'].includes(state))feedback.set(key,state);else feedback.delete(key);
   if(state==='known'){known++;return false}
-  if(mode==='preview')return true;
+  const selectedMode=multiMode(r.multiLocale);if(selectedMode==='preview')return true;
   const evidence=r.nativeBandEvidence;
   if(evidence?.scheme!=='KRDict-vocabulary-band'||evidence.status!=='consistent'||!nativeBands.includes(evidence.band)){ungraded++;return false}
-  if(nativeBands.indexOf(evidence.band)<=nativeBands.indexOf(mode)){within++;return false}return true;
+  if(nativeBands.indexOf(evidence.band)<=nativeBands.indexOf(selectedMode)){within++;return false}return true;
  }).sort((a,b)=>rank(b)-rank(a)||a.order-b.order);
  const selected=new Map();for(const row of eligible.slice(0,limit)){const a=selected.get(row.node)||[];a.push(row);selected.set(row.node,a)}
  observer?.disconnect();try{
   for(const [node,items] of selected)for(const row of items.sort((a,b)=>b.end-a.end)){
-   const tail=node.splitText(row.end),mark=document.createElement('span');mark.setAttribute(attr,row.term);mark.setAttribute('data-pareno-multi-inline',locale);mark.lang='zh';mark.dir='auto';mark.tabIndex=0;mark.setAttribute('role','button');mark.setAttribute('aria-haspopup','dialog');
+   const tail=node.splitText(row.end),mark=document.createElement('span');mark.setAttribute(attr,row.term);mark.setAttribute('data-pareno-multi-inline',row.multiLocale);mark.lang='zh';mark.dir='auto';mark.tabIndex=0;mark.setAttribute('role','button');mark.setAttribute('aria-haspopup','dialog');
    mark.textContent='（'+row.gloss+'）';mark.title='PARENO · candidate meaning, not context verified · Chinese Wiktionary / Kaikki · CC BY-SA / GFDL · Chinese script unverified';
    mark.setAttribute('aria-label',row.term+' · candidate meaning: '+row.gloss+' · Open vocabulary actions');mark.style.cssText='font-size:.85em;font-weight:normal;color:inherit;cursor:pointer;overflow-wrap:anywhere;';
    mark.addEventListener('focus',()=>{mark.style.outline='2px solid currentColor'});mark.addEventListener('blur',()=>{mark.style.outline=''});markRows.set(mark,row);tail.parentNode.insertBefore(mark,tail)
   }
   const annotations=root.querySelectorAll(multiSelector).length;
-  finish(annotations?'multi-annotated':'multi-no-matches',{annotations,dictionaryEntries:result.headwords,knownTermsSkipped:known,withinPreferenceSkipped:within,ungradedSkipped:ungraded,gradeCoverage:mode==='preview'?'unknown':'krdict-native-band',budgetReached:eligible.length>limit});
+  finish(annotations?'multi-annotated':mixed&&missing.length&&!ready.length?'multi-missing':'multi-no-matches',{annotations,dictionaryEntries,knownTermsSkipped:known,withinPreferenceSkipped:within,ungradedSkipped:ungraded,gradeCoverage:mixed?'per-language':mode==='preview'?'unknown':'krdict-native-band',budgetReached:eligible.length>limit,...(mixed?{mixedLocales:ready,mixedMissing:missing}:{})});
  }finally{observeReader()}
 }
 
@@ -619,7 +649,7 @@ async function scan(){
  if(pageLanguage.code!==detected.code){translationEpoch++;if(hud)hud.shadowRoot.querySelector('#translation-result').textContent=''}
  pageLanguage=detected;preferredLevel=detected.code==='en'?levelForSource('en'):'unset';
  const blocked=root?routePageLanguage(detected):null;
- if(root&&multiPair()&&multiTrusted()&&multiMode(detected.code)!=='off'){await scanMultilingualInline(root,request,startEpoch);return}
+ if(root&&(mixedPair()&&mixedModes().length>0||multiPair()&&multiTrusted()&&multiMode(detected.code)!=='off')){await scanMultilingualInline(root,request,startEpoch);return}
  clearInlineBeforeRoute();
  if(blocked){scanLocal(root,blocked);return}
  if(unifiedInstalled){const token=++scanGeneration,generation=epoch;if(root){

@@ -1,0 +1,9 @@
+# Browser V0.13 mixed tagged-language regions (research candidate)
+## Scope
+- Auto source mode recognizes two supported explicit language regions with substantial visible text and majority compatible script. It labels this route mixed, not verified per-region language detection. Existing Chrome mixed-language detection also enters the mixed route. Manual source override retains the single-source behavior.
+- Mixed Chinese-support page exposes independent inline preferences for Japanese, Korean, Russian and Spanish. Each remains off by default; existing V0.12 opt-ins apply. Only explicitly tagged supported descendants are processed, never untagged prose, unsupported tags, hidden content or controls. Japanese/Chinese and Russian/other Cyrillic ambiguity is not solved; declarations are not guaranteed accurate.
+- Local exact gloss candidate lookups have a shared budget of 128 terms partitioned across enabled languages, 40,000 chars, 1,000 text nodes and one density limit of 10/30/60 hints. Korean native band filter and feedback retain their locale-specific identities. Missing resources are listed; available other languages remain independent.
+- Language tag mutations invalidate old annotations; source text preserved. No external network, new extension permissions, inferred exam grades, or claim of context-verified translation.
+## Validation gates
+Real pinned local dictionaries in raw Chrome/WXT: tagged Japanese/Korean simultaneous hints, disabled locales, foreign nested tag and untagged exclusions, aggregate density, language tag mutation, per-locale opt-out, Spanish feedback, independent resource removal, original text restoration. Legacy HUD/English regressions required.
+Pending: independent reliable paragraph and sentence-level detection for untagged mixed prose, native examination vocabulary evidence, genuine contextual translation, physical Mac HUD/performance and desktop cross-app integration. Do not treat this candidate as store-ready.
