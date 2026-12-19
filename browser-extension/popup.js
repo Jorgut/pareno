@@ -55,7 +55,7 @@ async function reading(mode){
   await chrome.scripting.executeScript({target:{tabId:tab.id},func:applyReading,args:['original',[],0]});
   el('status').textContent='Original text restored. Reading paused in this document.';el('daily-status').textContent=el('status').textContent;return;
  }
- if(el('target').value==='en'&&el('support').value==='zh-Hans'){
+ if(el('target').value==='en'&&['zh-Hans','zh-Hant'].includes(el('support').value)){
   await chrome.scripting.executeScript({target:{tabId:tab.id},func:applyReading,args:['original',[],0]});
   const s=await controlDailyPage(chrome,tab.id,'once');el('status').textContent=dailyStatusText(s);el('daily-status').textContent=el('status').textContent;return;
  }

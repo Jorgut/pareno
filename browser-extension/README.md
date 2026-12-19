@@ -1,15 +1,89 @@
-# PARENO Browser · 0.9.0-beta.1 (private candidate)
-Install only from the exact tested Git commit. Extract the repository source archive and select its browser-extension directory in chrome://extensions → Developer mode → Load unpacked. Existing unpacked installs should be backed up before changing paths; a different extension ID can have separate storage. No Chrome Web Store release.
-Optional local English–Simplified Chinese automatic reading, individual HTTPS site grant, one-time annotations, vocabulary familiarity and local resource import. Bundled 256 editorial terms; optional pinned bilingual resource and separate CEFR-J evidence. No proficiency or contextual accuracy guarantee. Restore original text and disable site access separately. No remote code or automatic resource download; external documentation/download links are user-triggered.
-For a deterministic private candidate ZIP, from a real Git checkout run python3 scripts/package-browser-v07.py then python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip. Source archives without .git can be loaded unpacked directly but cannot run the tracked-file packaging script.
-See docs/research/browser-v0.9/private-beta.md. Real Chrome website acceptance, privacy/public support, source rights and final brand approval are pending. Do not submit or distribute publicly.
+# PARENO Browser · 0.9.0-beta.1 (internal test)
+## Verified installation candidate, 2026-12-18
 
-## Create an extension-only ZIP without Git (Mac / Linux)
-From the exact extracted GitHub source archive, open Terminal at the project root, with Python 3 installed. Run:
+Tested source revision: `f575febd26f9de50cb75148bf32b81a99a198075`.
+[Download the Lite WXT internal test artifact](https://github.com/Jorgut/pareno/actions/runs/50234531822/artifacts/17199375966).
+[Full native and packaged CI](https://github.com/Jorgut/pareno/actions/runs/50234531822).
+Lite artifact retention: 14 days after generation. Requires repository access. Not a public release.
+
+1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
+2. Extract the artifact. Open chrome://extensions/, enable Developer mode and choose Load unpacked. Select the directory containing manifest.json.
+3. On an English HTTPS article, open the extension popup and explicitly enable automatic reading for that site. Choose English / Simplified Chinese and a reading preference. The HUD offers pause, resume and density controls. Check site authorization if no hints appear.
+
+## Recommended: Full local build, no manual dictionary import
+
+From the project root of the current development branch, with Python 3, Node.js 22+ and npm installed, run:
 
 ```sh
-python3 scripts/package-browser-v07.py --source-archive
-python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
+bash scripts/build-browser-full-local.sh
 ```
 
-The result is the independent ZIP at `artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip`. Extract it, select the folder containing manifest.json in Chrome Load unpacked. The inventory lists exactly 59 extension files. Source archive mode rejects extras, omissions, unexpected extensions and symlinks; it is not a cryptographic authentication of an untrusted source archive. Download the exact reviewed commit from GitHub. CI compares bytes between a Git checkout build and a clean source archive build. No automatic artifact upload, no public release, no quota change. For users without Python, select the original browser-extension subfolder directly.
+The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822). The local ZIP was 7,313,879 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (22.4 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
+
+HUD supports nine preset positions, free dragging, click-to-minimize and restore, persisted coordinates/state, resizing and keyboard movement. Desktop and emulated touch CI [50232494651](https://github.com/Jorgut/pareno/actions/runs/50232494651) passed. The real installed MV3 and WXT packages also passed click-to-minimize, drag while minimized, preserve annotations, reload with exact saved position and state, and restore via real Chrome storage at `8c3cf62365b63156167ec25f67d489e5bffcc905` ([HUD QA](https://github.com/Jorgut/pareno/actions/runs/50232494651), [WXT smoke](https://github.com/Jorgut/pareno/actions/runs/50232494710)). [Native screenshots and geometry evidence](https://github.com/Jorgut/pareno/actions/runs/50232494651/artifacts/17198536485). Playwright 1.56.1 passed all three active acceptance workflows. Real X and Medium compatibility still requires user retest.
+
+## Reading preference and grade evidence
+
+The installed reader now enforces the shared research policy: consistently graded words at or below the selected level are excluded from automatic hints, even with unused annotation capacity. Conflicting or absent headword grades obey Include ungraded vocabulary. Explicit known/unfamiliar feedback overrides the selection policy. Hover lookup remains available even when an automatic hint is excluded. No inference of learner proficiency or contextual sense grades. Full dictionary data does not automatically install the separate grade sources.
+
+Verified strict filtering: [HUD/controlled reading QA](https://github.com/Jorgut/pareno/actions/runs/50233971481), [WXT native package smoke](https://github.com/Jorgut/pareno/actions/runs/50233971467), [raw/WXT native with actual Octanove C1 source evidence](https://github.com/Jorgut/pareno/actions/runs/50233971488). The earlier research inventory audit found 5,348 consistent grade matches, 669 conflicting forms and 74,952 ungraded forms among 80,969 dictionary forms.
+
+### Direct A1–B2 source grade import (verified)
+
+The direct CEFR-J import at `f575febd26f9de50cb75148bf32b81a99a198075` uses the existing local research source and avoids building wordfreq study lists. Native raw and WXT acceptance passed in [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822), including real B1 headword response to A1/B1 preferences, corrupt replacement refusal and explicit removal. Both [HUD QA](https://github.com/Jorgut/pareno/actions/runs/50234531799) and [WXT package smoke](https://github.com/Jorgut/pareno/actions/runs/50234531812) passed. The latest Lite download above includes the direct importer, not the actual grade data.
+
+From the project root:
+
+```sh
+python3 -m venv .venv-pareno-grade
+source .venv-pareno-grade/bin/activate
+python -m pip install openpyxl==3.1.5
+python scripts/lexical-v04d-grading.py --source cefr
+python scripts/export-cefr-daily-v052.py
+```
+
+Open Resources → English study list · CEFR-J evidence (research). Select `artifacts/lexical-v04d/cefr-daily-v052.json` and explicitly install. The exact pinned export contains 7,801 POS/level rows across 6,864 normalized headwords, 362,610 bytes, SHA-256 `500c7f5bbe73f6f21afcf563f986fd6244b2b4121de654393c07fb9adeecd4f9`. It replaces the existing optional A1–B2 study list only; the bilingual dictionary, Octanove resource and learning feedback remain separate. No automatic downloads or redistribution. If the upstream archive or export changes, stop rather than bypassing the checksum. Keep Include ungraded vocabulary on for broader coverage; with no grade pack installed and unknown grades excluded, ungraded terms receive no automatic hint unless explicitly unfamiliar.
+
+## Real-site acceptance (manual, before release)
+
+Use the Full local build for vocabulary coverage tests; the Lite artifact is for UI smoke tests. Record the revision, browser/OS, site, reading preference, observed words and result. Do not share private account data or article text unnecessarily.
+
+| Check | Expected result |
+| --- | --- |
+| X and Medium: enable reading on each site, open English text | Eligible unfamiliar words receive annotations; record representative missing or incorrect glosses |
+| Click the PARENO HUD icon twice | Collapse to icon, restore without losing settings |
+| Drag when expanded and collapsed; resize the window; reload | HUD stays reachable, retains placement, and does not toggle on a drag |
+| With local CEFR grade evidence installed, switch A1 / B2 | Known-grade eligibility responds to the selected preference; unknown grades remain distinguishable; preference is not a proficiency assessment |
+| Pause/resume; navigate within a single-page site | Hints stop/resume cleanly without duplicate overlays |
+| Disconnect network after the article loads and look up a word | Full dictionary lookup works offline |
+
+CI fixture checks are not evidence that these real-site tests passed. Record physical-device results separately.
+
+## Optional local research resources
+
+The Lite download contains **450 editorial rows**, not the full 80,969-form index. Full dictionary data is not bundled in the test artifact. Generate the local research files from the exact tested source revision using Python 3 and network access to the pinned upstream sources:
+
+```sh
+python3 scripts/dictionary-v010-freedict-audit.py
+python3 scripts/research-ecdict-v051.py
+python3 scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-v010/d01/candidate.json --ecdict artifacts/browser-v051/ecdict/candidate.json
+python3 scripts/dictionary-v010-build-index.py --freedict artifacts/dictionary-v010/d01/candidate.json --kaikki artifacts/dictionary-v010/d022/candidate.json
+```
+
+To create a single-file resource after building the index, run:
+
+```sh
+python3 scripts/pack-bilingual-v010.py artifacts/dictionary-v010/d03 artifacts/dictionary-v010/PARENO-en-zh.pareno-dict
+```
+
+In the updated Browser candidate, select this one .pareno-dict file instead of the 28 JSON files. Expected size: 26,458,776 bytes. Import still validates the original pinned manifest and every shard before replacing the existing dictionary. The one-file importer passed raw and WXT native Chromium CI 50094116161 and is available in the current Lite candidate. No third-party resource is uploaded by this workflow.
+
+The Kaikki compressed source alone is about 230 MB. If upstream snapshots or checksums change, stop; do not bypass verification. In the sidepanel, open Resources / Unified English–Chinese dictionary (research), select manifest.json plus all 27 shards under artifacts/dictionary-v010/d03, and click Install unified dictionary. The manifest must match SHA-256 c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f. Local import and offline lookups were verified in CI.
+
+For C1/C2 headword evidence, download the exact [Octanove CSV](https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv) from its pinned source and use Resources / Advanced English grades (research). The optional existing CEFR-J study list supplies A1–B2 evidence separately. Advanced resource import/removal preserves the bilingual dictionary. A reading preference is not an assessment of proficiency.
+
+## Acceptance scope
+
+WXT artifact passed offline native Chromium fixture tests for actual dictionary import, worker lookup, webpage hints, phrase boundaries, pause/resume, corrupt-import rejection and resource removal. The test does not establish actual third-party website compatibility, physical-device performance, independent linguistic accuracy or distribution approval. Chinese glosses may contain mixed scripts. Morphology and contextual candidate evaluation remain research-only. No Chrome Web Store release.
+
+Earlier V0.7/V0.8 deterministic packaging scripts have a historical fixed inventory; do not use them as evidence of this WXT artifact's validity. For current build verification, use scripts/prepare-browser-wxt.mjs and scripts/check-browser-wxt.mjs and the Browser Beta package smoke workflow. See docs/research/dictionary-v0.10/README.md for corpus provenance and research history.

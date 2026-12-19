@@ -79,7 +79,10 @@ export function dailyStatusText(s){
  case 'annotated':return s.annotations+' annotations on this page. '+coverage+(s.frequencyEntries>0?' '+s.frequencyEntries.toLocaleString()+' entries have source frequency ranks (not CEFR grades).':'')+(s.studyGradeEntries>0?' CEFR-J headword/POS evidence installed: '+s.studyGradeEntries.toLocaleString()+' forms; contextual sense grades unverified.':'');
  case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; '+(s.knownTermsSkipped>0?s.knownTermsSkipped+' known terms skipped; no eligible new matches. ':'no eligible unlearned matches. ')+coverage;
  case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Select a paragraph and use Read selection in the page HUD, or open a long article.';
- case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
+ case 'language-mismatch':return 'The saved language pair is not supported by automatic reading. English → Simplified Chinese is available; Traditional Chinese needs the normalized FreeDict pack.';
+ case 'page-language-unsupported':return 'The detected source language has no active graded vocabulary resource. Use on-demand local selection translation if supported.';
+ case 'page-language-mixed':case 'page-language-unknown':return 'Source language is mixed or uncertain. Choose the page source manually in the reading HUD.';
+ case 'same-language':return 'Source and support language match; no translation is required.';
  case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
  case 'permission-missing':return 'Site permission missing. Enable automatic reading again.';
  case 'registration-missing':return 'Site script registration missing. Enable automatic reading again.';

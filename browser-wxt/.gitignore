@@ -4,3 +4,6 @@ node_modules/
 public/dictionary.json
 entrypoints/popup/
 entrypoints/sidepanel/
+
+public/
+generated-worker/

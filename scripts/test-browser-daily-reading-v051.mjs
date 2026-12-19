@@ -76,7 +76,7 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
   const prefix='parenoDailyFeedbackV1:editorial-'+version+':';
   setPilotSettings({readingPrefs:{level:'A1',density:10,unknownGrades:true},[prefix+'empirical']:'unfamiliar',[prefix+'methodology']:'unsure',[prefix+'inference']:'known'});
  },{terms:priorityTerms,version});
- await page.waitForFunction(()=>globalThis.__parenoDailyStatus.ranking==='feedback-first-v1'&&globalThis.__parenoDailyStatus.eligibleNewTerms===13&&globalThis.__parenoDailyStatus.annotations===10);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.ranking==='feedback-then-grade-v3'&&globalThis.__parenoDailyStatus.eligibleNewTerms===13&&globalThis.__parenoDailyStatus.annotations===10);
  const rankedTerms=await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
  assert.ok(rankedTerms.includes('empirical'));assert.ok(rankedTerms.includes('methodology'));assert.ok(!rankedTerms.includes('inference'));
  const ranking=await page.evaluate(()=>globalThis.__parenoDailyStatus);
@@ -109,7 +109,7 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
 
 
 
- await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='ungraded-disabled');assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
+ await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="zero">The sun is up. We go to the park.</p>'});await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches');assert.equal(await page.locator(mark).count(),0);await page.evaluate(()=>{document.querySelector('#reading-body').innerHTML='<p id="next">The preliminary hypothesis needs validation.</p>'});await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({readingPrefs:{density:30,unknownGrades:false}}));await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches'&&globalThis.__parenoDailyStatus.ungradedSkipped>0);assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  await page.evaluate(()=>setPilotSettings({readingPrefs:{density:10,unknownGrades:true}}));await page.locator('#next '+mark).first().waitFor();await page.evaluate(()=>setPilotSettings({parenoDailySites:[]}));await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));assert.equal(await page.locator('#next').textContent(),'The preliminary hypothesis needs validation.');
  console.log('Daily reading Chromium fixture passed: explicit enable, inline glosses, excluded regions, dynamic content, decoy article rejection, no-match diagnostics, navigation-like replacement, ungraded filtering, disable and text restoration');
 
@@ -152,6 +152,30 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'B2',density:10,unknownGrades:true}}));
  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===10&&!document.querySelector('[data-pareno-daily-v051="perspective"]'));
  assert.deepEqual(await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051'))),gradeWords.slice(0,10));
+ await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'C1',density:10,unknownGrades:true}}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===10&&!document.querySelector('[data-pareno-daily-v051="perspective"]'));
+ assert.deepEqual(await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051'))),gradeWords.slice(0,10));
+ assert.match(await page.locator('[data-pareno-hud-v09]').locator('#details').textContent(),/no C1\/C2 source grades/);
+ // No low-level refill with slack density, conflicts/unknowns obey preference.
+ await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'B2',density:60,unknownGrades:true}}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===12&&globalThis.__parenoDailyStatus.withinPreferenceSkipped===1);
+ assert.equal(await page.locator('[data-pareno-daily-v051="perspective"]').count(),0);
+ assert.equal(await page.locator('[data-pareno-daily-v051="framework"]').count(),1);
+ await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'A1',density:60,unknownGrades:false}}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===1&&globalThis.__parenoDailyStatus.ungradedSkipped===12);
+ assert.equal(await page.locator('[data-pareno-daily-v051="perspective"]').count(),1);
+ await page.evaluate(()=>setPilotSettings({readingPrefs:{level:'B2',density:60,unknownGrades:false}}));
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches'&&globalThis.__parenoDailyStatus.withinPreferenceSkipped===1&&globalThis.__parenoDailyStatus.ungradedSkipped===12);
+ assert.equal(await page.locator(mark).count(),0);
+ await page.evaluate(version=>setPilotSettings({['parenoDailyFeedbackV1:editorial-'+version+':perspective']:'unfamiliar',['parenoDailyFeedbackV1:editorial-'+version+':framework']:'unfamiliar'}),version);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.annotations===2);
+ assert.deepEqual(await page.locator('#reading-body '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051'))),['perspective','framework']);
+ await page.evaluate(version=>setPilotSettings({['parenoDailyFeedbackV1:editorial-'+version+':perspective']:'known',['parenoDailyFeedbackV1:editorial-'+version+':framework']:'known'}),version);
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-matches'&&globalThis.__parenoDailyStatus.knownTermsSkipped===2);
+ // Clear temporary feedback before subsequent fixture cases.
+ await page.evaluate(version=>setPilotSettings({['parenoDailyFeedbackV1:editorial-'+version+':perspective']:null,['parenoDailyFeedbackV1:editorial-'+version+':framework']:null}),version);
+ console.log('Strict CEFR headword preference, unknown toggle, no refill and explicit feedback override passed');
+
  await page.evaluate(()=>setPilotSettings({parenoDailySites:[],parenoDailyStudyV1:null}));
  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='site-off');
  assert.equal(await page.locator('#reading-body p').textContent(),gradeWords.join(' '));

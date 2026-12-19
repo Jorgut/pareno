@@ -1,18 +1,52 @@
-import {mkdir,copyFile,readFile,writeFile,rm,cp} from 'node:fs/promises';
-const base='browser-wxt';
-await rm(base+'/entrypoints/popup',{recursive:true,force:true});await rm(base+'/entrypoints/sidepanel',{recursive:true,force:true});
+import {mkdir,copyFile,readFile,writeFile,rm,cp,readdir} from 'node:fs/promises';
+const base='browser-wxt',source='browser-extension';
+const modules=(await readdir(source)).filter(f=>f.endsWith('.mjs'));
+const styles=(await readdir(source)).filter(f=>f.endsWith('.css')||f.endsWith('.svg'));
+for(const name of ['popup','sidepanel']){
+ const dir=base+'/entrypoints/'+name;
+ await rm(dir,{recursive:true,force:true});await mkdir(dir,{recursive:true});
+ const html=await readFile(source+'/'+name+'.html','utf8');
+ await writeFile(dir+'/index.html',html.replace('src="'+name+'.js"','src="./main.js"'));
+ await copyFile(source+'/'+name+'.js',dir+'/main.js');
+ for(const f of [...modules,...styles])await copyFile(source+'/'+f,dir+'/'+f);
+ await cp(source+'/shared',dir+'/shared',{recursive:true});
+ await cp(source+'/brand',dir+'/brand',{recursive:true});
+}
 for(const f of ['popup.html','sidepanel.html','popup.js','sidepanel.js','popup.css','sidepanel.css','lookup.mjs'])await rm(base+'/entrypoints/'+f,{force:true});
 await mkdir(base+'/public',{recursive:true});
-for(const name of ['popup','sidepanel']){
- const dir=base+'/entrypoints/'+name;await mkdir(dir,{recursive:true});
- const html=await readFile('browser-extension/'+name+'.html','utf8');
- await writeFile(dir+'/index.html',html.replace('src="'+name+'.js"','src="./main.js"'));
- await copyFile('browser-extension/'+name+'.js',dir+'/main.js');
- for(const f of ['popup.css','lookup.mjs'])await copyFile('browser-extension/'+f,dir+'/'+f);
- if(name==='popup'){await copyFile('browser-extension/daily-site.mjs',dir+'/daily-site.mjs');await copyFile('browser-extension/reading.mjs',dir+'/reading.mjs');await mkdir(dir+'/shared',{recursive:true});await copyFile('browser-extension/shared/reading-policy-v05.mjs',dir+'/shared/reading-policy-v05.mjs');}
- if(name==='sidepanel'){await copyFile('browser-extension/daily-csv-import.mjs',dir+'/daily-csv-import.mjs');await copyFile('browser-extension/daily-pack-panel.mjs',dir+'/daily-pack-panel.mjs');await copyFile('browser-extension/daily-bilingual-pack.mjs',dir+'/daily-bilingual-pack.mjs');await copyFile('browser-extension/sharded-resource-panel.mjs',dir+'/sharded-resource-panel.mjs');await copyFile('browser-extension/sharded-resource-adapters.mjs',dir+'/sharded-resource-adapters.mjs');await copyFile('browser-extension/core-settings-panel.mjs',dir+'/core-settings-panel.mjs');await copyFile('browser-extension/parallel-panel.mjs',dir+'/parallel-panel.mjs');await copyFile('browser-extension/sidepanel.css',dir+'/sidepanel.css');await cp('browser-extension/shared',dir+'/shared',{recursive:true});await copyFile('browser-extension/speech.mjs',dir+'/speech.mjs');await copyFile('browser-extension/full-index.mjs',dir+'/full-index.mjs');await copyFile('browser-extension/chinese-index.mjs',dir+'/chinese-index.mjs');await copyFile('browser-extension/resource-adapters.mjs',dir+'/resource-adapters.mjs');await copyFile('browser-extension/japanese-research-index.mjs',dir+'/japanese-research-index.mjs');}
-}
-await copyFile('website/public/lab/multilingual/dictionary.json',base+'/public/dictionary.json');
+const lib=base+'/generated-worker';await rm(lib,{recursive:true,force:true});await mkdir(lib,{recursive:true});
+for(const f of modules)await copyFile(source+'/'+f,lib+'/'+f);
+await cp(source+'/shared',lib+'/shared',{recursive:true});
+// Public module copies support the same local research diagnostics as raw MV3.
+for(const f of modules)await copyFile(source+'/'+f,base+'/public/'+f);
+await cp(source+'/shared',base+'/public/shared',{recursive:true});
+await cp(source+'/brand',base+'/public/brand',{recursive:true});
+for(const f of styles)await copyFile(source+'/'+f,base+'/public/'+f);
+await copyFile(source+'/dictionary.json',base+'/public/dictionary.json');
+const glossary=JSON.parse(await readFile(source+'/daily-glossary.json','utf8'));
+const readerSource=await readFile(source+'/daily-reader.js','utf8');
+const canonicalPolicy=(await readFile(source+'/shared/reading-support-v010.mjs','utf8')).trim().replace('export function readingSupport','function readingSupport');
+const runtimePolicy=readerSource.split('/* reading-support:start */')[1]?.split('/* reading-support:end */')[0]?.trim();
+if(runtimePolicy!==canonicalPolicy)throw Error('Classic content-script reading policy differs from shared policy');
+const bundle='globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+readerSource;
+if(bundle!==await readFile(source+'/daily-reader-bundle.js','utf8'))throw Error('Committed runtime bundle differs from source');
+await writeFile(base+'/public/daily-reader-bundle.js',bundle);
 
-const glossary=JSON.parse(await readFile('browser-extension/daily-glossary.json','utf8'));
-await writeFile(base+'/public/daily-reader-bundle.js','globalThis.__parenoDailyGlossary='+JSON.stringify(glossary)+';\n'+await readFile('browser-extension/daily-reader.js','utf8'));
+// Local Full research build, explicitly opted in by the builder.
+// Always remove stale embedded data when preparing the standard Lite build.
+const embedded=base+'/public/embedded-dictionary-v010';
+await rm(embedded,{recursive:true,force:true});
+if(process.env.PARENO_EMBEDDED_INDEX){
+ const {createHash}=await import('node:crypto');
+ const {join}=await import('node:path');
+ const {verifyManifest}=await import('../browser-extension/shared/range-manifest-v010.mjs');
+ const {BILINGUAL_PIN}=await import('../browser-extension/bilingual-store-v010.mjs');
+ const root=process.env.PARENO_EMBEDDED_INDEX,bytes=await readFile(join(root,'manifest.json'));
+ const m=await verifyManifest(bytes,BILINGUAL_PIN);
+ if(m.distributionApproved!==false||m.definitionLocale!=='zh'||m.shards.length!==27)throw Error('Invalid local research index');
+ // Verify before writing anything to the extension build directory.
+ for(const sh of m.shards){const data=await readFile(join(root,sh.file));if(data.length!==sh.bytes||createHash('sha256').update(data).digest('hex')!==sh.sha256)throw Error('Embedded shard checksum mismatch: '+sh.file)}
+ await mkdir(embedded,{recursive:true});await writeFile(embedded+'/manifest.json',bytes);
+ for(const sh of m.shards)await copyFile(join(root,sh.file),embedded+'/'+sh.file);
+ console.log('Full local research build: '+m.forms+' dictionary forms; distribution approval pending.');
+}

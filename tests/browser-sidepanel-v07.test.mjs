@@ -20,7 +20,8 @@ test('V0.7 panel provides four navigable sections and keeps daily dictionary dee
  assert.doesNotMatch(html,/\son(?:click|change|load)\s*=/i);
 });
 test('V0.7 panel keeps resource controls, local-only forms and accessible theme styles',()=>{
- assert.equal((html.match(/type="file"/g)||[]).length,10);
+ assert.equal((html.match(/type="file"/g)||[]).length,12);
+ for(const id of ["freedict-dictionary","freedict-file","freedict-install","freedict-remove","freedict-status","bilingual-dictionary","bilingual-files","bilingual-install","bilingual-remove","bilingual-status"])assert.ok(ids.includes(id),id);
  assert.match(html,/<input\b(?=[^>]*\bid="parallel-confirm")(?=[^>]*\btype="checkbox")[^>]*>/);
  assert.match(read('design-tokens-v07.css'), /@media\(prefers-color-scheme:dark\)\{\:is\(\.browser-popup,\.browser-panel\)/);
  assert.match(css,/\.browser-panel :is\(button,select,input,textarea,a,summary\):focus-visible/);

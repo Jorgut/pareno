@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Build a complete local PARENO Browser research candidate. Never upload it.
+set -euo pipefail
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+command -v python3 >/dev/null || { echo 'Python 3 is required.' >&2; exit 1; }
+command -v node >/dev/null || { echo 'Node.js 22 or newer is required.' >&2; exit 1; }
+command -v npm >/dev/null || { echo 'npm is required.' >&2; exit 1; }
+node -e 'if(Number(process.versions.node.split(".")[0])<22){console.error("Node.js 22 or newer is required.");process.exit(1)}'
+index="${PARENO_LOCAL_INDEX:-artifacts/dictionary-v010/d03}"
+if [[ -z "${PARENO_LOCAL_INDEX:-}" ]]; then
+  echo 'Acquiring pinned research sources (approximately 230 MB Kaikki download plus other inputs)...'
+  python3 scripts/dictionary-v010-freedict-audit.py
+  python3 scripts/research-ecdict-v051.py
+  python3 scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-v010/d01/candidate.json --ecdict artifacts/browser-v051/ecdict/candidate.json
+  python3 scripts/dictionary-v010-build-index.py --freedict artifacts/dictionary-v010/d01/candidate.json --kaikki artifacts/dictionary-v010/d022/candidate.json
+fi
+PARENO_EMBEDDED_INDEX="$index" node scripts/prepare-browser-wxt.mjs
+npm install --prefix browser-wxt --no-audit --no-fund
+rm -rf browser-wxt/.output/chrome-mv3
+npm run --prefix browser-wxt build
+node scripts/check-browser-wxt.mjs
+python3 - <<'PY'
+import hashlib,json,pathlib,zipfile
+root=pathlib.Path("browser-wxt/.output/chrome-mv3")
+mroot=root/"embedded-dictionary-v010"
+raw=(mroot/"manifest.json").read_bytes()
+assert hashlib.sha256(raw).hexdigest()=="c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f"
+m=json.loads(raw)
+assert m["forms"]==80969 and m["distributionApproved"] is False
+for s in m["shards"]:
+ data=(mroot/s["file"]).read_bytes()
+ assert len(data)==s["bytes"] and hashlib.sha256(data).hexdigest()==s["sha256"],s["file"]
+out=pathlib.Path("artifacts/browser-full-local/PARENO-Browser-Full-Local.zip")
+out.parent.mkdir(parents=True,exist_ok=True)
+tmp=out.with_suffix(".tmp")
+with zipfile.ZipFile(tmp,"w",zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+ for f in sorted(root.rglob("*")):
+  if f.is_file():z.write(f,f.relative_to(root))
+tmp.replace(out)
+print("LOCAL RESEARCH PACKAGE:",out.resolve())
+print("SIZE:",out.stat().st_size,"bytes; 80,969 embedded dictionary forms")
+print("No manual dictionary import required. Not approved for redistribution.")
+PY
+echo 'Open chrome://extensions/ and Load unpacked:'
+echo "$PWD/browser-wxt/.output/chrome-mv3"
