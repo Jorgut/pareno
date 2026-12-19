@@ -7,3 +7,6 @@
 ## Validation gates
 Real pinned local dictionaries in raw Chrome/WXT: tagged Japanese/Korean simultaneous hints, disabled locales, foreign nested tag and untagged exclusions, aggregate density, language tag mutation, per-locale opt-out, Spanish feedback, independent resource removal, original text restoration. Legacy HUD/English regressions required.
 Pending: independent reliable paragraph and sentence-level detection for untagged mixed prose, native examination vocabulary evidence, genuine contextual translation, physical Mac HUD/performance and desktop cross-app integration. Do not treat this candidate as store-ready.
+
+## Initial run evidence
+The 2026-12-19 pin-protected corpus audits [multilingual](https://github.com/Jorgut/pareno/actions/runs/50472347794) and [English](https://github.com/Jorgut/pareno/actions/runs/50472347812) stopped at acquisition because the upstream catalog edition changed. These runs did not reach the new real-corpus browser test. Preserve the prior source hash; no silent pin replacement. A synthetic worker test in the ordinary HUD suite independently exercises tagged routing, trusted control changes, mutation and resource isolation without fetching candidate datasets. It is not evidence of dictionary quality or native worker integration.
