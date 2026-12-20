@@ -1,0 +1,15 @@
+# Browser V0.14 Regional Language Detection (research candidate)
+
+## Policy
+- Separate opt-in setting `parenoRegionalDetectionV014` (default off), visible in the Chinese-support HUD with auto page source. Manual source selection disables regional inference. Existing V0.13 explicit-language handling and per-locale opt-ins remain in force.
+- Sample at most 24 visible leaf prose blocks (80 inspected, 12,000 UTF-16 characters), each at most 1,600 characters/100 text nodes. Do not sample a block containing a nested explicit language tag, hidden/control/link/excluded fragment, or nested prose block. Root/HTML language is a page hint, not a per-block label. Explicit descendant tags still route through V0.13.
+- Segment each accepted prose block into sentences with Intl.Segmenter. Up to 32 samples, each at least 30 letters and at most 900 UTF-16 characters. Native local Chrome language detection must report reliable, top language >=85%, competing language <=10%. Japanese/Korean require strong script compatibility; Russian/Spanish additionally require lexical cues, Russian excludes Ukrainian/Belarusian-specific letters. No statistical accuracy claim, no fallback on detector failure. Other reliably detected languages contribute to mixed classification but do not invoke these four dictionaries.
+- Independent first-hand regional evidence or divergence from reliable whole-page detection enters mixed routing. On a single trusted supported source, regional mode also restricts automatic hints to explicit tags or accepted sentences. Legacy English-only route remains unchanged when no mixed evidence exists. Strong evidence can still be wrong; no assertion of contextual translation or verified exam proficiency.
+- Map sentence offsets back to original visible text nodes. Never join terms across DOM nodes or sentence boundaries. Shared 128-term, 40k-character/1000-node, 10/30/60 hint budgets and per-locale feedback/grade policy retained; unsupported or uncertain text unchanged in regional route. Text and tag mutations revalidate the plan; source text restored on disable. No external network, new permissions, persistent text storage, or corpus pin changes. Exact sample cache is bounded and memory-only, cleared on off/site-off.
+
+## Gates
+1. Actual Chromium with deterministic mocked native detector/worker: two sentences in same text node, four language routes, inline markup offsets, short/uncertain/incorrect-script/incorrect-cue/tagged/link exclusions, tag-change invalidation, homogeneous strict mode, trusted opt-in/out, source restoration.
+2. Installed MV3 native detector, no mocked API or dictionary: naturally written Japanese/Korean in same paragraph, Russian/Spanish in separate paragraphs, short text abstention; no hints until locale opt-in. Raw and WXT package smoke.
+3. V0.13 and English regression suite; full corpus V0.14 repeat remains dependent on approved immutable source edition. Do not describe synthetic fixtures as independent linguistic accuracy or real-corpus validation.
+
+Status: implementation candidate; record actual workflow results before claiming validation.

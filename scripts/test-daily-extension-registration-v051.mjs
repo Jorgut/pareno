@@ -95,5 +95,19 @@ let ctx;try{
  ['es','Este artículo analiza la historia de la arquitectura y la vida cotidiana en las ciudades. Los investigadores estudian los espacios públicos para comprender cómo las personas utilizan los edificios y cómo se relacionan con su comunidad.']
  ];
  for(const [code,passage] of nativeLanguages){await page.evaluate(text=>document.querySelector('article p').textContent=text,passage);const result=await command('once');assert.equal(result.sourceLanguage,code);assert.equal(result.state,'page-language-unsupported');assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);console.log('Installed native language route',code,result.sourceLanguageBasis,result.gradeFramework)}
+ // Actual native local detection across four untagged prose blocks and two
+ // sentences in one text node. No downloaded dictionaries or detector mocks.
+ await panel.evaluate(()=>chrome.storage.local.set({parenoRegionalDetectionV014:true}));
+ const nativeBefore=await page.evaluate(languages=>{
+  const article=document.querySelector('article');article.replaceChildren();
+  const p=document.createElement('p');p.id='regional-cjk';
+  p.textContent=languages[0][1]+' '+languages[1][1];article.append(p);
+  for(const [code,text] of languages.slice(2)){const p=document.createElement('p');p.id='regional-'+code;p.textContent=text;article.append(p)}
+  const short=document.createElement('p');short.id='regional-short';short.textContent='日本語 학생 texto';article.append(short);
+  return article.textContent
+ },nativeLanguages);
+ const regional=await command('once');assert.equal(regional.sourceLanguageStatus,'mixed');assert.equal(regional.sourceLanguageBasis,'regional-evidence');assert.deepEqual(regional.regionalLocales,['es','ja','ko','ru']);assert.ok(regional.regionalClassified>=4);assert.ok(regional.regionalSkipped>=1);assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);assert.equal(await page.locator('article').textContent(),nativeBefore);
+ console.log('Installed native regional sentence detection',JSON.stringify({locales:regional.regionalLocales,classified:regional.regionalClassified,skipped:regional.regionalSkipped}));
+ await panel.evaluate(()=>chrome.storage.local.remove('parenoRegionalDetectionV014'));
  console.log('Installed extension registration, reload, dynamic content and opt-out passed (fixture-only host grant; native permission dialog not exercised)');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(tmp,{recursive:true,force:true})}

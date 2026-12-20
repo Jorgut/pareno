@@ -96,6 +96,60 @@ try {
  await jaSelect.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings['parenoMultiInlineV012:ja']==='off'&&__parenoDailyStatus.state==='page-language-mixed');
  assert.equal(await p.locator(mark).count(),0);assert.equal(await p.locator('article').textContent(),mixedSource);
  console.log('V0.13 synthetic worker: tagged mixed detection, trusted controls, language mutation, locale isolation, missing resource, density and source restoration passed.');
+ // V0.14: use a deterministic detector/worker fixture to verify policy, not
+ // linguistic accuracy. Native detector coverage is in the MV3 fixture.
+ const regionalSource=await p.evaluate(()=>{
+  globalThis.__previousDetector=chrome.i18n.detectLanguage;globalThis.__mixedMissing=null;globalThis.__regionCalls=[];
+  chrome.i18n.detectLanguage=(text,cb)=>{
+   __regionCalls.push(text);
+   const code=text.includes('PORTUGUÊS')?'es':text.includes('Українська')?'ru':text.includes('日本語')||text.includes('学校')?'ja':text.includes('한국어')?'ko':text.includes('архитектура')?'ru':text.includes('arquitectura')?'es':'en';
+   const reliable=!text.includes('不確実');
+   cb({isReliable:reliable,languages:[{language:code,percentage:99}]})
+  };
+  const glossary={ja:{'図書館':'图书馆','建築':'建筑','学校':'学校'},ko:{'학생':'学生','학교':'学校'},ru:{'архитектура':'建筑学','библиотека':'图书馆'},es:{'arquitectura':'建筑学','biblioteca':'图书馆'}};
+  chrome.runtime.sendMessage=async msg=>{if(msg.action!=='inline-batch')return {ok:true,installed:false};const candidates=glossary[msg.locale]||{};return {ok:true,installed:true,headwords:3,digest:'b'.repeat(64),nativeBandsInstalled:false,rows:msg.terms.filter(t=>candidates[t]).map(term=>({term,gloss:candidates[term]}))}};
+  const article=document.querySelector('article');article.replaceChildren();
+  const add=(id,text)=>{const el=document.createElement('p');el.id=id;el.textContent=text;article.append(el);return el};
+  const ja='図書館で日本語の新聞を読んで、世界の文化や都市計画の歴史について詳しく調査を続けています。';
+  const ko='학생 한국어로 쓰인 신문과 책을 읽으면서 도시의 역사와 문화에 관한 여러 연구 자료를 자세히 확인하고 있습니다.';
+  add('region-two',ja+' '+ko);
+  add('region-ru','архитектура обсуждается в этой статье, и исследователи говорят о том, как они изучают историю города, чтобы понять жизнь его жителей.');
+  add('region-es','arquitectura es una disciplina que estudia los espacios de la ciudad y la manera en que las personas viven en sus comunidades.');
+  const inline=add('region-inline','');const strong=document.createElement('strong');strong.textContent='建築';inline.append(strong,document.createTextNode(' 日本語の新聞を読んで地域の歴史や人々の生活について詳しく考えながら研究を続けています。'));
+  add('region-short','学校 학교 biblioteca');
+  add('region-uncertain','学校 日本語の文章を読みながら不確実な結果についてさらに調査を続けているところです。');
+  add('region-uk','библиотека Українська мова та історія міста цікавлять багатьох дослідників, які працюють над розвитком суспільства.');
+  add('region-pt','biblioteca PORTUGUÊS pesquisadores estudam conhecimentos históricos, investigam tradições culturais, escrevem trabalhos científicos.');
+  const tagged=add('region-tagged','学校 日本語の文化と歴史について長い文章を読んで詳しく研究を続けているところです。');tagged.lang='zh';
+  const link=add('region-link','学校 日本語の歴史と文化について長い文章を読んで詳細な研究を続けているところです。');link.append(document.createElement('a'));
+  return article.textContent
+ });
+ const regionalSelect=hud.locator('#regional-detection');assert.equal(await regionalSelect.inputValue(),'tagged');
+ assert.equal(await p.locator(mark).count(),0);
+ await regionalSelect.focus();await p.keyboard.press('ArrowDown');
+ await p.waitForFunction(()=>__parenoDailyStatus.sourceLanguageBasis==='regional-evidence'&&__parenoDailyStatus.regionalClassified===5);
+ assert.deepEqual(await p.evaluate(()=>__parenoDailyStatus.regionalLocales),['es','ja','ko','ru']);
+ for(const code of ['ja','ko','ru','es']){
+  const control=hud.locator('#mixed-inline-'+code);await control.focus();await p.keyboard.press('ArrowDown');await p.waitForFunction(code=>__pageSettings['parenoMultiInlineV012:'+code]==='preview',code)
+ }
+ await p.locator('#region-two [data-pareno-multi-inline="ja"]').waitFor();await p.locator('#region-two [data-pareno-multi-inline="ko"]').waitFor();
+ await p.locator('#region-ru [data-pareno-multi-inline="ru"]').waitFor();await p.locator('#region-es [data-pareno-multi-inline="es"]').waitFor();await p.locator('#region-inline strong [data-pareno-multi-inline="ja"]').waitFor();
+ assert.equal(await p.locator('#region-short '+mark+',#region-uncertain '+mark+',#region-uk '+mark+',#region-pt '+mark+',#region-tagged '+mark+',#region-link '+mark).count(),0);
+ assert.equal(await p.evaluate(()=>__parenoDailyStatus.multiInline),'mixed-regional');assert.ok(await p.locator(mark).count()<=30);
+ // A newly added lang override invalidates both inferred sentence assignments.
+ await p.evaluate(()=>document.querySelector('#region-two').lang='zh');await p.locator('#region-two '+mark).first().waitFor({state:'detached'});
+ await p.evaluate(()=>document.querySelector('#region-two').removeAttribute('lang'));await p.locator('#region-two [data-pareno-multi-inline="ja"]').waitFor();await p.locator('#region-two [data-pareno-multi-inline="ko"]').waitFor();
+ // Disable all languages without changing text; then use a homogeneous page
+ // with an unclassified short line to verify strict mode also abstains there.
+ for(const code of ['ko','ru','es','ja']){const control=hud.locator('#mixed-inline-'+code);await control.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(code=>__pageSettings['parenoMultiInlineV012:'+code]==='off',code)}
+ await p.waitForFunction(()=>__parenoDailyStatus.state==='page-language-mixed');assert.equal(await p.locator(mark).count(),0);assert.equal(await p.locator('article').textContent(),regionalSource);
+ await p.evaluate(()=>{const article=document.querySelector('article');article.innerHTML='<p id="long-ja">図書館で日本語の新聞を読んで、世界の文化や都市計画の歴史について詳しく調査を続けています。</p><p id="short-ja">学校</p>'});
+ await p.waitForFunction(()=>__parenoDailyStatus.sourceLanguage==='ja');
+ const single=hud.locator('#multi-inline');await single.focus();await p.keyboard.press('ArrowDown');await p.locator('#long-ja '+mark).waitFor();assert.equal(await p.locator('#short-ja '+mark).count(),0);
+ await single.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings['parenoMultiInlineV012:ja']==='off');await p.locator(mark).first().waitFor({state:'detached'});
+ await regionalSelect.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings.parenoRegionalDetectionV014===false);
+ await p.evaluate(()=>{chrome.i18n.detectLanguage=__previousDetector});
+ console.log('V0.14 synthetic region policy: mixed paragraphs and same-node sentences, all four locale routes, inline markup offsets, low-confidence/script/cue/tag/link abstention, mutation, homogeneous strict behavior and exact restoration passed.');
  await p.evaluate(()=>{const article=document.querySelector('article');article.replaceChildren();const p=document.createElement('p');p.id='text';article.append(p)});
  await p.evaluate(()=>document.querySelector('#text').textContent='这是一段中文文章，讨论建筑设计与城市生活。');
  await p.waitForFunction(()=>__parenoDailyStatus.state==='same-language'&&__parenoDailyStatus.sourceLanguage==='zh-Hans');
