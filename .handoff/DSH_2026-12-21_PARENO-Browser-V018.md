@@ -32,8 +32,8 @@ uploads. Do not ship an unapproved corpus or package.
 | 1. Long-article annotation coverage | verified | [`reading-v018.md`](../docs/research/browser-v0.9/reading-v018.md), [`reading-v018.json`](../docs/research/browser-v0.9/reading-v018.json) |
 | 2. Full dictionary source audit and offline install | verified | [`dictionary-audit-v018.md`](../docs/research/browser-v0.9/dictionary-audit-v018.md), [`dictionary-audit-v018.json`](../docs/research/browser-v0.9/dictionary-audit-v018.json) |
 | 3. Independent per-language grading | verified where licensed evidence exists; JA/RU/ES unavailable | [`grade-evidence-v018.md`](../docs/research/browser-v0.9/grade-evidence-v018.md), [`grade-evidence-v018.json`](../docs/research/browser-v0.9/grade-evidence-v018.json) |
-| 4. Inflection and contextual disambiguation | next | Existing scope remains explicit and bounded |
-| 5. Real website compatibility | pending | Local controlled fixtures are not live-site acceptance |
+| 4. Inflection and contextual disambiguation | verified with explicit bounds | [`morphology-context-v018.md`](../docs/research/browser-v0.9/morphology-context-v018.md), [`morphology-context-v018.json`](../docs/research/browser-v0.9/morphology-context-v018.json) |
+| 5. Real website compatibility | next | Local controlled fixtures are not live-site acceptance |
 | 6. Physical macOS Chrome verification | pending | Chrome for Testing is not system-Chrome acceptance |
 | 7. Performance and privacy audit | pending | Existing HUD timing is not an end-to-end device profile |
 | 8. Complete Chrome Beta test package | pending | No new release or public distribution |
@@ -128,9 +128,31 @@ page-language preference test passed (made cross-platform with trusted
 typeahead), and the real CEFR-J reading-support test passed. No new grade pack
 was claimed for the three unavailable languages.
 
+## Stage 4 — inflections and contextual disambiguation
+
+The curated English editorial inflection inventory remains 56 explicit
+surface→lemma pairs, synchronized into the bundle; exact headwords take
+precedence and there is no suffix guessing. The new-archive explicit `form_of`
+audit produced 9,359 surfaces / 10,906 usable relations (1,052 exact-headword
+surfaces, 80 ambiguous surfaces, 8,255 unique lemma without an exact headword;
+2,126 invalid and 3,455 missing targets were excluded). The real installed
+bilingual test ran 60 probes (20 exact / 20 unique / 20 ambiguous, offline,
+p95 7.3 ms in this run) and kept automatic annotation and independent accuracy
+claims false.
+
+The opt-in context inventory has 14 terms, eight backed by actual V0.18
+candidate arrays (ja 2, ko 3, ru 3, es 0). Re-running the real candidate-array
+fixture gave 16 positive cue groups and 10 abstentions (conflict/unavailable).
+The installed MV3 test now drives the actual worker and content script with
+real imported packs for all eight terms, gets tentative `≈` marks (two or more
+cues, unique matching gloss, no rival), and gets no mark when rival cue groups
+are combined. Spanish has synthetic UI evidence only. English P07.4 sentence
+boundary, ambiguity abstention and text-restoration tests also pass. The same
+900-character/same-sentence/same-text-run/opt-in/no-target-sent-to-worker
+limits apply; this is not general WSD or independent linguistic accuracy.
+
 ## Next action
 
-Stage 4: audit the explicit inflection inventory and contextual-disambiguation
-path, run real morphology candidates in the installed extension, and extend
-only source-backed or abstaining behavior. Preserve unknown/conflict handling
-and do not add suffix guessing.
+Stage 5: run real-site compatibility tests on varied public pages without
+injecting remote scripts, persist only permitted local state, and record site
+layouts, coverage, exclusions and failures separately from fixture results.
