@@ -9,7 +9,7 @@ try{
  const context=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'});
  await context.route('**/*',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="note"><p id="body">Empirical methodology and inference.</p></div><div id="reply"><p>Provocative nonfiction.</p><textarea>rubric</textarea></div></main>'}));
  const page=await context.newPage();await page.goto('https://substack.com/note/c-123');
- await page.evaluate(()=>{const state=globalThis.__settings={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>Object.fromEntries(keys.filter(k=>k in state).map(k=>[k,state[k]])),set:async patch=>Object.assign(state,patch)},onChanged:{addListener(fn){globalThis.__change=fn}}}})});
+ await page.evaluate(()=>{const state=globalThis.__settings={parenoDailySites:[],languagePrefs:{target:'en',support:'zh-Hans'},readingPrefs:{density:30,unknownGrades:true}};globalThis.chrome??={};Object.defineProperty(chrome,'storage',{configurable:true,value:{local:{get:async keys=>Object.fromEntries(keys.filter(k=>k in state).map(k=>[k,state[k]])),set:async patch=>{const stats=globalThis.__hudStorage;if(!stats||!('parenoHUDPreferencesV1' in patch)){Object.assign(state,patch);return}const old=state.parenoHUDPreferencesV1;stats.writes++;stats.inFlight++;stats.max=Math.max(stats.max,stats.inFlight);await new Promise(r=>setTimeout(r,stats.delay));Object.assign(state,patch);stats.inFlight--;globalThis.__change({parenoHUDPreferencesV1:{oldValue:old,newValue:patch.parenoHUDPreferencesV1}},'local')}},onChanged:{addListener(fn){globalThis.__change=fn}}}})});
  await page.addScriptTag({content:bundle});
  const hud=page.locator('[data-pareno-hud-v09]'),mark='[data-pareno-daily-v051]';
  await page.waitForFunction(()=>__parenoDailyStatus.state==='site-off');assert.equal(await hud.count(),0);
@@ -23,7 +23,7 @@ try{
  assert.equal(await page.locator('#reply '+mark).count(),0);
  await hud.getByRole('button',{name:'Collapse',exact:true}).click();
  await hud.getByRole('button',{name:'Expand',exact:true}).waitFor();assert.equal(await hud.getByRole('button',{name:'Pause',exact:true}).isVisible(),true);
- assert.equal(await hud.locator('#drawer').isVisible(),false);
+ await hud.locator('#drawer').waitFor({state:'hidden'});
  assert.deepEqual(await page.evaluate(()=>__settings.parenoHUDPreferencesV1),{corner:'bottom-right',collapsed:true,skin:'champagne'});
  await hud.getByRole('button',{name:'Expand',exact:true}).click();
  // selectOption dispatches synthetic change events; the HUD intentionally
@@ -111,6 +111,55 @@ try{
  await hud.getByRole('button',{name:'Minimize toolbar',exact:true}).waitFor();await withinViewport();
  console.log('HUD minimize: trusted click, reading unchanged, keyboard restore, independent drawer and minimized drag passed.');
 
+ // V0.16 interaction stress: trusted keyboard and mouse, slow storage, echoes.
+ await page.evaluate(()=>{
+  const root=document.querySelector('[data-pareno-hud-v09]').shadowRoot,brand=root.querySelector('strong');
+  globalThis.__hudStorage={delay:180,writes:0,inFlight:0,max:0};
+  const m=globalThis.__hudMotionQA={events:[],statusMutations:0,annotationMutations:0,initialAnnotations:document.querySelectorAll('[data-pareno-daily-v051]').length};
+  const observer=new MutationObserver(records=>{m.statusMutations+=records.length});
+  for(const selector of ['#summary','#details','#page-language-status','#hud-level','#multi-inline'])observer.observe(root.querySelector(selector),{childList:true,characterData:true,subtree:true});
+  const articleObserver=new MutationObserver(records=>{m.annotationMutations+=records.length});articleObserver.observe(document.querySelector('#body'),{childList:true,characterData:true,subtree:true});
+  let start,before;
+  brand.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Enter'){start=performance.now();before=brand.getAttribute('aria-expanded')}},true);
+  brand.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Enter')m.events.push({ms:performance.now()-start,changed:before!==brand.getAttribute('aria-expanded'),minimized:root.querySelector('section').dataset.minimized==='true',inert:root.querySelector('#drawer').inert})});
+ });
+ await hud.locator('strong').focus();
+ for(let i=0;i<23;i++){await page.keyboard.press('Enter');assert.equal(await hud.locator('section').getAttribute('data-minimized'),String(i%2===0))}
+ const stress=await page.evaluate(()=>__hudMotionQA);
+ assert.equal(stress.events.length,23);assert.ok(stress.events.every(e=>e.changed),'every trusted toggle must apply immediately');
+ assert.ok(stress.events.filter(e=>e.minimized).every(e=>e.inert),'minimized drawer must be inert');
+ assert.equal(stress.statusMutations,0,'layout actions must not rebuild reading status or language options');
+ assert.equal(stress.annotationMutations,0,'layout actions must not modify article');
+ assert.equal(await page.locator(mark).count(),stress.initialAnnotations);
+ await page.waitForFunction(()=>__hudStorage.inFlight===0&&__settings.parenoHUDPreferencesV1.minimized===true);
+ const storageStats=await page.evaluate(()=>({...__hudStorage}));assert.equal(storageStats.max,1);assert.ok(storageStats.writes<23,'intermediate writes must coalesce');
+ await page.evaluate(()=>{__hudStorage.delay=0});
+ await hud.getByRole('button',{name:'Restore toolbar',exact:true}).click();
+ await page.waitForFunction(()=>__hudStorage.inFlight===0&&!__settings.parenoHUDPreferencesV1.minimized);
+ const foldButton=hud.locator('[data-action=collapse]');
+ // Drawer close and reopen use the same node, with immediate inert state.
+ if(await foldButton.getAttribute('aria-expanded')==='false')await foldButton.click();
+ await foldButton.focus();await page.keyboard.press('Enter');
+ assert.equal(await hud.locator('#drawer').evaluate(el=>el.inert&&el.hidden&&el.getAttribute('aria-hidden')==='true'),true);
+ await page.keyboard.press('Enter');assert.equal(await hud.locator('#drawer').evaluate(el=>!el.inert&&!el.hidden),true);
+ await page.waitForFunction(()=>{const r=document.querySelector('[data-pareno-hud-v09]').shadowRoot;return !r.querySelector('#drawer').dataset.exiting&&[...r.querySelectorAll('*')].every(e=>e.getAnimations().length===0)});
+ assert.equal(await hud.locator('.hud-surface').count(),1);assert.equal(await hud.locator('[data-hud-motion]').count(),0);
+ // A genuine external preference change applies, stale event payload does not.
+ await page.waitForFunction(()=>__hudStorage.inFlight===0);
+ await page.evaluate(()=>{const old=__settings.parenoHUDPreferencesV1;__settings.parenoHUDPreferencesV1={...old,skin:'paper'};__change({parenoHUDPreferencesV1:{oldValue:old,newValue:__settings.parenoHUDPreferencesV1}},'local')});
+ await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('section').dataset.skin==='paper');
+ await page.evaluate(()=>__change({parenoHUDPreferencesV1:{newValue:{corner:'top-left',skin:'champagne'}}},'local'));
+ await page.waitForTimeout(30);assert.equal(await hud.locator('section').getAttribute('data-skin'),'paper');
+ await page.emulateMedia({reducedMotion:'reduce'});await hud.locator('strong').focus();await page.keyboard.press('Enter');
+ assert.equal(await hud.locator('section').getAttribute('data-minimized'),'true');
+ assert.equal(await hud.locator('.hud-surface').evaluate(e=>e.getAnimations().length),0);
+ await page.keyboard.press('Enter');await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.waitForFunction(()=>__hudStorage.inFlight===0&&!__settings.parenoHUDPreferencesV1.minimized);
+ await page.evaluate(()=>{delete globalThis.__hudStorage});
+ const durations=stress.events.map(e=>e.ms).sort((a,b)=>a-b);
+ const motionMetrics={scope:'Chromium fixture, trusted keyboard event handler elapsed time, not frame rate or Mac hardware',toggles:durations.length,p50Ms:durations[Math.floor(durations.length*.5)],p95Ms:durations[Math.floor(durations.length*.95)],maxMs:durations.at(-1),storageWrites:storageStats.writes,maxConcurrentWrites:storageStats.max,statusMutations:stress.statusMutations,annotationMutations:stress.annotationMutations};
+ await writeFile(out+'/motion-v016.json',JSON.stringify(motionMetrics,null,2));console.log('V0.16 HUD interaction metrics',JSON.stringify(motionMetrics));
+ await theme.focus();await page.keyboard.press('End');await page.waitForFunction(()=>__settings.parenoHUDPreferencesV1.skin==='ink');
  await hud.getByRole('combobox',{name:'Density'}).focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('#density').value==='10');
  await page.waitForFunction(()=>__parenoDailyStatus.annotations===3);
  assert.equal(await page.evaluate(()=>__settings.readingPrefs.density),30,'page override must not change saved preferences');
