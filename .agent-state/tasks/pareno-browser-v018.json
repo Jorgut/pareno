@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-21T16:20:50.134799+00:00",
+  "recorded_at": "2026-12-21T16:23:59.289681+00:00",
   "agent": "DSH",
-  "summary": "V0.18 stage 3 verified available independent lexical-grade sources: CEFR-J 1.6 (7,801 rows/6,864 headwords) + Octanove C1/C2 (2,095 valid rows/1,954 headwords) for English, KRDict source-native bands (10,022 headwords; 9,739 consistent/283 conflict/40,921 ungraded; never TOPIK) for Korean. Real installed tests passed grade import/threshold/conflict/removal and four independent exam preferences. JA/RU/ES explicitly preference-only, no verified licensed lexical-grade corpus acquired. npm test 293 passed/1 skipped.",
+  "summary": "V0.18 stage 4 verified: 56 explicit English editorial inflections stay synchronized; rebuild archive morphology audit yielded 9,359 surfaces/10,906 explicit relations, 60 installed probes (20 exact/20 unique/20 ambiguous, offline p95 7.3ms); real installed worker/context path passed for all 8 source-backed terms (ja2/ko3/ru3/es0) with tentative unique gloss, rival-conflict abstention and original restoration; separate real candidate-array fixture 16 positives/10 abstentions. npm test 293 passed/1 skipped plus P07.4 English context regression.",
   "completed": [
-    "CEFR-J, Octanove and KRDict real source audits reproduced with exact hashes/counts",
-    "Real installed-extension grade import, threshold, conflict abstention, removal and preference independence passed",
-    "Recorded explicit unavailable scope for JA/RU/ES with no fabricated grades"
+    "Explicit editorial inflection and real morphology candidate audit/install integration verified",
+    "Real installed-worker context candidate path verified for 8 source-backed terms with conflict abstention",
+    "Recorded strict context/morphology limits and Spanish synthetic-only boundary"
   ],
   "remaining": [
-    "Stages 4-8: morphology/context, real sites, physical macOS Chrome, privacy/performance, complete Chrome Beta package"
+    "Stages 5-8: real websites, physical macOS Chrome, privacy/performance audit, complete Chrome Beta package"
   ],
-  "next_action": "Stage 4: audit explicit inflection inventory and contextual disambiguation; run real morphology candidates and extend only source-backed or abstaining behavior without suffix guessing.",
+  "next_action": "Stage 5: run real-site compatibility tests on varied public pages without injecting remote scripts, record layouts, coverage, exclusions and failures separately from fixture evidence.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "e525e4e701d69876aec99d0a153fb8cbed6b7989",
+    "commit": "2c42020fba90df7acb18a855443d37ea6d8fc837",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -29,8 +29,8 @@
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-21T21:20:44+05:00",
-      "commit": "e525e4e701d69876aec99d0a153fb8cbed6b7989",
+      "last_commit": "2026-12-21T21:23:52+05:00",
+      "commit": "2c42020fba90df7acb18a855443d37ea6d8fc837",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -51,10 +51,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "57fdd6811a486e022fc6c7a96792861e5883942a59e642fc4f21fff307a7e7dc",
+    "snapshot_id": "017ddfa8483dd809d6c3bbee872f6cd11dd391813646880ae8ca8074c30031a3",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "e525e4e701d69876aec99d0a153fb8cbed6b7989",
-    "head_tree": "f8ce6e78f92205a68e0c20353c15859fdd525a52",
+    "commit": "2c42020fba90df7acb18a855443d37ea6d8fc837",
+    "head_tree": "4cfe723ec7738afa5ab1c4fd994534d81c3cd4e6",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -104,8 +104,8 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "57fdd6811a486e022fc6c7a96792861e5883942a59e642fc4f21fff307a7e7dc",
-    "executed_at": "2026-12-21T16:20:50.134799+00:00",
+    "snapshot_id": "017ddfa8483dd809d6c3bbee872f6cd11dd391813646880ae8ca8074c30031a3",
+    "executed_at": "2026-12-21T16:23:59.289681+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
@@ -117,19 +117,19 @@
   },
   "critical_facts": [
     {
-      "id": "cf_e460fd45a0",
-      "kind": "decision",
-      "text": "exam preferences and cross-language mappings are not lexical grade evidence"
+      "id": "cf_f6edb200a9",
+      "kind": "invariant",
+      "text": "no suffix guessing and no general WSD claim; context hints are opt-in and require unique source-aligned evidence"
     },
     {
-      "id": "cf_d05d7b2851",
-      "kind": "invariant",
-      "text": "only headword/POS evidence is claimed; unknown/conflict stay unknown"
+      "id": "cf_632bbe5ca0",
+      "kind": "verification",
+      "text": "Spanish context has synthetic UI evidence only"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-21T16:20:50.134799+00:00",
+    "written_at": "2026-12-21T16:23:59.289681+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
