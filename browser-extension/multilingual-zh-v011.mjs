@@ -1,5 +1,5 @@
 import {lookupKrdictBands,formatKrdictBand} from './krdict-band-v011.mjs';
-// Observed corpus audit 50247671020; local research only. No remote acquisition.
+// V0.18 local research pins from the verified 2026-12-18 extraction; no remote acquisition.
 export const MULTILINGUAL_PINS=Object.freeze({
   "ja": {
     "headwords": 102999,
@@ -7,7 +7,7 @@ export const MULTILINGUAL_PINS=Object.freeze({
     "formSurfaces": 2295,
     "formLinks": 2499,
     "bytes": 27549266,
-    "digest": "7b1d5d35fd9fdcb3c817b5470131c234dd8a7c50dcc2a344a1036dc53ab76709"
+    "digest": "2f63ba3f84164207a2558a0d09bc8082f1200ae4b5c231fe2415bce4b0c20108"
   },
   "ko": {
     "headwords": 226068,
@@ -15,7 +15,7 @@ export const MULTILINGUAL_PINS=Object.freeze({
     "formSurfaces": 207,
     "formLinks": 228,
     "bytes": 53398152,
-    "digest": "f3fd773e14b4494b3e7dad77024cda9758b124d846880e214ad68bb9b6ebe6a3"
+    "digest": "1890f39a11acf3ea951818e1af508f7fc34a628e234d4552613831dded67a25a"
   },
   "ru": {
     "headwords": 97422,
@@ -23,7 +23,7 @@ export const MULTILINGUAL_PINS=Object.freeze({
     "formSurfaces": 64233,
     "formLinks": 66050,
     "bytes": 32108282,
-    "digest": "0c6707b3753de08a4b1dd746d3bb7e016380d2e19d575fc03c408b3b7257ded3"
+    "digest": "3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c"
   },
   "es": {
     "headwords": 28744,
@@ -31,10 +31,10 @@ export const MULTILINGUAL_PINS=Object.freeze({
     "formSurfaces": 240734,
     "formLinks": 242384,
     "bytes": 18306729,
-    "digest": "012c7018c0a961bb7f20e4b70e74eab5a5204ec4925382ecc1446b233228a030"
+    "digest": "b7e33303ba5ed7668d8608492d605c3f5c2948502335ef374a8951f6c23415d2"
   }
 });
-export const SOURCE='kaikki-zhwiktionary',ARCHIVE='6ebd8e0f55a226fb38df11d48e6f3d85041b2427da7684bcee2ccf5892189657';
+export const SOURCE='kaikki-zhwiktionary',ARCHIVE='037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93';
 export const supported=locale=>Object.hasOwn(MULTILINGUAL_PINS,locale);
 export const normalizeTerm=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/gu,' '):'';
 const validTerm=t=>typeof t==='string'&&t.length>0&&t.length<=256&&/[\p{L}]/u.test(t)&&!/[\p{C}]/u.test(t);

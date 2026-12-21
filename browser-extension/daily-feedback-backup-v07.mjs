@@ -1,6 +1,6 @@
 // Daily headword feedback is intentionally separate from exact-sense learning-v04d.
 export const DAILY_PREFIX='parenoDailyFeedbackV1:';
-const editions=new Set(['kaikki-b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a','editorial-0.5.1-editorial-1','editorial-0.5.2-domain-draft-1','editorial-0.9.0-general-draft-1','freedict-b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771','ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed']);
+const editions=new Set(['kaikki-b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a','kaikki-c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a','editorial-0.5.1-editorial-1','editorial-0.5.2-domain-draft-1','editorial-0.9.0-general-draft-1','freedict-b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771','ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed']);
 const decisions=new Set(['known','unfamiliar','unsure']);
 const maxItems=20000,maxBytes=12_000_000;
 const fields=['edition','term','state'];

@@ -2,8 +2,8 @@
 """D04 exact source morphology relation audit; candidate-only, no suffix guessing."""
 import argparse, collections, gzip, hashlib, json, pathlib, re, unicodedata
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-ARCHIVE="6ebd8e0f55a226fb38df11d48e6f3d85041b2427da7684bcee2ccf5892189657"
-MANIFEST="c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f"
+ARCHIVE="037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93"
+MANIFEST="b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32"
 WORD=re.compile(r"[a-z][a-z'-]{0,39}")
 PHRASE=re.compile(r"[a-z][a-z'-]{0,39}(?: [a-z][a-z'-]{0,39}){1,3}")
 def encode(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()

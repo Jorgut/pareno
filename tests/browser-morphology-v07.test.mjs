@@ -16,6 +16,7 @@ test('P07.1 canonical learning keys and exact-form precedence are retained',()=>
  const s=read('daily-reader.js');
  assert.match(s,/const exact=single.get\(surface\);if\(exact\)return exact/);
  assert.match(s,/row\?\.source==='editorial'/);
- assert.match(s,/feedbackKey\(row\)/);
+ assert.match(s,/feedbackState\(row\)/);
+ assert.match(s,/function feedbackState\(r\)\{const current=feedback\.get\(feedbackKey\(r\)\)/);
  assert.match(s,/data-pareno-surface/);
 });

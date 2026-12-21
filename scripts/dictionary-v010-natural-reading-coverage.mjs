@@ -15,7 +15,7 @@ const [recordsPath,indexPath]=process.argv.slice(2);
 assert.ok(recordsPath&&indexPath,'Supply local grade evidence and pinned dictionary index');
 const grades=createGradeEvidenceRegistry(JSON.parse(await readFile(recordsPath,'utf8')));
 const manifestBytes=await readFile(join(indexPath,'manifest.json'));
-assert.equal(sha(manifestBytes),'c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f');
+assert.equal(sha(manifestBytes),'b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32');
 const manifest=JSON.parse(manifestBytes),forms=new Set();
 for(const sh of manifest.shards){const b=await readFile(join(indexPath,sh.file));assert.equal(sha(b),sh.sha256);for(const term of Object.keys(JSON.parse(b)))forms.add(term)}
 assert.equal(forms.size,80969);

@@ -1,7 +1,7 @@
 // Separate bilingual research store. No corpus network requests or new permissions.
 import {verifyManifest} from './shared/range-manifest-v010.mjs';
 import {openBilingualIndex} from './shared/bilingual-index-v010.mjs';
-export const BILINGUAL_PIN=Object.freeze({"locale":"en","version":"v010-bilingual-1","forms":80969,"senseLinks":120459,"manifestSHA256":"c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f","manifestBytes":6141,"totalShardBytes":26452623,"largestShardBytes":994233,"shards":27}),BILINGUAL_ID='pareno-bilingual-en-zh-v010';
+export const BILINGUAL_PIN=Object.freeze({"locale":"en","version":"v010-bilingual-1","forms":80969,"senseLinks":120459,"manifestSHA256":"b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32","manifestBytes":6141,"totalShardBytes":26452623,"largestShardBytes":994233,"shards":27}),BILINGUAL_ID='pareno-bilingual-en-zh-v010';
 const DB='pareno-bilingual-v010',GEN='generation',MANIFEST='manifest.json';
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}

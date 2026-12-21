@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create a single local research resource from the pinned bilingual index. No network or redistribution."""
 import argparse, hashlib, json, pathlib, struct, tempfile, os
-PIN="c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f"
+PIN="b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32"
 MAGIC=b"PRENO010"
 def pack(root,output):
  root=pathlib.Path(root);output=pathlib.Path(output)

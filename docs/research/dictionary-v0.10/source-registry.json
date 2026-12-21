@@ -54,22 +54,25 @@
       "rights": "per-dump source/attribution/share-alike review required",
       "distributionApproved": false,
       "dumpDate": "2026-12-01",
-      "extractedDate": "2026-12-13",
+      "extractedDate": "2026-12-18",
       "extractorRevisions": [
-        "f8658ba",
-        "b42dc9f"
+        "859b685",
+        "76598f8"
       ],
       "url": "https://kaikki.org/zhwiktionary/raw-wiktextract-data.jsonl.gz",
       "licenseDeclaration": "CC BY-SA and GFDL per Kaikki catalog; source attribution and exact applicable terms pending review",
-      "snapshotStatus": "observed in run 49812644990; SHA256 pinned for subsequent acquisitions; publisher signature not verified",
-      "archiveSHA256": "6ebd8e0f55a226fb38df11d48e6f3d85041b2427da7684bcee2ccf5892189657",
-      "archiveBytes": 230372561,
-      "catalogSHA256": "90dacdcc661b4ef130c8fa082bec7c2b58432f5233e24fc614b64bcd66ad39d8",
+      "snapshotStatus": "V0.18 local candidate-era revalidation; archive and payload pins updated for research only; publisher signature and redistribution approval not verified",
+      "archiveSHA256": "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93",
+      "archiveBytes": 230375114,
+      "catalogSHA256": "168b6a237f8d7547f770ef1cb299b6c399a8abea270203a97f8259d9a2971d71",
+      "previousArchiveSHA256": "6ebd8e0f55a226fb38df11d48e6f3d85041b2427da7684bcee2ccf5892189657",
       "observedHeadwords": 69656,
       "observedHeadwordSenseLinks": 102071,
       "observedGlossLinks": 103031,
-      "payloadSHA256": "b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a",
-      "payloadBytes": 18686092
+      "payloadSHA256": "c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a",
+      "payloadBytes": 18686092,
+      "previousPayloadSHA256": "b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a",
+      "payloadsEqualExceptArchiveLabel": true
     },
     {
       "id": "oewn",

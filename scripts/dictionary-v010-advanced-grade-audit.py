@@ -39,7 +39,7 @@ def main():
  base=collections.defaultdict(set)
  for row in baseline["entries"]:base[norm(row["term"])].add(row["level"])
  manifest_raw=(a.index/"manifest.json").read_bytes()
- if hashlib.sha256(manifest_raw).hexdigest()!="c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f":raise ValueError("Dictionary manifest changed")
+ if hashlib.sha256(manifest_raw).hexdigest()!="b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32":raise ValueError("Dictionary manifest changed")
  manifest=json.loads(manifest_raw);forms=set()
  for shard in manifest["shards"]:
   b=(a.index/shard["file"]).read_bytes()

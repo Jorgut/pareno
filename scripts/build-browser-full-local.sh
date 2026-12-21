@@ -24,7 +24,7 @@ import hashlib,json,pathlib,zipfile
 root=pathlib.Path("browser-wxt/.output/chrome-mv3")
 mroot=root/"embedded-dictionary-v010"
 raw=(mroot/"manifest.json").read_bytes()
-assert hashlib.sha256(raw).hexdigest()=="c6ac7a73e84fa085e265b3d596344c5a6934de3227d74413a4c6473e0a44f07f"
+assert hashlib.sha256(raw).hexdigest()=="b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32"
 m=json.loads(raw)
 assert m["forms"]==80969 and m["distributionApproved"] is False
 for s in m["shards"]:

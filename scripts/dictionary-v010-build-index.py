@@ -3,7 +3,7 @@
 import argparse, collections, hashlib, json, pathlib, re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 FREE="b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771"
-KAIKKI="b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a"
+KAIKKI="c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a"
 MAX_SHARD=1_000_000
 def encode(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
 def sha(x):return hashlib.sha256(x).hexdigest()
