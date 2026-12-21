@@ -30,8 +30,8 @@ uploads. Do not ship an unapproved corpus or package.
 | Stage | State | Evidence |
 | --- | --- | --- |
 | 1. Long-article annotation coverage | verified | [`reading-v018.md`](../docs/research/browser-v0.9/reading-v018.md), [`reading-v018.json`](../docs/research/browser-v0.9/reading-v018.json) |
-| 2. Full dictionary source audit and offline install | next | Source registry and full audit/import evidence to be recorded |
-| 3. Independent per-language grading | pending | No preference-only grade claim allowed |
+| 2. Full dictionary source audit and offline install | verified | [`dictionary-audit-v018.md`](../docs/research/browser-v0.9/dictionary-audit-v018.md), [`dictionary-audit-v018.json`](../docs/research/browser-v0.9/dictionary-audit-v018.json) |
+| 3. Independent per-language grading | next | No preference-only grade claim allowed |
 | 4. Inflection and contextual disambiguation | pending | Existing scope remains explicit and bounded |
 | 5. Real website compatibility | pending | Local controlled fixtures are not live-site acceptance |
 | 6. Physical macOS Chrome verification | pending | Chrome for Testing is not system-Chrome acceptance |
@@ -67,10 +67,45 @@ The initial baseline had failed only that stale 12-vs-15 count assertion.
 Commits: `d5a6284` (coverage gate and note), `44f25a3` (stale sidepanel
 inventory). Follow-up commits record the tracked JSON and this handoff.
 
+## Stage 2 — source audit and offline install
+
+The live Kaikki catalog was observed on 2026-12-21: dump 2026-12-01,
+extracted 2026-12-18, extractors 859b685/76598f8. Its archive was
+230,375,114 bytes, SHA-256 `037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93`.
+The existing V0.15 observer reproduced that digest and all five payloads matched
+their previous pinned hashes when only the archive label was replaced
+(`allPayloadsEqualExceptArchiveLabel: true`). This was treated as a deliberate
+research-level pin roll-forward, not a rights approval. All payloads retain
+`distributionApproved: false`.
+
+The English, four-language, FreeDict (original and OpenCC normalized) and
+ECDICT audits ran against current sources. Counts remained 69,656 English,
+102,999 Japanese, 226,068 Korean, 97,422 Russian and 28,744 Spanish headwords.
+The rebuilt 80,969-form index has 27 shards and manifest SHA-256
+`b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32`.
+The single-file research pack is 26,458,776 bytes,
+SHA-256 `c48ba5d68291cb8020027efa44d63154c52176d4ca65f30e981b778f8d7188a3`.
+Rights references, full counters and per-language digests are in the linked
+audit record. Old Kaikki feedback digest keys remain readable as fallback (and
+are removed by explicit reset), so the label-only roll-forward does not orphan
+existing local decisions; backup allowlists keep both families.
+
+Real installed-extension runs (Chrome for Testing 159.0.8154.112, macOS 26.7.1
+arm64, local headless harness) passed: 27-shard unified install, single-file
+pack install, offline lookup, offline panel reload with persisted inventory,
+corrupt reimport preservation, worker/side-panel removal, ECDICT real install /
+use / removal, FreeDict original + normalized script variants, and all four
+multilingual packs with independent removal. The offline reload assertions
+were added to the tests. `npm test` passed 293 with 1 skipped; the V0.18
+installed coverage regression and unified-reading/legacy-feedback fixture also
+passed. KRdict/CEFR-J/Octanove grade packs are stage 3 and were not installed
+in this stage. No public distribution, human accuracy sign-off or live-site
+result is claimed. Full dictionary payloads remain in ignored local artifacts,
+not in Git.
+
 ## Next action
 
-Run stage 2 from the current handoff: inspect the candidate archive editions,
-hashes, attribution, retention and permissions; run the bilingual and
-multilingual audits; verify real-pack offline installation, lookup, reload and
-removal; report missing resources separately. Do not treat a new candidate
-digest as an approved redistribution pin.
+Stage 3: audit and exercise independent language-native lexical evidence
+(KRDict Korean native bands, English CEFR-J/Octanove where available, and any
+source-backed Japanese/Russian/Spanish options); keep exam preference labels
+separate from lexical grades and do not infer grades from scripts/frequency.
