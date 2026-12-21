@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-21T16:23:59.289681+00:00",
+  "recorded_at": "2026-12-21T16:28:28.712713+00:00",
   "agent": "DSH",
-  "summary": "V0.18 stage 4 verified: 56 explicit English editorial inflections stay synchronized; rebuild archive morphology audit yielded 9,359 surfaces/10,906 explicit relations, 60 installed probes (20 exact/20 unique/20 ambiguous, offline p95 7.3ms); real installed worker/context path passed for all 8 source-backed terms (ja2/ko3/ru3/es0) with tentative unique gloss, rival-conflict abstention and original restoration; separate real candidate-array fixture 16 positives/10 abstentions. npm test 293 passed/1 skipped plus P07.4 English context regression.",
+  "summary": "V0.18 stage 5 verified eight live public pages on actual unpacked MV3 build (Chrome for Testing 159, temp per-origin grant): English Wikipedia, MDN, GitHub README, Substack; ja/ko/ru/es Wikipedia with opt-in preview. All had marks (30 each except ru 24), unique headwords, zero excluded-region marks, HUD reachable at 25/75% scroll, exact pause restoration and same count after real reload. Test script and report committed. No logged-in/payment/SPA/X/Medium/physical device claim.",
   "completed": [
-    "Explicit editorial inflection and real morphology candidate audit/install integration verified",
-    "Real installed-worker context candidate path verified for 8 source-backed terms with conflict abstention",
-    "Recorded strict context/morphology limits and Spanish synthetic-only boundary"
+    "Real-site script executed on eight public pages with full local bilingual + four multilingual packs",
+    "Recorded site layouts, source basis, annotated counts, excluded-region zeros, scroll reachability, exact restore and reload persistence",
+    "Documented X/Medium/native prompt/SPA/physical device limits without universal claim"
   ],
   "remaining": [
-    "Stages 5-8: real websites, physical macOS Chrome, privacy/performance audit, complete Chrome Beta package"
+    "Stages 6-8: physical macOS Chrome, privacy/performance, complete Chrome Beta test package"
   ],
-  "next_action": "Stage 5: run real-site compatibility tests on varied public pages without injecting remote scripts, record layouts, coverage, exclusions and failures separately from fixture evidence.",
+  "next_action": "Stage 6: perform physical macOS system-Chrome verification with fresh profile and real UI interaction, distinct from headless Chrome for Testing.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "2c42020fba90df7acb18a855443d37ea6d8fc837",
+    "commit": "b55e3077d92e3f67bc4caad715098680954aad0f",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -29,8 +29,8 @@
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-21T21:23:52+05:00",
-      "commit": "2c42020fba90df7acb18a855443d37ea6d8fc837",
+      "last_commit": "2026-12-21T21:28:17+05:00",
+      "commit": "b55e3077d92e3f67bc4caad715098680954aad0f",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -51,10 +51,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "017ddfa8483dd809d6c3bbee872f6cd11dd391813646880ae8ca8074c30031a3",
+    "snapshot_id": "c8837d02e4f43531210507ce6cad2b0d797810c1ae928f541f9e7374efdbc397",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "2c42020fba90df7acb18a855443d37ea6d8fc837",
-    "head_tree": "4cfe723ec7738afa5ab1c4fd994534d81c3cd4e6",
+    "commit": "b55e3077d92e3f67bc4caad715098680954aad0f",
+    "head_tree": "b179867a5287cd54fde324ef544c8e4f338e87f0",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -100,36 +100,36 @@
   },
   "exports": [],
   "tests": {
-    "command": "npm test",
+    "command": "node scripts/test-browser-real-sites-v018.mjs <pack> <multilingual-dir>",
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "017ddfa8483dd809d6c3bbee872f6cd11dd391813646880ae8ca8074c30031a3",
-    "executed_at": "2026-12-21T16:23:59.289681+00:00",
+    "snapshot_id": "c8837d02e4f43531210507ce6cad2b0d797810c1ae928f541f9e7374efdbc397",
+    "executed_at": "2026-12-21T16:28:28.712713+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
-      "passed": 293,
+      "passed": 8,
       "failed": 0,
-      "skipped": 1
+      "skipped": 0
     },
     "duration_seconds": null
   },
   "critical_facts": [
     {
-      "id": "cf_f6edb200a9",
-      "kind": "invariant",
-      "text": "no suffix guessing and no general WSD claim; context hints are opt-in and require unique source-aligned evidence"
+      "id": "cf_d66b6615b3",
+      "kind": "verification",
+      "text": "real-site test used a temporary per-origin test manifest grant, not native permission prompt"
     },
     {
-      "id": "cf_632bbe5ca0",
-      "kind": "verification",
-      "text": "Spanish context has synthetic UI evidence only"
+      "id": "cf_eaaf4a17e0",
+      "kind": "decision",
+      "text": "site layout evidence is page-specific; do not claim universal compatibility"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-21T16:23:59.289681+00:00",
+    "written_at": "2026-12-21T16:28:28.712713+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
