@@ -1,0 +1,692 @@
+{
+  "schema": 1,
+  "date": "2026-12-21",
+  "scope": "V0.18 research-source audit and local real-pack installation evidence; no redistribution approval",
+  "sourceObservation": {
+    "catalogURL": "https://kaikki.org/zhwiktionary/rawdata.html",
+    "dumpDate": "2026-12-01",
+    "extractedDate": "2026-12-18",
+    "extractors": [
+      "859b685",
+      "76598f8"
+    ],
+    "catalogSHA256": "168b6a237f8d7547f770ef1cb299b6c399a8abea270203a97f8259d9a2971d71",
+    "archiveSHA256": "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93",
+    "archiveBytes": 230375114,
+    "previousArchiveSHA256": "6ebd8e0f55a226fb38df11d48e6f3d85041b2427da7684bcee2ccf5892189657",
+    "allPayloadsEqualExceptArchiveLabel": true,
+    "previousVsNew": {
+      "ja": {
+        "sourceRecords": 138085,
+        "sourceSenses": 152877,
+        "eligibleOccurrences": 134598,
+        "referenceOnlySenses": 17879,
+        "excludedRecords": 10690,
+        "noEligibleChineseGloss": 400,
+        "headwords": 102999,
+        "headwordSenseLinks": 133284,
+        "explicitFormSurfaces": 2295,
+        "explicitFormLinks": 2499,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 27549266,
+        "payloadSHA256": "2f63ba3f84164207a2558a0d09bc8082f1200ae4b5c231fe2415bce4b0c20108",
+        "previousHeadwords": 102999,
+        "previousPayloadSHA256": "7b1d5d35fd9fdcb3c817b5470131c234dd8a7c50dcc2a344a1036dc53ab76709",
+        "comparisonWithPreviousArchiveLabelSHA256": "7b1d5d35fd9fdcb3c817b5470131c234dd8a7c50dcc2a344a1036dc53ab76709",
+        "canonicalPayloadEqualExceptArchiveLabel": true,
+        "contextProbeCounts": {
+          "明るい": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 7,
+            "boundedGlossEvidenceCandidate": false
+          },
+          "はし": {
+            "exactHeadwordPresent": false,
+            "distinctGlossCount": 0,
+            "boundedGlossEvidenceCandidate": false
+          }
+        },
+        "editorialResearchScreening": {
+          "冷たい": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "深い": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "熱い": {
+            "distinctGlossCount": 4,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "甘い": {
+            "distinctGlossCount": 14,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "軽い": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "辛い": {
+            "distinctGlossCount": 5,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "重い": {
+            "distinctGlossCount": 6,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 2
+          },
+          "開く": {
+            "distinctGlossCount": 10,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "高い": {
+            "distinctGlossCount": 4,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 2
+          }
+        }
+      },
+      "ko": {
+        "sourceRecords": 242474,
+        "excludedRecords": 14945,
+        "sourceSenses": 235837,
+        "referenceOnlySenses": 372,
+        "eligibleOccurrences": 235436,
+        "noEligibleChineseGloss": 29,
+        "headwords": 226068,
+        "headwordSenseLinks": 235426,
+        "explicitFormSurfaces": 207,
+        "explicitFormLinks": 228,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 53398152,
+        "payloadSHA256": "1890f39a11acf3ea951818e1af508f7fc34a628e234d4552613831dded67a25a",
+        "previousHeadwords": 226068,
+        "previousPayloadSHA256": "f3fd773e14b4494b3e7dad77024cda9758b124d846880e214ad68bb9b6ebe6a3",
+        "comparisonWithPreviousArchiveLabelSHA256": "f3fd773e14b4494b3e7dad77024cda9758b124d846880e214ad68bb9b6ebe6a3",
+        "canonicalPayloadEqualExceptArchiveLabel": true,
+        "contextProbeCounts": {
+          "사과": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 2,
+            "boundedGlossEvidenceCandidate": true
+          },
+          "다리": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 3,
+            "boundedGlossEvidenceCandidate": true
+          }
+        },
+        "editorialResearchScreening": {
+          "기사": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 3
+          },
+          "다리": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "배우": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "사과": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 2
+          },
+          "수도": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "시장": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 2
+          },
+          "연기": {
+            "distinctGlossCount": 4,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 3
+          },
+          "이상": {
+            "distinctGlossCount": 7,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 3
+          },
+          "장기": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 3
+          },
+          "전기": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          }
+        }
+      },
+      "ru": {
+        "sourceRecords": 164542,
+        "sourceSenses": 192756,
+        "eligibleOccurrences": 122103,
+        "referenceOnlySenses": 70446,
+        "excludedRecords": 168,
+        "noEligibleChineseGloss": 207,
+        "headwords": 97422,
+        "headwordSenseLinks": 122070,
+        "explicitFormSurfaces": 64233,
+        "explicitFormLinks": 66050,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 32108282,
+        "payloadSHA256": "3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c",
+        "previousHeadwords": 97422,
+        "previousPayloadSHA256": "0c6707b3753de08a4b1dd746d3bb7e016380d2e19d575fc03c408b3b7257ded3",
+        "comparisonWithPreviousArchiveLabelSHA256": "0c6707b3753de08a4b1dd746d3bb7e016380d2e19d575fc03c408b3b7257ded3",
+        "canonicalPayloadEqualExceptArchiveLabel": true,
+        "contextProbeCounts": {
+          "ключ": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 7,
+            "boundedGlossEvidenceCandidate": false
+          },
+          "лук": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 3,
+            "boundedGlossEvidenceCandidate": true
+          }
+        },
+        "editorialResearchScreening": {
+          "балка": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "замок": {
+            "distinctGlossCount": 4,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 2
+          },
+          "клетка": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 3
+          },
+          "коса": {
+            "distinctGlossCount": 4,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 3
+          },
+          "кран": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "лист": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "лук": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 2
+          },
+          "мир": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "мышь": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "ручка": {
+            "distinctGlossCount": 7,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          }
+        }
+      },
+      "es": {
+        "sourceRecords": 274884,
+        "sourceSenses": 293501,
+        "eligibleOccurrences": 34726,
+        "excludedRecords": 121,
+        "referenceOnlySenses": 258695,
+        "noEligibleChineseGloss": 80,
+        "headwords": 28744,
+        "headwordSenseLinks": 34716,
+        "explicitFormSurfaces": 240734,
+        "explicitFormLinks": 242384,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 18306729,
+        "payloadSHA256": "b7e33303ba5ed7668d8608492d605c3f5c2948502335ef374a8951f6c23415d2",
+        "previousHeadwords": 28744,
+        "previousPayloadSHA256": "012c7018c0a961bb7f20e4b70e74eab5a5204ec4925382ecc1446b233228a030",
+        "comparisonWithPreviousArchiveLabelSHA256": "012c7018c0a961bb7f20e4b70e74eab5a5204ec4925382ecc1446b233228a030",
+        "canonicalPayloadEqualExceptArchiveLabel": true,
+        "contextProbeCounts": {
+          "banco": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 1,
+            "boundedGlossEvidenceCandidate": false
+          },
+          "planta": {
+            "exactHeadwordPresent": true,
+            "distinctGlossCount": 1,
+            "boundedGlossEvidenceCandidate": false
+          }
+        },
+        "editorialResearchScreening": {
+          "bomba": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "capital": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "carta": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 1,
+            "exactUniqueGroups": 1,
+            "proposedGroups": 2
+          },
+          "cola": {
+            "distinctGlossCount": 12,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 2,
+            "exactUniqueGroups": 2,
+            "proposedGroups": 3
+          },
+          "copa": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "cura": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "gato": {
+            "distinctGlossCount": 2,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "llave": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "mango": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "muñeca": {
+            "distinctGlossCount": 3,
+            "boundedCandidate": true,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "pico": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "ratón": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          },
+          "sierra": {
+            "distinctGlossCount": 1,
+            "boundedCandidate": false,
+            "matchedAliasGroups": 0,
+            "exactUniqueGroups": 0,
+            "proposedGroups": 2
+          }
+        }
+      },
+      "en": {
+        "records": 3242715,
+        "englishRecords": 97472,
+        "englishSenses": 125749,
+        "eligibleSenseOccurrences": 102106,
+        "referenceOnlySenses": 23518,
+        "noEligibleChineseGloss": 125,
+        "excludedPOS": 198,
+        "invalidHeadwords": 1341,
+        "expandedBytes": 2082070971,
+        "uniqueHeadwords": 69656,
+        "uniqueHeadwordSenseLinks": 102071,
+        "glossLinks": 103031,
+        "payloadSHA256": "c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a",
+        "payloadBytes": 18686092,
+        "previousHeadwords": 69656,
+        "previousPayloadSHA256": "b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a",
+        "comparisonWithPreviousArchiveLabelSHA256": "b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a",
+        "canonicalPayloadEqualExceptArchiveLabel": true
+      }
+    },
+    "publicationSignatureVerified": false,
+    "distributionApproved": false
+  },
+  "englishAudit": {
+    "records": 3242715,
+    "englishRecords": 97472,
+    "englishSenses": 125749,
+    "eligibleSenseOccurrences": 102106,
+    "referenceOnlySenses": 23518,
+    "noEligibleChineseGloss": 125,
+    "excludedPOS": 198,
+    "invalidHeadwords": 1341,
+    "expandedBytes": 2082070971,
+    "uniqueHeadwords": 69656,
+    "uniqueHeadwordSenseLinks": 102071,
+    "glossLinks": 103031,
+    "editorial": 450,
+    "freedict": 17938,
+    "ecdict": 10000,
+    "kaikki": 69656,
+    "kaikkiOverlapFreeDict": 6829,
+    "kaikkiNewVsEditorialFreeDict": 62762,
+    "unionWithoutECDICT": 80969,
+    "unionWithECDICTResearchOnly": 84445,
+    "archiveSHA256": "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93",
+    "archiveBytes": 230375114,
+    "catalogSHA256": null,
+    "snapshotStatus": "pinned",
+    "payloadSHA256": "c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a",
+    "payloadBytes": 18686092,
+    "distributionApproved": false,
+    "independentQualityVerified": false
+  },
+  "multilingualAudit": {
+    "schema": 1,
+    "source": "kaikki-zhwiktionary",
+    "archiveSHA256": "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93",
+    "expandedBytes": 2082070971,
+    "definitionLocale": "zh",
+    "distributionApproved": false,
+    "independentQualityVerified": false,
+    "gradeEvidence": "none",
+    "locales": {
+      "ja": {
+        "sourceRecords": 138085,
+        "sourceSenses": 152877,
+        "eligibleOccurrences": 134598,
+        "referenceOnlySenses": 17879,
+        "excludedRecords": 10690,
+        "noEligibleChineseGloss": 400,
+        "headwords": 102999,
+        "headwordSenseLinks": 133284,
+        "explicitFormSurfaces": 2295,
+        "explicitFormLinks": 2499,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 27549266,
+        "payloadSHA256": "2f63ba3f84164207a2558a0d09bc8082f1200ae4b5c231fe2415bce4b0c20108"
+      },
+      "ko": {
+        "sourceRecords": 242474,
+        "excludedRecords": 14945,
+        "sourceSenses": 235837,
+        "referenceOnlySenses": 372,
+        "eligibleOccurrences": 235436,
+        "noEligibleChineseGloss": 29,
+        "headwords": 226068,
+        "headwordSenseLinks": 235426,
+        "explicitFormSurfaces": 207,
+        "explicitFormLinks": 228,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 53398152,
+        "payloadSHA256": "1890f39a11acf3ea951818e1af508f7fc34a628e234d4552613831dded67a25a"
+      },
+      "ru": {
+        "sourceRecords": 164542,
+        "sourceSenses": 192756,
+        "eligibleOccurrences": 122103,
+        "referenceOnlySenses": 70446,
+        "excludedRecords": 168,
+        "noEligibleChineseGloss": 207,
+        "headwords": 97422,
+        "headwordSenseLinks": 122070,
+        "explicitFormSurfaces": 64233,
+        "explicitFormLinks": 66050,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 32108282,
+        "payloadSHA256": "3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c"
+      },
+      "es": {
+        "sourceRecords": 274884,
+        "sourceSenses": 293501,
+        "eligibleOccurrences": 34726,
+        "excludedRecords": 121,
+        "referenceOnlySenses": 258695,
+        "noEligibleChineseGloss": 80,
+        "headwords": 28744,
+        "headwordSenseLinks": 34716,
+        "explicitFormSurfaces": 240734,
+        "explicitFormLinks": 242384,
+        "probeExactMatches": 4,
+        "probeCount": 5,
+        "payloadBytes": 18306729,
+        "payloadSHA256": "b7e33303ba5ed7668d8608492d605c3f5c2948502335ef374a8951f6c23415d2"
+      }
+    }
+  },
+  "freedict": {
+    "audit": {
+      "teiEntries": 19345,
+      "excludedHeadwordEntries": 178,
+      "noHanTranslationEntries": 29,
+      "uniqueEligibleHeadwords": 17938,
+      "translationLinks": 24504,
+      "headerAvailability": [
+        "Copyright (C) 2002-2026 Wiktionary contributors Copyright (C) 2014-2026 Karl Bartel (WikDict) Licensed under the Creative Commons Attribution-ShareAlike 4.0 International license"
+      ],
+      "headerLicenseTargets": [],
+      "sourceDescription": "Automatic creation of this bilingual dictionary by WikDict. Base data from Wiktionary.org via DBnary. DBnary reference: Gilles Sérasset (2015), DBnary: Wiktionary as a Lemon-Based Multilingual Lexical Resource in RDF, Semantic Web Journal 6(4). The Wiktionary authors are listed in the page history of each word at https://LANGUAGE.wiktionary.org/wiki/WORD.",
+      "source": "freedict-eng-zho",
+      "version": "2026.12.07",
+      "advertisedHeadwords": 19345,
+      "archiveSHA512": "ae8b9f9448822bf37f3160e31745400b2b885d38f2af1ea78a54a54761dc9f640523a493f15cd0ad76742b1eca2e429c63687c88af0024eaf6fffafb9541c225",
+      "teiSHA256": "bdc5ccd3096a80b4182463e6a310a5a531b1af58839c349d7ad8870b75411797",
+      "payloadSHA256": "b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771",
+      "payloadBytes": 942101,
+      "editorialHeadwords": 450,
+      "overlap": 181,
+      "uniqueUnion": 18207,
+      "newHeadwords": 17757,
+      "scriptVerified": false,
+      "distributionApproved": false,
+      "independentQualityVerified": false
+    },
+    "normalized": {
+      "status": "script-conversion-candidate-audit",
+      "headwords": 17938,
+      "translationLinks": 24504,
+      "simplifiedChanged": 6106,
+      "traditionalChanged": 9755,
+      "simplifiedCollisions": 2171,
+      "traditionalCollisions": 2124,
+      "roundtripDifferences": 135,
+      "payloadBytes": 2286011,
+      "payloadSHA256": "1f11153515d8263bf470f45cef88a94f6c7fbf8d76248b528fe947cbad719d7a",
+      "humanVerified": false,
+      "distributionApproved": false
+    }
+  },
+  "ecdict": {
+    "rows": 770611,
+    "eligible": 25611,
+    "excluded": 745000,
+    "uniqueEligible": 25611,
+    "candidateCount": 10000,
+    "candidateBytes": 1043871,
+    "candidateSHA256": "5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed",
+    "sourceSHA256": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc",
+    "probeCoverage": {
+      "provocative": true,
+      "rubric": false,
+      "anecdote": true,
+      "counterargument": false,
+      "nonfiction": true,
+      "fluff": false,
+      "empirical": true,
+      "methodology": true
+    }
+  },
+  "index": {
+    "locale": "en",
+    "version": "v010-bilingual-1",
+    "forms": 80969,
+    "senseLinks": 120459,
+    "manifestSHA256": "b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32",
+    "manifestBytes": 6141,
+    "totalShardBytes": 26452623,
+    "largestShardBytes": 994233,
+    "shards": 27,
+    "distributionApproved": false,
+    "scope": "bilingual exact-headword research; senseLinks include editorial headword and translation-equivalent records"
+  },
+  "morphology": {
+    "sourceFormRelations": 16581,
+    "invalidRelation": 2126,
+    "targetMissing": 3455,
+    "distinctSurfaces": 9359,
+    "relationRecords": 10906,
+    "exactHeadwordSurfaces": 1052,
+    "ambiguousSurfaces": 80,
+    "uniqueLemmaWithoutExactHeadword": 8255,
+    "exactPhraseHeadwords2to4": 17518,
+    "payloadBytes": 1225685,
+    "payloadSHA256": "5ed6908ce9694c8d2b536566a4aac3704d118930519ca8a924336030bb8ef2ac",
+    "independentAccuracyVerified": false,
+    "distributionApproved": false
+  },
+  "singleFilePack": {
+    "bytes": 26458776,
+    "sha256": "c48ba5d68291cb8020027efa44d63154c52176d4ca65f30e981b778f8d7188a3",
+    "forms": 80969,
+    "distributionApproved": false
+  },
+  "localRuntimeChecks": {
+    "browser": "Google Chrome for Testing 159.0.8154.112",
+    "platform": "macOS 26.7.1 arm64",
+    "headless": true,
+    "note": "CFT is the test browser, not the physical system-Chrome acceptance later in V0.18",
+    "bilingualIndex": "passed: install, 27-shard and single-file import, offline lookup, panel reload, worker lookup, corrupt reimport preservation, removal",
+    "multilingual": "passed: ja/ko/ru/es install, offline reload, direct and worker lookups, preview, checksum rejection, independent removal, legacy feedback fallback",
+    "ecdict": "passed: actual local import, page annotation, removal and restoration",
+    "freedict": "passed: original and OpenCC-normalized import, script variants, source labels, feedback preservation, removal",
+    "coverageRegression": "passed"
+  },
+  "missingOrUnapproved": [
+    "No public distribution or registry release approved; distributionApproved remains false",
+    "No KRdict/CEFR-J/Octanove grade pack installed by this stage; independent grading is stage 3",
+    "No independent human linguistic review or publisher signature verified",
+    "No real-site or physical system-Chrome acceptance claimed here"
+  ]
+}
