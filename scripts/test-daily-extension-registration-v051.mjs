@@ -7,7 +7,7 @@ let ctx;try{
  const mf=join(root,'manifest.json'),m=JSON.parse(await readFile(mf,'utf8'));
  // Test-only permission fixture, never in distributed build. Bypasses native permission dialog.
  m.host_permissions=[pattern];await writeFile(mf,JSON.stringify(m));
- ctx=await chromium.launchPersistentContext(join(tmp,'profile'),{headless:false,args:['--disable-extensions-except='+root,'--load-extension='+root]});
+ ctx=await chromium.launchPersistentContext(join(tmp,'profile'),{headless:process.env.PARENO_HEADLESS==='1',...(process.env.PARENO_CHROME_EXECUTABLE?{executablePath:process.env.PARENO_CHROME_EXECUTABLE}:{}),args:['--disable-extensions-except='+root,'--load-extension='+root]});
  const manager=await ctx.newPage();await manager.goto('chrome://extensions');
  const id=await manager.evaluate(async name=>{for(let i=0;i<100;i++){const list=document.querySelector('extensions-manager')?.shadowRoot?.querySelector('extensions-item-list');const item=[...(list?.shadowRoot?.querySelectorAll('extensions-item')||[])].find(x=>x.data?.name===name);if(item?.data?.id)return item.data.id;await new Promise(r=>setTimeout(r,100))}return null},m.name);assert.ok(id);
  const panel=await ctx.newPage();await panel.goto('chrome-extension://'+id+'/popup.html');
@@ -22,7 +22,9 @@ let ctx;try{
  await hud.getByRole('button',{name:'Pause',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-pareno-daily-v051]'));
  await hud.getByRole('button',{name:'Resume',exact:true}).click();await page.locator('[data-pareno-daily-v051]').first().waitFor();
  await hud.getByRole('button',{name:'Expand',exact:true}).click();
- await hud.getByRole('combobox',{name:'Theme'}).focus();await page.keyboard.press('End');
+ // Typeahead is a trusted select change on macOS Chrome too; End only works
+ // for this collapsed select in some Linux/Xvfb browser builds.
+ await hud.getByRole('combobox',{name:'Theme'}).focus();await page.keyboard.press('i');
  await page.waitForFunction(()=>document.querySelector('[data-pareno-hud-v09]').shadowRoot.querySelector('section').dataset.skin==='ink');
  assert.equal(await panel.evaluate(async()=> (await chrome.storage.local.get('parenoHUDPreferencesV1')).parenoHUDPreferencesV1.skin),'ink');
  await page.reload();await hud.waitFor();assert.equal(await hud.locator('section').getAttribute('data-skin'),'ink');
@@ -160,6 +162,81 @@ let ctx;try{
   assert.equal(await article.textContent(),prose);
  }
  console.log('V0.17 public prose',JSON.stringify(publicSamples));
+ // V0.18 controlled long-article coverage, exact restoration and exhausted
+ // density. This is a regression fixture, not a natural-language accuracy set.
+ const v018Marks=id=>page.evaluate(id=>{const root=id?document.getElementById(id):document.querySelector('article');return root?[...root.querySelectorAll('[data-pareno-daily-v051]')].map(el=>el.getAttribute('data-pareno-daily-v051')):null},id??null);
+ const v018Seeds={first:['empirical','methodology','inference'],middle:['hypothesis','validation'],last:['architecture'],late:['annotation','assumption'],replacementFirst:['evaluate'],replacementLast:['rationale']};
+ const v018Original=await article.evaluate((a,seeds)=>{
+  a.lang='en';a.replaceChildren();
+  const filler='The public library opens onto a shaded courtyard where visitors read and discuss the history of the city.';
+  for(let i=0;i<360;i++){
+   const p=document.createElement('p');p.id='v018-p'+i;
+   const lead=i===0?'Empirical methodology and inference. ':i===180?'A hypothesis needs validation. ':i===359?'Architecture guides design. ':'';
+   p.textContent=lead+filler;a.append(p);
+  }
+  const excluded=document.createElement('div');excluded.id='v018-excluded';
+  excluded.innerHTML='<textarea id="v018-textarea" aria-label="Excluded textarea">Empirical annotation assumption</textarea><code id="v018-code">hypothesis validation</code><button id="v018-button" type="button">architecture</button><a id="v018-link" href="#">methodology</a><p id="v018-hidden" hidden>inference empirical</p><div id="v018-editable" contenteditable="true">annotation evaluate</div>';
+  a.append(excluded);
+  return {text:a.textContent,textarea:excluded.querySelector('textarea').value,excludedText:excluded.textContent};
+ },v018Seeds);
+ const v018Initial=await command('once');
+ const v018BeforeScroll=await v018Marks();
+ console.log('V0.18 coverage baseline',JSON.stringify({state:v018Initial.state,annotations:v018Initial.annotations,first:await v018Marks('v018-p0'),middle:await v018Marks('v018-p180'),last:await v018Marks('v018-p359'),all:v018BeforeScroll}));
+ assert.equal(v018Initial.state,'annotated');assert.equal(v018Initial.annotations,6);
+ assert.deepEqual(await v018Marks('v018-p0'),v018Seeds.first);
+ assert.deepEqual(await v018Marks('v018-p180'),v018Seeds.middle);
+ assert.deepEqual(await v018Marks('v018-p359'),v018Seeds.last);
+ assert.equal(v018BeforeScroll.length,new Set(v018BeforeScroll).size);
+ assert.equal(await page.locator('#v018-excluded [data-pareno-daily-v051]').count(),0);
+ assert.equal(await page.locator('#v018-textarea').inputValue(),'Empirical annotation assumption');
+ assert.equal(await page.locator('#v018-excluded').evaluate(el=>el.textContent),v018Original.excludedText);
+ const v018ScrollStates=[];
+ for(const fraction of [.25,.5,.95]){
+  await page.evaluate(f=>new Promise(resolve=>{scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f);requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))}),fraction);
+  v018ScrollStates.push({fraction,marks:await v018Marks()});
+ }
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await page.waitForTimeout(100);
+ assert.ok(await page.locator('#v018-p359 [data-pareno-daily-v051="architecture"]').evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0&&r.left>=0&&r.right<=innerWidth}),'last-paragraph mark must be visible after scrolling');
+ assert.ok(v018ScrollStates.every(x=>JSON.stringify(x.marks)===JSON.stringify(v018BeforeScroll)));
+ await command('paused');assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);assert.equal(await article.textContent(),v018Original.text);assert.equal(await page.locator('#v018-textarea').inputValue(),v018Original.textarea);
+ await command('once');
+ assert.deepEqual(await v018Marks('v018-p359'),v018Seeds.last);
+ await page.evaluate(()=>{const p=document.createElement('p');p.id='v018-late';p.textContent='Annotation records an assumption.';document.querySelector('article').append(p)});
+ await page.waitForFunction(()=>document.querySelectorAll('#v018-late [data-pareno-daily-v051]').length===2);
+ assert.deepEqual(await v018Marks('v018-late'),v018Seeds.late);
+ const v018AfterLate=await v018Marks();assert.equal(v018AfterLate.length,8);assert.equal(v018AfterLate.length,new Set(v018AfterLate).size);
+ await page.locator('#v018-late [data-pareno-daily-v051="annotation"]').scrollIntoViewIfNeeded();
+ assert.ok(await page.locator('#v018-late [data-pareno-daily-v051="annotation"]').isVisible());
+ await page.evaluate(()=>{const old=document.querySelector('article'),next=document.createElement('article');next.id='v018-replacement';next.lang='en';const filler='The public library opens onto a shaded courtyard where visitors read and discuss the history of the city.';for(let i=0;i<60;i++){const p=document.createElement('p');p.id='v018-new-'+i;p.textContent=(i===0?'Evaluate the paragraph carefully. ':i===59?'A clear rationale matters. ':'')+filler;next.append(p)}old.replaceWith(next)});
+ const v018ReplacementText=await article.evaluate(a=>a.textContent);
+ await page.waitForFunction(()=>document.querySelectorAll('#v018-new-0 [data-pareno-daily-v051]').length===1&&document.querySelectorAll('#v018-new-59 [data-pareno-daily-v051]').length===1);
+ assert.equal(await page.locator('#v018-p0').count(),0);
+ assert.deepEqual(await v018Marks('v018-new-0'),v018Seeds.replacementFirst);
+ assert.deepEqual(await v018Marks('v018-new-59'),v018Seeds.replacementLast);
+ assert.deepEqual(await v018Marks(),[...v018Seeds.replacementFirst,...v018Seeds.replacementLast]);
+ await command('paused');assert.equal(await article.textContent(),v018ReplacementText);assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);
+ await command('once');assert.equal(await page.locator('[data-pareno-daily-v051]').count(),2);
+ console.log('V0.18 coverage, scroll, late append, replacement and restoration passed');
+ // Exhaust the explicit Low · 10 density and verify that known feedback frees
+ // no duplicate mark and excludes its headword even when candidates remain.
+ await panel.evaluate(()=>chrome.storage.local.set({readingPrefs:{schema:1,level:'unset',density:10,unknownGrades:true}}));
+ const v018DensityTerms=['empirical','methodology','inference','hypothesis','validation','architecture','annotation','assumption','evaluate','evidence','strategy','perspective','framework','rationale','premise'];
+ await page.evaluate(terms=>{const old=document.querySelector('article'),next=document.createElement('article');next.id='v018-density';next.lang='en';const filler='The public library opens onto a shaded courtyard where visitors read and discuss the history of the city.';for(const term of terms){const p=document.createElement('p');p.textContent=filler+' '+term+'.';next.append(p)}old.replaceWith(next)},v018DensityTerms);
+ const v018Density=await command('once');
+ const v018DensityMarks=await v018Marks();
+ console.log('V0.18 density baseline',JSON.stringify({state:v018Density.state,annotations:v018Density.annotations,eligible:v018Density.eligibleNewTerms,budgetReached:v018Density.budgetReached,marks:v018DensityMarks}));
+ assert.equal(v018Density.state,'annotated');assert.equal(v018Density.annotations,10);assert.equal(v018Density.eligibleNewTerms,15);assert.equal(v018Density.budgetReached,true);
+ assert.equal(v018DensityMarks.length,10);assert.equal(v018DensityMarks.length,new Set(v018DensityMarks).size);
+ const v018DensityRepeat=await command('once');assert.equal(v018DensityRepeat.annotations,10);assert.equal(v018DensityRepeat.budgetReached,true);
+ assert.deepEqual([...await v018Marks()].sort(),[...v018DensityMarks].sort());
+ const v018KnownTerm=v018DensityMarks[0];
+ await page.locator('[data-pareno-daily-v051="'+v018KnownTerm+'"]').first().click();
+ const v018Dialog=page.getByRole('dialog',{name:'PARENO vocabulary actions'});await v018Dialog.getByRole('button',{name:'known',exact:true}).click();
+ await page.waitForFunction(term=>{const xs=[...document.querySelectorAll('article [data-pareno-daily-v051]')].map(el=>el.getAttribute('data-pareno-daily-v051'));return xs.length===10&&!xs.includes(term)},v018KnownTerm);
+ const v018AfterKnown=await command('once');assert.equal(v018AfterKnown.annotations,10);assert.equal(v018AfterKnown.knownTermsSkipped,1);assert.ok(!(await v018Marks()).includes(v018KnownTerm));
+ console.log('V0.18 exhausted density and known-term exclusion passed');
+ const v018Evidence={schema:1,testedAt:new Date().toISOString(),browserVersion:ctx.browser()?.version(),scope:'Installed MV3 extension in a controlled local English fixture; synthetic editorial headwords, not independent language accuracy or live-site coverage',longArticle:{paragraphs:360,characters:v018Original.text.length,excludedControls:6,seedLocations:['first','middle','last'],seededTerms:v018BeforeScroll.length,annotatedSeededTerms:v018BeforeScroll.length,locationCoverage:1,scrollChecks:v018ScrollStates,lateAppend:v018AfterLate.length,replacementTerms:2,restoration:'exact',duplicateTerms:0},density:{limit:10,candidateTerms:15,annotations:v018Density.annotations,budgetReached:v018Density.budgetReached,repeatCount:10,knownTermExcluded:v018KnownTerm,knownSkipped:v018AfterKnown.knownTermsSkipped}};
+ await mkdir('artifacts/hud-v12',{recursive:true});await writeFile('artifacts/hud-v12/reading-v018.json',JSON.stringify(v018Evidence,null,2),);
  await writeFile('artifacts/hud-v12/reading-v017.json',JSON.stringify({changes,publicSamples},null,2));
  console.log('Installed extension registration, reload, dynamic content and opt-out passed (fixture-only host grant; native permission dialog not exercised)');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(tmp,{recursive:true,force:true})}
