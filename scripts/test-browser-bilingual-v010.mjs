@@ -29,6 +29,15 @@ try{
  const p95=a=>a.sort((a,b)=>a-b)[Math.ceil(a.length*.95)-1];return {coldP95Ms:p95(cold),warmP95Ms:p95(warm),...reader.stats()}
  },{terms:manifest.shards.map(s=>s.first)});
  assert.equal(result.forms,BILINGUAL_PIN.forms);assert.ok(result.cachedShards<=3);
+ // Reload the real panel while offline. The installed IndexedDB inventory must
+ // remain usable, not merely survive within the current panel JavaScript realm.
+ await panel.reload();
+ await panel.locator('#bilingual-dictionary summary').click();
+ await panel.locator('#bilingual-status').filter({hasText:'80,969 bilingual headwords installed locally'}).waitFor();
+ await panel.locator('#term').fill(probe);await panel.locator('#lookup').click();await cards.first().waitFor();assert.equal(await cards.count(),expected.length);
+ const reloaded=await panel.evaluate(async term=>{const {bilingualStatus,createBilingualReader}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return {status:await bilingualStatus(),rows:await createBilingualReader().lookup(term)}},probe);
+ assert.equal(reloaded.status.count,BILINGUAL_PIN.forms);assert.deepEqual(reloaded.rows.map(r=>r.definitions),expected.map(r=>r.definitions));assert.deepEqual(reloaded.rows.map(r=>r.source),expected.map(r=>manifest.sources[r.source].id));
+ console.log('Offline bilingual panel reload, persisted inventory and exact lookup passed');
  // A real extension page opened as a browser tab has an internal top-frame
  // sender. Exercise the actual MV3 worker and installed IDB, offline.
  const workerTerms=[];for(const sh of manifest.shards){const data=JSON.parse(await readFile(join(dir,sh.file),'utf8'));const term=Object.keys(data).find(k=>/^[a-z]{6,18}$/.test(k)&&data[k].some(r=>r.source===2&&r.definitions[0].length<=160)&&!data[k].some(r=>r.source===1));if(term)workerTerms.push(term);if(workerTerms.length===6)break}assert.equal(workerTerms.length,6);
@@ -245,6 +254,9 @@ try{
  if(process.argv[5]){
   const packPath=resolve(process.argv[5]),before=await panel.evaluate(async()=>{const {bilingualStatus}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return bilingualStatus()});
   await panel.locator('#bilingual-files').setInputFiles(packPath);await panel.locator('#bilingual-install').click();
+  let packGeneration=before.generation;
+  for(let i=0;i<240;i++){packGeneration=await panel.evaluate(async()=>{const {bilingualStatus}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return (await bilingualStatus())?.generation||null});if(packGeneration&&packGeneration!==before.generation)break;await panel.waitForTimeout(250)}
+  assert.ok(packGeneration&&packGeneration!==before.generation,'single-file import did not replace the installed generation: '+await status.textContent());
   await status.filter({hasText:'80,969 bilingual headwords installed locally'}).waitFor({timeout:120000});
   const after=await panel.evaluate(async()=>{const {bilingualStatus}=await import(chrome.runtime.getURL('bilingual-store-v010.mjs'));return bilingualStatus()});
   assert.equal(after.count,80969);assert.notEqual(after.generation,before.generation);

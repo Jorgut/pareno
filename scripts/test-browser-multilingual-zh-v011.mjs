@@ -32,6 +32,12 @@ try{
   const started=performance.now();await panel.locator('#multi-zh-install').click();await panel.locator('#multi-zh-status').filter({hasText:'headwords installed locally'}).waitFor({timeout:180000});
   console.log(locale+' real local installation: '+MULTILINGUAL_PINS[locale].headwords+' headwords, '+Math.round(performance.now()-started)+' ms');
  }
+ // An offline panel reload must retain all four independently pinned stores.
+ await ctx.setOffline(true);await panel.reload();await panel.locator('#multilingual-zh-dictionary summary').click();await panel.locator('#multi-zh-locale').selectOption('es');
+ const persisted=await panel.evaluate(async probes=>{const m=await import(chrome.runtime.getURL('multilingual-zh-v011.mjs'));const statuses={},lookups={};for(const [locale,p] of Object.entries(probes)){statuses[locale]=(await m.multilingualStatus(locale))?.headwords??0;const r=await m.lookupMultilingual(locale,p.term);lookups[locale]={installed:r.installed,gloss:r.rows[0]?.glosses?.[0]??null}}return {statuses,lookups}},probes);
+ assert.deepEqual(persisted.statuses,Object.fromEntries(Object.keys(probes).map(locale=>[locale,MULTILINGUAL_PINS[locale].headwords])));
+ for(const [locale,p] of Object.entries(probes))assert.deepEqual(persisted.lookups[locale],{installed:true,gloss:p.gloss});
+ console.log('Offline multilingual panel reload retained all four pinned stores and exact lookups');
  if(gradePath){
   await panel.locator('#krdict-band-dictionary summary').click();await panel.locator('#krdict-band-file').setInputFiles(gradePath);await panel.locator('#krdict-band-install').click();await panel.locator('#krdict-band-status').filter({hasText:'10,022 headwords installed'}).waitFor();
   const bands=await panel.evaluate(async ({known,conflict})=>{const m=await import(chrome.runtime.getURL('krdict-band-v011.mjs'));return [...await m.lookupKrdictBands([known,conflict])].map(([,r])=>r)},{known:gradeKnown,conflict:gradeConflict});
@@ -90,6 +96,18 @@ try{
   await setMode(locale,'off');await marks().first().waitFor({state:'detached'});assert.equal(await page.locator('article').textContent(),before);
   console.log(locale+' inline preview, exact candidate, exclusion, density and restored source passed.');
  }
+ // The pre-roll-forward archive-label digest is a read fallback for existing
+ // local decisions. Clearing it must restore normal preview without rewriting
+ // any previous record.
+ const legacyJaKey='parenoMultiFeedbackV012:ja:7b1d5d35fd9fdcb3c817b5470131c234dd8a7c50dcc2a344a1036dc53ab76709:'+autoProbes.ja.term;
+ const legacyBefore=await resetArticle('ja',[autoProbes.ja.term]);await hud.locator('#page-language-status').filter({hasText:'Japanese'}).waitFor();
+ await panel.evaluate(key=>chrome.storage.local.set({[key]:'known'}),legacyJaKey);await setMode('ja','preview');
+ await page.waitForFunction(term=>{const host=document.querySelector('[data-pareno-hud-v09]');return host?.shadowRoot.querySelector('#details').textContent.includes('Known skipped: 1.')&&![...document.querySelectorAll('[data-pareno-multi-inline="ja"]')].some(m=>m.getAttribute('data-pareno-daily-v051')===term)},autoProbes.ja.term);
+ assert.equal(await page.locator('[data-pareno-multi-inline="ja"][data-pareno-daily-v051="'+autoProbes.ja.term+'"]').count(),0);
+ await panel.evaluate(key=>chrome.storage.local.remove(key),legacyJaKey);
+ await page.locator('[data-pareno-multi-inline="ja"][data-pareno-daily-v051="'+autoProbes.ja.term+'"]').waitFor({timeout:30000});
+ await setMode('ja','off');await marks().first().waitFor({state:'detached'});assert.equal(await page.locator('article').textContent(),legacyBefore);
+ console.log('Previous Kaikki archive-label feedback remained readable for Japanese inline preview and cleared cleanly');
  if(gradePath){
   const words=Object.values(nativeProbes).map(x=>x.term);await resetArticle('ko',words);await hud.locator('#page-language-status').filter({hasText:'Korean'}).waitFor();await setMode('ko','beginner');
   const marker=term=>page.locator('[data-pareno-multi-inline="ko"][data-pareno-daily-v051="'+term+'"]');
