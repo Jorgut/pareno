@@ -96,6 +96,35 @@ try{
   await setMode(locale,'off');await marks().first().waitFor({state:'detached'});assert.equal(await page.locator('article').textContent(),before);
   console.log(locale+' inline preview, exact candidate, exclusion, density and restored source passed.');
  }
+ // V0.18: the real installed worker path must return actual source candidates
+ // and the content-script context gate must select only a unique supported
+ // gloss. These are deterministic editorial cues on real candidate arrays.
+ const contextCases=[
+  ['ja','重い',['荷物 重量 運ぶ','病気 症状 問題']],
+  ['ja','高い',['山 建物 高さ','価格 値段 費用']],
+  ['ko','사과',['과일 주스 농장','잘못 실수 용서']],
+  ['ko','시장',['상품 상점 가격','시청 선거 행정']],
+  ['ko','연기',['배우 영화 무대','일정 회의 날짜']],
+  ['ru','лук',['овощ салат нарезать','стрела стрельба мишень']],
+  ['ru','замок',['дверь ключ открыть','крепость башня дворец']],
+  ['ru','клетка',['биология организм ядро','птица животное зоопарк']]
+ ];
+ await panel.evaluate(()=>chrome.storage.local.set({parenoContextualAssistV015:true}));
+ for(const [locale,term,cues] of contextCases){
+  const setContextText=text=>page.evaluate(({locale,text})=>{document.documentElement.lang=locale;const p=document.getElementById('context-live');p.textContent=text;return document.querySelector('article').textContent},{locale,text});
+  await page.evaluate(()=>{const p=document.createElement('p');p.id='context-live';document.querySelector('article').replaceChildren(p)});
+  await setContextText(term+' '+cues[0]+'. '+bodies[locale]);
+  await hud.locator('#page-language-status').filter({hasText:localeLabels[locale]}).waitFor();
+  await setMode(locale,'preview');
+  const contextual=page.locator('[data-pareno-multi-inline="'+locale+'"][data-pareno-daily-v051="'+term+'"]').first();
+  await contextual.filter({hasText:'≈'}).waitFor({timeout:30000});
+  assert.match(await contextual.getAttribute('aria-label'),/tentative contextual meaning:/);
+  const conflictText=term+' '+cues[0]+' '+cues[1]+'. '+bodies[locale];await setContextText(conflictText);
+  await contextual.waitFor({state:'detached'});
+  await setMode(locale,'off');assert.equal(await page.locator('article').textContent(),conflictText);
+  console.log(locale+' real installed context candidate selection and conflict abstention passed for '+term);
+ }
+ await panel.evaluate(()=>chrome.storage.local.set({parenoContextualAssistV015:false}));
  // The pre-roll-forward archive-label digest is a read fallback for existing
  // local decisions. Clearing it must restore normal preview without rewriting
  // any previous record.
