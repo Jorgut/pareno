@@ -33,8 +33,8 @@ uploads. Do not ship an unapproved corpus or package.
 | 2. Full dictionary source audit and offline install | verified | [`dictionary-audit-v018.md`](../docs/research/browser-v0.9/dictionary-audit-v018.md), [`dictionary-audit-v018.json`](../docs/research/browser-v0.9/dictionary-audit-v018.json) |
 | 3. Independent per-language grading | verified where licensed evidence exists; JA/RU/ES unavailable | [`grade-evidence-v018.md`](../docs/research/browser-v0.9/grade-evidence-v018.md), [`grade-evidence-v018.json`](../docs/research/browser-v0.9/grade-evidence-v018.json) |
 | 4. Inflection and contextual disambiguation | verified with explicit bounds | [`morphology-context-v018.md`](../docs/research/browser-v0.9/morphology-context-v018.md), [`morphology-context-v018.json`](../docs/research/browser-v0.9/morphology-context-v018.json) |
-| 5. Real website compatibility | next | Local controlled fixtures are not live-site acceptance |
-| 6. Physical macOS Chrome verification | pending | Chrome for Testing is not system-Chrome acceptance |
+| 5. Real website compatibility | verified on 8 public pages; scope-limited | [`real-sites-v018.md`](../docs/research/browser-v0.9/real-sites-v018.md), [`real-sites-v018.json`](../docs/research/browser-v0.9/real-sites-v018.json) |
+| 6. Physical macOS Chrome verification | next | Chrome for Testing is not system-Chrome acceptance |
 | 7. Performance and privacy audit | pending | Existing HUD timing is not an end-to-end device profile |
 | 8. Complete Chrome Beta test package | pending | No new release or public distribution |
 
@@ -151,8 +151,28 @@ boundary, ambiguity abstention and text-restoration tests also pass. The same
 900-character/same-sentence/same-text-run/opt-in/no-target-sent-to-worker
 limits apply; this is not general WSD or independent linguistic accuracy.
 
+## Stage 5 — real public-site compatibility
+
+The new real-site script ran the actual unpacked MV3 build in an isolated Chrome
+for Testing profile with a temporary manifest copy granting only the tested
+origins, after installing the full local bilingual pack and four multilingual
+packs. The repository manifest was unchanged, no logged-in content was used,
+and no page text was saved. Eight live public pages passed: English Wikipedia,
+MDN anchor reference, a GitHub README and a Substack post; plus Japanese,
+Korean, Russian and Spanish Wikipedia with the opt-in candidate preview.
+
+Each page reported marks (`30` on seven, `24` on Russian; 30 is the density
+ceiling), no duplicate headwords, zero annotations in nav/aside/header/footer/
+link/button/textarea/contenteditable elements, a reachable HUD at 25% and 75%
+scroll, exact root text restoration on pause, and automatic re-annotation after
+a real reload with the same counts. Four non-English pages used their own
+pinned multilingual pack and `multiInline: preview`; Korean was detected by
+script evidence and GitHub used the lexical fallback. This is site-layout
+evidence, not native permission-prompt, X/Medium, SPA, signed-in, paywall or
+physical-device acceptance. No universal compatibility claim is made.
+
 ## Next action
 
-Stage 5: run real-site compatibility tests on varied public pages without
-injecting remote scripts, persist only permitted local state, and record site
-layouts, coverage, exclusions and failures separately from fixture results.
+Stage 6: perform physical macOS system-Chrome verification with a fresh test
+profile and real UI interaction; keep it distinct from headless Chrome for
+Testing results and from the automated suite.
