@@ -1,0 +1,167 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-21T15:20:18.047318+00:00",
+  "agent": "DSH",
+  "summary": "V0.18 stage 1 completed: installed MV3 regression proves 6/6 seeded terms across first/middle/last paragraphs, unchanged scroll marks, late append and replacement coverage, exact pause restoration, excluded controls untouched, Low 10 density exhaustion, and known-term exclusion. No reader code change was required. Fixed stale sidepanel unit-test inventory; npm test passes 293 with 1 skipped. Artifact: artifacts/hud-v12/reading-v018.json.",
+  "completed": [
+    "V0.18 installed long-article coverage and density regression evidence",
+    "Baseline stale sidepanel file-input inventory assertion corrected"
+  ],
+  "remaining": [
+    "Stages 2-8: dictionary audit/install, independent grading, morphology/context, real sites, macOS Chrome, privacy/performance, Chrome Beta package"
+  ],
+  "next_action": "Stage 2: verify complete dictionary source editions, hashes, attribution, retention and permissions; run full audits and real-pack offline install/lookup/reload/remove.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "44f25a3671fe17010ed389dd7121602b9ef7f14f",
+    "working_tree_changes": 5,
+    "working_tree_digest": "ad1113c1d0108aba1b864866f6a62924cbb938149e2bdfba1464ca8f032fd165",
+    "content_digest": "23f15a7ff8aada9ddfa65e9fc4aa01d1f1a9a59a3a6c3920ed5193b279a31a8e",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 2,
+      "behind": 0,
+      "dirty": 5,
+      "detached": false,
+      "last_commit": "2026-12-21T20:20:13+05:00",
+      "commit": "44f25a3671fe17010ed389dd7121602b9ef7f14f",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [
+        "2 local commit(s) are not on the remote; push when the work is reviewed",
+        "5 uncommitted change(s); commit or record them before handoff"
+      ],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "f1e13ed40a6c71b8692816b3799ad603004ad402f4a7f960707f394309bd3a69",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "44f25a3671fe17010ed389dd7121602b9ef7f14f",
+    "head_tree": "960316f2e7b316077579fb8e84a946c37fd02af0",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [
+        {
+          "path": "artifacts/hud-v12/native-extension.png",
+          "bytes": 21449,
+          "sha256": "1af35d8463d5fec8eecfdec382d86d0bdd694aa4cdba1d1fca160d5b8a64cb23",
+          "state": "hashed"
+        },
+        {
+          "path": "artifacts/hud-v12/native-injection.json",
+          "bytes": 466,
+          "sha256": "59520d77722b6ca7894b3fadf2cc1c2d8be99aa990fa773cb6af8c7be24d3389",
+          "state": "hashed"
+        },
+        {
+          "path": "artifacts/hud-v12/native-minimized-reload.png",
+          "bytes": 18480,
+          "sha256": "b0fda647e6deeedf275c6dc25df46aa308fb0e4a0b4d869b642d9c027b569fef",
+          "state": "hashed"
+        },
+        {
+          "path": "artifacts/hud-v12/reading-v017.json",
+          "bytes": 1288,
+          "sha256": "b909e19bce0cdd670a3b175a8aafdc9950767ebd8fe1e678ffcf7f91f0152f21",
+          "state": "hashed"
+        },
+        {
+          "path": "artifacts/hud-v12/reading-v018.json",
+          "bytes": 1484,
+          "sha256": "a5bd26908242ad21f6c366b52282277b32a8c1b7e212c0b45f0a3e3c8c4cb107",
+          "state": "hashed"
+        }
+      ],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 5,
+        "total": 5
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "6fd22ccbc25d990e9faa305f3000d63c8306343f03505f858dbc006907ac2f5d",
+      "status": "ad1113c1d0108aba1b864866f6a62924cbb938149e2bdfba1464ca8f032fd165"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "f1e13ed40a6c71b8692816b3799ad603004ad402f4a7f960707f394309bd3a69",
+    "executed_at": "2026-12-21T15:20:18.047318+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 293,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_d19044b65e",
+      "kind": "invariant",
+      "text": "controller evidence is synthetic fixture coverage, not linguistic accuracy or live-site proof"
+    },
+    {
+      "id": "cf_550ebf3938",
+      "kind": "decision",
+      "text": "do not infer proficiency grades from language preferences or scripts"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-21T15:20:18.047318+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}
