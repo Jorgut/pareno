@@ -11,6 +11,7 @@ import importlib.util
 import json
 import pathlib
 import tempfile
+import subprocess
 import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -101,7 +102,7 @@ def main():
     a = p.parse_args()
     old = next(s for s in json.loads((ROOT / "docs/research/dictionary-v0.10/source-registry.json").read_text())["sources"] if s["id"] == "kaikki-zhwiktionary")
     candidate = {**old, **EDITION}
-    candidate.pop("archiveSHA256", None)
+    candidate["archiveSHA256"] = "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93"
     # The old registry remains authoritative for install and normal CI.
     with tempfile.TemporaryDirectory(prefix="pareno-candidate-") as tmp:
         archive = pathlib.Path(tmp) / "candidate.jsonl.gz"
@@ -111,7 +112,8 @@ def main():
         with gzip.open(archive, "rb") as stream:
             en_rows, en_stats = base.extract(stream)
         old_pins = json.loads((ROOT / "browser-extension/multilingual-zh-v011.mjs").read_text().split("MULTILINGUAL_PINS=Object.freeze(", 1)[1].split(");", 1)[0])
-        report = {"schema": 1, "status": "first-observation-not-approved", "edition": EDITION, "source": old["id"],
+        runtime_probe_inputs = {}
+        report = {"schema": 1, "status": "observed-candidate-digest-verified-not-approved", "edition": EDITION, "source": old["id"],
                   "archiveSHA256": digest, "archiveBytes": size, "catalogSHA256": catalog_digest,
                   "previousArchiveSHA256": old["archiveSHA256"], "expandedBytes": expanded,
                   "distributionApproved": False, "independentQualityVerified": False, "locales": {}}
@@ -125,6 +127,8 @@ def main():
             # Forensic equality only: compare hash with the previous archive label
             # in memory. Never write, distribute or install this relabelled object.
             comparison_sha = hashlib.sha256(base.encode({**payload, "archiveSHA256": old["archiveSHA256"]})).hexdigest()
+            runtime_terms = {"ja": ["重い", "高い"], "ko": ["사과", "시장", "연기"], "ru": ["лук", "замок", "клетка"], "es": []}[locale]
+            runtime_probe_inputs[locale] = {entry["term"]: entry["senses"] for entry in entries if entry["term"] in runtime_terms}
             probes = {"ja": ["明るい", "はし"], "ko": ["사과", "다리"], "ru": ["ключ", "лук"], "es": ["banco", "planta"]}[locale]
             probe_counts = {}
             by_term = {entry["term"]: entry["senses"] for entry in entries if entry["term"] in probes}
@@ -151,6 +155,8 @@ def main():
                                      "comparisonWithPreviousArchiveLabelSHA256": comparison_sha,
                                      "canonicalPayloadEqualExceptArchiveLabel": comparison_sha == old["payloadSHA256"]}
         report["allPayloadsEqualExceptArchiveLabel"] = all(x["canonicalPayloadEqualExceptArchiveLabel"] for x in report["locales"].values())
+        node_probe = subprocess.run(["node", "scripts/test-v015-context-candidate-evidence.mjs"], input=json.dumps(runtime_probe_inputs), text=True, capture_output=True, check=True, cwd=ROOT)
+        report["runtimeContextCandidateEvidence"] = json.loads(node_probe.stdout)
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))

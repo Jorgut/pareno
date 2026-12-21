@@ -570,15 +570,21 @@ function contextualEvidence(row,text,at,end){
 const multilingualContextInventory={
  ja:{
   '明るい':[{aliases:['明亮','明亮的','光亮','光亮的'],cues:['部屋','照明','太陽','日光','光','窓']},{aliases:['开朗','開朗','开朗的','開朗的','活泼','活潑'],cues:['性格','笑顔','元気','陽気','人柄']}],
-  'はし':[{aliases:['桥','橋','桥梁','橋梁'],cues:['川','道路','渡る','橋梁','交通']},{aliases:['筷子','箸'],cues:['食事','料理','ご飯','食卓','弁当']},{aliases:['边缘','邊緣','边','邊','端'],cues:['紙','端','角','境界']}]
+  'はし':[{aliases:['桥','橋','桥梁','橋梁'],cues:['川','道路','渡る','橋梁','交通']},{aliases:['筷子','箸'],cues:['食事','料理','ご飯','食卓','弁当']},{aliases:['边缘','邊緣','边','邊','端'],cues:['紙','端','角','境界']}],
+  '重い':[{aliases:['重','重的','沉重'],cues:['荷物','重量','重さ','持つ','運ぶ']},{aliases:['严重','嚴重','严重的','嚴重的'],cues:['病気','症状','責任','問題','障害']}],
+  '高い':[{aliases:['高','高的','高度高'],cues:['山','建物','高さ','標高','階']},{aliases:['贵','貴','昂贵','昂貴','昂贵的','昂貴的'],cues:['価格','値段','費用','料金','予算']}]
  },
  ko:{
   '사과':[{aliases:['苹果','蘋果'],cues:['과일','배','농장','주스','사과나무']},{aliases:['道歉','谢罪','謝罪','歉意'],cues:['잘못','실수','용서','사죄','미안']}],
-  '다리':[{aliases:['腿','腿部','脚','腳'],cues:['무릎','근육','발목','허벅지','운동']},{aliases:['桥','橋','桥梁','橋梁'],cues:['강','도로','교량','건설','교통']}]
+  '다리':[{aliases:['腿','腿部','脚','腳'],cues:['무릎','근육','발목','허벅지','운동']},{aliases:['桥','橋','桥梁','橋梁'],cues:['강','도로','교량','건설','교통']}],
+  '시장':[{aliases:['市场','市場'],cues:['상품','상점','판매','물가','가격']},{aliases:['市长','市長'],cues:['시청','선거','공무원','행정','임기']}],
+  '연기':[{aliases:['烟','煙','烟雾','煙霧'],cues:['불','화재','담배','연소','가스']},{aliases:['演技','表演'],cues:['배우','영화','무대','극장','공연']},{aliases:['延期','推迟','推遲'],cues:['일정','회의','날짜','기한','취소']}]
  },
  ru:{
   'ключ':[{aliases:['钥匙','鑰匙','钥匙；键','鑰匙；鍵'],cues:['замок','дверь','замка','двери','открыть','закрыть']},{aliases:['泉','泉水','水泉'],cues:['вода','родник','источник','воды','ручей','река']}],
-  'лук':[{aliases:['洋葱','洋蔥','葱','蔥'],cues:['овощ','овощи','салат','кухня','нарезать','суп']},{aliases:['弓','弓箭'],cues:['стрела','стрелы','стрельба','мишень','тетива','стрелять']}]
+  'лук':[{aliases:['洋葱','洋蔥','葱','蔥'],cues:['овощ','овощи','салат','кухня','нарезать','суп']},{aliases:['弓','弓箭'],cues:['стрела','стрелы','стрельба','мишень','тетива','стрелять']}],
+  'замок':[{aliases:['锁','鎖','门锁','門鎖'],cues:['дверь','ключ','открыть','закрыть','защёлка']},{aliases:['城堡','宫殿','宮殿'],cues:['крепость','башня','дворец','средневековый','стена']}],
+  'клетка':[{aliases:['细胞','細胞'],cues:['биология','организм','ядро','мембрана','ткань']},{aliases:['笼子','籠子'],cues:['птица','животное','решётка','зоопарк']},{aliases:['格子'],cues:['тетрадь','бумага','строка','квадрат']}]
  },
  es:{
   'banco':[{aliases:['银行','銀行'],cues:['dinero','cuenta','crédito','préstamo','depósito','interés']},{aliases:['长椅','長椅','长凳','長凳','板凳'],cues:['parque','sentarse','asiento','jardín','madera','plaza']}],
@@ -701,7 +707,7 @@ function multiTextNodes(root,locale,plan=null){
  const cache=new WeakMap(),detected=locale==='mixed'?regionalPieces(root,plan):new Map(),ranges=new Map(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
   const code=multiNodeLocale(root,n,locale,cache),pieces=code?[{code,start:0,end:n.length}]:detected.get(n);if(!pieces?.length)return NodeFilter.FILTER_REJECT;ranges.set(n,pieces);return NodeFilter.FILTER_ACCEPT
  }});
- const nodes=[];let chars=0,prior=null,signature='';while(nodes.length<1000&&walk.nextNode()){const n=walk.currentNode;if(chars+n.length>40000)break;chars+=n.length;nodes.push(n);for(const range of ranges.get(n)){if(range.code!==prior){signature+='\u0000'+range.code+'\u0000';prior=range.code}signature+=n.data.slice(range.start,range.end)}}
+ const nodes=[];let chars=0,prior=null,priorNode=null,signature='';while(nodes.length<1000&&walk.nextNode()){const n=walk.currentNode;if(chars+n.length>40000)break;chars+=n.length;nodes.push(n);let previous=n.previousSibling;while(previous?.nodeType===1&&previous.matches(selector))previous=previous.previousSibling;if(priorNode&&previous!==priorNode){signature+='\u0000node-boundary\u0000';prior=null}priorNode=n;for(const range of ranges.get(n)){if(range.code!==prior){signature+='\u0000'+range.code+'\u0000';prior=range.code}signature+=n.data.slice(range.start,range.end)}}
  return {nodes,ranges,chars,signature};
 }
 function multiToken(locale,term){

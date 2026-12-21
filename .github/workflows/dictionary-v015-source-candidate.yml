@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/dictionary-v015-source-candidate.py'
       - '.github/workflows/dictionary-v015-source-candidate.yml'
+      - 'scripts/test-v015-context-candidate-evidence.mjs'
 permissions:
   contents: read
 jobs:
@@ -16,6 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python scripts/dictionary-v015-source-candidate.py
       - uses: actions/upload-artifact@v4
         with:
