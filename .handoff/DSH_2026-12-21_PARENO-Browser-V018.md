@@ -31,8 +31,8 @@ uploads. Do not ship an unapproved corpus or package.
 | --- | --- | --- |
 | 1. Long-article annotation coverage | verified | [`reading-v018.md`](../docs/research/browser-v0.9/reading-v018.md), [`reading-v018.json`](../docs/research/browser-v0.9/reading-v018.json) |
 | 2. Full dictionary source audit and offline install | verified | [`dictionary-audit-v018.md`](../docs/research/browser-v0.9/dictionary-audit-v018.md), [`dictionary-audit-v018.json`](../docs/research/browser-v0.9/dictionary-audit-v018.json) |
-| 3. Independent per-language grading | next | No preference-only grade claim allowed |
-| 4. Inflection and contextual disambiguation | pending | Existing scope remains explicit and bounded |
+| 3. Independent per-language grading | verified where licensed evidence exists; JA/RU/ES unavailable | [`grade-evidence-v018.md`](../docs/research/browser-v0.9/grade-evidence-v018.md), [`grade-evidence-v018.json`](../docs/research/browser-v0.9/grade-evidence-v018.json) |
+| 4. Inflection and contextual disambiguation | next | Existing scope remains explicit and bounded |
 | 5. Real website compatibility | pending | Local controlled fixtures are not live-site acceptance |
 | 6. Physical macOS Chrome verification | pending | Chrome for Testing is not system-Chrome acceptance |
 | 7. Performance and privacy audit | pending | Existing HUD timing is not an end-to-end device profile |
@@ -103,9 +103,34 @@ in this stage. No public distribution, human accuracy sign-off or live-site
 result is claimed. Full dictionary payloads remain in ignored local artifacts,
 not in Git.
 
+## Stage 3 — independent per-language grade evidence
+
+Re-audited the explicit, optional grade sources instead of treating exam
+preferences as grades. English uses CEFR-J 1.6 A1–B2 (7,801 rows / 6,864
+headwords, 362,610 bytes, `500c7f5b…`) plus Octanove C1/C2 1.0 (2,136 source
+rows, 2 quarantined, 2,095 valid rows, 1,954 headwords); combined coverage on
+80,969 forms is 5,348 consistent, 669 conflicting and 74,952 ungraded. Korean
+KRDict native bands re-audited to 54,827 entries, 10,022 headwords, 9,739
+consistent, 283 conflict and 40,921 ungraded; candidate `af4c9ac9…` (1,052,283
+bytes), never TOPIK. Real installed tests passed CEFR-J/Octanove import, strict
+A1/B1 and C1 selection, corrupt rejection, independent removal, KRDict
+threshold and unknown/conflict abstention, TOPIK independence, and the four
+separate JLPT/TOPIK/TORFL/CEFR-DELE preferences.
+
+No source-backed lexical-grade corpus was found for Japanese, Russian or
+Spanish. JLPT publishes no official post-2010 vocabulary list; OpenJLPT is a
+CC BY-SA 4.0 community approximation not audited/integrated here. ELELex is
+CC BY-NC-SA and no licensed TORFL/DELE lexical minimum was acquired. Those
+languages remain **preference-only with grades unavailable**, explicitly
+recorded in the linked evidence; no grade was inferred from script, frequency,
+translation or another language. `npm test` passed 293 with 1 skipped, the
+page-language preference test passed (made cross-platform with trusted
+typeahead), and the real CEFR-J reading-support test passed. No new grade pack
+was claimed for the three unavailable languages.
+
 ## Next action
 
-Stage 3: audit and exercise independent language-native lexical evidence
-(KRDict Korean native bands, English CEFR-J/Octanove where available, and any
-source-backed Japanese/Russian/Spanish options); keep exam preference labels
-separate from lexical grades and do not infer grades from scripts/frequency.
+Stage 4: audit the explicit inflection inventory and contextual-disambiguation
+path, run real morphology candidates in the installed extension, and extend
+only source-backed or abstaining behavior. Preserve unknown/conflict handling
+and do not add suffix guessing.
