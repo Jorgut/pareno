@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-21T15:20:50.918629+00:00",
+  "recorded_at": "2026-12-21T16:11:24.027419+00:00",
   "agent": "DSH",
-  "summary": "V0.18 stage 1 verified on the installed MV3 extension: 6/6 seeded terms at first/middle/last of 360 paragraphs, unchanged marks over scroll, late append, replacement, exact restoration, six excluded control types, Low 10 density exhaustion and known-term exclusion. No reader change required. Evidence and handoff committed; stage 2 pending.",
+  "summary": "V0.18 stage 2 verified: current Kaikki 2026-12-18 archive 037edd... and V0.15 equality across five payloads reproduced. Research pins rolled forward with distributionApproved false; rebuilt index manifest b9c8d0... and pack c48ba5... Real installed extension tests passed bilingual 27-shard/single pack/offline reload/removal, four multilingual packs/offline reload/removal, FreeDict original+normalized, ECDICT install/use/removal, plus legacy feedback fallback. npm test 293 passed, 1 skipped.",
   "completed": [
-    "V0.18 long-article coverage gate passed on unchanged handoff reader",
-    "Stale sidepanel file-input unit-test inventory corrected; npm test passes 293 with 1 skipped",
-    "Tracked reading-v018 evidence and DSH handoff record"
+    "V0.18 source edition, rights references, hashes and full audits recorded",
+    "Research pins rolled forward after reproduced label-only payload equality; distributionApproved remains false",
+    "Real-pack offline installation, lookup, reload, removal and legacy-feedback tests passed"
   ],
   "remaining": [
-    "Stages 2-8: dictionary audit/install, independent grading, morphology/context, real sites, macOS Chrome, privacy/performance, Chrome Beta package"
+    "Stages 3-8: independent grading, morphology/context, real sites, physical macOS Chrome, privacy/performance, complete Chrome Beta package"
   ],
-  "next_action": "Stage 2: verify complete dictionary source editions, hashes, attribution, retention and permissions; run both full audits and real-pack offline install, lookup, reload and removal.",
+  "next_action": "Stage 3: audit and exercise independent language-native lexical grading, starting with KRdict Korean native bands and English CEFR-J/Octanove where available; keep exam preferences separate from lexical grades.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "8cef7433b5927dc05c362957c0bf033c019cacd9",
+    "commit": "7b13eb42a03f8599ebf9e4a75b5baddd2752c60f",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -25,12 +25,12 @@
       "branch": "feat/dictionary-v0.10-unified",
       "upstream": "origin/feat/dictionary-v0.10-unified",
       "has_upstream": true,
-      "ahead": 4,
+      "ahead": 5,
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-21T20:20:46+05:00",
-      "commit": "8cef7433b5927dc05c362957c0bf033c019cacd9",
+      "last_commit": "2026-12-21T21:11:17+05:00",
+      "commit": "7b13eb42a03f8599ebf9e4a75b5baddd2752c60f",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -41,7 +41,7 @@
         "based_on_last_fetch": false
       },
       "warnings": [
-        "4 local commit(s) are not on the remote; push when the work is reviewed"
+        "5 local commit(s) are not on the remote; push when the work is reviewed"
       ],
       "tracking_refs_may_be_stale": true,
       "notes": [
@@ -51,10 +51,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "abd665c44f780a6e2ed01fb51ed60fe740acbddcdda8132f1b384e0924dea16a",
+    "snapshot_id": "00a5b18fc6dff82a9834d52c673d76bbb1bf1805804699f0b28237f1ed25e2fb",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "8cef7433b5927dc05c362957c0bf033c019cacd9",
-    "head_tree": "dc394fdff7ca34d3cbe549b18037b1fc24b22a72",
+    "commit": "7b13eb42a03f8599ebf9e4a75b5baddd2752c60f",
+    "head_tree": "6a52b218dcaeac7d04f8380d8c56669952c8a47d",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -104,8 +104,8 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "abd665c44f780a6e2ed01fb51ed60fe740acbddcdda8132f1b384e0924dea16a",
-    "executed_at": "2026-12-21T15:20:50.918629+00:00",
+    "snapshot_id": "00a5b18fc6dff82a9834d52c673d76bbb1bf1805804699f0b28237f1ed25e2fb",
+    "executed_at": "2026-12-21T16:11:24.027419+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
@@ -117,19 +117,19 @@
   },
   "critical_facts": [
     {
-      "id": "cf_7289464c62",
-      "kind": "invariant",
-      "text": "synthetic fixture coverage is not linguistic accuracy or live-site acceptance"
+      "id": "cf_ce6a141727",
+      "kind": "decision",
+      "text": "research pin roll-forward is not redistribution approval"
     },
     {
-      "id": "cf_550ebf3938",
-      "kind": "decision",
-      "text": "do not infer proficiency grades from language preferences or scripts"
+      "id": "cf_1a6e2d2aad",
+      "kind": "verification",
+      "text": "testing ran in Chrome for Testing 159 headless, not physical system Chrome"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-21T15:20:50.918629+00:00",
+    "written_at": "2026-12-21T16:11:24.027419+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }

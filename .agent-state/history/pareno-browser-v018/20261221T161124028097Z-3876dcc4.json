@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-21T16:11:24.027419+00:00",
+  "agent": "DSH",
+  "summary": "V0.18 stage 2 verified: current Kaikki 2026-12-18 archive 037edd... and V0.15 equality across five payloads reproduced. Research pins rolled forward with distributionApproved false; rebuilt index manifest b9c8d0... and pack c48ba5... Real installed extension tests passed bilingual 27-shard/single pack/offline reload/removal, four multilingual packs/offline reload/removal, FreeDict original+normalized, ECDICT install/use/removal, plus legacy feedback fallback. npm test 293 passed, 1 skipped.",
+  "completed": [
+    "V0.18 source edition, rights references, hashes and full audits recorded",
+    "Research pins rolled forward after reproduced label-only payload equality; distributionApproved remains false",
+    "Real-pack offline installation, lookup, reload, removal and legacy-feedback tests passed"
+  ],
+  "remaining": [
+    "Stages 3-8: independent grading, morphology/context, real sites, physical macOS Chrome, privacy/performance, complete Chrome Beta package"
+  ],
+  "next_action": "Stage 3: audit and exercise independent language-native lexical grading, starting with KRdict Korean native bands and English CEFR-J/Octanove where available; keep exam preferences separate from lexical grades.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "7b13eb42a03f8599ebf9e4a75b5baddd2752c60f",
+    "working_tree_changes": 0,
+    "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 5,
+      "behind": 0,
+      "dirty": 0,
+      "detached": false,
+      "last_commit": "2026-12-21T21:11:17+05:00",
+      "commit": "7b13eb42a03f8599ebf9e4a75b5baddd2752c60f",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [
+        "5 local commit(s) are not on the remote; push when the work is reviewed"
+      ],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "00a5b18fc6dff82a9834d52c673d76bbb1bf1805804699f0b28237f1ed25e2fb",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "7b13eb42a03f8599ebf9e4a75b5baddd2752c60f",
+    "head_tree": "6a52b218dcaeac7d04f8380d8c56669952c8a47d",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0,
+        "total": 0
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "00a5b18fc6dff82a9834d52c673d76bbb1bf1805804699f0b28237f1ed25e2fb",
+    "executed_at": "2026-12-21T16:11:24.027419+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 293,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_ce6a141727",
+      "kind": "decision",
+      "text": "research pin roll-forward is not redistribution approval"
+    },
+    {
+      "id": "cf_1a6e2d2aad",
+      "kind": "verification",
+      "text": "testing ran in Chrome for Testing 159 headless, not physical system Chrome"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-21T16:11:24.027419+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}
