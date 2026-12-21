@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "testedAt": "2026-12-21T15:19:07.428Z",
+  "browserVersion": "141.0.7390.37",
+  "scope": "Installed MV3 extension in a controlled local English fixture; synthetic editorial headwords, not independent language accuracy or live-site coverage",
+  "longArticle": {
+    "paragraphs": 360,
+    "characters": 38009,
+    "excludedControls": 6,
+    "seedLocations": [
+      "first",
+      "middle",
+      "last"
+    ],
+    "seededTerms": 6,
+    "annotatedSeededTerms": 6,
+    "locationCoverage": 1,
+    "scrollChecks": [
+      {
+        "fraction": 0.25,
+        "marks": [
+          "empirical",
+          "methodology",
+          "inference",
+          "hypothesis",
+          "validation",
+          "architecture"
+        ]
+      },
+      {
+        "fraction": 0.5,
+        "marks": [
+          "empirical",
+          "methodology",
+          "inference",
+          "hypothesis",
+          "validation",
+          "architecture"
+        ]
+      },
+      {
+        "fraction": 0.95,
+        "marks": [
+          "empirical",
+          "methodology",
+          "inference",
+          "hypothesis",
+          "validation",
+          "architecture"
+        ]
+      }
+    ],
+    "lateAppend": 8,
+    "replacementTerms": 2,
+    "restoration": "exact",
+    "duplicateTerms": 0
+  },
+  "density": {
+    "limit": 10,
+    "candidateTerms": 15,
+    "annotations": 10,
+    "budgetReached": true,
+    "repeatCount": 10,
+    "knownTermExcluded": "empirical",
+    "knownSkipped": 1
+  }
+}

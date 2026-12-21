@@ -16,7 +16,8 @@ It creates a 360-paragraph English article of 38,009 text characters (including
 the excluded controls) and seeds six distinct known terms at the beginning
 (paragraph 0), middle (paragraph 180), and last paragraph (paragraph 359).
 
-Measured results (`artifacts/hud-v12/reading-v018.json`, session artifact):
+Measured results ([`reading-v018.json`](reading-v018.json); CI also uploads the
+`artifacts/hud-v12/` copy):
 
 - 6 of 6 eligible seeded terms were annotated at their exact locations; all
   three seeded locations were covered (6 terms at each of three scroll positions
