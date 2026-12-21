@@ -11,6 +11,7 @@ import importlib.util
 import json
 import pathlib
 import tempfile
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 def load(name, path):
@@ -52,8 +53,22 @@ def main():
                        "licenseDeclaration": old["licenseDeclaration"], "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract; Tatu Ylonen",
                        "distributionApproved": False, "gradeEvidence": "none", "entries": entries, "forms": forms}
             raw = base.encode(payload)
+            # Forensic equality only: compare hash with the previous archive label
+            # in memory. Never write, distribute or install this relabelled object.
+            comparison_sha = hashlib.sha256(base.encode({**payload, "archiveSHA256": old["archiveSHA256"]})).hexdigest()
+            probes = {"ja": ["明るい", "はし"], "ko": ["사과", "다리"], "ru": ["ключ", "лук"], "es": ["banco", "planta"]}[locale]
+            probe_counts = {}
+            by_term = {entry["term"]: entry["senses"] for entry in entries if entry["term"] in probes}
+            for term in probes:
+                senses = by_term.get(term, [])
+                glosses = {g.strip() for sense in senses for g in sense["glosses"]}
+                valid = bool(senses) and all(sense["glosses"] for sense in senses) and 2 <= len(glosses) <= 6 and all(0 < len(g.encode('utf-16-le')) // 2 <= 48 and base.HAN.search(g) and not any(unicodedata.category(c).startswith('C') for c in g) for g in glosses)
+                probe_counts[term] = {"exactHeadwordPresent": bool(senses), "distinctGlossCount": len(glosses), "boundedGlossEvidenceCandidate": valid}
             report["locales"][locale] = {**stats, "payloadBytes": len(raw), "payloadSHA256": hashlib.sha256(raw).hexdigest(),
-                                         "previousHeadwords": old_pins[locale]["headwords"], "previousPayloadSHA256": old_pins[locale]["digest"]}
+                                         "previousHeadwords": old_pins[locale]["headwords"], "previousPayloadSHA256": old_pins[locale]["digest"],
+                                         "comparisonWithPreviousArchiveLabelSHA256": comparison_sha,
+                                         "canonicalPayloadEqualExceptArchiveLabel": comparison_sha == old_pins[locale]["digest"],
+                                         "contextProbeCounts": probe_counts}
         if not en_rows:
             raise ValueError("Empty English candidate")
         en_payload = {"schema": 1, "source": old["id"], "dumpDate": EDITION["dumpDate"], "archiveSHA256": digest, "sourceLocale": "en",
@@ -61,8 +76,12 @@ def main():
                       "licenseDeclaration": old["licenseDeclaration"], "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract; Tatu Ylonen",
                       "distributionApproved": False, "entries": en_rows}
         raw = base.encode(en_payload)
+        comparison_sha = hashlib.sha256(base.encode({**en_payload, "archiveSHA256": old["archiveSHA256"]})).hexdigest()
         report["locales"]["en"] = {**en_stats, "payloadSHA256": hashlib.sha256(raw).hexdigest(), "payloadBytes": len(raw),
-                                     "previousHeadwords": old["observedHeadwords"], "previousPayloadSHA256": old["payloadSHA256"]}
+                                     "previousHeadwords": old["observedHeadwords"], "previousPayloadSHA256": old["payloadSHA256"],
+                                     "comparisonWithPreviousArchiveLabelSHA256": comparison_sha,
+                                     "canonicalPayloadEqualExceptArchiveLabel": comparison_sha == old["payloadSHA256"]}
+        report["allPayloadsEqualExceptArchiveLabel"] = all(x["canonicalPayloadEqualExceptArchiveLabel"] for x in report["locales"].values())
         a.output.parent.mkdir(parents=True, exist_ok=True)
         a.output.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))

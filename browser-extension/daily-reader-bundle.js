@@ -602,6 +602,25 @@ function multilingualContextEvidence(locale,term,candidates,text,at,end,start=0,
  const winner=ranked[0];if(!winner||winner.evidence.length<2||winner.matches.length!==1||ranked.slice(1).some(s=>s.evidence.length>0||s.matches.includes(winner.matches[0])))return {kind:'abstain'};
  return {kind:'tentative',gloss:winner.matches[0],evidence:winner.evidence,method:'multilingual-editorial-cues'}
 }
+// Annotation insertion splits text nodes; removing the mark must not make
+// contextual evidence disappear. Reconstruct a bounded adjacent-text run
+// read-only, retaining locale/range boundaries and avoiding inline elements.
+function contextualTextRun(occurrence,code,ranges){
+ const {node,at,end,rangeStart,rangeEnd}=occurrence;
+ let text=node.data.slice(rangeStart,rangeEnd),offset=at-rangeStart,last=end-rangeStart,count=1;
+ let left=node,right=node,canLeft=rangeStart===0,canRight=rangeEnd===node.length;
+ while(canLeft&&left.previousSibling?.nodeType===3){
+  const prev=left.previousSibling,range=ranges.get(prev)?.at(-1);if(!range||range.code!==code||range.end!==prev.length)break;
+  const part=prev.data.slice(range.start,range.end);if(++count>32||text.length+part.length>4000)return null;
+  text=part+text;offset+=part.length;last+=part.length;left=prev;canLeft=range.start===0
+ }
+ while(canRight&&right.nextSibling?.nodeType===3){
+  const next=right.nextSibling,range=ranges.get(next)?.[0];if(!range||range.code!==code||range.start!==0)break;
+  const part=next.data.slice(range.start,range.end);if(++count>32||text.length+part.length>4000)return null;
+  text+=part;right=next;canRight=range.end===next.length
+ }
+ return text.length<=4000?{text,at:offset,end:last}:null
+}
 const markContext=new WeakMap(),markRows=new WeakMap();
 const feedbackPrefix='parenoDailyFeedbackV1:';
 const feedbackKey=r=>r.multiLocale?multiFeedbackPrefix+r.multiLocale+':'+r.multiDigest+':'+r.term:feedbackPrefix+(r.source==='Kaikki'?'kaikki-b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a':r.source==='FreeDict'?'freedict-b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771':r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+(r.sourceVersion||globalThis.__parenoDailyGlossary.version))+':'+r.term;
@@ -727,7 +746,8 @@ async function scanMultilingualInline(root,request,startEpoch,plan=null){
   dictionaryEntries+=result.headwords;ready.push(code);const matches=occurrences.get(code);
   for(const r of result.rows){if(!matches.has(r?.term))continue;const occurrence=matches.get(r.term),baseGloss=typeof r.gloss==='string'&&r.gloss.length>0&&r.gloss.length<=64?r.gloss:null;
    const candidates=contextualEnabled&&Object.hasOwn(contextInventoryFor(code),r.term)&&validContextCandidates(r.contextCandidates)?r.contextCandidates:null;
-   const context=candidates?multilingualContextEvidence(code,r.term,candidates,occurrence.node.data,occurrence.at,occurrence.end,occurrence.rangeStart,occurrence.rangeEnd):null;
+   const run=candidates?contextualTextRun(occurrence,code,ranges):null;
+   const context=candidates?(run?multilingualContextEvidence(code,r.term,candidates,run.text,run.at,run.end):{kind:'abstain'}):null;
    if(context?.kind==='abstain')contextAbstained++;
    if(!baseGloss&&context?.kind!=='tentative')continue;
    rows.push({...r,...occurrence,gloss:baseGloss||context.gloss,context,contextAlternatives:candidates,source:'Kaikki',definitionLocale:'zh',multiLocale:code,multiDigest:result.digest})

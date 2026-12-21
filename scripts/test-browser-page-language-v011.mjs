@@ -198,6 +198,9 @@ try {
  await p.evaluate(()=>document.querySelector('#context-prose').textContent='En español, la planta tiene hojas, raíces y un ascensor.');await plant.waitFor({state:'detached'});await p.waitForFunction(()=>__parenoDailyStatus.contextAbstained===1);
  const requestCount=await p.evaluate(()=>__contextRequests.length);await p.evaluate(()=>{__contextFixture.es.candidates=['绿色生物','楼层','工厂'];document.querySelector('#context-prose').textContent='En español, la planta tiene hojas y raíces.'});
  await p.waitForFunction(n=>__contextRequests.length>n&&__parenoDailyStatus.contextAbstained===1,requestCount);assert.equal(await plant.count(),0);
+ const boundaryCount=await p.evaluate(()=>__contextRequests.length);await p.evaluate(()=>{__contextFixture.es.candidates=['植物','楼层','工厂'];const para=document.querySelector('#context-prose'),span=document.createElement('span');span.textContent='planta';para.replaceChildren(document.createTextNode('En español, la '),span,document.createTextNode(' tiene hojas y raíces.'))});
+ await p.waitForFunction(n=>__contextRequests.length>n&&__parenoDailyStatus.contextAbstained===1,boundaryCount);assert.equal(await plant.count(),0);
+
  await contextSingle.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings['parenoMultiInlineV012:es']==='off');
  await contextControl.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings.parenoContextualAssistV015===false);
  assert.ok(await p.evaluate(()=>__contextRequests.filter(m=>m.contextTerms).every(m=>m.contextTerms.length<=16&&m.contextTerms.every(t=>m.terms.includes(t))&&!('text' in m))));
