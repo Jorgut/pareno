@@ -187,7 +187,7 @@ try {
   await marker.filter({hasText:'≈'+f.gloss}).waitFor();assert.equal(await p.evaluate(()=>__parenoDailyStatus.contextSelected),1);
   await marker.click();const tip=p.locator('[data-pareno-hover-v051]');await tip.getByText('Tentative contextual meaning: '+f.gloss,{exact:true}).waitFor();await tip.getByText('Dictionary candidates: '+f.candidates.join('；'),{exact:true}).waitFor();await tip.getByRole('button',{name:'Close',exact:true}).click();
   // A conflicting or absent cue pair retains alternatives and does not show ≈.
-  await p.evaluate(({code,term})=>{const prefix={es:'En español',ja:'日本語',ko:'한국어',ru:'русский'}[code];document.querySelector('#context-prose').textContent=prefix+' '+term+' '+({es:'dinero cuenta parque',ja:'部屋 照明 性格',ko:'과일 주스 잘못',ru:'замок дверь вода'}[code])+'.'},{code:f.code,term:f.term});
+  await p.evaluate(({code,term})=>{const prefix={es:'En español hablamos de distintos significados. ',ja:'日本語の記事について話します。',ko:'한국어로 된 글을 읽고 있습니다. ',ru:'Это русский текст о значении слов. '}[code];document.querySelector('#context-prose').textContent=prefix+term+' '+({es:'dinero cuenta parque aparecen en este ejemplo',ja:'部屋 照明 性格 を調べています',ko:'과일 주스 잘못 이야기입니다',ru:'замок дверь вода встречаются в этом примере'}[code])+'.'},{code:f.code,term:f.term});
   await marker.filter({hasText:f.candidates.join('；')}).waitFor();assert.equal(await p.evaluate(()=>__parenoDailyStatus.contextSelected),0);
   await control.focus();await p.keyboard.press('ArrowUp');await marker.waitFor({state:'detached'});
  }
