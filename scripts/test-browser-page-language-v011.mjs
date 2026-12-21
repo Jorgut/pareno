@@ -4,6 +4,13 @@
 import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {inlineGloss,contextGlossCandidates} from '../browser-extension/multilingual-zh-v011.mjs';
+assert.deepEqual(contextGlossCandidates([{glosses:['银行','长椅','金融机构']}]),['银行','长椅','金融机构']);
+assert.equal(inlineGloss([{glosses:['银行','长椅','金融机构']}]),null);
+assert.equal(contextGlossCandidates([{glosses:['银行','长椅','单词一','单词二','单词三','单词四','单词五']}]),null);
+assert.equal(contextGlossCandidates([{glosses:['银行','not Chinese']}]),null);
+assert.equal(contextGlossCandidates([{glosses:['银行','银行']}]),null);
+
 const bundle=await readFile('browser-extension/daily-reader-bundle.js','utf8');
 const browser=await chromium.launch();
 try {
@@ -150,6 +157,52 @@ try {
  await regionalSelect.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings.parenoRegionalDetectionV014===false);
  await p.evaluate(()=>{chrome.i18n.detectLanguage=__previousDetector});
  console.log('V0.14 synthetic region policy: mixed paragraphs and same-node sentences, all four locale routes, inline markup offsets, low-confidence/script/cue/tag/link abstention, mutation, homogeneous strict behavior and exact restoration passed.');
+ // V0.15 context routing: mock candidate worker, real trusted HUD controls,
+ // exact candidate agreement, alternatives, ambiguous cases and restoration.
+ const ctxFixtures=[
+  {code:'es',term:'banco',gloss:'银行',candidates:['银行','长椅'],text:'En español, el banco ofrece dinero y una cuenta de crédito para los clientes.'},
+  {code:'ja',term:'明るい',gloss:'明亮',candidates:['明亮','开朗'],text:'日本語の記事です。明るい 部屋 照明 窓 を調べています。'},
+  {code:'ko',term:'사과',gloss:'苹果',candidates:['苹果','道歉'],text:'한국어 글입니다. 사과 과일 주스 농장 이야기입니다.'},
+  {code:'ru',term:'ключ',gloss:'钥匙',candidates:['钥匙','泉水'],text:'Это русский текст. ключ замок дверь открыть и проверить.'}
+ ];
+ await p.evaluate(fixtures=>{
+  globalThis.__contextRequests=[];globalThis.__contextFixture=Object.fromEntries(fixtures.map(x=>[x.code,x]));
+  chrome.runtime.sendMessage=async msg=>{
+   if(msg.action!=='inline-batch')return {ok:true,installed:false};
+   __contextRequests.push(msg);const f=__contextFixture[msg.locale];const rows=[];
+   if(f&&msg.terms.includes(f.term)){const preview=f.candidates.length<=2?f.candidates.join('；'):null;const contextual=msg.contextTerms?.includes(f.term);if(preview||contextual)rows.push({term:f.term,gloss:preview,...(contextual?{contextCandidates:f.candidates}:{})})}
+   return {ok:true,installed:true,headwords:1,digest:'c'.repeat(64),nativeBandsInstalled:false,rows}
+  }
+ },ctxFixtures);
+ const contextControl=hud.locator('#contextual-assist');assert.equal(await contextControl.inputValue(),'off');
+ for(const f of ctxFixtures){
+  await p.evaluate(f=>{const article=document.querySelector('article');article.replaceChildren();const para=document.createElement('p');para.id='context-prose';para.textContent=f.text;article.append(para)},f);
+  await p.waitForFunction(code=>__parenoDailyStatus.sourceLanguage===code&&__parenoDailyStatus.state==='page-language-unsupported',f.code);
+  const control=hud.locator('#multi-inline');await control.focus();await p.keyboard.press('ArrowDown');
+  const marker=p.locator('[data-pareno-multi-inline="'+f.code+'"][data-pareno-daily-v051="'+f.term+'"]');
+  if(f.code==='es'){
+   await marker.filter({hasText:'银行；长椅'}).waitFor();assert.ok(await p.evaluate(()=>__contextRequests.every(m=>!m.contextTerms)));
+   await contextControl.focus();await p.keyboard.press('ArrowDown');await p.waitForFunction(()=>__pageSettings.parenoContextualAssistV015===true)
+  }
+  await marker.filter({hasText:'≈'+f.gloss}).waitFor();assert.equal(await p.evaluate(()=>__parenoDailyStatus.contextSelected),1);
+  await marker.click();const tip=p.locator('[data-pareno-hover-v051]');await tip.getByText('Tentative contextual meaning: '+f.gloss,{exact:true}).waitFor();await tip.getByText('Dictionary candidates: '+f.candidates.join('；'),{exact:true}).waitFor();await tip.getByRole('button',{name:'Close',exact:true}).click();
+  // A conflicting or absent cue pair retains alternatives and does not show ≈.
+  await p.evaluate(({code,term})=>{const prefix={es:'En español',ja:'日本語',ko:'한국어',ru:'русский'}[code];document.querySelector('#context-prose').textContent=prefix+' '+term+' '+({es:'dinero cuenta parque',ja:'部屋 照明 性格',ko:'과일 주스 잘못',ru:'замок дверь вода'}[code])+'.'},{code:f.code,term:f.term});
+  await marker.filter({hasText:f.candidates.join('；')}).waitFor();assert.equal(await p.evaluate(()=>__parenoDailyStatus.contextSelected),0);
+  await control.focus();await p.keyboard.press('ArrowUp');await marker.waitFor({state:'detached'});
+ }
+ // Wider exact candidate set: annotate only with a unique strong match.
+ await p.evaluate(()=>{__contextFixture.es={code:'es',term:'planta',candidates:['植物','楼层','工厂']};document.querySelector('#context-prose').textContent='En español, la planta tiene hojas y raíces. El edificio tiene oficina y ascensor.'});
+ await p.waitForFunction(()=>__parenoDailyStatus.sourceLanguage==='es');const contextSingle=hud.locator('#multi-inline');await contextSingle.focus();await p.keyboard.press('ArrowDown');
+ const plant=p.locator('[data-pareno-multi-inline="es"][data-pareno-daily-v051="planta"]');await plant.filter({hasText:'≈植物'}).waitFor();
+ await p.evaluate(()=>document.querySelector('#context-prose').textContent='En español, la planta tiene hojas, raíces y un ascensor.');await plant.waitFor({state:'detached'});await p.waitForFunction(()=>__parenoDailyStatus.contextAbstained===1);
+ const requestCount=await p.evaluate(()=>__contextRequests.length);await p.evaluate(()=>{__contextFixture.es.candidates=['绿色生物','楼层','工厂'];document.querySelector('#context-prose').textContent='En español, la planta tiene hojas y raíces.'});
+ await p.waitForFunction(n=>__contextRequests.length>n&&__parenoDailyStatus.contextAbstained===1,requestCount);assert.equal(await plant.count(),0);
+ await contextSingle.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings['parenoMultiInlineV012:es']==='off');
+ await contextControl.focus();await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>__pageSettings.parenoContextualAssistV015===false);
+ assert.ok(await p.evaluate(()=>__contextRequests.filter(m=>m.contextTerms).every(m=>m.contextTerms.length<=16&&m.contextTerms.every(t=>m.terms.includes(t))&&!('text' in m))));
+ assert.equal(await p.locator('article').textContent(),'En español, la planta tiene hojas y raíces.');
+ console.log('V0.15 context: all four language cue fixtures, exact candidate grounding, expanded candidate gating, conflicting/missing evidence abstention, alternatives and source restoration passed (mock corpus).');
  await p.evaluate(()=>{const article=document.querySelector('article');article.replaceChildren();const p=document.createElement('p');p.id='text';article.append(p)});
  await p.evaluate(()=>document.querySelector('#text').textContent='这是一段中文文章，讨论建筑设计与城市生活。');
  await p.waitForFunction(()=>__parenoDailyStatus.state==='same-language'&&__parenoDailyStatus.sourceLanguage==='zh-Hans');

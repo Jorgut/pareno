@@ -106,11 +106,21 @@ export function inlineGloss(senses){
   for(const raw of sense.glosses){if(typeof raw!=='string')return null;const g=raw.trim();if(!g||!/[\p{Script=Han}]/u.test(g)||/[\p{C}]/u.test(g)||g.length>48)return null;found.add(g);if(found.size>2)return null}}
  const gloss=[...found].join('；');return gloss.length<=64?gloss:null;
 }
-export async function lookupInlineBatch(locale,terms){
+// Expanded candidate evidence is opt-in and separate from the default preview.
+export function contextGlossCandidates(senses){
+ if(!Array.isArray(senses)||!senses.length)return null;
+ const found=new Set();
+ for(const sense of senses){if(!Array.isArray(sense?.glosses)||!sense.glosses.length)return null;for(const raw of sense.glosses){
+  if(typeof raw!=='string')return null;const g=raw.trim();if(!g||!/[\p{Script=Han}]/u.test(g)||/[\p{C}]/u.test(g)||g.length>48)return null;found.add(g);if(found.size>6)return null
+ }}return found.size>=2?[...found]:null
+}
+export async function lookupInlineBatch(locale,terms,contextTerms=[]){
  if(!supported(locale)||!Array.isArray(terms)||terms.length>128||new Set(terms).size!==terms.length||terms.some(t=>!validTerm(t)||normalizeTerm(t)!==t||t.length>80))throw Error('Invalid inline batch');
+ if(!Array.isArray(contextTerms)||contextTerms.length>16||new Set(contextTerms).size!==contextTerms.length||contextTerms.some(t=>!terms.includes(t)))throw Error('Invalid contextual term subset');
+ const context=new Set(contextTerms);
  const first=await snapshot(locale,terms.map(bucket)),meta=first.get('meta'),pin=MULTILINGUAL_PINS[locale];
  if(meta?.digest!==pin.digest||meta?.headwords!==pin.headwords)return {installed:false,rows:[]};
- const rows=terms.flatMap(term=>{const gloss=inlineGloss(first.get(bucket(term))?.get(term)?.senses);return gloss?[{term,gloss}]:[]});
+ const rows=terms.flatMap(term=>{const senses=first.get(bucket(term))?.get(term)?.senses,gloss=inlineGloss(senses),contextCandidates=context.has(term)?contextGlossCandidates(senses):null;return gloss||contextCandidates?[{term,gloss,...(contextCandidates?{contextCandidates}:{})}]:[]});
  const native=locale==='ko'?await lookupKrdictBands(rows.map(r=>r.term)):null;
  if((await multilingualStatus(locale))?.generation!==meta.generation)throw Error('Resource changed during lookup; retry');
  return {installed:true,source:SOURCE,digest:pin.digest,headwords:pin.headwords,definitionLocale:'zh',nativeBandsInstalled:!!native,rows:rows.map(r=>({...r,nativeBandEvidence:native?.get(r.term)??null}))};
@@ -121,7 +131,7 @@ export function bindMultilingualWorker(){
  chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
   if(msg?.type!=='pareno-multilingual-zh-v011'||sender.id!==chrome.runtime.id||!Number.isInteger(sender.tab?.id)||sender.frameId!==0)return;
   if(!supported(msg.locale)||!['lookup','inline-batch'].includes(msg.action)||pending>=4||(msg.action==='lookup'&&(typeof msg.text!=='string'||msg.text.length>256))){respond({ok:false});return}
-  pending++;(msg.action==='inline-batch'?lookupInlineBatch(msg.locale,msg.terms):lookupMultilingual(msg.locale,msg.text)).then(result=>respond({ok:true,...result}),()=>respond({ok:false})).finally(()=>pending--);return true;
+  pending++;(msg.action==='inline-batch'?lookupInlineBatch(msg.locale,msg.terms,msg.contextTerms??[]):lookupMultilingual(msg.locale,msg.text)).then(result=>respond({ok:true,...result}),()=>respond({ok:false})).finally(()=>pending--);return true;
  });
 }
 export function formatMultilingual(result){

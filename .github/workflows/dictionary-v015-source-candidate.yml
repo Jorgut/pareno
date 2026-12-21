@@ -1,0 +1,25 @@
+name: Dictionary V0.15 source edition observation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/dictionary-v015-source-candidate.py'
+      - '.github/workflows/dictionary-v015-source-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  observation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/dictionary-v015-source-candidate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v015-candidate-edition-metadata-only
+          path: artifacts/dictionary-v015-source-candidate/audit.json
+          retention-days: 7
+          if-no-files-found: error
