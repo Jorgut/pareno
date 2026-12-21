@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "date": "2026-12-21",
+  "scope": "Explicit English editorial inflections and opt-in source-backed multilingual contextual candidate hints; no general WSD or morphology guessing",
+  "editorialInflection": {
+    "surfaceCount": 56,
+    "lemmaExample": "evaluates→evaluate",
+    "source": "browser-extension/daily-inflections-v07.json; embedded marker parity tested",
+    "unknownOrAmbiguous": "no automatic suffix guessing; exact-form wins"
+  },
+  "realMorphologyCandidate": {
+    "source": "V0.17 archive 037edd...; index b9c8d0...",
+    "archiveSHA256": "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93",
+    "audit": {
+      "sourceFormRelations": 16581,
+      "invalidRelation": 2126,
+      "targetMissing": 3455,
+      "distinctSurfaces": 9359,
+      "relationRecords": 10906,
+      "exactHeadwordSurfaces": 1052,
+      "ambiguousSurfaces": 80,
+      "uniqueLemmaWithoutExactHeadword": 8255,
+      "exactPhraseHeadwords2to4": 17518,
+      "payloadBytes": 1225685,
+      "payloadSHA256": "5ed6908ce9694c8d2b536566a4aac3704d118930519ca8a924336030bb8ef2ac",
+      "independentAccuracyVerified": false,
+      "distributionApproved": false
+    },
+    "installedProbeRun": {
+      "probes": 60,
+      "exact": 20,
+      "uniqueLemma": 20,
+      "ambiguous": 20,
+      "offline": true,
+      "automaticAnnotation": false,
+      "independentAccuracyVerified": false,
+      "observedP95Ms": 7.3
+    },
+    "notes": "explicit source form_of relations only; missing targets and ambiguous relations stay non-annotating"
+  },
+  "multilingualContext": {
+    "inventoryTerms": 14,
+    "sourceBackedTerms": 8,
+    "perLocale": {
+      "ja": 2,
+      "ko": 3,
+      "ru": 3,
+      "es": 0
+    },
+    "actualCandidateArrays": {
+      "scope": "actual candidate gloss arrays; deterministic cues, not independent linguistic accuracy; no installed-worker validation",
+      "positives": 16,
+      "abstentions": 10,
+      "terms": {
+        "ja": {
+          "重い": {
+            "candidateCount": 6,
+            "selectedGroups": 2,
+            "withheldGroups": 0,
+            "conflictAbstained": true
+          },
+          "高い": {
+            "candidateCount": 4,
+            "selectedGroups": 2,
+            "withheldGroups": 0,
+            "conflictAbstained": true
+          }
+        },
+        "ko": {
+          "사과": {
+            "candidateCount": 2,
+            "selectedGroups": 2,
+            "withheldGroups": 0,
+            "conflictAbstained": true
+          },
+          "시장": {
+            "candidateCount": 3,
+            "selectedGroups": 2,
+            "withheldGroups": 0,
+            "conflictAbstained": true
+          },
+          "연기": {
+            "candidateCount": 4,
+            "selectedGroups": 2,
+            "withheldGroups": 1,
+            "conflictAbstained": true
+          }
+        },
+        "ru": {
+          "лук": {
+            "candidateCount": 3,
+            "selectedGroups": 2,
+            "withheldGroups": 0,
+            "conflictAbstained": true
+          },
+          "замок": {
+            "candidateCount": 4,
+            "selectedGroups": 2,
+            "withheldGroups": 0,
+            "conflictAbstained": true
+          },
+          "клетка": {
+            "candidateCount": 3,
+            "selectedGroups": 2,
+            "withheldGroups": 1,
+            "conflictAbstained": true
+          }
+        }
+      }
+    },
+    "realInstalledWorker": {
+      "languageTermsTested": 8,
+      "languageTermList": [
+        "ja:重い",
+        "ja:高い",
+        "ko:사과",
+        "ko:시장",
+        "ko:연기",
+        "ru:лук",
+        "ru:замок",
+        "ru:клетка"
+      ],
+      "positiveTentativeSelection": true,
+      "rivalConflictAbstained": true,
+      "optIn": true
+    },
+    "sourceBoundary": "only current sentence in the same source text-node run; max 900 chars; exclude target; >=2 distinct supporting cues; no rival cue; exactly one matching installed gloss; >2 candidates tentative only; unknown/abstain by default; no sentence sent to worker"
+  },
+  "verification": {
+    "unitTests": {
+      "passed": 293,
+      "skipped": 1,
+      "failed": 0
+    },
+    "installedBilingualRealMorphology": "passed (60 probes; 20 exact/20 unique/20 ambiguous; offline)",
+    "installedMultilingualRealContext": "passed (8 real source-backed terms; positive tentative + rival conflict abstention)",
+    "englishContextFixture": "passed P07.4 sentence boundary, ambiguity abstention and original text preservation"
+  },
+  "limitations": [
+    "AI/human contextual sense accuracy not established",
+    "Spanish has no screened source-backed context term; only synthetic UI fixture",
+    "Eight contexts are editorial cue inventories on real candidate arrays, not general disambiguation",
+    "No new translations are generated; no morphological cue inference"
+  ]
+}
