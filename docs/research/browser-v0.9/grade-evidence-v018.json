@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "date": "2026-12-21",
+  "scope": "Source-backed independent lexical grading audit; preferences are not proficiency or word-level grades",
+  "examPreferenceIsNotGrade": true,
+  "crossLanguageGradeInference": false,
+  "english": {
+    "preferenceFramework": "CEFR",
+    "activeEvidence": [
+      "CEFR-J 1.6 A1-B2",
+      "Octanove Vocabulary Profile C1/C2 1.0"
+    ],
+    "sourceRows": 7801,
+    "export": {
+      "counts": {
+        "A1": 1166,
+        "A2": 1411,
+        "B1": 2445,
+        "B2": 2779
+      },
+      "entries": 7801,
+      "bytes": 362610,
+      "sha256": "500c7f5bbe73f6f21afcf563f986fd6244b2b4121de654393c07fb9adeecd4f9",
+      "distinctHeadwords": 6864
+    },
+    "cefrJ": {
+      "source": "https://cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip",
+      "archiveSHA256": "c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a",
+      "scheme": "CEFR-J 1.6",
+      "attribution": "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies.",
+      "counts": {
+        "A1": 1166,
+        "A2": 1411,
+        "B1": 2445,
+        "B2": 2779
+      },
+      "scope": "headword/POS only; optional local import; no inferred C1/C2"
+    },
+    "octanove": {
+      "source": {
+        "name": "Octanove Vocabulary Profile C1/C2 1.0",
+        "commit": "d4e45b75b38f27b30dfc5c44d8c571aec7e7092f",
+        "gitBlobSHA1": "3a0505e98c9a6ef92be32466e43de4b7f14683d0",
+        "sha256": "18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380",
+        "url": "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv",
+        "license": "CC BY-SA 4.0",
+        "attribution": "Octanove Labs / Open Language Profiles",
+        "rows": {
+          "C1": 1110,
+          "C2": 1024
+        },
+        "rawRows": 2136,
+        "quarantinedRows": 2,
+        "quarantineReasons": {
+          "missingPOS": 1,
+          "invalidPOS": 1
+        },
+        "distinctHeadwordPOSLevel": 2095,
+        "distinctHeadwords": 1954
+      },
+      "counts": {
+        "C1": 1110,
+        "C2": 1024
+      },
+      "rawRows": 2136,
+      "quarantinedRows": 2,
+      "distinctHeadwordPOSLevel": 2095,
+      "distinctHeadwords": 1954,
+      "scope": "headword/POS only; optional local import"
+    },
+    "combinedCoverage": {
+      "scope": "aggregate headword evidence coverage, not linguistic accuracy or release approval",
+      "source": {
+        "name": "Octanove Vocabulary Profile C1/C2 1.0",
+        "commit": "d4e45b75b38f27b30dfc5c44d8c571aec7e7092f",
+        "gitBlobSHA1": "3a0505e98c9a6ef92be32466e43de4b7f14683d0",
+        "sha256": "18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380",
+        "url": "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/d4e45b75b38f27b30dfc5c44d8c571aec7e7092f/octanove-vocabulary-profile-c1c2-1.0.csv",
+        "license": "CC BY-SA 4.0",
+        "attribution": "Octanove Labs / Open Language Profiles",
+        "rows": {
+          "C1": 1110,
+          "C2": 1024
+        },
+        "rawRows": 2136,
+        "quarantinedRows": 2,
+        "quarantineReasons": {
+          "missingPOS": 1,
+          "invalidPOS": 1
+        },
+        "distinctHeadwordPOSLevel": 2095,
+        "distinctHeadwords": 1954
+      },
+      "dictionaryForms": 80969,
+      "before": {
+        "A1": 770,
+        "A2": 855,
+        "B1": 1468,
+        "B2": 1524,
+        "C1": 0,
+        "C2": 0,
+        "conflict": 533,
+        "ungraded": 75819
+      },
+      "after": {
+        "A1": 761,
+        "A2": 839,
+        "B1": 1430,
+        "B2": 1466,
+        "C1": 456,
+        "C2": 396,
+        "conflict": 669,
+        "ungraded": 74952
+      },
+      "advancedMatches": 991,
+      "newlyCovered": 867,
+      "crossSourceConflicts": 124,
+      "consistentBefore": 4617,
+      "consistentAfter": 5348,
+      "independentAccuracyVerified": false,
+      "distributionApproved": false
+    },
+    "verification": {
+      "unitTests": "passed 293, skipped 1",
+      "installedExtension": "passed CEFR-J A1/B1 strict selection, Octanove C1 selection, conflict/unknown handling and independent removal"
+    }
+  },
+  "korean": {
+    "preferenceFramework": "TOPIK",
+    "activeEvidence": [
+      "KRDict source-native vocabulary bands"
+    ],
+    "evidenceScheme": "KRDict-vocabulary-band",
+    "source": "National Institute of Korean Language via pinned 2019-08-02 XML snapshot",
+    "license": "CC-BY-SA-2.0-KR",
+    "entries": 54827,
+    "sourceBandRecords": {
+      "beginner": 1940,
+      "intermediate": 3982,
+      "advanced": 5104
+    },
+    "distinctHeadwords": 10022,
+    "consistentHeadwords": 9739,
+    "conflictingHeadwords": 283,
+    "ungradedHeadwords": 40921,
+    "payloadBytes": 1052283,
+    "payloadSHA256": "af4c9ac96fddd4e4c4ff55bcca0169e518522827429b2c385b807781c1252137",
+    "topikConversion": false,
+    "quarantine": {
+      "30000.xml": 1
+    },
+    "scope": "exact headword/POS source bands only; never TOPIK 1-6; optional local import",
+    "verification": {
+      "unitTests": "KRDict threshold, unknown/conflict abstention, TOPIK independence, removal/reinstallation passed in real installed extension"
+    }
+  },
+  "japanese": {
+    "preferenceFramework": "JLPT",
+    "activeEvidence": [],
+    "status": "not-available",
+    "reason": "JLPT has no official definitive post-2010 vocabulary/kanji list; no verified lexical grade pack integrated",
+    "candidateNotIntegrated": "OpenJLPT community CC BY-SA 4.0 approximation (evanclan/OpenJLPT); requires commit/license audit and independent evaluation"
+  },
+  "russian": {
+    "preferenceFramework": "TORFL",
+    "activeEvidence": [],
+    "status": "not-available",
+    "reason": "No license-verified TORFL lexical-minimum dataset acquired"
+  },
+  "spanish": {
+    "preferenceFramework": "CEFR / DELE",
+    "activeEvidence": [],
+    "status": "not-available",
+    "reason": "ELELex is CC BY-NC-SA and excluded from commercial packs; no verified commercial DELE lexical grade source acquired"
+  },
+  "otherLocales": {
+    "status": "preference-only",
+    "activeEvidence": []
+  },
+  "verification": {
+    "npmTest": {
+      "passed": 293,
+      "failed": 0,
+      "skipped": 1
+    },
+    "browser": "Chrome for Testing 159.0.8154.112 on macOS 26.7.1 arm64 headless new mode; not physical-system-Chrome acceptance",
+    "installedMultilingualGradeRun": "passed",
+    "installedEnglishGradeRun": "passed",
+    "pageLanguageIndependentPreferences": "passed (JLPT/TOPIK/TORFL/CEFR-DELE selections remain per-language and do not activate annotations for unsupported pairs)",
+    "readingSupport": "passed CEFR-J 7801 rows / 6864 distinct headwords against 80969 dictionary forms"
+  },
+  "limitations": [
+    "No independent human lexical accuracy or proficiency assessment",
+    "No grade assignment for ungraded/conflicting headwords",
+    "No claim of full Japanese/Russian/Spanish lexical grading"
+  ]
+}
