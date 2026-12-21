@@ -143,7 +143,7 @@ let ctx;try{
  console.log('V0.17 long reading',JSON.stringify({characters:original.length,paragraphs:360,scrollChecks:3,changes}));
  // Replay only public prose in an isolated local article. No remote markup,
  // scripts, persisted article text or extension permission changes.
- const samples=[];
+ const publicSamples=[];
  for(const code of ['ja','ko','ru','es']){
   const url='https://raw.githubusercontent.com/mdn/translated-content/main/files/'+code+'/web/html/reference/elements/a/index.md';
   let prose;
@@ -153,13 +153,13 @@ let ctx;try{
    const md=await response.text();
    prose=md.split('~~~')[0].split('\n').filter(line=>line.length>55&&!/^[#<>|{ -]/.test(line)).join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\{\{.*?\}\}|\x60[^\x60]*\x60/g,' ').slice(0,4000);
    if(prose.length<120)throw Error('insufficient prose');
-  }catch(e){samples.push({code,url,skip:e.message});continue}
+  }catch(e){publicSamples.push({code,url,skip:e.message});continue}
   await article.evaluate((a,text)=>{a.removeAttribute('lang');a.querySelector('p').textContent=text},prose);
   const status=await command('once');
-  samples.push({code,url,chars:prose.length,detected:status.sourceLanguage,basis:status.sourceLanguageBasis});
+  publicSamples.push({code,url,chars:prose.length,detected:status.sourceLanguage,basis:status.sourceLanguageBasis});
   assert.equal(await article.textContent(),prose);
  }
- console.log('V0.17 public prose',JSON.stringify(samples));
- await writeFile('artifacts/hud-v12/reading-v017.json',JSON.stringify({changes,samples},null,2));
+ console.log('V0.17 public prose',JSON.stringify(publicSamples));
+ await writeFile('artifacts/hud-v12/reading-v017.json',JSON.stringify({changes,publicSamples},null,2));
  console.log('Installed extension registration, reload, dynamic content and opt-out passed (fixture-only host grant; native permission dialog not exercised)');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(tmp,{recursive:true,force:true})}
