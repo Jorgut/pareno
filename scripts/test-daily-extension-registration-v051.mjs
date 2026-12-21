@@ -109,5 +109,57 @@ let ctx;try{
  const regional=await command('once');assert.equal(regional.sourceLanguageStatus,'mixed');assert.equal(regional.sourceLanguageBasis,'regional-evidence');assert.deepEqual(regional.regionalLocales,['es','ja','ko','ru']);assert.ok(regional.regionalClassified>=4);assert.ok(regional.regionalSkipped>=1);assert.equal(await page.locator('[data-pareno-daily-v051]').count(),0);assert.equal(await page.locator('article').textContent(),nativeBefore);
  console.log('Installed native regional sentence detection',JSON.stringify({locales:regional.regionalLocales,classified:regional.regionalClassified,skipped:regional.regionalSkipped}));
  await panel.evaluate(()=>chrome.storage.local.remove('parenoRegionalDetectionV014'));
+ // V0.17 installed reader, long document and same-tab replacement.
+ const article=page.locator('article');
+ const original=await article.evaluate(a=>{
+  a.lang='en';a.replaceChildren();
+  for(let i=0;i<360;i++){
+   const p=document.createElement('p');
+   p.textContent='Chapter '+i+'. The public library opens onto a shaded courtyard where visitors read and discuss the history of the city. '+(i===0?'Empirical methodology and inference.':'');
+   a.append(p);
+  }
+  return a.textContent;
+ });
+ const longStatus=await command('once');
+ assert.equal(longStatus.sourceLanguage,'en');assert.ok(longStatus.annotations>0);
+ const toolbar=page.locator('[data-pareno-hud-v09] header');
+ const startBox=await toolbar.boundingBox();assert.ok(startBox);
+ for(const fraction of [.25,.5,.95]){
+  await page.evaluate(f=>new Promise(resolve=>{scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f);requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))}),fraction);
+  const box=await toolbar.boundingBox();assert.ok(Math.abs(box.x-startBox.x)<1&&Math.abs(box.y-startBox.y)<1);
+ }
+ assert.ok(await page.evaluate(()=>scrollY>innerHeight));
+ await command('paused');assert.equal(await article.textContent(),original);
+ await command('once');
+ const readStatus=()=>panel.evaluate(async tabId=>(await chrome.scripting.executeScript({target:{tabId},func:()=>globalThis.__parenoDailyStatus}))[0].result,targetTab);
+ const changes=[];
+ for(const [code,passage] of nativeLanguages){
+  await article.evaluate((a,[code,text])=>{const next=document.createElement('article');next.lang=code;const p=document.createElement('p');p.textContent=text;next.append(p);a.replaceWith(next)},[code,passage]);
+  const begin=Date.now();let result;
+  do{await page.waitForTimeout(100);result=await readStatus()}while(result.sourceLanguage!==code&&Date.now()-begin<6000);
+  assert.equal(result.sourceLanguage,code);assert.equal(await article.textContent(),passage);
+  changes.push({code,ms:Date.now()-begin,framework:result.gradeFramework});
+ }
+ console.log('V0.17 long reading',JSON.stringify({characters:original.length,paragraphs:360,scrollChecks:3,changes}));
+ // Replay only public prose in an isolated local article. No remote markup,
+ // scripts, persisted article text or extension permission changes.
+ const samples=[];
+ for(const code of ['ja','ko','ru','es']){
+  const url='https://raw.githubusercontent.com/mdn/translated-content/main/files/'+code+'/web/html/reference/elements/a/index.md';
+  let prose;
+  try{
+   const response=await fetch(url,{signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const md=await response.text();
+   prose=md.split('~~~')[0].split('\n').filter(line=>line.length>55&&!/^[#<>|{ -]/.test(line)).join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\{\{.*?\}\}|\x60[^\x60]*\x60/g,' ').slice(0,4000);
+   if(prose.length<120)throw Error('insufficient prose');
+  }catch(e){samples.push({code,url,skip:e.message});continue}
+  await article.evaluate((a,text)=>{a.removeAttribute('lang');a.querySelector('p').textContent=text},prose);
+  const status=await command('once');
+  samples.push({code,url,chars:prose.length,detected:status.sourceLanguage,basis:status.sourceLanguageBasis});
+  assert.equal(await article.textContent(),prose);
+ }
+ console.log('V0.17 public prose',JSON.stringify(samples));
+ await writeFile('artifacts/hud-v12/reading-v017.json',JSON.stringify({changes,samples},null,2));
  console.log('Installed extension registration, reload, dynamic content and opt-out passed (fixture-only host grant; native permission dialog not exercised)');
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(tmp,{recursive:true,force:true})}
