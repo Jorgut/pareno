@@ -19,3 +19,5 @@ https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions
 
 ## Activation check
 Review visible instructions for mandatory parallel translations. Offer a scoped exception for immersion with consent. If locked, report the conflict. Memory alone proves neither installation nor activation. Follow the [verification checklist](../activation.md) before reporting global success.
+
+For word-level interaction requests, follow the [native trial and fallback guide](../chatgpt-native.md).
