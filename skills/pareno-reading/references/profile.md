@@ -26,3 +26,4 @@ CEFR Companion Volume 2020 is the reference for communicative proficiency; no de
 
 ## Readability and dictionaries
 Keep US Flesch-Kincaid/Flesch Reading Ease text metrics separate from CEFR learner proficiency. Never generate official Lexile, ATOS or ACTFL scores. Prefer local authorized dictionaries and record source/version/sense. Unknown and ambiguous remain explicit; use optional AI only with consent and preserve source definitions. See datasets/dictionary/README.md for import and rights boundaries.
+
