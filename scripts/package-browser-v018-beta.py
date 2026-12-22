@@ -78,7 +78,6 @@ def placeholder_escape(value):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--extension", type=pathlib.Path, required=True)
-    ap.add_argument("--multilingual-dir", type=pathlib.Path, required=True)
     ap.add_argument("--krdict", type=pathlib.Path, required=True)
     ap.add_argument("--cefr", type=pathlib.Path, required=True)
     ap.add_argument("--octanove", type=pathlib.Path, required=True)
@@ -111,6 +110,15 @@ def main():
             raise ValueError("Embedded shard checksum mismatch: " + shard["file"])
     if not (ext / "background.js").is_file() or not (ext / "daily-reader-bundle.js").is_file():
         raise ValueError("Incomplete WXT build")
+    bundled = ext / "bundled-multilingual"
+    bm = read_json(bundled / "manifest.json")
+    if bm.get("schema") != 1 or sorted((bm.get("locales") or {}).keys()) != ["es", "ja", "ko", "ru"]:
+        raise ValueError("Unexpected bundled multilingual manifest")
+    for locale, headwords in (("ja", 102999), ("ko", 226068), ("ru", 97422), ("es", 28744)):
+        record = bm["locales"][locale]
+        data = require_file(bundled / (locale + ".json"), EXPECTED[locale], "bundled multilingual " + locale)
+        if record.get("bytes") != data.stat().st_size or record.get("digest") != EXPECTED[locale] or record.get("headwords") != headwords:
+            raise ValueError("Bundled multilingual pin mismatch: " + locale)
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     output_tmp = output.with_suffix(".tmp")
@@ -118,10 +126,6 @@ def main():
         stage = pathlib.Path(td) / PACKAGE
         shutil.copytree(ext, stage / "extension")
         resources = [
-            ("resources/multilingual/ja.json", args.multilingual_dir / "ja.json", "Chinese-gloss Japanese dictionary (research)", "Chinese Wiktionary contributors; Kaikki / Wiktextract", "CC BY-SA and GFDL; distribution approval pending", EXPECTED["ja"], 102999),
-            ("resources/multilingual/ko.json", args.multilingual_dir / "ko.json", "Chinese-gloss Korean dictionary (research)", "Chinese Wiktionary contributors; Kaikki / Wiktextract", "CC BY-SA and GFDL; distribution approval pending", EXPECTED["ko"], 226068),
-            ("resources/multilingual/ru.json", args.multilingual_dir / "ru.json", "Chinese-gloss Russian dictionary (research)", "Chinese Wiktionary contributors; Kaikki / Wiktextract", "CC BY-SA and GFDL; distribution approval pending", EXPECTED["ru"], 97422),
-            ("resources/multilingual/es.json", args.multilingual_dir / "es.json", "Chinese-gloss Spanish dictionary (research)", "Chinese Wiktionary contributors; Kaikki / Wiktextract", "CC BY-SA and GFDL; distribution approval pending", EXPECTED["es"], 28744),
             ("resources/korean/krdict-native-bands-2019-08-02.json", args.krdict, "KRDict native Korean vocabulary bands (research)", "National Institute of Korean Language", "CC BY-SA 2.0 KR", EXPECTED["krdict"], 11026),
             ("resources/english/cefr-j-1.6.json", args.cefr, "CEFR-J 1.6 A1-B2 headword/POS evidence", "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies.", "research-use source; redistribution review pending", EXPECTED["cefr"], 7801),
             ("resources/english/octanove-c1-c2-1.0.csv", args.octanove, "Octanove C1/C2 1.0 headword/POS evidence", "Octanove Labs / Open Language Profiles", "CC BY-SA 4.0", EXPECTED["octanove"], 2136),
@@ -187,13 +191,13 @@ def main():
             "2. Select the `extension` folder from this kit (the folder that contains `manifest.json`). The browser reports **PARENO Browser (Beta)**, version **0.9.0-beta.1**.\n"
             "3. Open a normal public English article. Use the PARENO popup to enable automatic reading for that site, or use the one-time page action. A per-origin permission prompt is still required by Chrome; this kit has not pre-granted a site.\n"
             "4. The complete WXT build already embeds the audited **80,969-form English–Chinese research index**: no separate English dictionary import is needed. When offline, open a word or let the reader annotate; the embedded manifest and all 27 shards are checked by the extension.\n\n"
+            "5. The audited Chinese-gloss dictionaries for **Japanese (102,999 headwords), Korean (226,068), Russian (97,422) and Spanish (28,744)** are also bundled inside the extension. On the first page where that language is detected, the extension installs the matching dictionary into local IndexedDB and automatically enables **Candidate glosses** — no file selection or HUD mode change is needed. The first detection may pause briefly while it verifies and indexes locally. This is ungraded research candidate glossing, not JLPT/TOPIK/TORFL/DELE grading; a stored **Off** choice in the Multilingual inline control is respected.\n\n"
             "## Click a word to mark it unfamiliar and reveal its meaning\n\n"
             "With reading enabled, click any dictionary word in the readable article. The local prompt offers four states: **不认识**, **比较模糊**, **感觉熟悉** and **认识**, saved as `unfamiliar`, `unsure`, `familiar` and `known`. Choosing the first three updates only the clicked word's inline Chinese gloss in place; choosing **认识** removes only that word's gloss (and adds none to an unannotated word). No full-page rescan occurs; other marks and scroll stay fixed, though the inserted text may naturally rewrap its paragraph. Side panel → Learning → My words groups the four states and moving a word changes its group. Clicking an existing gloss opens the same four states plus meaning, source/context evidence, Speak, Reset and Close. Selections, links, forms, code, contenteditable regions and modified clicks are not intercepted; this adds no permission, network request or new storage key.\n\n"
-            "## Optional local resources (explicit import)\n\n"
-            "Open the PARENO side panel → Resources. Choose the matching section and select one local file, then click its Install button. Nothing is downloaded automatically.\n\n"
+            "## Optional grade and research resources (explicit import)\n\n"
+            "The five language dictionaries are embedded above and need no import. Open the PARENO side panel → Resources for the remaining optional grade/research files. Choose the matching section and select one local file, then click its Install button. Nothing is downloaded automatically.\n\n"
             "| Side-panel section | File in this kit | Notes |\n"
             "| --- | --- | --- |\n"
-            "| Japanese, Korean, Russian, Spanish → Chinese (research) | `resources/multilingual/ja.json`, `ko.json`, `ru.json`, `es.json` | Select the matching source language first. Research candidate glosses; script/sense accuracy not certified. |\n"
             "| Korean lexical bands · KRDict (research) | `resources/korean/krdict-native-bands-2019-08-02.json` | Source-native beginner/intermediate/advanced only; never TOPIK 1–6. |\n"
             "| English study list · CEFR-J evidence (research) | `resources/english/cefr-j-1.6.json` | A1–B2 headword/POS evidence only. |\n"
             "| Advanced English grades · C1/C2 (research) | `resources/english/octanove-c1-c2-1.0.csv` | C1/C2 headword/POS evidence only; conflicts remain ungraded. |\n"

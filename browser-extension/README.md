@@ -8,7 +8,19 @@ Lite artifact retention: 14 days after generation. Requires repository access. N
 
 1. Back up existing learning records and settings where supported. A new unpacked installation path can produce a different extension ID and separate local storage.
 2. Extract the artifact. Open chrome://extensions/, enable Developer mode and choose Load unpacked. Select the directory containing manifest.json.
-3. On an English HTTPS article, open the extension popup and explicitly enable automatic reading for that site. Choose English / Simplified Chinese and a reading preference. The HUD offers pause, resume and density controls. Check site authorization if no hints appear.
+3. On an HTTPS article, open the extension popup and explicitly enable automatic reading for that site. English uses the graded path; Japanese, Korean, Russian and Spanish use local candidate glosses. The HUD offers pause, resume and density controls. Check site authorization if no hints appear.
+
+### All supported languages are out-of-box dictionaries
+
+The complete full build embeds the audited Chinese-gloss dictionaries for
+Japanese, Korean, Russian and Spanish beside the 80,969-form English index.
+With a site enabled, the first page whose language is ja/ko/ru/es automatically
+verifies/installs that bundled dictionary locally and sets **Candidate glosses**
+for it. No file picker or HUD mode change is required. A stored **Off** choice
+is respected, and manual import/removal remains available. This mode is
+ungraded research evidence, not JLPT/TOPIK/TORFL/DELE grades. Candidate glosses
+may use mixed Chinese script. Lite/raw builds without the bundle retain the
+older manual optional-resource flow.
 
 ### Four-level manual reading feedback, updated in place
 
@@ -37,8 +49,14 @@ changes still recalculate hints from the latest stored feedback.
 From the project root of the current development branch, with Python 3, Node.js 22+ and npm installed, run:
 
 ```sh
-bash scripts/build-browser-full-local.sh
+python3 scripts/dictionary-v011-multilingual-zh.py
+PARENO_LOCAL_MULTILINGUAL_DIR="$(pwd)/artifacts/dictionary-v011/multilingual-zh" \
+  bash scripts/build-browser-full-local.sh
 ```
+
+The builder also accepts `PARENO_LOCAL_INDEX=<the audited d03 directory>` to
+skip regeneration. Without `PARENO_LOCAL_MULTILINGUAL_DIR` it builds only the
+English full index and prints that the non-English bundle was omitted.
 
 The builder acquires the exact pinned source snapshots, verifies their derived index, embeds all 27 dictionary shards and creates artifacts/browser-full-local/PARENO-Browser-Full-Local.zip. Load the extracted ZIP or browser-wxt/.output/chrome-mv3 unpacked in Chrome. No separate resource import is necessary. This is a local research build; public or private package redistribution has not been approved by the project. The one-command builder and native Full fixture both passed [CI 50234531822](https://github.com/Jorgut/pareno/actions/runs/50234531822). The local ZIP was 7,313,879 bytes, embedding 80,969 forms; the native test verified zero initial shard reads, one shard read for first lookup (22.4 ms on the latest CI runner), and offline webpage annotations without import. The CI deletes the Full ZIP before uploading the Lite artifact. The Lite download does not contain those shards.
 
