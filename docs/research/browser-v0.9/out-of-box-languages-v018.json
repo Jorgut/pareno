@@ -49,7 +49,7 @@
   },
   "freshProfileOutOfBox": {
     "schema": 1,
-    "testedAt": "2026-12-22T07:48:58.852Z",
+    "testedAt": "2026-12-22T09:05:31.271Z",
     "scope": "full built WXT extension, fresh profile, local test articles; real browser and chrome.storage/IndexedDB; no manual dictionary import or mode selection",
     "languages": {
       "ja": {
@@ -104,6 +104,11 @@
         "manualFourStateAfterKnown": true,
         "noRescan": true
       }
+    },
+    "storedPreviewAutoInstalled": {
+      "state": "multi-annotated",
+      "annotations": 3,
+      "dictionaryEntries": 97422
     }
   },
   "unitTests": {
@@ -136,12 +141,12 @@
     "Native site permission, OS voice/accessibility and rights/public release approval remain unchanged"
   ],
   "package": {
-    "directory": "dist/browser-v018-out-of-box-beta",
-    "runtimeRevision": "4398a67f1bdab1f8effa7899d0b0dae3ebc4e26a",
+    "directory": "dist/browser-v018-out-of-box-beta-r2",
+    "runtimeRevision": "4458c30d9dd7c18be91517817f16952eb7ac16dd",
     "completeKit": {
-      "file": "PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip",
-      "bytes": 46143618,
-      "sha256": "33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301",
+      "file": "PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip",
+      "bytes": 46143853,
+      "sha256": "ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095",
       "entries": 114,
       "extensionFiles": 105,
       "resourceFiles": 7,
@@ -154,32 +159,65 @@
       }
     },
     "fullExtension": {
-      "file": "PARENO-Browser-v0.18-All-Languages-Full-Extension.zip",
-      "bytes": 44860878,
-      "sha256": "c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402"
+      "file": "PARENO-Browser-v0.18-All-Languages-Full-Extension-r2.zip",
+      "bytes": 44861118,
+      "sha256": "a0f66c82e88a416a679b223a07c4d7a1df5cf3952a58bd40fb9c67435aaa6c2c"
     },
-    "extractedFinalZipValidated": true
+    "extractedFinalZipValidated": true,
+    "supersedes": "browser-v018-out-of-box-beta first kit 33a467e0… (hydration flicker)"
   },
   "ci": {
-    "runtimeCommit": "aae4c6b",
-    "runtimeCommitResult": "all six PR and all four push workflows success",
-    "finalCommit": "7978834",
-    "finalCommitResult": "8 of 9 triggered workflows success on browser/audit paths; generic pull_request CI run 51006371084 is a runner-queue cancellation of Pareno Desktop build (Website build and Plugin typecheck passed; no steps executed; rerun cancelled the same way)",
-    "finalCommitWorkflowResults": {
-      "pull_request": {
-        "Multilingual V0.4b external resource benchmark": "success",
-        "Multilingual V0.4 local browser": "success",
-        "Dictionary V0.10 D01 source audit": "success",
-        "Browser V0.7 interaction QA": "success",
-        "Dictionary V0.10 D02.2 bilingual corpus audit": "success",
-        "CI": "failure (Pareno Desktop build cancelled in queue; not a test failure)"
-      },
-      "push": {
-        "Browser Beta package smoke test": "success",
-        "Browser HUD V1.2 QA": "success",
-        "Dictionary V0.10 D02.2 bilingual corpus audit": "success"
-      }
+    "finalCommit": "4458c30",
+    "result": "all ten triggered pull-request and push workflows success",
+    "workflows": [
+      "CI",
+      "Dictionary D01",
+      "Dictionary D02.2",
+      "Multilingual V0.4 local",
+      "Multilingual V0.4b benchmark",
+      "Browser V0.7 interaction QA",
+      "Browser HUD V1.2 QA",
+      "Browser Beta package smoke",
+      "Browser V0.11 multilingual corpus audit",
+      "Dictionary D02.2 push"
+    ],
+    "previousRuntimeCommit": "aae4c6b",
+    "previousRuntimeResult": "all ten workflows success before copy and flicker fixes",
+    "note": "a mid-fix docs commit had an unrelated Desktop runner-queue cancellation; final 4458c30 is all green"
+  },
+  "storedPreviewAutoInstall": {
+    "state": "multi-annotated",
+    "annotations": 3,
+    "dictionaryEntries": 97422
+  },
+  "hydrationFlicker": {
+    "site": "https://www.interior.ru/place/23331-kvartira-v-rime-kak-art-manifest-intimnosti-proekt-emilio-pennakkio.html",
+    "symptom": "annotation marks flashed out/in while page hydration added article nodes",
+    "rootCause": "all old marks were removed at start of every revalidation and the leading-edge 250ms mutation timer fired on each hydration change",
+    "fix": "trailing quiet window 800ms with 3s max wait; auto-ensure also for stored preview/native mode",
+    "probeBefore": {
+      "samples": 3005,
+      "zeroSamples": 33,
+      "countTransitions": 22,
+      "zeroWindows": 10,
+      "publishChanges": 11
     },
-    "notes": "UI copy-only change and docs after runtime commit; local npm test and extracted build tests still pass."
-  }
+    "probeAfterR2": {
+      "samples": 2972,
+      "zeroSamples": 8,
+      "countTransitions": 6,
+      "zeroWindows": 2,
+      "publishChanges": 3
+    },
+    "note": "two brief zero windows after the fix; an earlier identical run saw one. Page then stays at 21 hints; continuous flashing stopped. A brief redraw during final hydration remains."
+  },
+  "regressionAfterFlickerFix": [
+    "npm test 300 total / 299 passed / 1 skipped",
+    "page-language v011 passed",
+    "four-level click fixture passed",
+    "installed-extension registration/dynamic content passed",
+    "multilingual real-resource/context passed",
+    "extracted r2 out-of-box five-language test + stored preview reinstall passed",
+    "extracted r2 English embedded acceptance passed"
+  ]
 }

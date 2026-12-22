@@ -391,26 +391,44 @@ resource/context, installed extension, privacy and reading regressions passed;
 `npm test` is 300 total / 299 passed / 1 skipped. Local report:
 `.cache/evidence/out-of-box/artifacts/out-of-box-languages-v019/report.json`.
 
-Final package: `dist/browser-v018-out-of-box-beta/`.
-Complete kit `PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip` is 46,143,618
-bytes, SHA-256 `33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301`;
-flat full extension is 44,860,878 bytes, SHA-256
-`c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402`.
-Source revision is `4398a67f1bdab1f8effa7899d0b0dae3ebc4e26a`; complete kit has
+Final package: `dist/browser-v018-out-of-box-beta-r2/`.
+Complete kit `PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip` is
+46,143,853 bytes, SHA-256
+`ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095`;
+flat full extension is 44,861,118 bytes, SHA-256
+`a0f66c82e88a416a679b223a07c4d7a1df5cf3952a58bd40fb9c67435aaa6c2c`.
+Source revision is `4458c30d9dd7c18be91517817f16952eb7ac16dd`; complete kit has
 114 entries (105 extension files, 7 optional resources, docs) and inventory
-113. Previous dist folders remain superseded snapshots. Known limits: only the
-five languages, candidate glosses ungraded/mixed-script, no invented gloss for
-uncovered words, first-use local indexing cost unprofiled, rights/public
-release still pending.
+113. The first all-language `browser-v018-out-of-box-beta/` kit (33a467e0…)
+is superseded by r2 because its marks flashed during page hydration.
+Known limits: only the five languages, candidate glosses ungraded/mixed-script,
+no invented gloss for uncovered words, first-use local indexing cost
+unprofiled, rights/public release still pending.
+
+r2 hydration-flicker follow-up: on real interior.ru article (21 hints), a 10 ms
+in-page probe before the fix measured 10 all-zero mark windows (22 transitions,
+33/3005 samples zero) while hydration added article nodes (38→154). The scan
+removed all old marks before awaiting local lookup and the 250 ms leading-edge
+timer fired on every change. r2 uses a trailing 800 ms quiet window capped at
+3 s; after the fix the same page had only two brief zero windows (6 transitions,
+8/2972 samples zero; another identical run saw one) then stayed at 21 hints.
+A short redraw while late content arrives remains; continuous flashing is gone.
+r2 also auto-ensures the bundled pack for a stored `preview`/native candidate
+mode (not only unset), with an out-of-box regression that deletes the Russian
+dictionary, stores preview, reloads, and sees 3 hints auto-restored. Explicit
+stored Off is still respected. After the fix, npm (300/299/1), page-language,
+four-level click, installed-extension dynamic, multilingual real-resource and
+extracted-r2 tests all passed. Final CI on `4458c30` passed all ten triggered
+PR/push workflows (including Browser HUD V1.2 QA and Browser Beta package
+smoke).
 
 Final CI on runtime commit `aae4c6b` passed all six PR workflows and all four
-push workflows (Browser HUD V1.2 QA including the four-level in-place
-regression, Browser Beta package smoke, multilingual audit, D02.2). After the
-final UI-copy fix `4398a67` / push `7978834`, all eight triggered
-browser/audit workflows passed. Generic CI run 51006371084 passed Website
-build and Plugin typecheck, but its Pareno Desktop build job was cancelled
-while queued for 15 minutes before any step dispatched; a rerun was cancelled
-the same way. This is an infrastructure queue cancellation, not a test failure.
+push workflows. After UI copy fixes `7978834`, all eight triggered browser/audit
+workflows passed; an unrelated generic Desktop job was queue-cancelled at
+51006371084 (not a test failure). The final r2 commit `4458c30` then passed all
+ten triggered PR/push workflows, including Browser HUD V1.2 QA and Browser Beta
+package smoke. Earlier details are in the research doc.
+
 
 ## Next action
 

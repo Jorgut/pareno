@@ -63,6 +63,34 @@ English is supported or that the four dictionaries require manual import. They
 describe the bundled auto-installed candidate-gloss path alongside English
 graded hints. No permission or network contract changed.
 
+### r2 follow-up — hydration flicker and stored-preview recovery
+
+The first all-language package worked on `interior.ru` after a true page reload
+but its marks flashed between unannotated and annotated while the page was
+still hydrating. A 10 ms in-page probe on the exact article (21 hints) measured
+10 windows where all marks were absent during the first ~6.4 s (22 count
+transitions; 33 of 3005 samples at zero). Root cause: the scanner removed all
+old marks at the start of every re-scan, then awaited the local lookup, and
+the leading-edge 250 ms mutation timer fired repeatedly as the site added
+article nodes (38 to 154 text nodes).
+
+r2 makes the mutation rescan quiet-window based: 800 ms after the last change,
+capped at 3 s after the burst began. A burst of hydration changes now produces
+one rescan rather than a chain. On the same article, the probe after r2 saw
+two brief zero windows instead of ten (6 transitions; 8 of 2972 samples at
+zero; an earlier identical run saw one). The page then stayed annotated with
+21 hints. A single short redraw while content is still being added remains a
+known limitation; the continuous flash is gone. The 250 ms schedule was the
+only behavior changed; the no-rescan four-level click path is unchanged.
+
+A second gap was fixed: an existing saved `Candidate glosses` preference
+(`parenoMultiInlineV012:<locale> = preview`) with no dictionary used to skip
+`ensure-bundled` and show `multi-missing`. r2 auto-ensures the bundled
+dictionary for any non-off candidate mode, not only an unset preference. The
+out-of-box test now deletes the Russian dictionary, stores `preview`, reloads,
+and verifies automatic reinstall plus 3 hints (`storedPreviewAutoInstalled`).
+An explicitly stored `Off` still remains an opt-out.
+
 ## Evidence
 
 `scripts/test-browser-out-of-box-languages-v019.mjs` launches a fresh WXT
@@ -90,31 +118,30 @@ extension, WXT check and privacy tests pass with the extended local fetch
 allow-list (the service worker now reads only extension-local
 `bundled-multilingual` files).
 
-Final CI on runtime commit `aae4c6b` (PR #38): all six pull-request workflows
-and all four push workflows passed, including Browser HUD V1.2 QA and Browser
-Beta package smoke. After the copy-only UI-text fix (`4398a67`), all eight
-triggered browser/audit workflows passed again on `7978834`; the generic
-`CI` pull-request run `51006371084` had Website build and Plugin typecheck
-pass but its `Pareno Desktop build` job was cancelled while queued after
-15 minutes, before any step ran. One rerun was queued and cancelled the same
-way. This is a GitHub runner-availability cancellation, not a test failure.
-The local out-of-box test (which builds the full embedded kit) was run
-separately above.
+Final CI on the final r2 commit `4458c30` passed all ten triggered
+pull-request and push workflows: CI, D01, D02.2, Multilingual V0.4 local,
+Multilingual V0.4b benchmark, Browser V0.7 interaction QA, Browser HUD V1.2
+QA, Browser Beta package smoke, Browser V0.11 multilingual audit, and
+D02.2 push. The earlier all-language runtime `aae4c6b` also passed all ten;
+a mid-fix docs commit hit an unrelated Desktop runner-queue cancellation but
+was superseded by this final push.
 
 Local evidence (not committed): `.cache/evidence/out-of-box/artifacts/out-of-box-languages-v019/report.json`. No external site text was
 saved; the out-of-box test uses controlled local articles.
 
 ## Package
 
-The final package is in `dist/browser-v018-out-of-box-beta/`:
+The current final package is in `dist/browser-v018-out-of-box-beta-r2/`:
 
-- `PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip` — 46,143,618 bytes,
-  SHA-256 `33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301`.
-- `PARENO-Browser-v0.18-All-Languages-Full-Extension.zip` — 44,860,878 bytes,
-  SHA-256 `c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402`
+- `PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip` — 46,143,853 bytes,
+  SHA-256 `ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095`.
+- `PARENO-Browser-v0.18-All-Languages-Full-Extension-r2.zip` — 44,861,118 bytes,
+  SHA-256 `a0f66c82e88a416a679b223a07c4d7a1df5cf3952a58bd40fb9c67435aaa6c2c`
   (same complete WXT extension with manifest at archive root).
-- Source revision `4398a67f1bdab1f8effa7899d0b0dae3ebc4e26a`; complete kit has
+- Source revision `4458c30d9dd7c18be91517817f16952eb7ac16dd`; complete kit has
   114 entries (105 extension files, 7 resources, README/NOTICES/inventory).
+- r2 supersedes the first `dist/browser-v018-out-of-box-beta/` kit
+  (46,143,618 bytes, SHA-256 `33a467e0…`) whose hydration rescan flashed.
 - Complete WXT extension: 27-shard English index + four bundled multilingual
   dictionaries; 7 optional grade/research resources instead of duplicating the
   now-embedded four language files.
@@ -129,6 +156,8 @@ Only the five languages above are claimed. Words not covered by the loaded
 dictionaries still have no invented gloss; the manual prompt only opens when a
 local lookup returns candidate meaning. Candidate glosses may be mixed-script
 and are not graded/context-certified. First-use auto-indexing cost, long-run
-memory and low-end devices have not been profiled. Native site permission,
-real OS voice/accessibility and rights/public-release approval remain
-unverified. No main merge or public distribution is authorized.
+memory and low-end devices have not been profiled. A brief redraw still
+occurs while new content is finishing loading because marks are rebuilt; rapid
+hydration updates are coalesced. Native site permission, real OS
+voice/accessibility and rights/public-release approval remain unverified. No
+main merge or public distribution is authorized.
