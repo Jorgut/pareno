@@ -38,6 +38,7 @@ uploads. Do not ship an unapproved corpus or package.
 | 7. Performance and privacy audit | verified; DOM-node leak fixed; long-run heap not claimed | [`performance-privacy-v018.md`](../docs/research/browser-v0.9/performance-privacy-v018.md), [`performance-privacy-v018.json`](../docs/research/browser-v0.9/performance-privacy-v018.json) |
 | 8. Complete Chrome Beta test package | verified; local research-only kit delivered in ignored `dist/` | [`beta-package-v018.md`](../docs/research/browser-v0.9/beta-package-v018.md), [`beta-package-v018.json`](../docs/research/browser-v0.9/beta-package-v018.json) |
 | 9. Follow-up: four-level manual feedback updated in place | verified; new Chrome Beta kit rebuilt | [`click-unfamiliar-v018.md`](../docs/research/browser-v0.9/click-unfamiliar-v018.md), [`click-unfamiliar-v018.json`](../docs/research/browser-v0.9/click-unfamiliar-v018.json) |
+| 10. Follow-up: all five supported languages out of the box | verified; final all-language Chrome Beta kit | [`out-of-box-languages-v018.md`](../docs/research/browser-v0.9/out-of-box-languages-v018.md), [`out-of-box-languages-v018.json`](../docs/research/browser-v0.9/out-of-box-languages-v018.json) |
 
 ## Stage 1 — long-article coverage
 
@@ -348,10 +349,64 @@ Final CI on `8a0edf6` passed all six PR and four push workflows, including
 Browser HUD V1.2 QA with the new four-level click test and the Browser Beta
 package smoke. `npm test`: 300 total / 299 passed / 1 skipped.
 
+## Follow-up — all supported languages are out of the box (2026-12-22)
+
+After the user's Russian-site report, the complete full build now bundles the
+audited Chinese-gloss dictionaries for all supported languages: English
+80,969 forms, Japanese 102,999, Korean 226,068, Russian 97,422, Spanish 28,744.
+The extension includes `bundled-multilingual/manifest.json` plus the four
+pinned files (158 MB unpacked; 105 extension files). The once-manual workflow
+(file picker + Resources install + HUD `Multilingual inline` selection) is
+gone for the complete build.
+
+On the first enabled page detected as ja/ko/ru/es, the content script sends
+`ensure-bundled` to the background worker. It reads the extension-local
+manifest, verifies pinned size/SHA-256 (and shape), installs the matching
+dictionary into IndexedDB through `installMultilingual`, then sets the
+in-memory candidate mode to `preview` for that language. No remote origin is
+contacted; the only new fetches are `chrome.runtime.getURL` reads of
+`bundled-multilingual/*`. A stored explicit Off is respected; manually
+installed packs and removal still work. Candidate-gloss language evidence now
+trusts detected/manual/tentative/declared for these four candidate languages
+(no grade inference). English/optional CEFR, Octanove, KRDict and ECDICT grade
+resources remain unchanged and optional.
+
+Manual four-level click now covers non-Latin and accented words:
+`multilingualWordAt` uses `Intl.Segmenter`, the background `lookup` returns the
+local candidate, and `showWordCheck` shows the same four states. The inserted
+mark carries `data-pareno-multi-inline="<locale>"` and the existing
+`parenoMultiFeedbackV012:<locale>:<digest>:<term>` identity. First three states
+add/update only that word's inline gloss; 认识 removes it; no full rescan.
+
+Evidence: new `test-browser-out-of-box-languages-v019.mjs` starts a fresh
+profile with all four `multilingualStatus` absent, enables one local origin,
+visits ja/ko/ru/es articles without selecting any file or inline preference,
+and observes auto-installed dictionaries and `multi-annotated/preview` with
+5/2/3/11 hints. In every language it clicks an annotated word, uses the
+four-state dialog, chooses 认识 (only that mark removed), then re-clicks the now
+unannotated word to get `PARENO word check` and chooses 不认识 (inline gloss
+reappears, no rescan). The extracted final ZIP passed this test and the
+80,969 English embedded acceptance. Existing page-language, multilingual real
+resource/context, installed extension, privacy and reading regressions passed;
+`npm test` is 300 total / 299 passed / 1 skipped. Local report:
+`.cache/evidence/out-of-box/artifacts/out-of-box-languages-v019/report.json`.
+
+Final package: `dist/browser-v018-out-of-box-beta/`.
+Complete kit `PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip` is 46,143,429
+bytes, SHA-256 `4705683744017b3d246c1e451a5be005dd0d6a60830f5225a7e98deeff60b069`;
+flat full extension is 44,860,688 bytes, SHA-256
+`1ea1455962ffaa92536dad0dbe0ff48f6832e37305060c9beb831a2d18cd79e7`.
+Source revision is `419b3fae35fca0f48164bd6ff7e76fba96a56eb2`; complete kit has
+114 entries (105 extension files, 7 optional resources, docs) and inventory
+113. Previous dist folders remain superseded snapshots. Known limits: only the
+five languages, candidate glosses ungraded/mixed-script, no invented gloss for
+uncovered words, first-use local indexing cost unprofiled, rights/public
+release still pending.
+
 ## Next action
 
-V0.18 stages 1–8 and the four-level in-place manual-feedback follow-up have a
-tested local handoff. Next engineering step is a
+V0.18 stages 1–8, four-level manual feedback and all-five-language out-of-box
+reading have a tested local handoff. Next engineering step is a
 separately authorized Chrome Web Store/rights review, native permission-prompt
 UAT, broader independent grade/corpus validation and low-end device profiling.
 Do not merge `main`, publish, or redistribute the research data without explicit

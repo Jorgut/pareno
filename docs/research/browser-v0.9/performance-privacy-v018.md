@@ -63,11 +63,14 @@ CSP is `script-src 'self'; object-src 'none'`; popup/sidepanel scripts are
 localhost extension paths.
 
 A static scan of all runtime `.js`/`.mjs` files found no `XMLHttpRequest`,
-`WebSocket`, `sendBeacon` or `EventSource`. The only four `fetch` calls are
-local extension-bundled reads: two `chrome.runtime.getURL('dictionary.json')`
-reads (popup, side panel) and two reads of the bundled
-`embedded-dictionary-v010/manifest.json`/shard through
-`chrome.runtime.getURL`. The reader itself invokes only
+`WebSocket`, `sendBeacon` or `EventSource`. At this stage the only four `fetch`
+calls were local extension-bundled reads: two
+`chrome.runtime.getURL('dictionary.json')` reads (popup, side panel) and two
+reads of the bundled `embedded-dictionary-v010/manifest.json`/shard through
+`chrome.runtime.getURL`. The later all-language follow-up adds two more
+extension-local fetches in `multilingual-zh-v011.mjs` for its bundled
+multilingual manifest and language JSON; they also use
+`chrome.runtime.getURL`, never an external origin. The reader itself invokes only
 `chrome.i18n.detectLanguage` and `chrome.runtime.sendMessage`; it has no
 `fetch`, `indexedDB`, `localStorage`, `sessionStorage` or `document.cookie`.
 Persistent dictionary data in IndexedDB belongs to the separately pinned

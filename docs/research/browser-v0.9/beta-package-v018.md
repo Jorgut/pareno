@@ -1,10 +1,10 @@
 # Browser V0.18 stage 8 — complete Chrome Beta research test package
 
-> Follow-up: the later four-level manual feedback revision has its final
-> package in `dist/browser-v018-manual-beta/` with hashes in
-> [`click-unfamiliar-v018.md`](click-unfamiliar-v018.md). This stage-8 page,
-> `dist/browser-v018-beta/` and the intermediate `dist/browser-v018-click-beta/`
-> remain pre-follow-up snapshots.
+> Follow-up: the final all-supported-languages build (English, Japanese,
+> Korean, Russian and Spanish) is recorded in
+> [`out-of-box-languages-v018.md`](out-of-box-languages-v018.md). This stage-8
+> page and the `browser-v018-beta/`, `browser-v018-click-beta/` and
+> `browser-v018-manual-beta/` folders remain earlier snapshots.
 
 Date: 2026-12-22 (Asia/Almaty). Branch: `feat/dictionary-v0.10-unified`.
 Machine-readable package details are in

@@ -155,8 +155,8 @@
     "extractedFullDictionaryAcceptance": "now/hand known; magnificent unfamiliar then known; no rescan"
   },
   "limitations": [
-    "Dictionary-covered English words only; unlisted words are not guessed or sent elsewhere",
-    "Inline text changes normal line wrapping; that is expected and distinct from a full-page rescan",
+    "At this intermediate revision: dictionary-covered English words only; updated by the all-language follow-up",
+    "Inline text changes normal line wrapping; expected and distinct from full-page rescan",
     "No native permission prompt, real OS voice/accessibility, live-site, low-end or multi-hour profiling",
     "No content-rights/public-release approval; no main merge or Chrome Web Store publication"
   ],
@@ -176,5 +176,6 @@
       "Browser V0.11 multilingual audit": "success",
       "D02.2": "success"
     }
-  }
+  },
+  "supersededBy": "out-of-box-languages-v018.md — adds ja/ko/ru/es bundled dictionaries and manual four-state click support"
 }

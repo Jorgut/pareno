@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "status": "verified",
+  "title": "All supported languages out of the box",
+  "supportedLanguages": [
+    "en",
+    "ja",
+    "ko",
+    "ru",
+    "es"
+  ],
+  "dictionaryBundle": {
+    "english": {
+      "forms": 80969,
+      "shards": 27,
+      "manifestSHA256": "b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32"
+    },
+    "ja": {
+      "headwords": 102999,
+      "bytes": 27549266,
+      "digest": "2f63ba3f84164207a2558a0d09bc8082f1200ae4b5c231fe2415bce4b0c20108"
+    },
+    "ko": {
+      "headwords": 226068,
+      "bytes": 53398152,
+      "digest": "1890f39a11acf3ea951818e1af508f7fc34a628e234d4552613831dded67a25a"
+    },
+    "ru": {
+      "headwords": 97422,
+      "bytes": 32108282,
+      "digest": "3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c"
+    },
+    "es": {
+      "headwords": 28744,
+      "bytes": 18306729,
+      "digest": "b7e33303ba5ed7668d8608492d605c3f5c2948502335ef374a8951f6c23415d2"
+    }
+  },
+  "behavior": {
+    "priorState": "user had to choose and import a dictionary file and set Multilingual inline manually",
+    "newState": "complete build auto-verifies and installs the bundled dictionary locally on first page detected as that language, then auto-selects Candidate glosses",
+    "storedOffRespected": true,
+    "network": "none; only chrome.runtime.getURL extension-local files and IndexedDB",
+    "fourLevelClickAllFiveLanguages": true,
+    "manualClickOnUnannotated": "Intl.Segmenter word under pointer -> local lookup -> same PARENO word check four-state prompt",
+    "noFullRescanOnFeedback": true,
+    "grades": "candidate glosses are ungraded research; English CEFR/Octanove and Korean KRDict remain optional"
+  },
+  "freshProfileOutOfBox": {
+    "schema": 1,
+    "testedAt": "2026-12-22T07:48:58.852Z",
+    "scope": "full built WXT extension, fresh profile, local test articles; real browser and chrome.storage/IndexedDB; no manual dictionary import or mode selection",
+    "languages": {
+      "ja": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 5,
+        "dictionaryEntries": 102999,
+        "autoInstalled": true,
+        "clickedWord": "日本語",
+        "inline": "（日語）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      },
+      "ko": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 2,
+        "dictionaryEntries": 226068,
+        "autoInstalled": true,
+        "clickedWord": "도서관",
+        "inline": "（圖書館）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      },
+      "ru": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 3,
+        "dictionaryEntries": 97422,
+        "autoInstalled": true,
+        "clickedWord": "обучение",
+        "inline": "（課程；學習；教育）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      },
+      "es": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 11,
+        "dictionaryEntries": 28744,
+        "autoInstalled": true,
+        "clickedWord": "artículo",
+        "inline": "（章節，詞條，條目，條款，文章，物品，商品，關節；冠詞）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      }
+    }
+  },
+  "unitTests": {
+    "command": "npm test",
+    "total": 300,
+    "passed": 299,
+    "skipped": 1,
+    "failed": 0
+  },
+  "regressionSuites": [
+    "WXT full embedded 80,969 acceptance",
+    "four-level English in-place fixture",
+    "installed extension chrome.storage + My words regression",
+    "page-language routing",
+    "multilingual real-resource/context regression",
+    "browser privacy static test updated for local bundled-manifest reads"
+  ],
+  "privacy": {
+    "newLocalFetches": [
+      "bundled-multilingual/manifest.json",
+      "bundled-multilingual/<locale>.json"
+    ],
+    "basis": "chrome.runtime.getURL; no network origin; only four bundle locales"
+  },
+  "limitations": [
+    "Only the five supported languages are claimed",
+    "Candidate dictionaries are ungraded research and glosses may use mixed Chinese script",
+    "Words not covered by local dictionary have no invented gloss",
+    "First-use local indexing time, long-run memory and low-end devices not profiled",
+    "Native site permission, OS voice/accessibility and rights/public release approval remain unchanged"
+  ],
+  "package": {
+    "directory": "dist/browser-v018-out-of-box-beta",
+    "runtimeRevision": "419b3fae35fca0f48164bd6ff7e76fba96a56eb2",
+    "completeKit": {
+      "file": "PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip",
+      "bytes": 46143429,
+      "sha256": "4705683744017b3d246c1e451a5be005dd0d6a60830f5225a7e98deeff60b069",
+      "entries": 114,
+      "extensionFiles": 105,
+      "resourceFiles": 7,
+      "embeddedForms": 80969,
+      "embeddedMultilingual": {
+        "ja": 102999,
+        "ko": 226068,
+        "ru": 97422,
+        "es": 28744
+      }
+    },
+    "fullExtension": {
+      "file": "PARENO-Browser-v0.18-All-Languages-Full-Extension.zip",
+      "bytes": 44860688,
+      "sha256": "1ea1455962ffaa92536dad0dbe0ff48f6832e37305060c9beb831a2d18cd79e7"
+    },
+    "extractedFinalZipValidated": true
+  }
+}

@@ -1,5 +1,7 @@
 # Browser V0.18 follow-up — four-level manual feedback, updated in place
 
+> Superseded for non-English coverage by [`out-of-box-languages-v018.md`](out-of-box-languages-v018.md): the final package bundles ja/ko/ru/es dictionaries and supports the same four-level click flow in all five supported languages.
+
 Date: 2026-12-22 (Asia/Almaty). Branch: `feat/dictionary-v0.10-unified`.
 This revision replaces the earlier two-state prompt that re-scanned the whole
 page after every choice. The browser side is implemented locally in
