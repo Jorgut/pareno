@@ -14,3 +14,11 @@ test('P03 preserves original extension feedback actions and diagnostic revision'
  assert.ok(source.includes("['known','unfamiliar','unsure']"));
  assert.ok(source.includes('v.localService===true'));
 });
+test('click-to-unfamiliar prompt is local and reuses the reading feedback map',()=>{
+ const source=read('daily-reader.js');
+ assert.ok(source.includes('function showWordCheck(hit)'));
+ assert.ok(source.includes('function openWordCheck(e)'));
+ assert.ok(source.includes("button('不认识，显示解释'"));
+ assert.match(source,/chooseWordFeedback\(hit,'unfamiliar'\)/);
+ assert.ok(source.includes("document.addEventListener('click',openWordCheck,true)"));
+});
