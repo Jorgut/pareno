@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {SETUP_KEY,setupSteps,normalizeSetup,transitionSetup,bindSetupGuide} from '../browser-extension/setup-guide.mjs';
+test('P04 onboarding progress normalizes and advances without changing preferences',()=>{
+ let state=normalizeSetup(null);
+ assert.deepEqual(state,{schema:1,step:0,dismissed:false});
+ assert.equal(transitionSetup(state,'back').step,0);
+ state=transitionSetup(state,'next');assert.equal(state.step,1);
+ state=transitionSetup(state,'next');assert.equal(state.step,2);
+ assert.equal(transitionSetup(state,'next').dismissed,true);
+ assert.equal(transitionSetup(state,'skip').dismissed,true);
+ assert.deepEqual(transitionSetup(state,'reopen'),normalizeSetup(null));
+ assert.equal(normalizeSetup({schema:1,step:100}).step,2);
+ assert.equal(normalizeSetup({schema:1,step:'2'}).step,0);
+});
+test('P04 guide resumes locally, jumps to existing controls and does not authorize sites',async()=>{
+ const nodes=new Map();const focused=[];
+ const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:false,disabled:false,textContent:'',handlers:{},addEventListener(k,f){this.handlers[k]=f},focus(){focused.push(id)},scrollIntoView(){}});return nodes.get(id)}};
+ const writes=[];const saved={schema:1,step:2,dismissed:false};
+ const storage={get:async key=>({[key]:saved}),set:async value=>{writes.push(value)}};
+ await bindSetupGuide(doc,storage);
+ assert.equal(doc.getElementById('setup-progress').textContent,'Step 3 of 3');
+ assert.equal(doc.getElementById('setup-next').textContent,'Finish guide');
+ doc.getElementById('setup-jump').handlers.click();
+ assert.equal(focused.at(-1),'daily-on');assert.equal(writes.length,0);
+ await doc.getElementById('setup-next').handlers.click();
+ assert.deepEqual(writes,[{[SETUP_KEY]:{schema:1,step:2,dismissed:true}}]);
+ assert.equal(doc.getElementById('setup-guide').hidden,true);
+ await doc.getElementById('setup-reopen').handlers.click();
+ assert.equal(doc.getElementById('setup-progress').textContent,'Step 1 of 3');
+ assert.equal(doc.getElementById('setup-guide').hidden,false);
+});
+test('P04 guide only uses existing controls and has no permission API calls',()=>{
+ const html=readFileSync(new URL('../browser-extension/popup.html',import.meta.url),'utf8');
+ const source=readFileSync(new URL('../browser-extension/setup-guide.mjs',import.meta.url),'utf8');
+ for(const step of setupSteps)assert.ok(html.includes('id="'+step.target+'"'));
+ for(const id of ['setup-guide','setup-progress','setup-heading','setup-description','setup-jump','setup-back','setup-next','setup-skip','setup-status','setup-reopen'])assert.ok(html.includes('id="'+id+'"'));
+ assert.doesNotMatch(source,/permissions\.request|scripting\.executeScript|parenoDailySites|languagePrefs|readingPrefs/);
+});

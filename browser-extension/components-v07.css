@@ -1,0 +1,14 @@
+/* Shared extension-page components. Content-script UI remains isolated. */
+:is(.browser-popup,.browser-panel){background:var(--paper);color:var(--ink);font:var(--font-body)/1.5 var(--font-ui)}
+:is(.browser-popup,.browser-panel) .brand-mark{display:grid;place-items:center;width:32px;height:32px;flex:none;background:#22221f;color:var(--accent);border-radius:var(--radius-control);font:24px Georgia,serif;margin:0}
+:is(.browser-popup,.browser-panel) :is(.popup-brand,.panel-brand){display:flex;align-items:center;gap:10px;padding:16px 0;font-size:14px}
+:is(.browser-popup,.browser-panel) :is(.popup-brand,.panel-brand) strong{font-size:13px;letter-spacing:1.5px}
+:is(.browser-popup,.browser-panel) :is(.popup-brand,.panel-brand) small{display:block;color:var(--mute);font:11px/1.4 var(--font-ui)}
+:is(.browser-popup,.browser-panel) :is(button,select){color:var(--ink);background:var(--raised);border:1px solid var(--edge);border-radius:var(--radius-control);min-height:var(--control-height);font:inherit}
+:is(.browser-popup,.browser-panel) button{margin:6px 0;padding:8px 10px;font-size:var(--font-small);font-weight:550;cursor:pointer}
+:is(.browser-popup,.browser-panel) .primary-action{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+:is(.browser-popup,.browser-panel) button:disabled{opacity:.5;cursor:default}
+:is(.browser-popup,.browser-panel) .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-control)}
+:is(.browser-popup,.browser-panel) label{min-width:0}
+:is(.browser-popup,.browser-panel) .ui-icon{width:var(--icon-size);height:var(--icon-size);vertical-align:middle;flex:none;margin-inline-end:5px}
+:is(.browser-popup,.browser-panel) [hidden]{display:none!important}

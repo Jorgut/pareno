@@ -1,44 +1,199 @@
 // Classic content script. The build prepends the original editorial glossary.
 (()=>{if(globalThis.__parenoDailyReader)return;globalThis.__parenoDailyReader=true;
 const attr='data-pareno-daily-v051',selector='span['+attr+']',excluded='script,style,noscript,template,input,textarea,select,button,a,code,pre,svg,math,[contenteditable],[role="textbox"],[hidden],[aria-hidden="true"],[inert],nav,aside,header,footer,['+attr+']';
-let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,pageMode='auto';
+let observer,timer,enabled=false,epoch=0,terms=[],single=new Map(),phrases=[],limit=30,hoverTimer=null,tip=null,hoverNode=null,hoverTerm=null,leaveTimer=null,feedback=new Map(),activeRoot=null,packInstalled=false,frequencyEntries=0,studyGrades=new Map(),preferredLevel='unset',pageMode='auto',tipAnchor=null,tipPinned=false;
 const revision='v052-phrase-1';
-function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,pageMode,dictionaryEntries:terms.length,packInstalled,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
+function publish(state,extra={}){globalThis.__parenoDailyStatus={schema:1,revision,state,pageMode,dictionaryEntries:terms.length,packInstalled,frequencyEntries,studyGradeEntries:studyGrades.size,annotations:0,scannedNodes:0,scannedChars:0,...extra}}
 publish('starting');
 const api=globalThis.chrome?.storage;if(!api)return;
-function hideTip(){clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null}
+function hideTip(restoreFocus=false){const anchor=tipAnchor;clearTimeout(hoverTimer);clearTimeout(leaveTimer);tip?.remove();tip=null;hoverNode=null;hoverTerm=null;tipAnchor=null;tipPinned=false;if(restoreFocus===true&&anchor?.isConnected)anchor.focus({preventScroll:true})}
+// Original, bounded editorial inflection inventory; no generic suffix guessing.
+const inflectionAliases=/* morphology:start */{"evaluates":"evaluate","evaluated":"evaluate","evaluating":"evaluate","persuades":"persuade","persuaded":"persuade","persuading":"persuade","prototypes":"prototype","prototyped":"prototype","prototyping":"prototype","prioritizes":"prioritize","prioritized":"prioritize","prioritizing":"prioritize","streamlines":"streamline","streamlined":"streamline","streamlining":"streamline","consolidates":"consolidate","consolidated":"consolidate","consolidating":"consolidate","differentiates":"differentiate","differentiated":"differentiate","differentiating":"differentiate","synthesizes":"synthesize","synthesized":"synthesize","synthesizing":"synthesize","persists":"persist","persisted":"persist","persisting":"persist","occupants":"occupant","constraints":"constraint","hypotheses":"hypothesis","methodologies":"methodology","inferences":"inference","assumptions":"assumption","frameworks":"framework","affordances":"affordance","repositories":"repository","stakeholders":"stakeholder","deliverables":"deliverable","incentives":"incentive","bottlenecks":"bottleneck","annotations":"annotation","counterexamples":"counterexample","invariants":"invariant","anecdotes":"anecdote","rubrics":"rubric","implications":"implication","typologies":"typology","corpora":"corpus","premises":"premise","revisions":"revision","metaphors":"metaphor","thresholds":"threshold","contingencies":"contingency","subscriptions":"subscription","regressions":"regression","acquisitions":"acquisition"}/* morphology:end */;
+function resolveSingle(surface){const exact=single.get(surface);if(exact)return exact;const lemma=inflectionAliases[surface],row=lemma?single.get(lemma):null;return row?.source==='editorial'?{...row,surface,matchKind:'inflection'}:null}
+// Source headword/POS evidence only; never a verified contextual sense grade.
+ const studyEditions={"03047c8ce4d81f82764a08e4a75861a9e2e84ec4b4293459a8335e1a0e574dd1":[5000,3575],"ea33f96e433d6d1b11f6d166652ad05059a75f24c727c9b0183192c0a6092bfa":[20000,6078],"01891d85468287bcdd0ba3555adda299c7962e95a1ddb059f82a7b64206ada1c":[50000,6336]};
+ const sourceLevels=['A1','A2','B1','B2','C1','C2'];
+ function readStudyGrades(p){const edition=p&&studyEditions[p.digest];if(p?.schema!==1||!Array.isArray(edition)||p.count!==edition[0]||p.entries?.length!==edition[1])return new Map();const index=new Map();for(const row of p.entries){if(!row||typeof row.term!=='string'||!row.term||row.term.length>256||index.has(row.term)||!Array.isArray(row.grades)||!row.grades.length||row.grades.some(g=>!g||typeof g.pos!=='string'||!g.pos||g.pos.length>128||!sourceLevels.slice(0,4).includes(g.level)))return new Map();index.set(row.term,row.grades)}return index}
+ function gradePriority(row){const grades=studyGrades.get(row.term);if(!grades||row.matchKind==='inflection'||!sourceLevels.includes(preferredLevel))return 0;const unique=new Set(grades.map(g=>g.level));if(unique.size!==1)return 0;return sourceLevels.indexOf(grades[0].level)>sourceLevels.indexOf(preferredLevel)?1:0}
+ /* context-runtime:start */
+// English context vs English dictionary text, not a multilingual WSD model.
+// No persistence, network, automatic selection or calibrated probability.
+const stop=new Set('a an and are as at be been being by for from had has have in into is it its of on or that the their them these they this to was were will with you your can could should would not than then there which who what when where'.split(' '));
+const tokens=s=>new Set((String(s).normalize('NFC').toLowerCase().match(/[a-z]+/g)||[]).filter(w=>w.length>=3&&!stop.has(w)));
+function rankContext(senses,context,term=''){
+ if(!Array.isArray(senses)||typeof context!=='string'||context.length>2000)throw Error('Invalid context');
+ const ctx=tokens(context);for(const w of tokens(term))ctx.delete(w);
+ const ranked=senses.map((sense,i)=>{
+  const words=tokens([...(sense.definitions||[]),sense.gloss||''].join(' '));
+  const evidence=[...ctx].filter(w=>words.has(w)).sort();
+  return {sense,index:i,score:evidence.length,evidence};
+ }).sort((a,b)=>b.score-a.score||a.index-b.index);
+ const first=ranked[0],second=ranked[1];
+ const usable=ctx.size>=2&&first?.score>=2&&first.score>(second?.score??0);
+ return {ranked:usable?ranked:ranked.sort((a,b)=>a.index-b.index),grade:usable?'tentative lexical overlap':'abstain',probability:null,selected:null};
+}
+/* context-inventory:start */
+const editorialContextSenses={
+  "architecture": [
+    {
+      "gloss": "架构",
+      "definitions": [
+        "software system components architecture service database application modules interfaces"
+      ]
+    },
+    {
+      "gloss": "建筑学",
+      "definitions": [
+        "building design architecture architect construction facade structure materials"
+      ]
+    }
+  ],
+  "circulation": [
+    {
+      "gloss": "流线",
+      "definitions": [
+        "building pedestrian corridors circulation stairs visitors movement routes lobby floor"
+      ]
+    },
+    {
+      "gloss": "循环",
+      "definitions": [
+        "blood circulation heart vessels oxygen arteries cardiovascular"
+      ]
+    }
+  ],
+  "equity": [
+    {
+      "gloss": "股权",
+      "definitions": [
+        "shares shareholders ownership company capital investors investment valuation stake"
+      ]
+    },
+    {
+      "gloss": "公平",
+      "definitions": [
+        "fairness access equality inclusion equitable social opportunity barriers"
+      ]
+    }
+  ],
+  "deduction": [
+    {
+      "gloss": "演绎推理",
+      "definitions": [
+        "logic inference premises conclusion reasoning argument proof"
+      ]
+    },
+    {
+      "gloss": "扣除",
+      "definitions": [
+        "tax income expense taxable allowance payroll salary deductible"
+      ]
+    }
+  ],
+  "regression": [
+    {
+      "gloss": "回归",
+      "definitions": [
+        "statistics model prediction coefficient linear variables analysis regression"
+      ]
+    },
+    {
+      "gloss": "退化",
+      "definitions": [
+        "development decline deterioration loss abilities symptoms skills behavior"
+      ]
+    }
+  ],
+  "acquisition": [
+    {
+      "gloss": "获取",
+      "definitions": [
+        "users customers acquisition learning language skills marketing signups"
+      ]
+    },
+    {
+      "gloss": "收购",
+      "definitions": [
+        "company merger acquisition corporate takeover shares ownership deal purchase"
+      ]
+    }
+  ],
+  "friction": [
+    {
+      "gloss": "摩擦",
+      "definitions": [
+        "surface force resistance motion contact materials coefficient sliding"
+      ]
+    },
+    {
+      "gloss": "阻碍",
+      "definitions": [
+        "users interaction checkout friction workflow steps obstacles onboarding effort usability"
+      ]
+    }
+  ]
+};
+/* context-inventory:end */
+// Restrict evidence to the sentence fragment around the exact target offset.
+// Never retain the passage itself in the result.
+function contextualEvidence(row,text,at,end){
+ if(row?.source!=='editorial'||!Object.hasOwn(editorialContextSenses,row.term)||typeof text!=='string'||!Number.isInteger(at)||!Number.isInteger(end)||at<0||end<=at||end>text.length)return null;
+ const candidates=editorialContextSenses[row.term];
+ if(candidates.map(s=>s.gloss).join('；')!==row.gloss)return null;
+ const before=text.slice(Math.max(0,at-240),at).split(/[.!?。！？\n]/u).at(-1)||'';
+ const after=text.slice(end,end+240).split(/[.!?。！？\n]/u)[0]||'';
+ const result=rankContext(candidates,before+' '+after,row.term);
+ if(result.grade==='abstain')return {kind:'abstain'};
+ const top=result.ranked[0];
+ return {kind:'tentative',gloss:top.sense.gloss,evidence:top.evidence};
+}
+/* context-runtime:end */
+const markContext=new WeakMap();
 const feedbackPrefix='parenoDailyFeedbackV1:';
 const feedbackKey=r=>feedbackPrefix+(r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+(r.sourceVersion||globalThis.__parenoDailyGlossary.version))+':'+r.term;
 function clear(){hideTip();observer?.disconnect();for(const mark of document.querySelectorAll(selector))mark.remove()}
-function eligibleText(n,cache){const p=n.parentElement;if(!p||p.closest(excluded)||!n.data.trim()||n.data.length>20000)return false;const visible=e=>{if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visible(e.parentElement);cache.set(e,v);return v};return visible(p)}
+function visibleElement(e,cache){if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visibleElement(e.parentElement,cache);cache.set(e,v);return v}
+function eligibleText(n,cache){const p=n.parentElement;return Boolean(p&&!p.closest(excluded)&&n.data.trim()&&n.data.length<=20000&&visibleElement(p,cache))}
 function chooseArticleRoot(){const cache=new WeakMap();for(const selector of ['[data-testid="twitterArticleRichTextView"], [data-testid="twitterArticleReadView"]','article','[data-testid="primaryColumn"]','main, [role="main"]']){let best=null,score=0;for(const root of [...document.querySelectorAll(selector)].slice(0,12)){if(root.closest(excluded))continue;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});let chars=0,nodes=0;while(nodes<60&&chars<12000&&walker.nextNode()){chars+=walker.currentNode.length;nodes++}if(chars>score){best=root;score=chars}}if(best)return best}return null}
 function articleRoot(){return activeRoot?.isConnected?activeRoot:null}
 function scan(){if(!enabled)return;observer?.disconnect();try{
- const root=chooseArticleRoot();if(activeRoot&&activeRoot!==root)hideTip();activeRoot=root;if(!root){publish('no-readable-root');return;}
+ const root=chooseArticleRoot();if(activeRoot&&activeRoot!==root)hideTip();activeRoot=root;
+ const visibilityCache=new WeakMap();for(const mark of document.querySelectorAll(selector)){const parent=mark.parentElement;if(!root||!root.contains(mark)||!parent||parent.closest(excluded)||!visibleElement(parent,visibilityCache)){if(hoverNode===mark||tipAnchor===mark)hideTip();mark.remove()}}
+ if(!root){publish('no-readable-root');return;}
  const existing=[...root.querySelectorAll(selector)],seen=new Set(existing.map(x=>x.getAttribute(attr)));let left=limit-existing.length;if(left<=0){publish('annotated',{annotations:existing.length,budgetReached:true});return;}
  const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
  const nodes=[];let chars=0;while(walk.nextNode()&&nodes.length<2000){const n=walk.currentNode;if(chars+n.length>50000)break;chars+=n.length;nodes.push(n)}
  const word=/[\p{L}\p{N}\p{M}_]/u;
- for(const node of nodes){if(left<=0)break;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
+ // Rank eligible unique terms across the bounded readable region, not paragraph by paragraph.
+ const candidates=new Map(),knownTerms=new Set();let order=0;
+ const priority=row=>{const state=feedback.get(feedbackKey(row));return state==='unfamiliar'?3:state==='unsure'?2:1};
+ for(const node of nodes){const nodeOrder=order++;const raw=node.data,lower=raw.toLowerCase(),matches=[];if(lower.length!==raw.length)continue;
  // First reserve all full phrase occurrences, even if already known or annotated.
  const reserved=[];
  for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(word.test(raw[at-1]||'')||word.test(raw[end]||''))continue;reserved.push({...row,at,end})}}
  reserved.sort((a,b)=>(b.end-b.at)-(a.end-a.at)||a.at-b.at||a.term.localeCompare(b.term));
  const full=[];for(const p of reserved){if(!full.some(x=>p.at<x.end&&p.end>x.at))full.push(p)}
- for(const p of full)if(!seen.has(p.term)&&feedback.get(feedbackKey(p))!=='known')matches.push(p);
- for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=single.get(match[0]);if(!row||seen.has(row.term)||feedback.get(feedbackKey(row))==='known')continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;matches.push({...row,at,end})}
- matches.sort((a,b)=>Number(Boolean(b.domain))-Number(Boolean(a.domain))||Number(feedback.get(feedbackKey(b))==='unfamiliar')-Number(feedback.get(feedbackKey(a))==='unfamiliar')||a.at-b.at||b.term.length-a.term.length);
- const selected=[];for(const m of matches){if(left<=0)break;if(seen.has(m.term)||selected.some(x=>m.at<x.end&&m.end>x.at))continue;seen.add(m.term);selected.push(m);left--}
- selected.sort((a,b)=>a.at-b.at);
- for(const m of selected.reverse()){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',m.term+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';tail.parentNode.insertBefore(span,tail)}
+ for(const p of full){if(feedback.get(feedbackKey(p))==='known'){knownTerms.add(p.term);continue}if(!seen.has(p.term))matches.push(p)}
+ for(const match of lower.matchAll(/[a-z][a-z'-]{1,39}/g)){const row=resolveSingle(match[0]);if(!row)continue;const at=match.index,end=at+match[0].length;if(word.test(raw[at-1]||'')||word.test(raw[end]||'')||full.some(p=>at<p.end&&end>p.at))continue;if(feedback.get(feedbackKey(row))==='known'){knownTerms.add(row.term);continue}if(!seen.has(row.term))matches.push({...row,at,end})}
+ // Phrase reservation guarantees non-overlap before unique-term ranking.
+ for(const m of matches){if(!candidates.has(m.term))candidates.set(m.term,{...m,node,nodeOrder,priority:priority(m)})}
  }
- const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0});
- }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true})}}
+ // Preserve editorial priority, then prefer less frequent source forms within ECDICT only.
+ const frequencyOrder=(a,b)=>{const x=a.frequencyRank??0,y=b.frequencyRank??0;return Number(x>0)-Number(y>0)||y-x};
+ const ranked=[...candidates.values()].sort((a,b)=>b.priority-a.priority||Number(Boolean(b.domain))-Number(Boolean(a.domain))||Number(b.source==='editorial')-Number(a.source==='editorial')||gradePriority(b)-gradePriority(a)||frequencyOrder(a,b)||a.nodeOrder-b.nodeOrder||a.at-b.at||b.term.length-a.term.length);
+ const selectedByNode=new Map();
+ for(const m of ranked.slice(0,left)){const list=selectedByNode.get(m.node)||[];list.push(m);selectedByNode.set(m.node,list);left--}
+ for(const [node,selected] of selectedByNode){
+ const original=node.data;
+ for(const m of selected.sort((a,b)=>b.end-a.end)){const tail=node.splitText(m.end),span=document.createElement('span');span.setAttribute(attr,m.term);if(m.matchKind==='inflection')span.setAttribute('data-pareno-surface',m.surface);span.lang='zh-Hans';span.dir='auto';span.tabIndex=0;span.setAttribute('role','button');span.setAttribute('aria-label',(m.surface?m.surface+' (base: '+m.term+')':m.term)+' · '+m.gloss+' · Open vocabulary actions');span.textContent='（'+m.gloss+'）';span.title='PARENO · '+m.term+' · '+m.gloss+' · '+(m.source==='ECDICT'?'ECDICT research resource':m.domain?'unreviewed domain glossary':'original editorial draft')+' · possible meanings, not context-verified';span.style.cssText='font-size:.76em;opacity:.82;font-weight:normal;color:inherit;cursor:pointer;';const context=contextualEvidence(m,original,m.at,m.end);if(context)markContext.set(span,context);tail.parentNode.insertBefore(span,tail)}
+ }
+ const annotations=root.querySelectorAll(selector).length;publish(annotations?'annotated':nodes.length?'no-matches':'no-readable-text',{annotations,scannedNodes:nodes.length,scannedChars:chars,budgetReached:left<=0,eligibleNewTerms:candidates.size,knownTermsSkipped:knownTerms.size,ranking:'feedback-first-v1',gradeCoverage:'unverified',studyMatchedTerms:[...candidates.values()].filter(r=>studyGrades.has(r.term)&&r.matchKind!=='inflection').length});
+ }catch{publish('scan-error')}finally{if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-hidden','inert','style','class']})}}
  function schedule(){if(timer!=null)return;timer=setTimeout(()=>{timer=null;scan()},250)}
- async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;if(pageMode==='paused'){publish('page-paused');return}if(pageMode!=='once'&&(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin))){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
- packInstalled=p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000;if(packInstalled)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT'})}
+ async function configure(){const generation=++epoch;const s=await api.local.get(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyStudyV1']);if(generation!==epoch)return;clearTimeout(timer);timer=null;clear();activeRoot=null;enabled=false;terms=[];single=new Map();phrases=[];packInstalled=false;frequencyEntries=0;studyGrades=new Map();preferredLevel='unset';if(pageMode==='paused'){publish('page-paused');return}if(pageMode!=='once'&&(!Array.isArray(s.parenoDailySites)||!s.parenoDailySites.includes(location.origin))){publish('site-off');return}if((s.languagePrefs?.target??'en')!=='en'||(s.languagePrefs?.support??'zh-Hans')!=='zh-Hans'){publish('language-mismatch');return}if(s.readingPrefs?.unknownGrades===false){publish('ungraded-disabled');return}studyGrades=readStudyGrades(s.parenoDailyStudyV1);preferredLevel=sourceLevels.includes(s.readingPrefs?.level)?s.readingPrefs.level:'unset';publish('starting');limit=[10,30,60].includes(s.readingPrefs?.density)?s.readingPrefs.density:30;const p=s.parenoDailyBilingualV1,merged=new Map();
+ packInstalled=p?.schema===1&&p.digest==='5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed'&&p.entries?.length===10000;if(packInstalled)for(const e of p.entries){if(typeof e.term==='string'&&typeof e.gloss==='string'&&e.gloss.length<=320)merged.set(e.term,{term:e.term,gloss:e.gloss,source:'ECDICT',frequencyRank:Number.isInteger(e.frequencyRank)&&e.frequencyRank>=1500&&e.frequencyRank<=30000?e.frequencyRank:null})}
  for(const e of globalThis.__parenoDailyGlossary.entries)merged.set(e.term,{...e,source:'editorial'});
- terms=[...merged.values()];single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));const keys=terms.map(feedbackKey),saved=await api.local.get(keys);if(generation!==epoch)return;feedback=new Map(Object.entries(saved).filter(([,v])=>['known','unfamiliar','unsure'].includes(v)));enabled=true;observer=new MutationObserver(schedule);scan()}
+ terms=[...merged.values()];frequencyEntries=terms.filter(e=>Number.isInteger(e.frequencyRank)).length;single=new Map(terms.filter(e=>/^[a-z][a-z'-]{1,39}$/.test(e.term)).map(e=>[e.term,e]));phrases=terms.filter(e=>!single.has(e.term));const keys=terms.map(feedbackKey),saved=await api.local.get(keys);if(generation!==epoch)return;feedback=new Map(Object.entries(saved).filter(([,v])=>['known','unfamiliar','unsure'].includes(v)));enabled=true;observer=new MutationObserver(schedule);scan()}
 
 // Hover uses the visible text node and exact local match. No wrapping of every word.
 function wordAt(x,y,target){
@@ -49,25 +204,25 @@ function wordAt(x,y,target){
  for(const row of phrases){let at=-1;while((at=lower.indexOf(row.term,at+1))>=0){const end=at+row.term.length;if(offset<at||offset>end||boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(rect)phraseHits.push({node,row,rect})}}
  if(phraseHits.length)return phraseHits.sort((a,b)=>b.row.term.length-a.row.term.length)[0];
  for(const m of raw.matchAll(/[a-zA-Z][a-zA-Z'-]{1,39}/g)){
-  const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;const term=m[0].toLowerCase(),row=single.get(term);if(!row)return null;
-  const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(!rect)return null;return {node,row,rect};
+  const at=m.index,end=at+m[0].length;if(offset<at||offset>end)continue;if(boundary.test(raw[at-1]||'')||boundary.test(raw[end]||''))continue;const term=m[0].toLowerCase(),row=resolveSingle(term);if(!row)return null;
+  const r=document.createRange();r.setStart(node,at);r.setEnd(node,end);const rect=[...r.getClientRects()].find(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom);if(!rect)return null;return {node,row,rect,context:contextualEvidence(row,raw,at,end)};
  }return null;
 }
-function showTip(hit){
- if(!enabled||!hit.node.isConnected)return;tip?.remove();
- const host=document.createElement('div');host.setAttribute('data-pareno-hover-v051','');host.style.cssText='position:fixed;z-index:2147483647;pointer-events:auto;left:0;top:0;';
+function showTip(hit,pinned=false){
+ if(!enabled||!hit.node.isConnected)return;tip?.remove();tipPinned=pinned;tipAnchor=pinned&&hit.node instanceof HTMLElement?hit.node:null;
+ const host=document.createElement('div');host.setAttribute('data-pareno-hover-v051','');host.style.cssText='all:initial;position:fixed;z-index:2147483647;pointer-events:auto;left:0;top:0;';
  const shadow=host.attachShadow({mode:'open'}),panel=document.createElement('div');
- panel.setAttribute('role','dialog');panel.setAttribute('aria-label','PARENO vocabulary actions');panel.style.cssText='background:#20201e;color:#faf9f5;max-width:min(300px,85vw);padding:10px 12px;border-radius:7px;box-shadow:0 4px 18px #0004;font:13px/1.5 system-ui;overflow-wrap:anywhere;white-space:normal;';
- const word=document.createElement('strong');word.textContent=hit.row.term;word.style.cssText='display:block;color:#e4cda0;font-size:14px;';
- const gloss=document.createElement('div');gloss.textContent=hit.row.gloss;gloss.lang='zh-Hans';
- const source=document.createElement('small');source.textContent=(hit.row.source==='ECDICT'?'ECDICT research':hit.row.domain?'PARENO '+hit.row.domain+' draft':'PARENO editorial')+' · possible meanings';source.style.cssText='display:block;color:#c5c5c5;font-size:10px;margin-top:5px';
- panel.append(word,gloss,source);const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='font:11px system-ui;margin-top:6px;color:#e4cda0';const state=feedback.get(feedbackKey(hit.row));status.textContent=state?'Learning: '+state:'';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-top:8px';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:12px system-ui;padding:5px 8px;border:1px solid #777;border-radius:4px;background:#353532;color:#faf9f5;cursor:pointer';b.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;e.stopPropagation();Promise.resolve().then(fn).catch(err=>{status.textContent=err.message||'Local action unavailable.'})});actions.append(b)};button('Speak',()=>{const s=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance;const voice=s?.getVoices().filter(v=>v.localService===true&&/^en(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.default)-Number(a.default))[0];if(!voice||!U)throw Error('No local English voice available.');const u=new U(hit.row.term);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{status.textContent='Local speech failed.'};s.cancel();s.speak(u);status.textContent='Local speech requested.'});for(const choice of ['known','unfamiliar','unsure'])button(choice,()=>api.local.set({[feedbackKey(hit.row)]:choice}));button('Reset',()=>api.local.remove(feedbackKey(hit.row)));button('Close',hideTip);panel.append(actions,status);shadow.append(panel);document.documentElement.append(host);tip=host;
- const rect=panel.getBoundingClientRect();host.style.left=Math.max(8,Math.min(hit.rect.left,innerWidth-rect.width-8))+'px';host.style.top=Math.max(8,hit.rect.bottom+8+rect.height<innerHeight?hit.rect.bottom+8:hit.rect.top-rect.height-8)+'px';
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','PARENO vocabulary actions');panel.setAttribute('aria-modal','false');const dark=globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches===true;const palettes=/* design-palette:start */{"light":{"surface":"#faf9f5","ink":"#22221f","mute":"#595951","edge":"#b4afa3","focus":"#795b23","well":"#eeece5"},"dark":{"surface":"#292b26","ink":"#f2efe5","mute":"#bdbdb1","edge":"#787b6d","focus":"#e4cda0","well":"#30332c"}}/* design-palette:end */;const colors=palettes[dark?'dark':'light'];panel.style.cssText='box-sizing:border-box;background:'+colors.surface+';color:'+colors.ink+';border:1px solid '+colors.edge+';width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain;padding:14px;border-radius:12px;box-shadow:0 8px 28px #0003;font:13px/1.5 system-ui;overflow-wrap:anywhere;white-space:normal;';
+ const word=document.createElement('strong');word.textContent=hit.row.surface||hit.row.term;word.style.cssText='display:block;color:'+colors.ink+';font:600 20px/1.3 system-ui;margin-bottom:6px;';
+ const gloss=document.createElement('div');gloss.textContent=hit.row.gloss;gloss.lang='zh-Hans';gloss.style.cssText='font-size:14px;line-height:1.65;';
+ const source=document.createElement('small');source.textContent=(hit.row.source==='ECDICT'?'ECDICT research':hit.row.domain?'PARENO '+hit.row.domain+' draft':'PARENO editorial')+' · possible meanings';source.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:6px';
+ panel.append(word);if(hit.row.matchKind==='inflection'){const base=document.createElement('small');base.textContent='Base form: '+hit.row.term+' · editorial inflection';base.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-bottom:6px';panel.append(base)}panel.append(gloss,source);if(hit.context){const hint=document.createElement('div');hint.style.cssText='font-size:12px;line-height:1.5;color:'+colors.ink+';background:'+colors.well+';padding:8px;border-radius:8px;margin-top:8px';if(hit.context.kind==='tentative'){const heading=document.createElement('strong');heading.textContent='Tentative contextual meaning: '+hit.context.gloss;const evidence=document.createElement('div');evidence.textContent='Editorial cue overlap: '+hit.context.evidence.join(', ')+' · not context-verified';hint.append(heading,evidence)}else hint.textContent='Context evidence insufficient. All possible meanings retained.';panel.append(hint)}const gradeRecords=studyGrades.get(hit.row.term);if(gradeRecords?.length){const evidence=document.createElement('small');evidence.textContent='CEFR-J 1.6 '+(hit.row.matchKind==='inflection'?'base-form ':'headword ')+'records: '+gradeRecords.map(g=>g.level+' ('+g.pos+')').join(', ')+' · not context-verified';evidence.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:4px';panel.append(evidence)}if(Number.isInteger(hit.row.frequencyRank)){const rank=document.createElement('small');rank.textContent='ECDICT source frequency rank: '+hit.row.frequencyRank.toLocaleString('en-US')+' (not a CEFR grade)';rank.style.cssText='display:block;color:'+colors.mute+';font-size:11px;margin-top:4px';panel.append(rank)}const status=document.createElement('div');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.style.cssText='font:12px system-ui;margin-top:8px;color:'+colors.mute;const state=feedback.get(feedbackKey(hit.row));status.textContent=state?'Learning: '+state:'';const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font:12px system-ui;min-height:32px;padding:6px 9px;border:1px solid '+colors.edge+';border-radius:8px;background:'+colors.well+';color:'+colors.ink+';cursor:pointer;';b.addEventListener('focus',()=>{b.style.outline='2px solid '+colors.focus;b.style.outlineOffset='2px'});b.addEventListener('blur',()=>{b.style.outline='';b.style.outlineOffset=''});b.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;e.stopPropagation();Promise.resolve().then(fn).catch(err=>{status.textContent=err.message||'Local action unavailable.'})});actions.append(b)};button('Speak',()=>{const s=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance;const voice=s?.getVoices().filter(v=>v.localService===true&&/^en(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.default)-Number(a.default))[0];if(!voice||!U)throw Error('No local English voice available.');const u=new U(hit.row.surface||hit.row.term);u.voice=voice;u.lang=voice.lang;u.onerror=()=>{status.textContent='Local speech failed.'};s.cancel();s.speak(u);status.textContent='Local speech requested.'});for(const choice of ['known','unfamiliar','unsure'])button(choice,()=>api.local.set({[feedbackKey(hit.row)]:choice}));button('Reset',()=>api.local.remove(feedbackKey(hit.row)));button('Close',()=>hideTip(true));panel.append(actions,status);shadow.append(panel);document.documentElement.append(host);tip=host;
+ const rect=panel.getBoundingClientRect();host.style.left=Math.max(8,Math.min(hit.rect.left,innerWidth-rect.width-8))+'px';const preferred=hit.rect.bottom+8+rect.height<=innerHeight-8?hit.rect.bottom+8:hit.rect.top-rect.height-8;host.style.top=Math.max(8,Math.min(preferred,innerHeight-rect.height-8))+'px';
 }
-document.addEventListener('pointermove',e=>{if(!enabled||e.pointerType==='touch'||e.buttons)return;if(tip&&e.composedPath().includes(tip)){clearTimeout(leaveTimer);return}const hit=wordAt(e.clientX,e.clientY,e.target);if(!hit){if(tip){clearTimeout(leaveTimer);leaveTimer=setTimeout(hideTip,350)}else hideTip();return}clearTimeout(leaveTimer);if(hoverNode===hit.node&&hoverTerm===hit.row.term)return;hideTip();hoverNode=hit.node;hoverTerm=hit.row.term;hoverTimer=setTimeout(()=>showTip(hit),350)}, {passive:true});
-function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target instanceof Element?e.target.closest(selector):null;if(!mark)return;const row=terms.find(x=>x.term===mark.getAttribute(attr));if(!row)return;e.preventDefault();e.stopPropagation();hideTip();showTip({node:mark,row,rect:mark.getBoundingClientRect()});tip?.shadowRoot?.querySelector('button')?.focus()}
+document.addEventListener('pointermove',e=>{if(!enabled||e.pointerType==='touch'||e.buttons)return;if(tip&&(tipPinned||e.composedPath().includes(tip))){clearTimeout(leaveTimer);return}const hit=wordAt(e.clientX,e.clientY,e.target);if(!hit){if(tip){clearTimeout(leaveTimer);leaveTimer=setTimeout(hideTip,350)}else hideTip();return}clearTimeout(leaveTimer);if(hoverNode===hit.node&&hoverTerm===hit.row.term)return;hideTip();hoverNode=hit.node;hoverTerm=hit.row.term;hoverTimer=setTimeout(()=>showTip(hit),350)}, {passive:true});
+function openAnnotation(e){if(!enabled||!e.isTrusted)return;const mark=e.target instanceof Element?e.target.closest(selector):null;if(!mark)return;const row=terms.find(x=>x.term===mark.getAttribute(attr));if(!row)return;e.preventDefault();e.stopPropagation();hideTip();const surface=mark.getAttribute('data-pareno-surface');showTip({node:mark,row:surface?{...row,surface,matchKind:'inflection'}:row,rect:mark.getBoundingClientRect(),context:markContext.get(mark)},true);tip?.shadowRoot?.querySelector('button')?.focus()}
 document.addEventListener('click',openAnnotation,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target instanceof Element&&e.target.closest(selector))openAnnotation(e)}},true);
-document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{passive:true});document.addEventListener('pointerleave',hideTip);document.addEventListener('scroll',hideTip,{capture:true,passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{passive:true});document.addEventListener('pointerleave',()=>{if(!tipPinned)hideTip()});document.addEventListener('scroll',e=>{if(!tip||!e.composedPath().includes(tip))hideTip()},{capture:true,passive:true});window.addEventListener('resize',()=>hideTip());document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip){const pinned=tipPinned;hideTip(pinned);if(pinned){e.preventDefault();e.stopPropagation()}}});
 
  // Explicit extension-world commands, never page messages or DOM events.
  globalThis.__parenoDailyControl=async mode=>{
@@ -76,6 +231,6 @@ document.addEventListener('pointerdown',e=>{if(!tip||!e.composedPath().includes(
   try{await configure()}catch{enabled=false;clear();publish('configuration-error')}
   return globalThis.__parenoDailyStatus;
  };
- api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear();publish('configuration-error')})});
+ api.onChanged.addListener((changes,area)=>{if(area==='local'&&(['parenoDailySites','languagePrefs','readingPrefs','parenoDailyBilingualV1','parenoDailyStudyV1'].some(k=>k in changes)||Object.keys(changes).some(k=>k.startsWith(feedbackPrefix))))configure().catch(()=>{enabled=false;clear();publish('configuration-error')})});
  configure().catch(()=>{enabled=false;clear();publish('configuration-error')});
 })();
