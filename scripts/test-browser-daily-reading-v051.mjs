@@ -60,7 +60,7 @@ try{browser=await chromium.launch();const page=await browser.newPage();await pag
  assert.ok(await dialog.getByRole('button',{name:'Speak',exact:true}).evaluate(el=>parseFloat(getComputedStyle(el).minHeight)>=40));
  assert.equal(await dialog.getByRole('button',{name:'Speak',exact:true}).evaluate(el=>el.getRootNode().activeElement===el),true);
  await page.keyboard.press('Tab');
- assert.equal(await dialog.getByRole('button',{name:'known',exact:true}).evaluate(el=>el.getRootNode().activeElement===el),true);
+ assert.equal(await dialog.getByRole('button',{name:'不认识',exact:true}).evaluate(el=>el.getRootNode().activeElement===el),true);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
  assert.equal(await annotation.evaluate(el=>document.activeElement===el),true);
  await page.emulateMedia({forcedColors:'none'});await page.setViewportSize({width:1280,height:720});

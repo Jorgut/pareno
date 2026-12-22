@@ -1,6 +1,6 @@
-// Reader-bundle interaction regression: click an unannotated article word,
-// choose "unfamiliar" in the local prompt, then see the saved gloss. The pages
-// and dictionary are controlled local fixtures; this is not an accuracy claim.
+// Reader-bundle interaction regression: four-level manual feedback updates only
+// the clicked word, inserts/removes its inline gloss in place, and never starts
+// a whole-page scan. Controlled local article and mocked chrome.storage.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -37,10 +37,11 @@ try{
  const mark='[data-pareno-daily-v051]';
  const marked=()=>page.locator('#reading '+mark).evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
  const initial=await marked();assert.equal(initial.length,10);assert.equal(new Set(initial).size,10);
- // Choose a deterministic dictionary word outside the exhausted density budget.
- const target=terms.find(term=>!initial.includes(term));assert.ok(target,'an unannotated candidate is required');
- const targetGloss=glossary.entries.find(e=>e.term===target).gloss;
- assert.equal(await page.locator('#reading [data-pareno-daily-v051="'+target+'"]').count(),0);
+ await page.evaluate(()=>{globalThis.__initialStatus=globalThis.__parenoDailyStatus;globalThis.__initialMarkRefs=[...document.querySelectorAll('#reading [data-pareno-daily-v051]')]});
+ const sameStatus=()=>page.evaluate(()=>globalThis.__initialStatus===globalThis.__parenoDailyStatus);
+ const originalRefsConnected=()=>page.evaluate(()=>globalThis.__initialMarkRefs.every(el=>el.isConnected));
+ const stateOf=term=>page.evaluate(term=>Object.entries(globalThis.__pilotSettings()).filter(([k])=>k.startsWith('parenoDailyFeedbackV1:')&&k.endsWith(':'+term)).map(([,v])=>v),term).then(rows=>rows[0]??null);
+ const unannotated=()=>marked().then(current=>terms.filter(term=>!current.includes(term)));
 
  async function wordCenter(term){
   return page.evaluate(term=>{
@@ -49,54 +50,66 @@ try{
     if(node.parentElement?.closest('[data-pareno-daily-v051]'))continue;
     const at=node.data.toLowerCase().indexOf(term);if(at<0)continue;
     const range=document.createRange();range.setStart(node,at);range.setEnd(node,at+term.length);
-    const rect=[...range.getClientRects()][0];if(!rect)continue;
+    const first=[...range.getClientRects()][0];if(!first)continue;
     node.parentElement.scrollIntoView({block:'center'});
-    const updated=[...range.getClientRects()][0]||rect;
-    window.getSelection().removeAllRanges();
-    return {x:updated.left+updated.width/2,y:updated.top+updated.height/2};
+    const rect=[...range.getClientRects()][0]||first;window.getSelection().removeAllRanges();
+    return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
    }
    throw Error('No visible word range for '+term);
   },term);
  }
+ async function chooseUnannotated(term,label,state){
+  const before=await marked();const point=await wordCenter(term);await page.mouse.click(point.x,point.y);
+  const prompt=page.getByRole('dialog',{name:'PARENO word check'});await prompt.waitFor();
+  assert.equal((await prompt.textContent()).includes(glossary.entries.find(e=>e.term===term).gloss),false,'gloss must wait for the choice');
+  for(const name of ['不认识','比较模糊','感觉熟悉','认识'])assert.equal(await prompt.getByRole('button',{name,exact:true}).count(),1);
+  await prompt.getByRole('button',{name:label,exact:true}).click();
+  await page.waitForFunction(({term,state})=>Object.entries(globalThis.__pilotSettings()).some(([k,v])=>k.startsWith('parenoDailyFeedbackV1:')&&k.endsWith(':'+term)&&v===state),{term,state});
+  await page.waitForTimeout(600);
+  assert.equal(await sameStatus(),true,'choosing a level must not trigger a new scan');
+  assert.equal(await originalRefsConnected(),true,'existing annotations must remain the same DOM nodes');
+  assert.equal(await page.evaluate(()=>globalThis.__parenoDailyStatus.annotations),await page.locator('#reading '+mark).count());
+  if(state==='known'){assert.equal((await marked()).includes(term),false,'known must not add an inline hint');assert.equal((await marked()).length,before.length)}
+  else{assert.equal((await marked()).includes(term),true,label+' must add an inline hint');assert.equal((await marked()).length,before.length+1);const m=page.locator('#reading '+mark+'[data-pareno-daily-v051="'+term+'"]');assert.ok((await m.textContent()).startsWith('（'));assert.equal(await m.getAttribute('data-pareno-feedback'),state)}
+  assert.equal(await stateOf(term),state);
+ }
 
-const point=await wordCenter(target);await page.mouse.click(point.x,point.y);
-const prompt=page.getByRole('dialog',{name:'PARENO word check'});await prompt.waitFor();
-await mkdir('artifacts/browser-click-unfamiliar',{recursive:true});await page.screenshot({path:'artifacts/browser-click-unfamiliar/word-check-prompt.png'});
- assert.equal((await prompt.textContent()).includes(targetGloss),false,'meaning must wait for the unfamiliar choice');
- assert.equal((await page.locator('#reading '+mark).count()),10);
- const unknown=prompt.getByRole('button',{name:'不认识，显示解释',exact:true});assert.equal(await unknown.count(),1);
- await unknown.click();
-await page.waitForFunction(term=>[...document.querySelectorAll('[data-pareno-daily-v051]')].some(el=>el.getAttribute('data-pareno-daily-v051')===term),target);
-const targetMark=page.locator('#reading [data-pareno-daily-v051="'+target+'"]');assert.equal(await targetMark.count(),1);
-assert.equal((await marked()).length,10,'marking unfamiliar must still respect the density budget');
-await page.screenshot({path:'artifacts/browser-click-unfamiliar/after-unfamiliar.png'});
- assert.ok((await targetMark.textContent()).includes(targetGloss),'the explanation must appear after marking unfamiliar');
- assert.equal(await page.getByRole('dialog',{name:'PARENO word check'}).count(),0);
- const saved=await page.evaluate(term=>Object.entries(globalThis.__pilotSettings()).filter(([k,v])=>k.startsWith('parenoDailyFeedbackV1:')&&k.endsWith(':'+term)&&v==='unfamiliar'),target);
- assert.equal(saved.length,1);
- // The new annotation remains a normal vocabulary dialog with the existing feedback state.
- await targetMark.click();
- const full=page.getByRole('dialog',{name:'PARENO vocabulary actions'});await full.waitFor();
- assert.ok((await full.textContent()).includes(targetGloss));assert.ok((await full.textContent()).includes('Learning: unfamiliar'));
- await page.keyboard.press('Escape');await full.waitFor({state:'detached'});
- // Pause must restore the literal text, and resume must restore the unfamiliar mark.
- const sourceText=await page.locator('#reading').evaluate(el=>el.textContent);
- await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
- await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='page-paused');
- assert.equal(await page.locator('#reading').evaluate(el=>el.textContent),sourceText.replace(/（[^）]*）/g,''));
- await page.evaluate(()=>globalThis.__parenoDailyControl('auto'));
- await targetMark.waitFor();assert.ok((await marked()).includes(target));
- // "Known" is still available in the same local prompt and suppresses the hint.
- const after=await marked();const knownTarget=terms.find(term=>!after.includes(term));assert.ok(knownTarget);
- const knownPoint=await wordCenter(knownTarget);await page.mouse.click(knownPoint.x,knownPoint.y);
- await prompt.waitFor();await prompt.getByRole('button',{name:'认识',exact:true}).click();
- await page.waitForFunction(term=>Object.entries(globalThis.__pilotSettings()).some(([k,v])=>k.startsWith('parenoDailyFeedbackV1:')&&k.endsWith(':'+term)&&v==='known'),knownTarget);
- assert.equal(await page.locator('#reading [data-pareno-daily-v051="'+knownTarget+'"]').count(),0);
- assert.equal(await page.getByRole('dialog',{name:'PARENO word check'}).count(),0);
+ const openUnannotated=await unannotated();assert.equal(openUnannotated.length,5);
+ const [wordUnknown,wordUnsure,wordFamiliar,wordKnown]=openUnannotated;
+ await chooseUnannotated(wordUnknown,'不认识','unfamiliar');
+ await page.screenshot({path:'artifacts/browser-click-unfamiliar/after-unfamiliar.png'});
+ await chooseUnannotated(wordUnsure,'比较模糊','unsure');
+ await chooseUnannotated(wordFamiliar,'感觉熟悉','familiar');
+ await chooseUnannotated(wordKnown,'认识','known');
+ assert.equal((await marked()).length,13);
+ report.firstPhrase={words:{unknown:wordUnknown,unsure:wordUnsure,familiar:wordFamiliar,known:wordKnown},annotationsBefore:10,annotationsAfterFourChoices:13,stateOrder:['unfamiliar','unsure','familiar','known'],unannotatedChoiceNoScan:true,inlineGlossAddedForFirstThree:true,knownChoiceNoInline:true};
 
- report.firstWord={word:target,gloss:targetGloss,beforeAnnotations:10,beforeAnnotated:false,clickedWithTrustedMouse:true,glossHiddenUntilChoice:true,afterMarked:true,savedFeedback:'unfamiliar',afterAnnotations:(await marked()).length,explanation:await targetMark.textContent(),pauseRestoredExact:true};
- report.knownWord={word:knownTarget,savedFeedback:'known',annotated:false};
+ // Re-open the same marked word and move it through levels in place.
+ const word=wordUnknown,gloss=glossary.entries.find(e=>e.term===word).gloss,target=page.locator('#reading '+mark+'[data-pareno-daily-v051="'+word+'"]');
+ await target.click();let full=page.getByRole('dialog',{name:'PARENO vocabulary actions'});await full.waitFor();assert.ok((await full.textContent()).includes('当前标记：不认识'));
+ for(const [label,state] of [['比较模糊','unsure'],['感觉熟悉','familiar']]){
+  await full.getByRole('button',{name:label,exact:true}).click();await page.waitForFunction(({term,state})=>Object.entries(globalThis.__pilotSettings()).some(([k,v])=>k.startsWith('parenoDailyFeedbackV1:')&&k.endsWith(':'+term)&&v===state),{term:word,state});
+  await page.waitForTimeout(250);assert.equal(await target.count(),1);assert.ok((await target.textContent()).includes(gloss));assert.equal(await target.getAttribute('data-pareno-feedback'),state);assert.equal(await sameStatus(),true);await target.click();await full.waitFor();
+ }
+ await full.getByRole('button',{name:'认识',exact:true}).click();
+ await page.waitForFunction(term=>![...document.querySelectorAll('#reading [data-pareno-daily-v051]')].some(el=>el.getAttribute('data-pareno-daily-v051')===term),word);
+ await page.waitForTimeout(600);assert.equal(await sameStatus(),true);assert.equal(await originalRefsConnected(),true);assert.equal(await target.count(),0);assert.equal((await marked()).length,12);
+ report.inPlaceTransitions={word,states:['unfamiliar','unsure','familiar','known'],glossAddedThenRemovedOnlyForWord:true,unchangedOtherMarks:true,noRescan:true};
+
+ // Removing an already auto-annotated word by choosing known must not cause the
+ // freed density slot to be refilled through a full page scan.
+ const originalWord=initial[0],originalMark=page.locator('#reading '+mark+'[data-pareno-daily-v051="'+originalWord+'"]');
+ await originalMark.click();full=page.getByRole('dialog',{name:'PARENO vocabulary actions'});await full.waitFor();await full.getByRole('button',{name:'认识',exact:true}).click();
+ await page.waitForFunction(term=>![...document.querySelectorAll('#reading [data-pareno-daily-v051]')].some(el=>el.getAttribute('data-pareno-daily-v051')===term),originalWord);
+ await page.waitForTimeout(600);assert.equal(await sameStatus(),true);assert.equal(await originalMark.count(),0);assert.equal((await marked()).length,11);
+ assert.equal(await stateOf(originalWord),'known');
+ report.autoMarkToKnown={word:originalWord,removedOnlyThisHint:true,newHintsNotInjectedByFullScan:true,annotationsAfter:11,otherMarksStable:true};
+
+ // An explicit control refresh still performs a full scan and honors feedback.
+ await page.evaluate(()=>globalThis.__parenoDailyControl('once'));await page.waitForFunction(()=>globalThis.__parenoDailyStatus?.state==='annotated');
+ assert.ok(!(await marked()).includes(wordUnknown));assert.ok(!(await marked()).includes(wordKnown));assert.ok(!(await marked()).includes(originalWord));
+ report.explicitRefresh={honorsManualFeedback:true,annotations:(await marked()).length};
  report.browserVersion=await browser.version();
- await writeFile('artifacts/browser-click-unfamiliar/report.json',JSON.stringify({status:'click-unfamiliar-fixture-passed',...report},null,2)+'\n');
- console.log(JSON.stringify({status:'click-unfamiliar-fixture-passed',...report},null,2));
+ await writeFile('artifacts/browser-click-unfamiliar/report.json',JSON.stringify({status:'manual-feedback-inplace-passed',...report},null,2)+'\n');
+ console.log(JSON.stringify({status:'manual-feedback-inplace-passed',...report},null,2));
 }finally{await browser.close();await new Promise(r=>server.close(r))}
