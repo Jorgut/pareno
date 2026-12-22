@@ -47,11 +47,17 @@ try{
   const p=await stored(STUDY_KEY);assert.equal(p.entries.length,edition.graded);assert.equal(p.count,edition.count);
   tiers.push({forms:edition.count,gradedForms:p.entries.length,installMs:Math.round(performance.now()-t)});
  }
- const study=await stored(STUDY_KEY);
+ let study=await stored(STUDY_KEY);
  await panel.locator('#study-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.alloc(STUDY_PACKS[0].bytes)});
  await panel.locator('#study-install').click();
  await poll(statusIncludes('study-status','checksum mismatch'),'study corrupt input rejection');
  assert.deepEqual(await stored(STUDY_KEY),study);
+ // The frozen R04 baseline predates the direct CEFR-J 6864 pack. Test that
+ // pack above, then restore the legacy 50k study list so the comparison uses
+ // a resource shape both bundles understand.
+ const legacyTier=STUDY_PACKS.find(e=>!e.kind&&e.count===50000);
+ await panel.locator('#study-file').setInputFiles(resolve(studyDir,'en-study-50000.json'));await panel.locator('#study-install').click();
+ await poll(async()=> (await stored(STUDY_KEY))?.digest===legacyTier.digest,'restore legacy 50k study tier');study=await stored(STUDY_KEY);
  // Actual verified imported entries, separate intercepted fixture for the content script.
  const glossary=JSON.parse(await readFile(join(dir,'daily-glossary.json'),'utf8'));
  const builtIn=new Set(glossary.entries.map(r=>r.term));
@@ -70,7 +76,7 @@ try{
  const marks=await page.locator('[data-pareno-daily-v051]').evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
  assert.deepEqual(marks,terms);
  const diag=await page.evaluate(()=>globalThis.__parenoDailyStatus);
- assert.equal(diag.packInstalled,true);assert.equal(diag.studyGradeEntries,6336);
+ assert.equal(diag.packInstalled,true);assert.equal(diag.studyGradeEntries,legacyTier.graded);
  await page.evaluate(()=>globalThis.__parenoDailyControl('paused'));
  assert.equal(await page.locator('#body').textContent(),text);
  // Compare the same real-resource snapshots and synthetic long article with the frozen R04 bundle.
