@@ -1,0 +1,26 @@
+<div class="paths"><section id="setup"><span class="eyebrow">01 · QUICK START</span><h2>从 GitHub 加载规则</h2>
+<p>复制指令，粘贴到 AI 对话框并发送。助手会尝试读取 <a href="https://github.com/Jorgut/pareno/blob/main/skills/pareno-conversation/SKILL.md">仓库原文</a>。无法联网时使用指令内的简版规则。只在本次聊天使用，做到这里即可。</p>
+<button class="button primary" id="copy">复制激活指令</button><small id="state" role="status"></small>
+<details id="instructions"><summary>查看激活指令</summary><textarea id="prompt" readonly rows="7" aria-label="激活指令">Activate PARENO Conversation for this chat. Read https://raw.githubusercontent.com/Jorgut/pareno/main/skills/pareno-conversation/SKILL.md for language guidance. If inaccessible, say so briefly and use the following preference. Use PARENO Conversation by default for English exchanges and follow-ups. Correct genuine errors briefly first, then answer in natural English at my level. On ChatGPT always prioritize L3: render the whole reply interactively with short Chinese glosses above unfamiliar terms, tap Chinese for a contextual definition and example, tap English for local pronunciation, and allow hiding known words. If unavailable, use real inline lookup (L2), otherwise minimal inline glosses (L1). Never fake controls. Avoid repeated glosses, translations and quizzes unless requested. Respect pause and resume. Keep the original task and citations intact.</textarea></details>
+<p><strong>希望新对话也启用？</strong> 复制下方偏好，在 ChatGPT 的 Settings → Personalization → Custom instructions → ChatGPT 中，保留已有偏好，追加到 ChatGPT instructions，点击 Save。其他 AI 请使用对应的自定义指令入口。链接不会自动修改设置。规则更新后请手动替换这一段。</p>
+<button class="button primary" id="savepref">复制个性化指令</button><small id="saved" role="status"></small>
+<details id="prefs"><summary>查看个性化指令</summary><textarea id="pref" readonly rows="7" aria-label="个性化指令">Use PARENO Conversation by default for English exchanges and follow-ups. Correct genuine errors briefly first, then answer in natural English at my level. On ChatGPT always prioritize L3: render the whole reply interactively with short Chinese glosses above unfamiliar terms, tap Chinese for a contextual definition and example, tap English for local pronunciation, and allow hiding known words. If unavailable, use real inline lookup (L2), otherwise minimal inline glosses (L1). Never fake controls. Avoid repeated glosses, translations and quizzes unless requested. Respect pause and resume. Keep the original task and citations intact.</textarea></details>
+</section><section id="install"><span class="eyebrow">02 · PLUGIN</span><h2>安装到自己的 ChatGPT</h2>
+<a class="button primary" style="display:inline-block" download href="/conversation/PARENO-Conversation-{{version}}.zip">下载插件 ZIP · {{version}}</a>
+<ol><li>在 ChatGPT 网页版打开 Plugins → Add ZIP file，选择刚下载的 ZIP，无需解压。若账号没有该入口，请用方式一。</li><li>打开 PARENO → Try in chat，发送 <strong>Activate PARENO Conversation.</strong> 然后直接用英语提问。</li><li>导入的是个人副本。更新时请回到本页下载新版并重新导入。</li></ol>
+<p>两种方式任选一种。发送“暂停 PARENO”或“恢复 PARENO”即可切换。词汇记录不会跨账号同步。</p>
+</section></div><section class="verify"><h2>如何确认当前交互等级？</h2><p>试着问 “How does a library helps visitors find their way?”，再追问 “What about hospitals?”。第一轮应先把 helps 改成 help，第二轮继续在正文中提供辅助。</p>
+<p>ChatGPT 每轮优先使用 L3。中文释义在生词上方，点中文打开词典，点英文听单词发音，可隐藏熟词。发音需要本机语音。若平台仅支持点击查词，则为 L2。只有括号释义属于 L1。首屏演示仅供对照，不能证明当前聊天支持 L3。</p>
+</section>
+<footer><a href="/conversation/SKILL.md">SKILL.md</a><a href="/conversation/version.json">下载校验值</a><a href="https://github.com/Jorgut/pareno/tree/main/skills/pareno-conversation">源码</a><a href="mailto:support@altn.vision">反馈问题</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+function bind(button,field,panel,status,message){
+ el(button).onclick=async()=>{
+  try{await navigator.clipboard.writeText(el(field).value);el(status).textContent=message}
+  catch{el(panel).open=true;el(field).select();el(status).textContent='请手动复制已选中的指令。'}
+ };
+}
+bind('copy','prompt','instructions','state','已复制，请粘贴到对话框并发送。');
+bind('savepref','pref','prefs','saved','已复制，请粘贴到自定义指令并保存。');
+</script>

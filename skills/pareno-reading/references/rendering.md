@@ -23,3 +23,4 @@ ChatGPT Chat: continuous Markdown and inline glosses, native pronunciation only 
 The shared annotation selector consumes explicitly contextualized source spans (lemma, POS, sense, gloss, protected flag). Reject invalid spans, skip protected content, preserve the original text, prefer first occurrence, respect known/unknown feedback and density. Unknown lexical levels must remain unknown; high-importance domain terms may receive a contextual hint without a fabricated CEFR level. The browser demo has local CSV import and manual support selection; native host integration is not implied.
 
 Dictionary details may show local definitions, source attribution and ARPAbet pronunciations alongside contextual glosses. ARPAbet is not IPA or audio. Keep word/definition/example playback separate. Do not hide ambiguity or invent source definitions. No unauthorized commercial score or client audio claim.
+
