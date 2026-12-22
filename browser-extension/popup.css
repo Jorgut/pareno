@@ -4,7 +4,14 @@
 fieldset{min-width:0;border:1px solid #ddd5c5;border-radius:8px;margin:12px 0;padding:12px}fieldset label{display:block;margin:8px 0}#daily-site{font-size:12px;overflow-wrap:anywhere}#daily-status{font-size:12px;line-height:1.45;overflow-wrap:anywhere}#daily-on{background:#24231f;color:#faf9f5;border-color:#24231f}#daily-check{margin-bottom:0}
 
 /* V0.7 popup candidate. Scoped to preserve side panel styling and runtime contracts. */
-.browser-popup{width:340px;max-width:100vw}
+/* Fixed intrinsic action-popup width: a viewport-relative cap can trap Chrome's
+   auto-sized popup at its initial narrow viewport. Side panel stays responsive. */
+html:has(>body.browser-popup){width:360px;min-width:360px}
+.browser-popup{width:360px;min-width:360px;max-width:none}
+.browser-popup .popup-brand>div{min-width:0;flex:1}
+.browser-popup .version-label{flex:none}
+.browser-popup .setup-guide .action-grid button{margin:4px 0}
+.browser-popup #setup-skip{min-height:32px;margin:4px 0 0}
 .browser-popup main{padding:0 16px 16px}
 .browser-popup .version-label{margin-inline-start:auto;font-size:10px;letter-spacing:1px;color:var(--mute)}
 .browser-popup .popup-section{padding:14px 0;border-top:1px solid var(--line)}

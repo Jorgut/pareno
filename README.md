@@ -388,6 +388,18 @@ Open “Feedback” at the bottom of the Obsidian sidebar or Settings → PARENO
 - Pareno Desktop: [proprietary license](desktop/LICENSE), source available for development, audit and official builds; no unauthorized redistribution or commercial reuse.
 - Third-party data has separate terms: [attribution](datasets/ATTRIBUTION.md), [CMUdict license](datasets/dictionary/cmudict/LICENSE), [Open English WordNet license](datasets/dictionary/oewn/LICENSE.md) and [Princeton WordNet license](datasets/dictionary/oewn/WNDB_License.txt). The project's MIT license does not supersede these terms.
 
+### Product icon system
+
+<p align="center">
+  <img src="brand/pareno-browser-icon.svg" width="88" alt="PARENO Browser"> &nbsp;
+  <img src="brand/pareno-conversation-icon.svg" width="88" alt="PARENO Conversation"> &nbsp;
+  <img src="brand/pareno-reader-icon.svg" width="88" alt="PARENO Reader"> &nbsp;
+  <img src="brand/pareno-dictionary-icon.svg" width="88" alt="PARENO Dictionary">
+</p>
+<p align="center"><sub>Browser · Conversation · Reader · Dictionary</sub></p>
+
+Browser and Conversation V1.3, Reader V1.0, and Dictionary B2 / R40 V1.3 are approved design assets, not application releases. The parent brand, Desktop and Writer / Obsidian retain their existing identity. [Icon specifications and masters](docs/design/icon-system-v1.3.md).
+
 ### Brand and copyright
 
 PARENO brand identity, app icon and original visual design: © 2026 ArchIntera. Original icon assets are in [brand/](brand/). This attribution does not change the existing MIT, Desktop proprietary or third-party data licenses, or revoke previously granted permissions.

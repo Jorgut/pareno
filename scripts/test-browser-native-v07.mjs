@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
-const dir=resolve('browser-extension'),profile=await mkdtemp(join(tmpdir(),'pareno-native-'));
+const dir=resolve(process.argv[2]||'browser-extension'),profile=await mkdtemp(join(tmpdir(),'pareno-native-'));
 let context;
 try{
  context=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:false,args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
@@ -21,7 +21,7 @@ try{
  await popup.goto(base+'popup.html');
  await popup.locator('#setup-guide').waitFor();
  await popup.waitForFunction(()=>document.querySelector('#target').value==='en'&&document.querySelector('#density').value==='30');
- assert.equal(await popup.evaluate(()=>chrome.runtime.getManifest().version),'0.7.0');
+ assert.equal(await popup.evaluate(()=>chrome.runtime.getManifest().version),'0.9.0');
  assert.equal(await popup.evaluate(()=>chrome.permissions.contains({origins:['https://example.org/*']})),false);
  await popup.locator('#setup-next').click();await popup.waitForFunction(()=>document.querySelector('#setup-progress').textContent==='Step 2 of 3');
  await popup.reload();await popup.waitForFunction(()=>document.querySelector('#setup-progress').textContent==='Step 2 of 3');
@@ -44,10 +44,10 @@ try{
  await popup.waitForFunction(()=>document.querySelector('#report-output').value.length>0);
  const report=JSON.parse(await popup.locator('#report-output').inputValue());
  assert.equal(report.kind,'pareno-reading-diagnostic');assert.equal(report.state,'unsupported-page');
- assert.equal(report.extensionVersion,'0.7.0');assert.ok(!JSON.stringify(report).includes('chrome-extension://'));
+ assert.equal(report.extensionVersion,'0.9.0');assert.ok(!JSON.stringify(report).includes('chrome-extension://'));
  const downloadPromise=popup.waitForEvent('download');
  await popup.locator('#report-download').click();const reportDownload=await downloadPromise;
  assert.equal(reportDownload.suggestedFilename(),'pareno-reading-diagnostic.json');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({status:'native-unpacked-chromium-smoke-passed',version:'0.7.0',checks:['installed MV3 extension','real extension page runtime','guide persistence','popup/sidepanel native storage roundtrip','local sample lookup','no default host grant','no default registered content scripts','zero page errors'],limits:'No toolbar click, live-site grant, real Chrome stable/macOS or external website acceptance'}));
+ console.log(JSON.stringify({status:'native-unpacked-chromium-smoke-passed',version:'0.9.0',loadedFrom:process.argv[2]?'extracted-beta-package':'source-checkout',checks:['installed MV3 extension','real extension page runtime','guide persistence','popup/sidepanel native storage roundtrip','local sample lookup','no default host grant','no default registered content scripts','zero page errors'],limits:'No toolbar click, live-site grant, real Chrome stable/macOS or external website acceptance'}));
 }finally{await context?.close();await rm(profile,{recursive:true,force:true})}

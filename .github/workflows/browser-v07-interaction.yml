@@ -5,15 +5,19 @@ on:
       - 'browser-extension/**'
       - 'scripts/test-browser-daily-reading-v051.mjs'
       - 'scripts/test-browser-ui-v07.mjs'
+      - 'scripts/test-browser-popup-startup-v09.mjs'
       - 'scripts/test-browser-native-v07.mjs'
       - 'scripts/test-browser-x-v08.mjs'
       - 'scripts/test-browser-publishing-v08.mjs'
+      - 'scripts/test-browser-hud-v09.mjs'
+      - 'scripts/test-browser-general-coverage-v09.mjs'
       - 'scripts/test-browser-resources-v08.mjs'
       - 'scripts/lexical-v04d-data.py'
       - 'scripts/lexical-v04d-grading.py'
       - 'scripts/lexical-v04e-frequency.py'
       - 'scripts/lexical-v04e-study-lists.py'
       - 'scripts/package-browser-v07.py'
+      - 'scripts/browser-package-inventory-v09.json'
       - 'scripts/preflight-browser-store-v08.py'
       - 'scripts/*browser-language-eval-v07.mjs'
       - '.github/workflows/browser-v07-interaction.yml'
@@ -33,8 +37,11 @@ jobs:
       - run: node scripts/test-browser-daily-reading-v051.mjs
       - run: node scripts/test-browser-x-v08.mjs
       - run: node scripts/test-browser-publishing-v08.mjs
+      - run: node scripts/test-browser-hud-v09.mjs
+      - run: node scripts/test-browser-general-coverage-v09.mjs
 
       - run: node scripts/test-browser-ui-v07.mjs
+      - run: node scripts/test-browser-popup-startup-v09.mjs
 
       - run: node scripts/test-browser-language-eval-v07.mjs
 
@@ -48,14 +55,27 @@ jobs:
           node-version: 22
       - run: npm install --no-save --package-lock=false playwright@1.51.0
       - run: npx playwright install --with-deps chromium
-      - run: xvfb-run -a node scripts/test-browser-native-v07.mjs
+      - name: Build and preflight exact candidate package
+        run: |
+          python3 scripts/package-browser-v07.py
+          python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
+          mkdir -p "$RUNNER_TEMP/pareno-beta-unpacked"
+          python3 -m zipfile -e artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip "$RUNNER_TEMP/pareno-beta-unpacked"
+      - name: Native extension smoke from the extracted ZIP
+        run: xvfb-run -a node scripts/test-browser-native-v07.mjs "$RUNNER_TEMP/pareno-beta-unpacked"
   beta-package:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/package-browser-v07.py
-      - run: python3 scripts/preflight-browser-store-v08.py artifacts/browser-v07/PARENO-Browser-0.7.0-beta.1.zip
+      - run: python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip
+      - name: Verify independent ZIP generation from a source archive without Git metadata
+        run: |
+          mkdir -p "$RUNNER_TEMP/pareno-source-export"
+          git archive HEAD browser-extension scripts/package-browser-v07.py scripts/browser-package-inventory-v09.json scripts/preflight-browser-store-v08.py LICENSE | tar -x -C "$RUNNER_TEMP/pareno-source-export"
+          (cd "$RUNNER_TEMP/pareno-source-export" && python3 scripts/package-browser-v07.py --source-archive && python3 scripts/preflight-browser-store-v08.py artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip)
+          cmp artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip "$RUNNER_TEMP/pareno-source-export/artifacts/browser-v09/PARENO-Browser-0.9.0-beta.1.zip"
 
   pinned-resource-acceptance:
     runs-on: ubuntu-24.04

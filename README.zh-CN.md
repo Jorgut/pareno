@@ -427,6 +427,18 @@ Desktop 的签名、公证、DMG、Sparkle 更新和 Paddle 接入计划见 [doc
 
 - **第三方词库**：不受项目 MIT 自动授权，见 [数据来源与许可](datasets/ATTRIBUTION.md)、[CMUdict 原始许可](datasets/dictionary/cmudict/LICENSE)、[OEWN 许可](datasets/dictionary/oewn/LICENSE.md) 和 [Princeton WordNet 许可](datasets/dictionary/oewn/WNDB_License.txt)。
 
+### 产品图标体系
+
+<p align="center">
+  <img src="brand/pareno-browser-icon.svg" width="88" alt="PARENO Browser"> &nbsp;
+  <img src="brand/pareno-conversation-icon.svg" width="88" alt="PARENO Conversation"> &nbsp;
+  <img src="brand/pareno-reader-icon.svg" width="88" alt="PARENO Reader"> &nbsp;
+  <img src="brand/pareno-dictionary-icon.svg" width="88" alt="PARENO Dictionary">
+</p>
+<p align="center"><sub>Browser · Conversation · Reader · Dictionary</sub></p>
+
+Browser 与 Conversation V1.3、Reader V1.0 及 Dictionary B2 / R40 V1.3 均为已确认品牌资产，不代表产品已经发布。母品牌、Desktop 与 Writer / Obsidian 保持原有标识。 [图标规范与母版](docs/design/icon-system-v1.3.md).
+
 ### 品牌与版权
 
 PARENO（并言）品牌标识、应用图标及原创视觉设计：© 2026 ArchIntera。图标源文件位于 [brand/](brand/)。品牌归属声明不改变现有 MIT、Desktop 专有许可或第三方数据许可，也不追溯撤销已经授予的许可。

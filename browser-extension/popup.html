@@ -3,20 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARENO Browser</title><link rel="stylesheet" href="popup.css"></head>
 <body class="browser-popup">
 <main>
-  <header class="popup-brand"><span class="brand-mark" aria-hidden="true">P.</span><div><strong>PARENO</strong><small>Reading assistant</small></div><span class="version-label">BETA</span></header>
-  <section id="setup-guide" class="setup-guide" aria-labelledby="setup-heading" hidden>
-    <p id="setup-progress" class="setup-progress" aria-live="polite"></p>
-    <h2 id="setup-heading" tabindex="-1">Get started</h2>
-    <p id="setup-description"></p>
-    <button id="setup-jump" class="primary-action" type="button">Open relevant controls</button>
-    <div class="action-grid"><button id="setup-back" type="button">Back</button><button id="setup-next" type="button">Next</button></div>
-    <button id="setup-skip" class="text-action" type="button">Skip guide</button>
-    <p id="setup-status" role="status" aria-live="polite"></p>
-  </section>
+  <header class="popup-brand"><img class="brand-mark" src="brand/icon-32.png" width="32" height="32" alt=""><div><strong>PARENO</strong><small>Reading assistant</small></div><span class="version-label">BETA</span></header>
   <section class="popup-section" aria-labelledby="site-heading">
     <h1 id="site-heading">Reading assistance</h1>
     <p id="daily-site" class="site-label"></p>
-    <p id="daily-status" role="status" aria-live="polite" class="reading-status"></p>
+    <p id="daily-status" role="status" aria-live="polite" class="reading-status">Checking local site settings…</p>
     <div class="action-grid"><button id="daily-on" disabled>Enable automatic reading</button><button id="daily-off" disabled>Disable on this site</button></div>
     <button id="daily-check" disabled><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="icons-v07.svg#status"></use></svg>Check reading status</button>
     <details id="reading-report"><summary>Reading diagnostic</summary><p class="hint">Generate a local report with counts and status only. No page text or website address.</p><button id="report-refresh" type="button">Generate report</button><label>Review report<textarea id="report-output" readonly rows="8" spellcheck="false"></textarea></label><button id="report-download" type="button" disabled>Download report</button><p id="report-status" role="status" aria-live="polite"></p></details>
@@ -28,6 +19,15 @@
     <div class="action-grid"><button id="annotate" class="primary-action">Annotate this page</button><button id="restore"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="icons-v07.svg#reset"></use></svg>Restore original text</button></div>
     <button id="side"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="icons-v07.svg#book"></use></svg>Open reading side panel</button>
     <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <section id="setup-guide" class="setup-guide" aria-labelledby="setup-heading" hidden>
+    <p id="setup-progress" class="setup-progress" aria-live="polite"></p>
+    <h2 id="setup-heading" tabindex="-1">Get started</h2>
+    <p id="setup-description"></p>
+    <button id="setup-jump" class="primary-action" type="button">Open relevant controls</button>
+    <div class="action-grid"><button id="setup-back" type="button">Back</button><button id="setup-next" type="button">Next</button></div>
+    <button id="setup-skip" class="text-action" type="button">Skip guide</button>
+    <p id="setup-status" role="status" aria-live="polite"></p>
   </section>
   <section class="popup-section" aria-labelledby="preferences-heading">
     <h2 id="preferences-heading">Reading preferences</h2>
@@ -43,7 +43,7 @@
     <button id="save" disabled>Save selection locally</button>
     <p class="hint">Selection lookup uses the local sample. Page reading uses the daily glossary and optional bilingual pack.</p>
   </section>
-  <section class="popup-section" aria-labelledby="saved-heading"><h2 id="saved-heading">Saved selections</h2><ul id="items"></ul><button id="clear">Remove all</button></section>
+  <section class="popup-section"><details id="saved-selections"><summary id="saved-heading">Saved selections</summary><ul id="items"></ul><button id="clear">Remove all</button></details></section>
   <footer class="hint">Beta · Data stays on this device <button id="setup-reopen" class="text-action" type="button">Show setup guide</button></footer>
 </main><script type="module" src="popup.js"></script>
 </body></html>

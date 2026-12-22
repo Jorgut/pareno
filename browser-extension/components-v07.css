@@ -21,3 +21,6 @@
  :is(.browser-popup,.browser-panel) :is(button,select,input,textarea,a,summary):focus-visible{outline:2px solid Highlight;outline-offset:2px}
  :is(.browser-popup,.browser-panel) button:disabled{opacity:1;color:GrayText}
 }
+
+/* V0.9 private beta uses the established PARENO family icon. */
+:is(.browser-popup,.browser-panel) img.brand-mark{display:block;object-fit:contain;background:transparent;border-radius:0}

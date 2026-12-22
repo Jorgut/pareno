@@ -1,8 +1,63 @@
 // User-granted exact HTTPS host; no default broad access.
 export function dailySite(url){const u=new URL(url);if(u.protocol!=='https:'||u.port||!u.hostname||u.username||u.password)throw Error('Open a standard HTTPS article first.');return {origin:u.origin,pattern:u.origin+'/*',id:'pareno-daily-'+Array.from(u.hostname,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')}}
+// Change only this origin, preserving unrelated sites read at the point of mutation.
+async function updateEnabled(api,site,on){
+ const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+ const sites=Array.isArray(parenoDailySites)?parenoDailySites:[];
+ await api.storage.local.set({parenoDailySites:on?[...new Set([...sites,site.origin])]:sites.filter(x=>x!==site.origin)});
+}
+async function unregisterIfPresent(api,site){
+ if((await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length)
+  await api.scripting.unregisterContentScripts({ids:[site.id]});
+}
 export async function setDailySite(api,site,tabId,on){
- if(on){if(!(await api.permissions.request({origins:[site.pattern]})))throw Error('Site permission not granted.');const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');await api.storage.local.set({parenoDailySites:[...new Set([...parenoDailySites,site.origin])]});try{const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});if(!scripts.length)await api.scripting.registerContentScripts([{id:site.id,matches:[site.pattern],js:['daily-reader-bundle.js'],runAt:'document_idle',persistAcrossSessions:true}]);await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']})}catch(e){await api.storage.local.set({parenoDailySites:parenoDailySites});throw e}}
- else{const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');await api.storage.local.set({parenoDailySites:parenoDailySites.filter(x=>x!==site.origin)});const scripts=await api.scripting.getRegisteredContentScripts({ids:[site.id]});if(scripts.length)await api.scripting.unregisterContentScripts({ids:[site.id]});await api.permissions.remove({origins:[site.pattern]})}
+ const origins={origins:[site.pattern]};
+ if(on){
+  // Start the permission request synchronously in the user gesture; do not await
+  // storage or permission probes first. The preceding contains probe captures
+  // prior access without removing an already-authorized origin on rollback.
+  const prior=Promise.resolve(api.permissions.contains(origins)).then(Boolean,()=>null);
+  const grant=api.permissions.request(origins);
+  if(!(await grant))throw Error('Site permission not granted.');
+  const hadPermission=await prior;
+  let hadSite=null,hadScript=null,changedSite=false;
+  try{
+   const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+   hadSite=Array.isArray(parenoDailySites)&&parenoDailySites.includes(site.origin);
+   hadScript=(await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length>0;
+   if(!hadScript)await api.scripting.registerContentScripts([{id:site.id,matches:[site.pattern],js:['daily-reader-bundle.js'],runAt:'document_idle',persistAcrossSessions:true}]);
+   changedSite=!hadSite;
+   await updateEnabled(api,site,true);
+   await api.scripting.executeScript({target:{tabId},files:['daily-reader-bundle.js']});
+  }catch{
+   let incomplete=hadPermission===null;
+   const attempt=async fn=>{try{await fn()}catch{incomplete=true}};
+   if(changedSite)await attempt(()=>updateEnabled(api,site,false));
+   if(hadScript===false)await attempt(async()=>{
+    await unregisterIfPresent(api,site);
+    if((await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length)throw Error('registration remains');
+   });
+   if(hadPermission===false)await attempt(async()=>{
+    await api.permissions.remove(origins);
+    if(await api.permissions.contains(origins))throw Error('permission remains');
+   });
+   throw Error(incomplete?'Reading could not start; access cleanup is incomplete. Review Chrome extension site access.':'Reading could not start. New site access was rolled back; reload the article and try again.');
+  }
+ }else{
+  let incomplete=false;
+  const attempt=async fn=>{try{await fn()}catch{incomplete=true}};
+  // Attempt every cleanup step even if an earlier operation fails.
+  await attempt(()=>updateEnabled(api,site,false));
+  await attempt(()=>unregisterIfPresent(api,site));
+  await attempt(()=>api.permissions.remove(origins));
+  await attempt(async()=>{
+   const {parenoDailySites=[]}=await api.storage.local.get('parenoDailySites');
+   if(parenoDailySites.includes(site.origin))throw Error('site remains');
+  });
+  await attempt(async()=>{if((await api.scripting.getRegisteredContentScripts({ids:[site.id]})).length)throw Error('registration remains')});
+  await attempt(async()=>{if(await api.permissions.contains(origins))throw Error('permission remains')});
+  if(incomplete)throw Error('Site access cleanup is incomplete. Review Chrome extension site access and retry.');
+ }
 }
 
 // Read-only aggregate diagnostic from the extension's isolated world. No text or URL exported.
@@ -23,13 +78,13 @@ export function dailyStatusText(s){
  switch(s.state){
  case 'annotated':return s.annotations+' annotations on this page. '+coverage+(s.frequencyEntries>0?' '+s.frequencyEntries.toLocaleString()+' entries have source frequency ranks (not CEFR grades).':'')+(s.studyGradeEntries>0?' CEFR-J headword/POS evidence installed: '+s.studyGradeEntries.toLocaleString()+' forms; contextual sense grades unverified.':'');
  case 'no-matches':return '0 annotations. Scanned '+s.scannedChars+' characters; '+(s.knownTermsSkipped>0?s.knownTermsSkipped+' known terms skipped; no eligible new matches. ':'no eligible unlearned matches. ')+coverage;
- case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Open the article or reload, then check again.';
+ case 'no-readable-root':case 'no-readable-text':return '0 annotations. No supported readable article region found. Select a paragraph and use Read selection in the page HUD, or open a long article.';
  case 'language-mismatch':return 'Site enabled, but the pilot requires English → Simplified Chinese.';
  case 'ungraded-disabled':return 'Site enabled, but ungraded vocabulary is disabled. Enable it in Reading preferences.';
  case 'permission-missing':return 'Site permission missing. Enable automatic reading again.';
  case 'registration-missing':return 'Site script registration missing. Enable automatic reading again.';
  case 'script-unavailable':return 'Site enabled; reader not responding or older script loaded. Reload this page, then check again.';
- case 'page-paused':return 'Original text restored. Reading paused in this document; use Annotate this page to resume.';
+ case 'page-paused':return 'Original text restored. Reading paused in this document; use the page HUD or Annotate this page to resume.';
  case 'starting':return 'Reader initializing. Check reading status again.';
  case 'scan-error':case 'configuration-error':return 'Reader encountered an internal error. Reload and report this status if it persists.';
  default:return 'Automatic reading is off on this site.';
