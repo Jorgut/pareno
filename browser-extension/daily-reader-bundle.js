@@ -736,6 +736,18 @@ function proseRoot(root,cache){
  }
  return count>=3&&chars>=300;
 }
+function xArticleHeadingRoot(cache){
+ if(!(xHost()&&xArticleRoute()))return null;
+ const roots=[];
+ for(const heading of [...document.querySelectorAll('h1')].slice(0,6)){
+  if(heading.closest(excluded)||!visibleElement(heading,cache))continue;
+  for(let node=heading.parentElement,depth=0;node&&node!==document.body&&depth<12;node=node.parentElement,depth++){
+   if(proseRoot(node,cache)){roots.push(node);break}
+  }
+ }
+ const unique=[...new Set(roots)];
+ return unique.length===1?unique[0]:null;
+}
 function chooseArticleRoot(){
  if(manualRoot){if(manualURL===location.href&&validManualRoot(manualRoot))return manualRoot;manualRoot=null;manualURL=null}
  const cache=new WeakMap(),strict=xHost()||!!publishingPlatform;
@@ -749,6 +761,11 @@ function chooseArticleRoot(){
   }
   if(best){if(strict&&candidates.length!==1)return null;return best}
  }
+ // X's current article reader no longer exposes its old data-testid or
+ // landmark nodes. On the exact X Article route only, fall back from one
+ // visible heading to the nearest unique container that already satisfies
+ // the bounded prose test. Never relax timeline or mixed feed selection.
+ if(xHost()&&xArticleRoute()){const headingRoot=xArticleHeadingRoot(cache);if(headingRoot)return headingRoot}
  // Medium also renders story-body signals without an article ancestor. Do
  // not broaden discovery to generic main/feed content; require a unique
  // substantial prose region, and never use these alternatives on index routes.
