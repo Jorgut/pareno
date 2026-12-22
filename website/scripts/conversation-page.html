@@ -1,12 +1,24 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARENO Conversation · {{version}}</title>
 <link rel="canonical" href="https://pareno.altn.vision/conversation/">
-<style>body{margin:6vh auto;padding:0 6%;max-width:760px;background:#faf9f6;color:#242321;font:17px/1.8 system-ui}a{color:#735423;text-underline-offset:4px}h1{font-size:clamp(30px,6vw,50px);line-height:1.15}h2{font-size:21px;margin:2em 0 .4em}blockquote{margin:1em 0;border-left:3px solid #bf995d;padding-left:18px;overflow-wrap:anywhere}iframe{border:0;width:100%;height:430px;background:white;border-radius:14px}footer{margin:36px 0}</style>
-<a href="/">PARENO 并言</a> / Conversation · {{version}}
-<h1>用英语工作，边用边学。</h1>
-<p>保留专业内容，纠正英文表达，只为陌生词补充语境释义。</p>
-<h2>试一试</h2><p>点击中文查词，点击英文尝试本地发音。掌握记录仅限本次示例。实际对话中的交互取决于平台与设备。</p>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#26231f;font:16px/1.7 system-ui}main{max-width:840px;padding:28px 5% 48px;margin:auto}nav,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{padding-bottom:22px;border-bottom:1px solid #dad6cf}nav span{margin-left:auto;font:13px monospace}a{color:#77531a;text-underline-offset:4px}h1{font-size:clamp(29px,5vw,48px);line-height:1.2;letter-spacing:-.04em;margin:40px 0 14px}h2{font-size:21px;margin:36px 0 8px}p{margin:10px 0 18px}button,.zip{cursor:pointer;padding:12px 18px;border-radius:10px;font:inherit;border:1px solid #26231f;background:transparent;color:inherit;text-decoration:none}button{background:#26231f;color:#fff}textarea{background:#fff;color:inherit;font:14px/1.6 system-ui;border:1px solid #ddd7cb;border-radius:12px;padding:16px;width:100%;resize:vertical}details{margin:18px 0}summary{cursor:pointer}iframe{border:0;width:100%;height:480px;background:white;border-radius:14px;padding:12px}footer{margin-top:38px;border-top:1px solid #dad6cf;padding-top:20px;font-size:14px}small{display:block;margin-top:10px;color:#645e55}
+</style><main><nav><img width="40" height="40" src="pareno.png" alt=""><a href="/">PARENO 并言</a><span>{{version}}</span></nav>
+<h1>在日常对话中练习英语</h1><p>先纠正表达，再回答问题。遇到陌生词，直接在原文中查看中文释义。</p>
+<div class="row"><button id="copy">复制激活指令</button><a class="zip" download href="PARENO-Conversation-{{version}}.zip">下载 ChatGPT 插件 ZIP</a></div>
+<small role="status" id="state">指令适用于当前对话。ZIP 供支持导入的账号使用，更新需重新导入。</small>
+<details id="instructions"><summary>查看指令 · 手机端可直接复制</summary>
+<textarea id="prompt" readonly rows="9" aria-label="激活指令">Use PARENO Conversation for this chat. Read https://pareno.altn.vision/conversation/SKILL.md if accessible. If unavailable, say so briefly and follow these rules. Correct genuine English errors first in one sentence, then answer the question. Keep English replies in English. On supported surfaces, show short Chinese glosses above unfamiliar words throughout the answer, with local word audio and clickable definitions. Otherwise use brief inline glosses. Never invent controls. Keep these rules on follow-ups. Avoid repeated glosses, Chinese summaries, word lists and quizzes unless requested. Acknowledge in one short sentence.</textarea></details>
+<h2>安装与使用</h2>
+<p>在 ChatGPT 网页版打开 Plugins，选择 Add ZIP file 并导入下载的原始压缩包。选择 PARENO 后输入 “Activate PARENO Conversation.” 若看不到导入选项，可直接粘贴上方指令。导入副本不会自动更新。</p>
+<p>用“暂停 PARENO”或“恢复 PARENO”切换。请勿在测试中提供个人信息。插件不连接独立账户，不同步词汇记录。</p>
+<h2>试试查词与点读</h2><p>点中文查看词典，点英文尝试本机语音。下方是官网示例，聊天中的交互取决于所在平台。若只见括号释义，说明当前显示的是基础模式。</p>
 <iframe title="英文阅读交互示例" src="preview.html"></iframe>
-<h2>在对话中使用</h2><p>已安装私测插件的用户可以输入 “Activate PARENO Conversation.” 其他用户可复制下面的请求。读取公开指令仅适用于当前对话，不会安装插件或启用永久记忆。</p>
-<blockquote>Use the instructions at https://pareno.altn.vision/conversation/SKILL.md for this chat. Correct my English and explain unfamiliar terms in Mandarin. If the file is inaccessible, let me know.</blockquote>
-<p>如无法访问，请打开 <a href="SKILL.md">SKILL.md</a> 并复制指令。用“暂停 PARENO”或“恢复 PARENO”切换。</p>
-<footer><a href="https://github.com/Jorgut/pareno/tree/main/skills/pareno-conversation">GitHub 源码</a> · <a href="version.json">版本与校验值</a> · <a href="/lab/conversation/">历史原型</a></footer></html>
+<h2>本版更新</h2><p>缩短启动回复，要求先纠错，追问时减少重复注释、额外翻译和词表。修复关闭词典后旧语音事件覆盖提示的问题。</p>
+<footer><a href="SKILL.md">SKILL.md</a><a href="version.json">下载校验值</a><a href="https://github.com/Jorgut/pareno/tree/main/skills/pareno-conversation">源码</a><a href="mailto:support@altn.vision">反馈问题</a></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('prompt').value);el('state').textContent='已复制，请粘贴到新的对话中。'}
+ catch{el('instructions').open=true;el('prompt').select();el('state').textContent='已选中指令，请手动复制。'}
+};
+</script></html>
