@@ -40,7 +40,7 @@ try{
  await panel.locator('#study-dictionary summary').click();
  const tiers=[];
  for(const edition of STUDY_PACKS){
-  const file=resolve(studyDir,'en-study-'+edition.count+'.json'),bytes=await readFile(file);
+  const file=edition.kind==='cefr-j-direct'?resolve('artifacts/lexical-v04d/cefr-daily-v052.json'):resolve(studyDir,'en-study-'+edition.count+'.json'),bytes=await readFile(file);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),edition.digest);
   const t=performance.now();await panel.locator('#study-file').setInputFiles(file);await panel.locator('#study-install').click();
   await poll(async()=> (await stored(STUDY_KEY))?.digest===edition.digest,'study tier '+edition.count);

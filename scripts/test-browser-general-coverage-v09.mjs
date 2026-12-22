@@ -35,6 +35,7 @@ try{
     await page.evaluate(()=>__parenoDailyControl('once'));
     await page.evaluate(()=>{const r=document.createRange();r.selectNodeContents(document.querySelector('#body'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
     const hud=page.locator('[data-pareno-hud-v09]');
+    const expand=hud.getByRole('button',{name:'Expand',exact:true});if(await expand.isVisible().catch(()=>false))await expand.click();
     await hud.getByRole('button',{name:'Read selection'}).click();
     await page.waitForFunction(()=>__parenoDailyStatus.rootKind==='manual-region'&&['annotated','no-matches'].includes(__parenoDailyStatus.state));
     const marks=await page.locator('#body [data-pareno-daily-v051]').evaluateAll(xs=>xs.map(x=>x.getAttribute('data-pareno-daily-v051')));
