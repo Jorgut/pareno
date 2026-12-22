@@ -26,8 +26,8 @@ const ogImage = new URL('/og-pareno.png', Astro.site ?? 'https://parenowriter.pa
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={Astro.url.pathname.replace(/\/$/, "") === "/conversation" ? "/pareno-conversation-icon.svg" : "/favicon.svg"} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={Astro.url.pathname.replace(/\/$/, "") === "/conversation" ? "/conversation/pareno.png" : "/apple-touch-icon.png"} />
     <meta name="theme-color" content="#223d3d" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
