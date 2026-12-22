@@ -10,6 +10,20 @@ Lite artifact retention: 14 days after generation. Requires repository access. N
 2. Extract the artifact. Open chrome://extensions/, enable Developer mode and choose Load unpacked. Select the directory containing manifest.json.
 3. On an English HTTPS article, open the extension popup and explicitly enable automatic reading for that site. Choose English / Simplified Chinese and a reading preference. The HUD offers pause, resume and density controls. Check site authorization if no hints appear.
 
+### Click a word to mark it unfamiliar and reveal its meaning
+
+With reading enabled (or in one-time mode), click a dictionary word in the
+readable article that does not yet have an inline hint. The local prompt asks
+“认识这个词吗？”. Choose **不认识，显示解释** to save the same `unfamiliar`
+feedback used elsewhere and trigger a re-scan: the word becomes an eligible
+annotation and its Chinese gloss is shown inline. Choose **认识** to save
+`known` feedback and suppress its automatic hint; **关闭** leaves feedback
+unchanged. Clicking an existing gloss still opens the full vocabulary dialog
+with meaning, source/context evidence, known/unfamiliar/unsure/reset and
+Close. Links, forms, code, contenteditable regions, selections, modified
+clicks and non-readable areas are not intercepted. This flow stores only the
+existing local feedback record and adds no permission or network request.
+
 ## Recommended: Full local build, no manual dictionary import
 
 From the project root of the current development branch, with Python 3, Node.js 22+ and npm installed, run:

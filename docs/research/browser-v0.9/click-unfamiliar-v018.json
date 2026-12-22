@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "status": "verified",
+  "scope": "controlled local English fixture + installed unpacked MV3 extension; actual clicks and chrome.storage; no live-site or independent language-quality claim",
+  "behavior": {
+    "prompt": "PARENO word check",
+    "promptAria": "PARENO word check",
+    "primaryAction": "不认识，显示解释",
+    "knownAction": "认识",
+    "closeAction": "关闭",
+    "glossBeforeChoice": false,
+    "afterUnfamiliar": "existing unfamiliar feedback + normal re-scan + inline gloss",
+    "existingAnnotatedClick": "unchanged full PARENO vocabulary actions dialog"
+  },
+  "changed": [
+    "browser-extension/daily-reader.js",
+    "browser-extension/daily-reader-bundle.js"
+  ],
+  "standaloneFixture": {
+    "status": "click-unfamiliar-fixture-passed",
+    "schema": 1,
+    "testedAt": "2026-12-22T05:10:35.346Z",
+    "scope": "controlled local article + mocked chrome.storage; real Chromium clicks, not live-site or language-quality evidence",
+    "firstWord": {
+      "word": "strategy",
+      "gloss": "策略",
+      "beforeAnnotations": 10,
+      "beforeAnnotated": false,
+      "clickedWithTrustedMouse": true,
+      "glossHiddenUntilChoice": true,
+      "afterMarked": true,
+      "savedFeedback": "unfamiliar",
+      "afterAnnotations": 10,
+      "explanation": "（策略）",
+      "pauseRestoredExact": true
+    },
+    "knownWord": {
+      "word": "evidence",
+      "savedFeedback": "known",
+      "annotated": false
+    },
+    "browserVersion": "159.0.8154.112"
+  },
+  "installedExtension": {
+    "schema": 1,
+    "testedAt": "2026-12-22T05:11:23.445Z",
+    "word": "perspective",
+    "targetAnnotation": "（视角）",
+    "savedFeedback": "unfamiliar",
+    "annotations": [
+      "methodology",
+      "inference",
+      "hypothesis",
+      "validation",
+      "architecture",
+      "annotation",
+      "assumption",
+      "evaluate",
+      "evidence",
+      "perspective"
+    ]
+  },
+  "unitTests": {
+    "command": "npm test",
+    "total": 298,
+    "passed": 297,
+    "skipped": 1,
+    "failed": 0
+  },
+  "limitations": [
+    "dictionary-backed local English words only; unknown words never leave the page",
+    "controlled local article with mocked storage in the standalone test; installed-extension run adds real chrome.storage",
+    "no native permission dialog, live-site, non-English click or OS accessibility/voice coverage",
+    "local HUD v09 run stopped before new assertions at a pre-existing macOS select keyboard assumption; Linux CI is authoritative for that workflow"
+  ]
+}
