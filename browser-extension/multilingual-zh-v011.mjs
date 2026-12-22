@@ -59,6 +59,33 @@ async function transaction(locale,mode,fn){
 }
 function snapshot(locale,keys){return transaction(locale,'readonly',(s,done)=>{const result=new Map(),requests=['meta',...new Set(keys)];let pending=requests.length;for(const k of requests){const q=s.get(k);q.onsuccess=()=>{result.set(k,q.result);if(!--pending)done(result)}}})}
 export async function multilingualStatus(locale){const meta=(await snapshot(locale,[])).get('meta'),pin=MULTILINGUAL_PINS[locale];return meta?.digest===pin.digest&&meta?.headwords===pin.headwords?meta:null}
+let bundledManifestPromise=null;
+async function bundledManifest(){
+ if(!bundledManifestPromise)bundledManifestPromise=(async()=>{try{
+  const response=await fetch(chrome.runtime.getURL('bundled-multilingual/manifest.json'));
+  if(!response.ok)return null;const manifest=await response.json();
+  if(manifest?.schema!==1||!manifest.locales||typeof manifest.locales!=='object')return null;return manifest;
+ }catch{return null}})();
+ return bundledManifestPromise;
+}
+const bundledWork=new Map();
+export async function ensureBundledMultilingual(locale){
+ if(!supported(locale))return {ok:false,bundled:false,installed:false};
+ const manifest=await bundledManifest();
+ if(!manifest?.locales||!Object.hasOwn(manifest.locales,locale))return {ok:true,bundled:false,installed:false};
+ const pin=MULTILINGUAL_PINS[locale],record=manifest.locales[locale];
+ if(record?.bytes!==pin.bytes||record?.digest!==pin.digest||record?.headwords!==pin.headwords)return {ok:false,bundled:false,installed:false};
+ if(await multilingualStatus(locale))return {ok:true,bundled:true,installed:true};
+ if(bundledWork.has(locale))return bundledWork.get(locale);
+ const work=(async()=>{
+  let response;try{response=await fetch(chrome.runtime.getURL('bundled-multilingual/'+locale+'.json'))}catch{return {ok:true,bundled:false,installed:false}}
+  if(!response.ok)return {ok:true,bundled:false,installed:false};
+  await installMultilingual(locale,await response.blob(),true);
+  return {ok:true,bundled:true,installed:true};
+ })();
+ bundledWork.set(locale,work);
+ try{return await work}finally{bundledWork.delete(locale)}
+}
 export async function installMultilingual(locale,file,consent){
  if(!supported(locale)||consent!==true||!(file instanceof Blob))throw Error('Explicit local import required');
  const pin=MULTILINGUAL_PINS[locale];
@@ -94,7 +121,7 @@ export async function lookupMultilingual(locale,text){
  // Exact phrase/word hit wins over its component tokens. No sense selection.
  const visible=rows[0]?.kind==='exact'?rows.slice(0,1):rows;
  const native=locale==='ko'?await lookupKrdictBands(visible.filter(r=>r.kind==='exact').map(r=>r.term)):null;
- return {installed:true,source:SOURCE,definitionLocale:'zh',gradeEvidence:native?'krdict-native-band':'none',rows:visible.map(r=>({...r,...(native?.has(r.term)?{nativeBandEvidence:native.get(r.term)}:{})}))};
+ return {installed:true,source:SOURCE,definitionLocale:'zh',digest:pin.digest,headwords:pin.headwords,gradeEvidence:native?'krdict-native-band':'none',rows:visible.map(r=>({...r,...(native?.has(r.term)?{nativeBandEvidence:native.get(r.term)}:{})}))};
 }
 // Inline preview is stricter than explicit lookup: only exact lexical forms
 // with at most two short distinct candidate glosses. No sense guessing,
@@ -130,8 +157,8 @@ export function bindMultilingualWorker(){
  let pending=0;
  chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
   if(msg?.type!=='pareno-multilingual-zh-v011'||sender.id!==chrome.runtime.id||!Number.isInteger(sender.tab?.id)||sender.frameId!==0)return;
-  if(!supported(msg.locale)||!['lookup','inline-batch'].includes(msg.action)||pending>=4||(msg.action==='lookup'&&(typeof msg.text!=='string'||msg.text.length>256))){respond({ok:false});return}
-  pending++;(msg.action==='inline-batch'?lookupInlineBatch(msg.locale,msg.terms,msg.contextTerms??[]):lookupMultilingual(msg.locale,msg.text)).then(result=>respond({ok:true,...result}),()=>respond({ok:false})).finally(()=>pending--);return true;
+  if(!supported(msg.locale)||!['lookup','inline-batch','ensure-bundled'].includes(msg.action)||pending>=4||(msg.action==='lookup'&&(typeof msg.text!=='string'||msg.text.length>256))){respond({ok:false});return}
+  pending++;const work=msg.action==='ensure-bundled'?ensureBundledMultilingual(msg.locale):msg.action==='inline-batch'?lookupInlineBatch(msg.locale,msg.terms,msg.contextTerms??[]):lookupMultilingual(msg.locale,msg.text);work.then(result=>respond({ok:true,...result}),()=>respond({ok:false})).finally(()=>pending--);return true;
  });
 }
 export function formatMultilingual(result){

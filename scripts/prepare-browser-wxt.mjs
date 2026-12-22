@@ -50,3 +50,25 @@ if(process.env.PARENO_EMBEDDED_INDEX){
  for(const sh of m.shards)await copyFile(join(root,sh.file),embedded+'/'+sh.file);
  console.log('Full local research build: '+m.forms+' dictionary forms; distribution approval pending.');
 }
+
+// The complete out-of-box build bundles all four audited Chinese-gloss
+// dictionaries beside the English index. Remove stale copies for standard Lite
+// builds so a later build cannot silently keep an earlier optional bundle.
+const bundledMulti=base+'/public/bundled-multilingual';
+await rm(bundledMulti,{recursive:true,force:true});
+if(process.env.PARENO_EMBEDDED_MULTILINGUAL_DIR){
+ const {createHash}=await import('node:crypto');
+ const {join}=await import('node:path');
+ const {MULTILINGUAL_PINS}=await import('../browser-extension/multilingual-zh-v011.mjs');
+ const root=process.env.PARENO_EMBEDDED_MULTILINGUAL_DIR,locales=['ja','ko','ru','es'],manifest={schema:1,locales:{}};
+ for(const locale of locales){
+  const pin=MULTILINGUAL_PINS[locale],file=join(root,locale+'.json'),data=await readFile(file);
+  if(data.length!==pin.bytes||createHash('sha256').update(data).digest('hex')!==pin.digest)throw Error('Bundled multilingual checksum mismatch: '+locale);
+  const payload=JSON.parse(data.toString('utf8'));
+  if(payload.schema!==1||payload.source!=='kaikki-zhwiktionary'||payload.sourceLocale!==locale||payload.definitionLocale!=='zh'||payload.distributionApproved!==false||payload.gradeEvidence!=='none'||payload.entries?.length!==pin.headwords||payload.forms?.length!==pin.formSurfaces)throw Error('Bundled multilingual identity mismatch: '+locale);
+  await mkdir(bundledMulti,{recursive:true});await copyFile(file,join(bundledMulti,locale+'.json'));
+  manifest.locales[locale]={bytes:pin.bytes,digest:pin.digest,headwords:pin.headwords};
+ }
+ await writeFile(join(bundledMulti,'manifest.json'),JSON.stringify(manifest));
+ console.log('Out-of-box multilingual build: '+locales.join(', ')+' bundled; distribution approval pending.');
+}

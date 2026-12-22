@@ -14,7 +14,15 @@ if [[ -z "${PARENO_LOCAL_INDEX:-}" ]]; then
   python3 scripts/dictionary-v010-kaikki-audit.py --freedict artifacts/dictionary-v010/d01/candidate.json --ecdict artifacts/browser-v051/ecdict/candidate.json
   python3 scripts/dictionary-v010-build-index.py --freedict artifacts/dictionary-v010/d01/candidate.json --kaikki artifacts/dictionary-v010/d022/candidate.json
 fi
-PARENO_EMBEDDED_INDEX="$index" node scripts/prepare-browser-wxt.mjs
+multi="${PARENO_LOCAL_MULTILINGUAL_DIR:-}"
+if [[ -z "$multi" && -d artifacts/dictionary-v011/multilingual-zh ]]; then multi="artifacts/dictionary-v011/multilingual-zh"; fi
+if [[ -n "$multi" ]]; then
+  echo "Bundling audited Chinese-gloss dictionaries for ja, ko, ru and es from $multi ..."
+  PARENO_EMBEDDED_INDEX="$index" PARENO_EMBEDDED_MULTILINGUAL_DIR="$multi" node scripts/prepare-browser-wxt.mjs
+else
+  echo 'No multilingual bundle directory found. Pass PARENO_LOCAL_MULTILINGUAL_DIR to make the build out-of-box for ja/ko/ru/es.'
+  PARENO_EMBEDDED_INDEX="$index" node scripts/prepare-browser-wxt.mjs
+fi
 npm install --prefix browser-wxt --no-audit --no-fund
 rm -rf browser-wxt/.output/chrome-mv3
 npm run --prefix browser-wxt build
