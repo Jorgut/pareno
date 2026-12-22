@@ -26,11 +26,14 @@ test('V0.18 manifest keeps least privilege and no remote-code CSP',()=>{
 });
 test('V0.18 runtime network APIs are limited to extension-bundled resources',()=>{
  assert.deepEqual(networkApis,[]);
- assert.deepEqual(fetches,[{file:'bilingual-store-v010.mjs',count:2},{file:'popup.js',count:1},{file:'sidepanel.js',count:1}].sort((a,b)=>a.file.localeCompare(b.file)));
+ assert.deepEqual(fetches,[{file:'bilingual-store-v010.mjs',count:2},{file:'multilingual-zh-v011.mjs',count:2},{file:'popup.js',count:1},{file:'sidepanel.js',count:1}].sort((a,b)=>a.file.localeCompare(b.file)));
  for(const file of ['popup.js','sidepanel.js'])assert.match(read(file),/fetch\(chrome\.runtime\.getURL\('dictionary\.json'\)\)/);
  const store=read('bilingual-store-v010.mjs');
  assert.match(store,/const root=chrome\.runtime\.getURL\('embedded-dictionary-v010\/'\);/);
  assert.match(store,/fetch\(root\+'manifest\.json'\)/);assert.match(store,/fetch\(root\+name\)/);
+ const multilingual=read('multilingual-zh-v011.mjs');
+ assert.match(multilingual,/fetch\(chrome\.runtime\.getURL\('bundled-multilingual\/manifest\.json'\)\)/);
+ assert.match(multilingual,/fetch\(chrome\.runtime\.getURL\('bundled-multilingual\/'\+locale\+'\.json'\)\)/);
 });
 test('V0.18 reader has no network API and only uses local Chrome extension APIs',()=>{
  const source=read('daily-reader.js');
