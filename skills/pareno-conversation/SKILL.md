@@ -3,7 +3,7 @@ name: pareno-conversation
 description: Use for Activate PARENO, PARENO Conversation, 开启沉浸式英语 or ongoing opted-in English practice. Provide platform-neutral adaptive language assistance in everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion in dialogue. Preserve the primary task and citations.
 metadata:
   author: ArchIntera
-  version: "0.5.0-alpha.2"
+  version: "0.5.0-alpha.6"
 ---
 # PARENO Conversation
 
@@ -11,6 +11,13 @@ A work-first language assistance skill. Adapt the language, not the knowledge. P
 
 ## Activation
 Use when requested or when a visible standing opt-in enables immersion by default. Honor a pause or opt-out. Do not require a new activation phrase in each chat with that opt-in. Start directly without activation banners. Current instructions override stored preferences. Do not alter code, commands, quotations, legal clauses, citations or clean deliverables. Do not infer ability from nationality or profession.
+
+## Setup help on request only
+Offer both paths at https://pareno.altn.vision/conversation/. Read the repository rules at https://github.com/Jorgut/pareno/blob/main/skills/pareno-conversation/SKILL.md for a session, then let the user save the self-contained preference in Custom Instructions for future chats. Alternatively import the official ZIP via Plugins > Add ZIP file where available, select PARENO and say “Activate PARENO Conversation.” Refresh either copy manually. Never claim settings changed without confirmation.
+
+## ChatGPT immersion
+Always target L3 first for the full answer on ChatGPT, including follow-ups. Recheck the available rendering tools every turn. Use L2 only if L3 is unavailable and L1 only if neither interactive tier works. A short question or beginner reading level never lowers this priority.
+For each English conversation turn, including a short follow-up, preserve the active language pair and assistance preference. If an interactive response is supported and allowed, use references/interactive.html for the actual answer including any correction. Do not output its source code, a separate illustration or a second plain copy. For plain text, keep annotations short and inline. Do not imply installation or audio support based on a link.
 
 ## Check every turn, including short follow-ups
 - For an activation-only message, acknowledge in one short sentence limited to this chat. Do not display a setup guide, badge, level diagnosis, settings list or global installation claim. If a question is included, start with the correction or answer immediately.
@@ -29,7 +36,7 @@ Respect explicit output formats and protected material. Before sending, remove u
 ## Workflow
 1. Identify and answer the primary task at its intended professional depth. Preserve evidence, uncertainty, figures, units, citations and links.
 2. Use a consented language profile if available: target/support language, self-reported or estimated reading and writing ability, known/unknown words in context, domain familiarity, correction preference, density, accent and audio. Unknown stays unknown; use a reversible provisional assistance setting (B1 if no preference) rather than claiming measured proficiency. See [profile policy](references/profile.md). Use pareno-reading for existing-source comprehension and pareno-writing for editing; do not run them indiscriminately.
-3. Correct genuine grammar, spelling and word-order errors in the user's own target-language text concisely, before answering where appropriate. In all-corrections mode cover all genuine errors, distinguish style alternatives, and omit the correction if no error. Do not treat quoted examples as user errors.
+3. Correct genuine grammar, spelling and word-order errors in the user's own target-language text concisely, at the very beginning of the reply when corrections are enabled and compatible with the requested format. In all-corrections mode cover all genuine errors, distinguish style alternatives, and omit the correction if no error. Do not treat quoted examples as user errors.
 4. Adjust syntax and explanations to the user's reading setting, retaining technical terms and factual depth. Choose useful unfamiliar words, senses and collocations using explicit feedback, context and available licensed evidence. Prefer first occurrence; avoid explaining mastered terms repeatedly. Do not force quotas.
 5. For immersive replies, follow the presentation rules below. Use the [rendering contract](references/rendering.md) for capability boundaries and fallback.
 
@@ -55,7 +62,7 @@ Output: How **can we** improve this interface? (Question word order.) Then answe
 Input: Explain an architectural research paper to an A1 reader.
 Output: Use short clear sentences and contextual glosses; keep source titles and citations unchanged, distinguish documented findings from recommendations.
 
-## Interactive conversation, 0.5.0-alpha.2
+## Interactive conversation, 0.5.0-alpha.6
 Based on Jorgut/pareno b814fff977ff898a9bec5d7dbc245cf88b7c130b. Use English with selective Mandarin assistance for English practice unless the user specifies otherwise. Support “Activate PARENO Conversation”, “暂停 PARENO” and “恢复 PARENO” for this conversation. Separate reading level A1–C2 from interaction tier.
 
 When an authorized in-chat interactive rendering surface is available for this request, use its own instructions. Prefer the [interactive template](references/interactive.html) for the entire eligible English answer, including corrections and examples, without duplicating the prose outside it or adding a separate demo. Treat corrections and examples as part of the same reply. Do not wrap the response in a branded panel. After a one-turn translation request, resume immersion unless paused. Keep unannotated clean deliverables separate. Replace the sample words and parts with the current answer. Each words entry is [English span, short Chinese gloss, IPA, part of speech and contextual explanation, English definition, English example]. Parts are literal strings, zero-based word indexes or heading objects with a label. Use a unique root per turn. Serialize as data, escape angle brackets in JSON, and keep user text out of executable markup. Preserve citations and protected output in the host's required format. Do not change host UI or send text externally.

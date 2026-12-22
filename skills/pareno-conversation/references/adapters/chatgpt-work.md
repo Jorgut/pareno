@@ -1,6 +1,9 @@
 # ChatGPT Work
 
-Status: documented entry point; PARENO installation and live response quality not verified in this study. Basic is the safe target, not a certified support claim. Reviewed 2026-12-05.
+Status: documented entry point; PARENO installation and live response quality not verified in this study. Basic is the fallback for unverified ordinary text. An authorized interactive answer is a separate option. Reviewed 2026-12-05.
+
+## Installed plugin
+Check the actual reply surface at each turn. Where authorized interactive answers are available, use the [full answer template](../interactive.html) for the entire response. Keep genuine corrections first and follow-ups concise. Do not append an unrequested vocabulary list or Chinese translation. Do not claim ordinary message UI support from an interactive example.
 
 ## Setup
 For persistent use, replace only the conflicting bilingual default with the block below in a supported standing instruction field. Preserve other preferences. A chat-only paste applies to that session. Verify in a fresh chat without setup.
