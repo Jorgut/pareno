@@ -36,7 +36,7 @@ uploads. Do not ship an unapproved corpus or package.
 | 5. Real website compatibility | verified on 8 public pages; scope-limited | [`real-sites-v018.md`](../docs/research/browser-v0.9/real-sites-v018.md), [`real-sites-v018.json`](../docs/research/browser-v0.9/real-sites-v018.json) |
 | 6. Physical macOS Chrome verification | verified (system Chrome, headful, fresh profile) | [`macos-chrome-v018.md`](../docs/research/browser-v0.9/macos-chrome-v018.md), [`macos-chrome-v018.json`](../docs/research/browser-v0.9/macos-chrome-v018.json) |
 | 7. Performance and privacy audit | verified; DOM-node leak fixed; long-run heap not claimed | [`performance-privacy-v018.md`](../docs/research/browser-v0.9/performance-privacy-v018.md), [`performance-privacy-v018.json`](../docs/research/browser-v0.9/performance-privacy-v018.json) |
-| 8. Complete Chrome Beta test package | next | No new release or public distribution |
+| 8. Complete Chrome Beta test package | verified; local research-only kit delivered in ignored `dist/` | [`beta-package-v018.md`](../docs/research/browser-v0.9/beta-package-v018.md), [`beta-package-v018.json`](../docs/research/browser-v0.9/beta-package-v018.json) |
 
 ## Stage 1 — long-article coverage
 
@@ -224,9 +224,44 @@ and system Chrome HUD checks. A post-fix public-site rerun passed the four
 English pages; Wikimedia then returned 400 Too many requests before extension
 work on the four multilingual pages, recorded as an external limitation.
 
+## Stage 8 — complete Chrome Beta test package
+
+The WXT build was rebuilt with the audited 80,969-form index embedded, then
+checked with `check-browser-wxt.mjs`. The complete local research kit is in
+the ignored `dist/browser-v018-beta/` folder:
+
+- `PARENO-Browser-v0.18-Chrome-Beta.zip` — 46,138,035 bytes, SHA-256
+  `c4f31349caac0164f27d56fc75ec3fcf326cccd9bb7e5e7bf6186546e93017e8`;
+  114 entries: 100-file `extension/`, 11 optional resource files, README,
+  notices, inventory. This is the complete test kit.
+- `PARENO-Browser-v0.18-Full-Extension.zip` — 7,345,712 bytes, SHA-256
+  `f73f434f77faaa26c485ede270102adcc9c29c49081384d16f15b3b8f8182f5f`;
+  same full WXT extension at archive root for quick Load unpacked.
+- `PARENO-Browser-v0.18-Lite-Extension.zip` — legacy UI-smoke Lite (73 files,
+  211,029 bytes, SHA-256 `76f1c261…581f9`), not the full dictionary deliverable.
+
+Runtime code revision is `ace8654e42079fc5473676bb48f85b06bafb1b87`; later
+commits add packaging/tests/docs only and leave browser-extension and WXT config
+byte-identical. `scripts/package-browser-v018-beta.py` builds the kit offline
+and validates all resource and embedded-shard pins, package inventory and zip.
+The extracted final ZIP passed the real embedded full-build test in a fresh
+profile (80,969 forms, offline, no import, initial shard reads 0, first lookup
+1, 14.6 ms lookup, 145.9 ms native page). CRCs and the 113-file inventory
+matched; no unlisted package file exists. `npm test` passed 296 with 1 skipped.
+
+CI-fix commits also repaired stale `browser-package-inventory-v09.json` (64 →
+73 tracked files), the general-coverage HUD expand step, the resource test's
+direct CEFR-J file path, and the macOS/Linux page-language select helper. These
+are test/packaging repairs, not new product features. No release, main merge,
+store submission or public distribution occurred. Residual limits: native
+permission prompt, OS voice/screen-reader, low-end/multi-hour profiling and
+full Japanese/Russian/Spanish grade coverage remain unverified; site evidence
+is page-specific; corpus redistribution approval remains pending.
+
 ## Next action
 
-Stage 8: build a complete, loadable Chrome Beta research package at the exact
-tested revision, verify its contents/hashes and unpacked-install smoke test,
-and record resources, limitations and installation steps. Do not publish or
-merge main.
+V0.18 stages 1–8 have a tested local handoff. Next engineering step is a
+separately authorized Chrome Web Store/rights review, native permission-prompt
+UAT, broader independent grade/corpus validation and low-end device profiling.
+Do not merge `main`, publish, or redistribute the research data without explicit
+authorization.
