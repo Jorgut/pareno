@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-22T05:35:34.159008+00:00",
+  "agent": "DSH",
+  "summary": "V0.18 follow-up completed: click an unannotated dictionary word in the readable article -> local PARENO word check prompt (gloss hidden) -> 不认识，显示解释 saves existing unfamiliar feedback and triggers rescan -> inline gloss appears; 认识 saves known; Close no change. Existing annotated click dialog, hover, permissions, network, feedback keys and restore unchanged. Verified by trusted click fixture (15 candidates/density10; strategy -> 策略, evidence known) and installed MV3 with real chrome.storage (perspective -> 视角). npm test 298 total/297 pass/1 skip. CI at 86f97a0 all relevant push/PR workflows success (HUD includes new test); D02.2 transient download timeout rerun passed. Rebuilt package in dist/browser-v018-click-beta: complete zip 46,139,316 bytes SHA256 f6811d20...; extracted bundle matches source; embedded 80,969-form offline test passed.",
+  "completed": [
+    "Added click-word -> unfamiliar prompt -> gloss flow with no new permissions/network/storage keys",
+    "Verified trusted clicks, storage persistence, density preservation and pause restore in fixture and installed extension",
+    "Rebuilt and validated new Chrome Beta kit; CI on feature commit passed"
+  ],
+  "remaining": [
+    "Separately authorized rights/release review, native permission-prompt UAT, broader linguistic/corpus validation, low-end profiling"
+  ],
+  "next_action": "Use dist/browser-v018-click-beta/PARENO-Browser-v0.18-Click-Chrome-Beta.zip or the flat Full-Extension zip for manual use. Remaining release gates: separately authorized rights/store review, native permission prompt, broader linguistic/corpus validation, low-end profiling; do not merge main or publish.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "269a7bedbce1ef7d6d94d811d23b1678dc673e2a",
+    "working_tree_changes": 0,
+    "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 0,
+      "behind": 0,
+      "dirty": 0,
+      "detached": false,
+      "last_commit": "2026-12-22T10:35:21+05:00",
+      "commit": "269a7bedbce1ef7d6d94d811d23b1678dc673e2a",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "cb451d8d4f09b6c895b931d9f13b3c22a0c34de97c1fc298e2ccb905af7c0449",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "269a7bedbce1ef7d6d94d811d23b1678dc673e2a",
+    "head_tree": "9db28e914e9ae6e99c1b585590e96aad7fed2234",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0,
+        "total": 0
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "cb451d8d4f09b6c895b931d9f13b3c22a0c34de97c1fc298e2ccb905af7c0449",
+    "executed_at": "2026-12-22T05:35:34.159008+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 297,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_7fc9d24860",
+      "kind": "verification",
+      "text": "code commit 86f97a0 all relevant CI workflows success including new HUD click test"
+    },
+    {
+      "id": "cf_9c0b7249a6",
+      "kind": "fact",
+      "text": "package: new dist/browser-v018-click-beta complete kit sha256 f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc, runtime revision 86f97a0"
+    },
+    {
+      "id": "cf_63cd636123",
+      "kind": "fact",
+      "text": "boundary: research-only, no main merge/store publication/redistribution approval"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-22T05:35:34.159008+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}

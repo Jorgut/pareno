@@ -33,5 +33,9 @@
     "32": "brand/icon-32.png",
     "48": "brand/icon-48.png",
     "128": "brand/icon-128.png"
+  },
+  "background": {
+    "service_worker": "bilingual-worker-v010.mjs",
+    "type": "module"
   }
 }

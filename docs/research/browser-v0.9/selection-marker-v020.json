@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "status": "verified",
+  "title": "Selection fallback for four-level vocabulary marking",
+  "runtimeRevision": "20eb85cefe7030949e37bc1025adc06862db7ae2",
+  "diagnosis": {
+    "site": "interior.ru",
+    "article": "place/23331-kvartira-v-rime-kak-art-manifest-intimnosti-proekt-emilio-pennakkio.html",
+    "r2Annotations": 21,
+    "annotatedClick": "opened PARENO vocabulary actions with four states",
+    "knownThenReclick": "opened PARENO word check with four states",
+    "mainCause": "click only prompts for local-dictionary candidates; the 97,422-headword ru pack does not include every inflected form (examples начинается, интимности, архитектуры absent; арт present)"
+  },
+  "flow": {
+    "trigger": "selectionchange, 120ms settle; single Intl.Segmenter word inside one connected text node of active readable root",
+    "marker": "shadow button labelled 标记, data-pareno-selection-marker-v020",
+    "click": "same PARENO word check four-state prompt",
+    "glossAvailable": "same candidate gloss, digest and feedback key as click path",
+    "glossMissing": "records unfamiliar/unsure/familiar or known; first three insert （未收录）, never a guessed translation",
+    "annotatedSelection": "adjacent existing mark opens PARENO vocabulary actions, no duplicate",
+    "hiddenOn": [
+      "selection collapse",
+      "pointerdown elsewhere",
+      "scroll",
+      "Escape",
+      "reconfigure",
+      "reader disabled"
+    ],
+    "wordOnly": true
+  },
+  "browserTest": {
+    "schema": 1,
+    "testedAt": "2026-12-22T09:56:22.445Z",
+    "browserVersion": "159.0.8154.112",
+    "cases": {
+      "ru": {
+        "baseState": "multi-annotated",
+        "unknown": "неизвестнослово",
+        "marker": "标记",
+        "prompt": "four states",
+        "inline": "（未收录）",
+        "storedKey": "parenoMultiFeedbackV012:ru:3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c:неизвестнослово",
+        "existingMarkSelection": "opened existing actions"
+      },
+      "en": {
+        "baseState": "annotated",
+        "unknown": "quizzaciousword",
+        "marker": "标记",
+        "prompt": "four states",
+        "inline": "（未收录）",
+        "storedKey": "parenoDailyFeedbackV1:editorial-0.5.1-editorial-1:quizzaciousword"
+      }
+    }
+  },
+  "regression": [
+    "npm test 300 total / 299 passed / 1 skipped",
+    "out-of-box-languages-v019 passed from extracted r3 ZIP (including stored-preview auto-install)",
+    "click-unfamiliar-v018 four-level click suite passed",
+    "page-language-v011 passed",
+    "multilingual-zh-v011 real resource/context passed",
+    "daily-extension-registration-v051 passed",
+    "embedded-v010 English 80,969 passed from extracted r3 ZIP",
+    "real interior.ru click flow passed before packaging"
+  ],
+  "limitations": [
+    "Selection marker only appears for a single word inside one text node; multi-word or cross-node selections are ignored",
+    "A no-gloss （未收录） mark is not reinserted by an automatic rescan after reload; state remains stored and reselecting the word re-reads it",
+    "No new language coverage; the local 97,422-headword Russian pack remains a candidate dictionary, not a morphological analyzer"
+  ],
+  "package": {
+    "directory": "dist/browser-v018-out-of-box-beta-r3",
+    "complete": {
+      "file": "PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r3.zip",
+      "bytes": 46145534,
+      "sha256": "77ef27ae56e6d515683fc54403c7ea19e8070d19ce9ea05923ac59745485cd59"
+    },
+    "fullExtension": {
+      "file": "PARENO-Browser-v0.18-All-Languages-Full-Extension-r3.zip",
+      "bytes": 44862794,
+      "sha256": "bcae7f7b43994296b9c33c39e3c4adec34a7be2b4c9fdb18c95c584ce8513a46"
+    }
+  },
+  "ci": {
+    "commit": "c089681",
+    "result": "all six pull-request + four push workflows success",
+    "workflows": [
+      {
+        "name": "Multilingual V0.4 local browser",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Multilingual V0.4b external resource benchmark",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dictionary V0.10 D01 source audit",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser V0.7 interaction QA",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dictionary V0.10 D02.2 bilingual corpus audit",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "CI",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser Beta package smoke test",
+        "event": "push",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dictionary V0.10 D02.2 bilingual corpus audit",
+        "event": "push",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser V0.11 multilingual Chinese corpus audit",
+        "event": "push",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser HUD V1.2 QA",
+        "event": "push",
+        "conclusion": "success"
+      }
+    ]
+  }
+}

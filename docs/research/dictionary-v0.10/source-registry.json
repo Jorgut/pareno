@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "releaseAccepted": false,
+  "sources": [
+    {
+      "id": "freedict-eng-zho",
+      "role": "bilingual-candidate",
+      "version": "2026.12.07",
+      "sourceLocale": "en",
+      "targetLocale": "zh",
+      "advertisedHeadwords": 19345,
+      "archiveBytes": 860560,
+      "archiveSHA512": "ae8b9f9448822bf37f3160e31745400b2b885d38f2af1ea78a54a54761dc9f640523a493f15cd0ad76742b1eca2e429c63687c88af0024eaf6fffafb9541c225",
+      "url": "https://download.freedict.org/dictionaries/eng-zho/2026.12.07/freedict-eng-zho-2026.12.07.src.tar.xz",
+      "catalog": "https://freedict.org/freedict-database.json",
+      "upstream": "https://www.wikdict.com/",
+      "rights": "TEI declares CC BY-SA 4.0; attribution/share-alike distribution review pending",
+      "distributionApproved": false,
+      "observedEligibleHeadwords": 17938,
+      "observedTranslationLinks": 24504,
+      "payloadSHA256": "b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771",
+      "payloadBytes": 942101,
+      "scriptVerified": false,
+      "normalizedCandidateSHA256": "1f11153515d8263bf470f45cef88a94f6c7fbf8d76248b528fe947cbad719d7a",
+      "normalizedCandidateBytes": 2286011,
+      "normalization": {
+        "engine": "OpenCC 1.1.9",
+        "simplifiedChanged": 6106,
+        "traditionalChanged": 9755,
+        "simplifiedCollisions": 2171,
+        "traditionalCollisions": 2124,
+        "roundtripDifferences": 135,
+        "humanVerified": false
+      }
+    },
+    {
+      "id": "ecdict",
+      "role": "bilingual-candidate",
+      "version": "39cfb9672c0906b63569e0453c2e6abfb9ab182a",
+      "sourceLocale": "en",
+      "targetLocale": "zh-Hans",
+      "sourceSHA256": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc",
+      "candidateSHA256": "5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed",
+      "observedCandidateHeadwords": 10000,
+      "rights": "MIT declared; upstream data provenance review required",
+      "distributionApproved": false
+    },
+    {
+      "id": "kaikki-zhwiktionary",
+      "role": "bilingual-candidate",
+      "sourceLocale": "en",
+      "targetLocale": "zh",
+      "catalog": "https://kaikki.org/zhwiktionary/rawdata.html",
+      "rights": "per-dump source/attribution/share-alike review required",
+      "distributionApproved": false,
+      "dumpDate": "2026-12-01",
+      "extractedDate": "2026-12-18",
+      "extractorRevisions": [
+        "859b685",
+        "76598f8"
+      ],
+      "url": "https://kaikki.org/zhwiktionary/raw-wiktextract-data.jsonl.gz",
+      "licenseDeclaration": "CC BY-SA and GFDL per Kaikki catalog; source attribution and exact applicable terms pending review",
+      "snapshotStatus": "V0.18 local candidate-era revalidation; archive and payload pins updated for research only; publisher signature and redistribution approval not verified",
+      "archiveSHA256": "037edd53828056d99459b1a0c627acf7136607ca04bf48e1655fa2477e777b93",
+      "archiveBytes": 230375114,
+      "catalogSHA256": "168b6a237f8d7547f770ef1cb299b6c399a8abea270203a97f8259d9a2971d71",
+      "previousArchiveSHA256": "6ebd8e0f55a226fb38df11d48e6f3d85041b2427da7684bcee2ccf5892189657",
+      "observedHeadwords": 69656,
+      "observedHeadwordSenseLinks": 102071,
+      "observedGlossLinks": 103031,
+      "payloadSHA256": "c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a",
+      "payloadBytes": 18686092,
+      "previousPayloadSHA256": "b9798cefa2414888402b00a9fabf5b17fde4bc2e3eef99d4a449dd560d9bbe9a",
+      "payloadsEqualExceptArchiveLabel": true
+    },
+    {
+      "id": "oewn",
+      "role": "english-definitions",
+      "observedForms": 131798,
+      "rights": "existing CC BY 4.0 resource; reuse pinned manifest",
+      "distributionApproved": false
+    },
+    {
+      "id": "cefr-j",
+      "role": "headword-pos-grade-evidence",
+      "rights": "existing version 1.6 research index; no inferred sense grades",
+      "distributionApproved": false
+    },
+    {
+      "id": "wordfreq",
+      "role": "frequency-evidence",
+      "rights": "3.1.1 code Apache-2.0, data CC BY-SA 4.0; separate attribution",
+      "distributionApproved": false
+    }
+  ]
+}

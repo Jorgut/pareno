@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "scope": "Live public pages using actual unpacked MV3 build, local full research packs and registered content scripts; no native permission prompt, no account/login content, no remote markup/script injection",
+  "testedAt": "2026-12-21T16:26:41.128Z",
+  "browser": "159.0.8154.112",
+  "sites": [
+    {
+      "id": "wikipedia-en",
+      "url": "https://en.wikipedia.org/wiki/Vocabulary",
+      "kind": "en",
+      "sourceLang": "en",
+      "title": "Vocabulary - Wikipedia",
+      "docLang": "en",
+      "originalRootChars": 44673,
+      "status": {
+        "state": "annotated",
+        "annotations": 30,
+        "scannedChars": 20592,
+        "sourceLanguage": "en",
+        "sourceLanguageBasis": "chrome-i18n",
+        "gradeFramework": "CEFR",
+        "gradePreference": "unset",
+        "rootKind": "main",
+        "dictionaryEntries": 80969,
+        "unifiedInstalled": true,
+        "multiInline": null
+      },
+      "selector": "[data-pareno-daily-v051]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "mdn-web",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a",
+      "kind": "en",
+      "sourceLang": "en",
+      "title": "<a> HTML anchor element - HTML | MDN",
+      "docLang": "en-US",
+      "originalRootChars": 17596,
+      "status": {
+        "state": "annotated",
+        "annotations": 30,
+        "scannedChars": 12147,
+        "sourceLanguage": "en",
+        "sourceLanguageBasis": "chrome-i18n",
+        "gradeFramework": "CEFR",
+        "gradePreference": "unset",
+        "rootKind": "main",
+        "dictionaryEntries": 80969,
+        "unifiedInstalled": true,
+        "multiInline": null
+      },
+      "selector": "[data-pareno-daily-v051]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "github-readme",
+      "url": "https://github.com/Jorgut/pareno/blob/feat/dictionary-v0.10-unified/README.md",
+      "kind": "en",
+      "sourceLang": "en",
+      "title": "pareno/README.md at feat/dictionary-v0.10-unified · Jorgut/pareno · GitHub",
+      "docLang": "en",
+      "originalRootChars": 29653,
+      "status": {
+        "state": "annotated",
+        "annotations": 30,
+        "scannedChars": 21188,
+        "sourceLanguage": "en",
+        "sourceLanguageBasis": "lexical-cues",
+        "gradeFramework": "CEFR",
+        "gradePreference": "unset",
+        "rootKind": "article",
+        "dictionaryEntries": 80969,
+        "unifiedInstalled": true,
+        "multiInline": null
+      },
+      "selector": "[data-pareno-daily-v051]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "substack-post",
+      "url": "https://drfeifei.substack.com/p/worldlabs-joining-amd",
+      "kind": "en",
+      "sourceLang": "en",
+      "title": "To Seek a Newer World - Dr. Fei-Fei Li",
+      "docLang": "en",
+      "originalRootChars": 7695,
+      "status": {
+        "state": "annotated",
+        "annotations": 30,
+        "scannedChars": 7111,
+        "sourceLanguage": "en",
+        "sourceLanguageBasis": "chrome-i18n",
+        "gradeFramework": "CEFR",
+        "gradePreference": "unset",
+        "rootKind": "substack-post",
+        "dictionaryEntries": 80969,
+        "unifiedInstalled": true,
+        "multiInline": null
+      },
+      "selector": "[data-pareno-daily-v051]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "wikipedia-ja",
+      "url": "https://ja.wikipedia.org/wiki/%E8%AA%AD%E6%9B%B8",
+      "kind": "multi",
+      "sourceLang": "ja",
+      "title": "読書 - Wikipedia",
+      "docLang": "ja",
+      "originalRootChars": 11480,
+      "status": {
+        "state": "multi-annotated",
+        "annotations": 30,
+        "scannedChars": 4747,
+        "sourceLanguage": "ja",
+        "sourceLanguageBasis": "chrome-i18n",
+        "gradeFramework": "JLPT",
+        "gradePreference": "unset",
+        "rootKind": "main",
+        "dictionaryEntries": 102999,
+        "unifiedInstalled": true,
+        "multiInline": "preview"
+      },
+      "selector": "[data-pareno-multi-inline]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "multi-annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "wikipedia-ko",
+      "url": "https://ko.wikipedia.org/wiki/%EB%8F%85%EC%84%9C",
+      "kind": "multi",
+      "sourceLang": "ko",
+      "title": "읽기 - 위키백과, 우리 모두의 백과사전",
+      "docLang": "ko",
+      "originalRootChars": 16037,
+      "status": {
+        "state": "multi-annotated",
+        "annotations": 30,
+        "scannedChars": 2141,
+        "sourceLanguage": "ko",
+        "sourceLanguageBasis": "script",
+        "gradeFramework": "TOPIK",
+        "gradePreference": "unset",
+        "rootKind": "main",
+        "dictionaryEntries": 226068,
+        "unifiedInstalled": true,
+        "multiInline": "preview"
+      },
+      "selector": "[data-pareno-multi-inline]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "multi-annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "wikipedia-ru",
+      "url": "https://ru.wikipedia.org/wiki/%D0%A7%D1%82%D0%B5%D0%BD%D0%B8%D0%B5",
+      "kind": "multi",
+      "sourceLang": "ru",
+      "title": "Чтение — Википедия",
+      "docLang": "ru",
+      "originalRootChars": 16679,
+      "status": {
+        "state": "multi-annotated",
+        "annotations": 24,
+        "scannedChars": 8563,
+        "sourceLanguage": "ru",
+        "sourceLanguageBasis": "chrome-i18n",
+        "gradeFramework": "TORFL",
+        "gradePreference": "unset",
+        "rootKind": "main",
+        "dictionaryEntries": 97422,
+        "unifiedInstalled": true,
+        "multiInline": "preview"
+      },
+      "selector": "[data-pareno-multi-inline]",
+      "annotations": 24,
+      "uniqueTerms": 24,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "multi-annotated",
+        "annotations": 24
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    },
+    {
+      "id": "wikipedia-es",
+      "url": "https://es.wikipedia.org/wiki/Lectura",
+      "kind": "multi",
+      "sourceLang": "es",
+      "title": "Lectura - Wikipedia, la enciclopedia libre",
+      "docLang": "es",
+      "originalRootChars": 39671,
+      "status": {
+        "state": "multi-annotated",
+        "annotations": 30,
+        "scannedChars": 31925,
+        "sourceLanguage": "es",
+        "sourceLanguageBasis": "chrome-i18n",
+        "gradeFramework": "CEFR / DELE",
+        "gradePreference": "unset",
+        "rootKind": "main",
+        "dictionaryEntries": 28744,
+        "unifiedInstalled": true,
+        "multiInline": "preview"
+      },
+      "selector": "[data-pareno-multi-inline]",
+      "annotations": 30,
+      "uniqueTerms": 30,
+      "excludedMarks": 0,
+      "restoreEqual": true,
+      "reload": {
+        "state": "multi-annotated",
+        "annotations": 30
+      },
+      "scroll": [
+        {
+          "fraction": 0.25,
+          "hudReachable": true
+        },
+        {
+          "fraction": 0.75,
+          "hudReachable": true
+        }
+      ]
+    }
+  ]
+}

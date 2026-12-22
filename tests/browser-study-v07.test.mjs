@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {STUDY_KEY,STUDY_PACKS,parseStudyPack,installStudyPack,removeStudyPack} from '../browser-extension/daily-study-pack-v07.mjs';
 import {dailyStatusText} from '../browser-extension/daily-site.mjs';
-test('P07.3 only historical pinned study-list editions are accepted',async()=>{
- assert.deepEqual(STUDY_PACKS.map(x=>[x.count,x.graded]),[[5000,3575],[20000,6078],[50000,6336]]);
+test('P07.3 only pinned direct and historical study-list editions are accepted',async()=>{
+ assert.deepEqual(STUDY_PACKS.map(x=>[x.count,x.graded]),[[5000,3575],[20000,6078],[50000,6336],[6864,6864]]);
  for(const edition of STUDY_PACKS)await assert.rejects(()=>parseStudyPack(new Uint8Array(edition.bytes)),/checksum mismatch/);
  await assert.rejects(()=>parseStudyPack(new Uint8Array(10)),/checksum mismatch/);
 });

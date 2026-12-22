@@ -1,7 +1,7 @@
 // Local guide progress only. Never requests permissions or alters reader preferences.
 export const SETUP_KEY='parenoBrowserSetupV1';
 export const setupSteps=Object.freeze([
- Object.freeze({title:'Choose your languages',description:'Choose your languages. Automatic reading currently supports English with Simplified Chinese.',action:'Open language preferences',target:'target'}),
+ Object.freeze({title:'Choose your languages',description:'Choose your languages. English uses graded hints; Japanese, Korean, Russian and Spanish use bundled Chinese-gloss candidates.',action:'Open language preferences',target:'target'}),
  Object.freeze({title:'Set reading preferences',description:'Choose a preferred level and annotation limit. Keep ungraded vocabulary enabled. A level is not a proficiency assessment.',action:'Open reading preferences',target:'level'}),
  Object.freeze({title:'Try reading on a website',description:'Open an HTTPS article. Annotate once, or enable automatic reading with optional site access. Check reading status to verify the result.',action:'Open site controls',target:'daily-on'})
 ]);

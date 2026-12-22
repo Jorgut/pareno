@@ -1,0 +1,38 @@
+name: Browser HUD V1.2 QA
+on:
+  push:
+    branches: ['feat/dictionary-v0.10-unified']
+    paths: ['browser-extension/**','scripts/test-browser-hud-v09.mjs','scripts/test-browser-page-language-v011.mjs','scripts/test-browser-daily-reading-v051.mjs','scripts/test-browser-click-unfamiliar-v018.mjs','scripts/test-browser-publishing-v08.mjs','scripts/test-daily-extension-registration-v051.mjs','.github/workflows/browser-hud-v12.yml','tests/browser-icon-brand-v09.test.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hud:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check browser-extension/daily-reader.js
+      - run: node --check browser-extension/daily-reader-bundle.js
+      - run: node --test tests/browser-icon-brand-v09.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-browser-hud-v09.mjs
+      - run: node scripts/test-browser-page-language-v011.mjs
+      - run: node scripts/test-browser-daily-reading-v051.mjs
+        if: success() || failure()
+      - run: node scripts/test-browser-click-unfamiliar-v018.mjs
+        if: success() || failure()
+      - run: node scripts/test-browser-publishing-v08.mjs
+        if: success() || failure()
+      - run: xvfb-run -a node scripts/test-daily-extension-registration-v051.mjs
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hud-v12-evidence
+          path: artifacts/hud-v12/
+          if-no-files-found: warn

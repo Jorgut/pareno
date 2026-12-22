@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "status": "verified",
+  "title": "All supported languages out of the box",
+  "supportedLanguages": [
+    "en",
+    "ja",
+    "ko",
+    "ru",
+    "es"
+  ],
+  "dictionaryBundle": {
+    "english": {
+      "forms": 80969,
+      "shards": 27,
+      "manifestSHA256": "b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32"
+    },
+    "ja": {
+      "headwords": 102999,
+      "bytes": 27549266,
+      "digest": "2f63ba3f84164207a2558a0d09bc8082f1200ae4b5c231fe2415bce4b0c20108"
+    },
+    "ko": {
+      "headwords": 226068,
+      "bytes": 53398152,
+      "digest": "1890f39a11acf3ea951818e1af508f7fc34a628e234d4552613831dded67a25a"
+    },
+    "ru": {
+      "headwords": 97422,
+      "bytes": 32108282,
+      "digest": "3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c"
+    },
+    "es": {
+      "headwords": 28744,
+      "bytes": 18306729,
+      "digest": "b7e33303ba5ed7668d8608492d605c3f5c2948502335ef374a8951f6c23415d2"
+    }
+  },
+  "behavior": {
+    "priorState": "user had to choose and import a dictionary file and set Multilingual inline manually",
+    "newState": "complete build auto-verifies and installs the bundled dictionary locally on first page detected as that language, then auto-selects Candidate glosses",
+    "storedOffRespected": true,
+    "network": "none; only chrome.runtime.getURL extension-local files and IndexedDB",
+    "fourLevelClickAllFiveLanguages": true,
+    "manualClickOnUnannotated": "Intl.Segmenter word under pointer -> local lookup -> same PARENO word check four-state prompt",
+    "noFullRescanOnFeedback": true,
+    "grades": "candidate glosses are ungraded research; English CEFR/Octanove and Korean KRDict remain optional"
+  },
+  "freshProfileOutOfBox": {
+    "schema": 1,
+    "testedAt": "2026-12-22T09:05:31.271Z",
+    "scope": "full built WXT extension, fresh profile, local test articles; real browser and chrome.storage/IndexedDB; no manual dictionary import or mode selection",
+    "languages": {
+      "ja": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 5,
+        "dictionaryEntries": 102999,
+        "autoInstalled": true,
+        "clickedWord": "日本語",
+        "inline": "（日語）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      },
+      "ko": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 2,
+        "dictionaryEntries": 226068,
+        "autoInstalled": true,
+        "clickedWord": "도서관",
+        "inline": "（圖書館）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      },
+      "ru": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 3,
+        "dictionaryEntries": 97422,
+        "autoInstalled": true,
+        "clickedWord": "обучение",
+        "inline": "（課程；學習；教育）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      },
+      "es": {
+        "state": "multi-annotated",
+        "multiInline": "preview",
+        "annotations": 11,
+        "dictionaryEntries": 28744,
+        "autoInstalled": true,
+        "clickedWord": "artículo",
+        "inline": "（章節，詞條，條目，條款，文章，物品，商品，關節；冠詞）",
+        "fourStateDialog": true,
+        "knownRemovedOnlyOne": true,
+        "manualFourStateAfterKnown": true,
+        "noRescan": true
+      }
+    },
+    "storedPreviewAutoInstalled": {
+      "state": "multi-annotated",
+      "annotations": 3,
+      "dictionaryEntries": 97422
+    }
+  },
+  "unitTests": {
+    "command": "npm test",
+    "total": 300,
+    "passed": 299,
+    "skipped": 1,
+    "failed": 0
+  },
+  "regressionSuites": [
+    "WXT full embedded 80,969 acceptance",
+    "four-level English in-place fixture",
+    "installed extension chrome.storage + My words regression",
+    "page-language routing",
+    "multilingual real-resource/context regression",
+    "browser privacy static test updated for local bundled-manifest reads"
+  ],
+  "privacy": {
+    "newLocalFetches": [
+      "bundled-multilingual/manifest.json",
+      "bundled-multilingual/<locale>.json"
+    ],
+    "basis": "chrome.runtime.getURL; no network origin; only four bundle locales"
+  },
+  "limitations": [
+    "Only the five supported languages are claimed",
+    "Candidate dictionaries are ungraded research and glosses may use mixed Chinese script",
+    "Words not covered by local dictionary have no invented gloss",
+    "First-use local indexing time, long-run memory and low-end devices not profiled",
+    "Native site permission, OS voice/accessibility and rights/public release approval remain unchanged"
+  ],
+  "package": {
+    "directory": "dist/browser-v018-out-of-box-beta-r2",
+    "runtimeRevision": "4458c30d9dd7c18be91517817f16952eb7ac16dd",
+    "completeKit": {
+      "file": "PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip",
+      "bytes": 46143853,
+      "sha256": "ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095",
+      "entries": 114,
+      "extensionFiles": 105,
+      "resourceFiles": 7,
+      "embeddedForms": 80969,
+      "embeddedMultilingual": {
+        "ja": 102999,
+        "ko": 226068,
+        "ru": 97422,
+        "es": 28744
+      }
+    },
+    "fullExtension": {
+      "file": "PARENO-Browser-v0.18-All-Languages-Full-Extension-r2.zip",
+      "bytes": 44861118,
+      "sha256": "a0f66c82e88a416a679b223a07c4d7a1df5cf3952a58bd40fb9c67435aaa6c2c"
+    },
+    "extractedFinalZipValidated": true,
+    "supersedes": "browser-v018-out-of-box-beta first kit 33a467e0… (hydration flicker)"
+  },
+  "ci": {
+    "finalCommit": "4458c30",
+    "result": "all ten triggered pull-request and push workflows success",
+    "workflows": [
+      "CI",
+      "Dictionary D01",
+      "Dictionary D02.2",
+      "Multilingual V0.4 local",
+      "Multilingual V0.4b benchmark",
+      "Browser V0.7 interaction QA",
+      "Browser HUD V1.2 QA",
+      "Browser Beta package smoke",
+      "Browser V0.11 multilingual corpus audit",
+      "Dictionary D02.2 push"
+    ],
+    "previousRuntimeCommit": "aae4c6b",
+    "previousRuntimeResult": "all ten workflows success before copy and flicker fixes",
+    "note": "a mid-fix docs commit had an unrelated Desktop runner-queue cancellation; final 4458c30 is all green"
+  },
+  "storedPreviewAutoInstall": {
+    "state": "multi-annotated",
+    "annotations": 3,
+    "dictionaryEntries": 97422
+  },
+  "hydrationFlicker": {
+    "site": "https://www.interior.ru/place/23331-kvartira-v-rime-kak-art-manifest-intimnosti-proekt-emilio-pennakkio.html",
+    "symptom": "annotation marks flashed out/in while page hydration added article nodes",
+    "rootCause": "all old marks were removed at start of every revalidation and the leading-edge 250ms mutation timer fired on each hydration change",
+    "fix": "trailing quiet window 800ms with 3s max wait; auto-ensure also for stored preview/native mode",
+    "probeBefore": {
+      "samples": 3005,
+      "zeroSamples": 33,
+      "countTransitions": 22,
+      "zeroWindows": 10,
+      "publishChanges": 11
+    },
+    "probeAfterR2": {
+      "samples": 2972,
+      "zeroSamples": 8,
+      "countTransitions": 6,
+      "zeroWindows": 2,
+      "publishChanges": 3
+    },
+    "note": "two brief zero windows after the fix; an earlier identical run saw one. Page then stays at 21 hints; continuous flashing stopped. A brief redraw during final hydration remains."
+  },
+  "regressionAfterFlickerFix": [
+    "npm test 300 total / 299 passed / 1 skipped",
+    "page-language v011 passed",
+    "four-level click fixture passed",
+    "installed-extension registration/dynamic content passed",
+    "multilingual real-resource/context passed",
+    "extracted r2 out-of-box five-language test + stored preview reinstall passed",
+    "extracted r2 English embedded acceptance passed"
+  ],
+  "supersededForSelectionMarkerBy": "selection-marker-v020.md (r3 package)"
+}

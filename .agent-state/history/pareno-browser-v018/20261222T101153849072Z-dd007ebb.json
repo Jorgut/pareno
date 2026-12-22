@@ -1,0 +1,141 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-22T10:11:53.848007+00:00",
+  "agent": "DSH",
+  "summary": "V0.20 selection fallback for four-level marking after user reported click still failed. Reproduced r2 on exact interior.ru article: 21 ru hints and clicking annotated арт opens four-state dialog; 认识 removes only mark; reclicking uncovered art at exact word boundary opens PARENO word check. Real cause of silent clicks: only dictionary-covered words prompt; ru pack has 97,422 headwords/64,233 forms and lacks many inflections (начинается/интимности/архитектуры absent). Implemented selectionchange 120ms -> single-word Intl.Segmenter validation -> floating shadow button 标记 (data-pareno-selection-marker-v020). Click opens same four-state prompt. Dictionary-covered goes through exact/form lookup; unlisted records state and first three states insert （未收录） (glossUnavailable:true) never invented translation. Selecting existing annotated word opens existing actions, no duplicate. Hide on collapse/pointerdown outside/scroll/Escape/reconfigure. Test ru неизвестнослово and en quizzaciousword; extracted r3 passes selection test, out-of-box, embedded. npm 300/299/1; regressions pass. Final r3 package dist/browser-v018-out-of-box-beta-r3 complete zip 46,145,534 bytes sha256 77ef27ae56e6d515683fc54403c7ea19e8070d19ce9ea05923ac59745485cd59, full ext 44,862,794 bytes sha256 bcae7f7b43994296b9c33c39e3c4adec34a7be2b4c9fdb18c95c584ce8513a46, runtime 20eb85cefe7030949e37bc1025adc06862db7ae2. CI c089681 all 10 PR/push workflows success. Known limit: selection is single word in one text node only; no-gloss marks not reinserted by automatic rescan after reload (state stored, reselect reads state).",
+  "completed": [
+    "Diagnosed silent click as dictionary coverage; verified real interior.ru click four-state works",
+    "Implemented selection → floating 标记 → four-state, including unlisted-word familiarity marker",
+    "Extracted r3 tests, regressions and CI c089681 10/10 green"
+  ],
+  "remaining": [
+    "Single-word/single-node selection only; no-gloss marker state persists but may not survive reload; release/rights gates unchanged"
+  ],
+  "next_action": "Tell user: use r3 zip and refresh. Click works only for dictionary-covered words; use mouse selection of a single word and click floating 标记 for any word including unlisted; first three states insert （未收录） when no gloss. If they still see no floating badge, ask for word and HUD reading diagnostic.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "76998ee67eacc63c22a152999c60581874694efe",
+    "working_tree_changes": 0,
+    "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 1,
+      "behind": 0,
+      "dirty": 0,
+      "detached": false,
+      "last_commit": "2026-12-22T15:11:53+05:00",
+      "commit": "76998ee67eacc63c22a152999c60581874694efe",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [
+        "1 local commit(s) are not on the remote; push when the work is reviewed"
+      ],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "7ed8d110685e1a849ef6a472e2259aa54d8a4df41adb760ef50648021a383cec",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "76998ee67eacc63c22a152999c60581874694efe",
+    "head_tree": "3b391d3b461a24f9a074c3daf47bca52529d7bfc",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0,
+        "total": 0
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "7ed8d110685e1a849ef6a472e2259aa54d8a4df41adb760ef50648021a383cec",
+    "executed_at": "2026-12-22T10:11:53.848007+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 299,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_23e153fc02",
+      "kind": "fact",
+      "text": "Final V0.20 r3 package sha256 77ef27ae56e6d515683fc54403c7ea19e8070d19ce9ea05923ac59745485cd59 bytes 46145534 commit 20eb85c / docs+CI c089681"
+    },
+    {
+      "id": "cf_7270c08078",
+      "kind": "fact",
+      "text": "Click silently ignores local-dictionary misses; selection marker is the fallback. Selecting unlisted word inserts （未收录） not a guessed gloss."
+    },
+    {
+      "id": "cf_c05ac60cb8",
+      "kind": "fact",
+      "text": "Testing: 120ms selectionchange, single Intl.Segmenter word, marker hides on collapse/scroll/escape"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-22T10:11:53.848007+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}

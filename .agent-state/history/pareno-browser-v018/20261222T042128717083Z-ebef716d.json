@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-22T04:21:28.716231+00:00",
+  "agent": "DSH",
+  "summary": "V0.18 stage 7 completed. Found and fixed a DOM-node leak: removeMarks+normalize now merges split text; headful system Chrome 360-paragraph/46,440-char scan with 80,969 entries had stable nodes 1324 scans /1276 pauses, returning to 729 after site off (previously +16 nodes per pause). scanMs p50 11.3/p95 16.4ms across 9; heap not fully reclaimed, no long-run claim. Privacy: zero network requests in 9 scans; sentinel absent from request/storage; manifest least privilege, only 4 extension-local fetches; static privacy test added. npm test 296 passed/1 skipped. Post-fix site rerun passed 4 English pages; Wikimedia rate-limited 4 multilingual pages (HTTP400), recorded honestly.",
+  "completed": [
+    "Fixed and regression-tested DOM node growth on repeated pause/resume",
+    "Measured real long-article scan/node/heap behavior and verified zero scan network requests and no article sentinel in extension storage",
+    "Added privacy contract test and post-fix regression evidence for coverage, real packs, context, languages and system Chrome HUD"
+  ],
+  "remaining": [
+    "Stage 8: complete loadable Chrome Beta test package and final evidence"
+  ],
+  "next_action": "Stage 8: build the complete Chrome Beta test package at the final tested SHA, verify file inventory/hashes and unpacked install smoke, then record final handoff and do not publish or merge main.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "6ac4d7f193ccc9a3b55f390795db5a466cadd60e",
+    "working_tree_changes": 0,
+    "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 6,
+      "behind": 0,
+      "dirty": 0,
+      "detached": false,
+      "last_commit": "2026-12-22T09:21:23+05:00",
+      "commit": "6ac4d7f193ccc9a3b55f390795db5a466cadd60e",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [
+        "6 local commit(s) are not on the remote; push when the work is reviewed"
+      ],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "aaf0a61e5c34c21046fa2cb2d1d4bc383e275f436b68a91c17a20d1cdd1cb305",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "6ac4d7f193ccc9a3b55f390795db5a466cadd60e",
+    "head_tree": "46af31116bde9792d3fe062a68d4411f4f1a50fd",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0,
+        "total": 0
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "aaf0a61e5c34c21046fa2cb2d1d4bc383e275f436b68a91c17a20d1cdd1cb305",
+    "executed_at": "2026-12-22T04:21:28.716231+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 296,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_a4206f7e13",
+      "kind": "decision",
+      "text": "no long-run heap reclamation claim; DOM nodes stable and return to baseline"
+    },
+    {
+      "id": "cf_46575ddd54",
+      "kind": "fact",
+      "text": "limit: post-fix public multilingual rerun was Wikimedia HTTP400 rate limited before extension actions"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-22T04:21:28.716231+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}

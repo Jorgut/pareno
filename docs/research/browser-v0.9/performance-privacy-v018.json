@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "scope": "Installed headful Google Chrome, fresh temporary profile, original synthetic 360-paragraph article, actual MV3 content script and 80,969-entry local pack; timing is one local run, not a benchmark guarantee",
+  "startedAt": "2026-12-22T04:15:12.309Z",
+  "browser": {
+    "product": "Chrome/159.0.8154.113",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "channel": "chrome",
+    "headless": false
+  },
+  "headless": false,
+  "launchChannel": "chrome",
+  "fixture": {
+    "paragraphs": 360,
+    "characters": 49082,
+    "sentinelPresent": true
+  },
+  "privacy": {
+    "requestsDuringScan": [],
+    "anyRequestDuringScan": false,
+    "sentinelInRequests": false,
+    "storageKeys": [
+      "languagePrefs",
+      "parenoBilingualGenerationV010",
+      "parenoDailySites",
+      "readingPrefs"
+    ],
+    "sentinelInExtensionStorage": false,
+    "storageSerializedChars": 245,
+    "manifestPermissions": [
+      "activeTab",
+      "scripting",
+      "storage",
+      "sidePanel"
+    ],
+    "manifestHostPermissions": [
+      "https://example.org/*"
+    ],
+    "manifestOptionalHostPermissions": [
+      "https://*/*"
+    ],
+    "note": "temporary test copy adds one host_permissions pattern; repository manifest is audited separately"
+  },
+  "memory": {
+    "before": {
+      "heapUsed": 1041248,
+      "heapTotal": 1310720,
+      "domNodes": 729,
+      "documents": 1,
+      "jsEventListeners": 11
+    },
+    "scans": [
+      {
+        "iteration": 0,
+        "scanMs": 16.4,
+        "annotations": 16,
+        "heapUsed": 2025132,
+        "heapTotal": 2670592,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 94
+      },
+      {
+        "iteration": 1,
+        "wallMs": 146.67779100000007,
+        "scanMs": 11.3,
+        "annotations": 16,
+        "heapUsed": 2474036,
+        "heapTotal": 3244032,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 2,
+        "wallMs": 159.47137500000008,
+        "scanMs": 12.1,
+        "annotations": 16,
+        "heapUsed": 2586052,
+        "heapTotal": 3506176,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 3,
+        "wallMs": 148.18912499999988,
+        "scanMs": 11.2,
+        "annotations": 16,
+        "heapUsed": 2552912,
+        "heapTotal": 3244032,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 4,
+        "wallMs": 148.12754200000018,
+        "scanMs": 11.9,
+        "annotations": 16,
+        "heapUsed": 2613888,
+        "heapTotal": 3506176,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 5,
+        "wallMs": 143.7824999999998,
+        "scanMs": 10.8,
+        "annotations": 16,
+        "heapUsed": 2565368,
+        "heapTotal": 3506176,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 6,
+        "wallMs": 142.017875,
+        "scanMs": 11.2,
+        "annotations": 16,
+        "heapUsed": 2614348,
+        "heapTotal": 3506176,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 7,
+        "wallMs": 148.16054099999974,
+        "scanMs": 11,
+        "annotations": 16,
+        "heapUsed": 2564624,
+        "heapTotal": 3506176,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      },
+      {
+        "iteration": 8,
+        "wallMs": 144.97608300000002,
+        "scanMs": 11.4,
+        "annotations": 16,
+        "heapUsed": 2648816,
+        "heapTotal": 3506176,
+        "domNodes": 1324,
+        "documents": 1,
+        "jsEventListeners": 107
+      }
+    ],
+    "pauses": [
+      {
+        "iteration": 1,
+        "heapUsed": 2406480,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 2,
+        "heapUsed": 2421648,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 3,
+        "heapUsed": 2547968,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 4,
+        "heapUsed": 2493940,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 5,
+        "heapUsed": 2560044,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 6,
+        "heapUsed": 2506024,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 7,
+        "heapUsed": 2561368,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 8,
+        "heapUsed": 2524032,
+        "heapTotal": 3244032,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      },
+      {
+        "iteration": 9,
+        "heapUsed": 2595836,
+        "heapTotal": 3506176,
+        "domNodes": 1276,
+        "documents": 1,
+        "jsEventListeners": 75
+      }
+    ],
+    "afterSiteOff": {
+      "heapUsed": 2583644,
+      "heapTotal": 3506176,
+      "domNodes": 729,
+      "documents": 1,
+      "jsEventListeners": 37
+    }
+  },
+  "first": {
+    "state": "annotated",
+    "annotations": 16,
+    "scannedChars": 46440,
+    "dictionaryEntries": 80969,
+    "scanMs": 16.4,
+    "enableToStatusMs": 229.26987499999996
+  },
+  "timing": {
+    "samples": [
+      10.8,
+      11,
+      11.2,
+      11.2,
+      11.3,
+      11.4,
+      11.9,
+      12.1,
+      16.4
+    ],
+    "p50Ms": 11.3,
+    "p95Ms": 16.4,
+    "maxMs": 16.4,
+    "note": "content-script scanMs excludes inter-process round trip; wallMs includes one executeScript round trip"
+  },
+  "finishedAt": "2026-12-22T04:15:16.957Z"
+}
