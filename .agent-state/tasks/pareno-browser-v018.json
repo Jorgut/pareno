@@ -3,22 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-22T08:46:30.806114+00:00",
+  "recorded_at": "2026-12-22T09:20:29.512881+00:00",
   "agent": "DSH",
-  "summary": "Final all-five-language out-of-box implementation and delivery. Runtime code commit 4398a67 also removes stale English-only popup/setup/sidepanel copy; docs push 7978834. Full WXT kit has English 80,969 and bundled ja/ko/ru/es (102,999/226,068/97,422/28,744) Chinese-gloss dictionaries, manifest, auto ensure-bundled install/enable on first detected page, stored Off respected, and non-Latin four-state click via Intl.Segmenter + local lookup with in-place insert/remove and no rescan. Fresh-profile/extracted test passes all four: auto multi-annotated preview, 5/2/3/11 hints, known removes only mark then manual prompt restores unknown, status identity stable. npm 300 total/299 pass/1 skip. Final dist/browser-v018-out-of-box-beta kit 46,143,618 bytes sha256 33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301; flat ext 44,860,878 sha256 c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402 from runtime 4398a67. CI: runtime aae4c6b all 10 passed; final 7978834 all 8 triggered browser/audit workflows passed; generic CI Desktop build job was cancelled while queued twice (no steps; infrastructure, not test).",
+  "summary": "r2 fix after real interior.ru user report: initial all-language package auto-annotated 21 hints but flashed while hydration added 38→154 text nodes. Root cause: all marks removed before awaiting local lookup and leading-edge 250ms mutation timer fired every change. Fixed with trailing 800ms quiet window capped at 3s; real-site 10ms probe went from 10 all-zero windows/22 transitions (33/3005 samples zero) to 2 brief windows/6 transitions (8/2972 samples; another identical run 1), page then stable at 21 hints. Also preview saved with missing dictionary now auto-ensures bundle (test deletes ru dict, stores preview, reloads => multi-annotated 3 hints). UI copy already fixed. Final r2 code commit 4458c30; 10/10 triggered PR/push CI workflows success. npm 300/299/1. r2 package: dist/browser-v018-out-of-box-beta-r2/PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip 46,143,853 bytes sha256 ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095; full ext 44,861,118 sha256 a0f66c82e88a416a679b223a07c4d7a1df5cf3952a58bd40fb9c67435aaa6c2c. Supersedes first 33a kit. Extracted r2 passed out-of-box + stored-preview + English embedded tests. Known: one brief redraw may remain as late content arrives; no continuous flashing.",
   "completed": [
-    "Bundled and auto-enabled ja/ko/ru/es dictionaries in the complete WXT build",
-    "All-five-language four-level click support and no-rescan inline feedback",
-    "Fresh-profile and extracted-ZIP acceptance plus unit/regression checks",
-    "Rebuilt final package and refreshed docs/handoff after UI copy fix"
+    "Debounced hydration rescans to stop repeated multilingual flicker on interior.ru",
+    "Auto-reinstall bundled dictionary for saved preview/native candidate mode; regression passed",
+    "Rebuilt and extracted-verified r2 package; CI 10/10 green on 4458c30"
   ],
   "remaining": [
-    "Rights/store review, native permission-prompt UAT, wider corpus grade validation, low-end/long-run profiling"
+    "Rights/store review, native permission prompt UAT, wider corpus-grade validation, low-end/long-run profiling"
   ],
-  "next_action": "Tell user to install dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip (new build, reload extension). No manual dictionary import or HUD mode change needed for five supported languages. Release/rights/native permissions still separately authorized; no main merge/publish.",
+  "next_action": "Tell user to install the r2 zip and fully refresh page. Explain old page may have flashed because hydration repeatedly forced full mark rebuild; now quiet-window coalesced. If any flicker persists, ask for reading diagnostic. Remaining release gates unchanged.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
+    "commit": "424e5620813006fd94551cf6af0570aa0d5a8dd4",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -30,8 +29,8 @@
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-22T13:46:18+05:00",
-      "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
+      "last_commit": "2026-12-22T14:20:29+05:00",
+      "commit": "424e5620813006fd94551cf6af0570aa0d5a8dd4",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -52,10 +51,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "ddb687df4c4b6813336edbacac2a115260e8f60ca1f25dbf6ba9ff0bc74dbf97",
+    "snapshot_id": "b4e103b533519b84f7d7bb42e8fbaf1f883328dbfae8403f540b5637e7778f24",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
-    "head_tree": "7020c45af2d63cafe80e56e26940ba246a95d6b0",
+    "commit": "424e5620813006fd94551cf6af0570aa0d5a8dd4",
+    "head_tree": "597c33343999ec5881a6d025ce4a8d3c401f2f96",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -105,8 +104,8 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "ddb687df4c4b6813336edbacac2a115260e8f60ca1f25dbf6ba9ff0bc74dbf97",
-    "executed_at": "2026-12-22T08:46:30.806114+00:00",
+    "snapshot_id": "b4e103b533519b84f7d7bb42e8fbaf1f883328dbfae8403f540b5637e7778f24",
+    "executed_at": "2026-12-22T09:20:29.512881+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
@@ -118,24 +117,24 @@
   },
   "critical_facts": [
     {
-      "id": "cf_73edfa5b32",
+      "id": "cf_921a3d2d20",
       "kind": "fact",
-      "text": "Final package: dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip sha256 33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301 bytes 46143618"
+      "text": "r2 fix: 800ms trailing quiet window cap 3s; interior probe 10 zero-windows to 2 (one in prior identical run), then stable 21 hints"
     },
     {
-      "id": "cf_9a9135fe41",
+      "id": "cf_0590248fb8",
       "kind": "fact",
-      "text": "All 5 supported languages: English graded plus bundled Chinese-gloss candidates ja/ko/ru/es; no manual file picker or mode change"
+      "text": "Final r2 code commit 4458c30 all 10 CI workflows success; package sha256 ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095"
     },
     {
-      "id": "cf_0091737a3a",
+      "id": "cf_f9c5b47354",
       "kind": "fact",
-      "text": "CI caveat: generic CI Pareno Desktop build was queue-cancelled twice without steps on final docs commit; all browser/audit workflows passed"
+      "text": "Warning: one brief redraw while late content loads remains; prior 33a package superseded"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-22T08:46:30.806114+00:00",
+    "written_at": "2026-12-22T09:20:29.512881+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
