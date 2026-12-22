@@ -37,6 +37,7 @@ uploads. Do not ship an unapproved corpus or package.
 | 6. Physical macOS Chrome verification | verified (system Chrome, headful, fresh profile) | [`macos-chrome-v018.md`](../docs/research/browser-v0.9/macos-chrome-v018.md), [`macos-chrome-v018.json`](../docs/research/browser-v0.9/macos-chrome-v018.json) |
 | 7. Performance and privacy audit | verified; DOM-node leak fixed; long-run heap not claimed | [`performance-privacy-v018.md`](../docs/research/browser-v0.9/performance-privacy-v018.md), [`performance-privacy-v018.json`](../docs/research/browser-v0.9/performance-privacy-v018.json) |
 | 8. Complete Chrome Beta test package | verified; local research-only kit delivered in ignored `dist/` | [`beta-package-v018.md`](../docs/research/browser-v0.9/beta-package-v018.md), [`beta-package-v018.json`](../docs/research/browser-v0.9/beta-package-v018.json) |
+| 9. Follow-up: click word → mark unfamiliar → show gloss | verified; new Chrome Beta kit rebuilt | [`click-unfamiliar-v018.md`](../docs/research/browser-v0.9/click-unfamiliar-v018.md), [`click-unfamiliar-v018.json`](../docs/research/browser-v0.9/click-unfamiliar-v018.json) |
 
 ## Stage 1 — long-article coverage
 
@@ -272,9 +273,45 @@ the frozen R04 baseline comparison; general coverage now expands the HUD
 before selecting Read selection. No product behavior was changed for those
 CI repairs except the previously recorded DOM node cleanup.
 
+## Follow-up — click a word to mark it unfamiliar and reveal its gloss (2026-12-22)
+
+After the stage-8 handoff, `daily-reader.js` now handles a normal primary click
+on an unannotated dictionary word in the active readable root. It opens the
+local `PARENO word check` prompt with the word and “认识这个词吗？”; the gloss is
+not shown before the choice. **不认识，显示解释** writes the existing
+`unfamiliar` feedback key through `api.local.set`, triggers the normal scan,
+and the density-prioritized word then shows its inline Chinese gloss. **认识**
+writes `known` and suppresses the hint; **关闭** leaves feedback unchanged.
+Clicking an already annotated word still opens the existing full vocabulary
+dialog (meaning/source/context, known/unfamiliar/unsure/reset, Speak, Close).
+Selections, modified clicks, links, forms, code, contenteditable and words
+outside the active root are not intercepted. Hover lookup, legacy feedback
+keys, permissions, network boundaries and article restoration are unchanged.
+
+Evidence: `test-browser-click-unfamiliar-v018.mjs` uses trusted mouse clicks on
+a 15-candidate/density-10 fixture: `strategy` becomes `（策略）` only after the
+unfamiliar choice, storage has `unfamiliar`, count stays 10, Pause restores the
+source; `evidence` choosing known persists and stays unannotated. The installed
+MV3 regression additionally uses real `chrome.storage.local`: `perspective`
+becomes `（视角）` after the same flow. `npm test` is now 298 total / 297 passed
+/ 1 skipped. On commit `86f97a0`, Browser HUD V1.2 QA (including the new test),
+Beta package smoke, Multilingual V0.11 audit, V0.7 interaction QA and all PR
+workflows passed; D02.2 needed one retry after an external CEFR-J download
+timeout.
+
+The rebuilt packages are in `dist/browser-v018-click-beta/`:
+complete kit `PARENO-Browser-v0.18-Click-Chrome-Beta.zip` (46,139,316 bytes,
+SHA-256 `f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc`),
+flat full extension (7,346,580 bytes, SHA-256 `845bb7dbef616abbfd0a44983890dedafbd4e12a8de580a2998eee61f93e1d04`) and Lite
+smoke (213,262 bytes, SHA-256 `a9d69015772fadde3f48b5f954842c43c12a1ccf1691c0697c5889204e3d2db4`). The extracted complete kit
+has the same reader bundle as the tested source, README includes the new flow,
+and passed the embedded 80,969-form offline acceptance. The pre-click package
+in `dist/browser-v018-beta/` is kept as the stage-8 snapshot.
+
 ## Next action
 
-V0.18 stages 1–8 have a tested local handoff. Next engineering step is a
+V0.18 stages 1–8 and the click-to-unfamiliar follow-up have a tested local
+handoff. Next engineering step is a
 separately authorized Chrome Web Store/rights review, native permission-prompt
 UAT, broader independent grade/corpus validation and low-end device profiling.
 Do not merge `main`, publish, or redistribute the research data without explicit
