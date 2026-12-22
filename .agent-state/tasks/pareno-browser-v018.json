@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-22T09:20:29.512881+00:00",
+  "recorded_at": "2026-12-22T10:11:53.848007+00:00",
   "agent": "DSH",
-  "summary": "r2 fix after real interior.ru user report: initial all-language package auto-annotated 21 hints but flashed while hydration added 38→154 text nodes. Root cause: all marks removed before awaiting local lookup and leading-edge 250ms mutation timer fired every change. Fixed with trailing 800ms quiet window capped at 3s; real-site 10ms probe went from 10 all-zero windows/22 transitions (33/3005 samples zero) to 2 brief windows/6 transitions (8/2972 samples; another identical run 1), page then stable at 21 hints. Also preview saved with missing dictionary now auto-ensures bundle (test deletes ru dict, stores preview, reloads => multi-annotated 3 hints). UI copy already fixed. Final r2 code commit 4458c30; 10/10 triggered PR/push CI workflows success. npm 300/299/1. r2 package: dist/browser-v018-out-of-box-beta-r2/PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip 46,143,853 bytes sha256 ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095; full ext 44,861,118 sha256 a0f66c82e88a416a679b223a07c4d7a1df5cf3952a58bd40fb9c67435aaa6c2c. Supersedes first 33a kit. Extracted r2 passed out-of-box + stored-preview + English embedded tests. Known: one brief redraw may remain as late content arrives; no continuous flashing.",
+  "summary": "V0.20 selection fallback for four-level marking after user reported click still failed. Reproduced r2 on exact interior.ru article: 21 ru hints and clicking annotated арт opens four-state dialog; 认识 removes only mark; reclicking uncovered art at exact word boundary opens PARENO word check. Real cause of silent clicks: only dictionary-covered words prompt; ru pack has 97,422 headwords/64,233 forms and lacks many inflections (начинается/интимности/архитектуры absent). Implemented selectionchange 120ms -> single-word Intl.Segmenter validation -> floating shadow button 标记 (data-pareno-selection-marker-v020). Click opens same four-state prompt. Dictionary-covered goes through exact/form lookup; unlisted records state and first three states insert （未收录） (glossUnavailable:true) never invented translation. Selecting existing annotated word opens existing actions, no duplicate. Hide on collapse/pointerdown outside/scroll/Escape/reconfigure. Test ru неизвестнослово and en quizzaciousword; extracted r3 passes selection test, out-of-box, embedded. npm 300/299/1; regressions pass. Final r3 package dist/browser-v018-out-of-box-beta-r3 complete zip 46,145,534 bytes sha256 77ef27ae56e6d515683fc54403c7ea19e8070d19ce9ea05923ac59745485cd59, full ext 44,862,794 bytes sha256 bcae7f7b43994296b9c33c39e3c4adec34a7be2b4c9fdb18c95c584ce8513a46, runtime 20eb85cefe7030949e37bc1025adc06862db7ae2. CI c089681 all 10 PR/push workflows success. Known limit: selection is single word in one text node only; no-gloss marks not reinserted by automatic rescan after reload (state stored, reselect reads state).",
   "completed": [
-    "Debounced hydration rescans to stop repeated multilingual flicker on interior.ru",
-    "Auto-reinstall bundled dictionary for saved preview/native candidate mode; regression passed",
-    "Rebuilt and extracted-verified r2 package; CI 10/10 green on 4458c30"
+    "Diagnosed silent click as dictionary coverage; verified real interior.ru click four-state works",
+    "Implemented selection → floating 标记 → four-state, including unlisted-word familiarity marker",
+    "Extracted r3 tests, regressions and CI c089681 10/10 green"
   ],
   "remaining": [
-    "Rights/store review, native permission prompt UAT, wider corpus-grade validation, low-end/long-run profiling"
+    "Single-word/single-node selection only; no-gloss marker state persists but may not survive reload; release/rights gates unchanged"
   ],
-  "next_action": "Tell user to install the r2 zip and fully refresh page. Explain old page may have flashed because hydration repeatedly forced full mark rebuild; now quiet-window coalesced. If any flicker persists, ask for reading diagnostic. Remaining release gates unchanged.",
+  "next_action": "Tell user: use r3 zip and refresh. Click works only for dictionary-covered words; use mouse selection of a single word and click floating 标记 for any word including unlisted; first three states insert （未收录） when no gloss. If they still see no floating badge, ask for word and HUD reading diagnostic.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "424e5620813006fd94551cf6af0570aa0d5a8dd4",
+    "commit": "76998ee67eacc63c22a152999c60581874694efe",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -29,8 +29,8 @@
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-22T14:20:29+05:00",
-      "commit": "424e5620813006fd94551cf6af0570aa0d5a8dd4",
+      "last_commit": "2026-12-22T15:11:53+05:00",
+      "commit": "76998ee67eacc63c22a152999c60581874694efe",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -51,10 +51,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "b4e103b533519b84f7d7bb42e8fbaf1f883328dbfae8403f540b5637e7778f24",
+    "snapshot_id": "7ed8d110685e1a849ef6a472e2259aa54d8a4df41adb760ef50648021a383cec",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "424e5620813006fd94551cf6af0570aa0d5a8dd4",
-    "head_tree": "597c33343999ec5881a6d025ce4a8d3c401f2f96",
+    "commit": "76998ee67eacc63c22a152999c60581874694efe",
+    "head_tree": "3b391d3b461a24f9a074c3daf47bca52529d7bfc",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -104,8 +104,8 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "b4e103b533519b84f7d7bb42e8fbaf1f883328dbfae8403f540b5637e7778f24",
-    "executed_at": "2026-12-22T09:20:29.512881+00:00",
+    "snapshot_id": "7ed8d110685e1a849ef6a472e2259aa54d8a4df41adb760ef50648021a383cec",
+    "executed_at": "2026-12-22T10:11:53.848007+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
@@ -117,24 +117,24 @@
   },
   "critical_facts": [
     {
-      "id": "cf_921a3d2d20",
+      "id": "cf_23e153fc02",
       "kind": "fact",
-      "text": "r2 fix: 800ms trailing quiet window cap 3s; interior probe 10 zero-windows to 2 (one in prior identical run), then stable 21 hints"
+      "text": "Final V0.20 r3 package sha256 77ef27ae56e6d515683fc54403c7ea19e8070d19ce9ea05923ac59745485cd59 bytes 46145534 commit 20eb85c / docs+CI c089681"
     },
     {
-      "id": "cf_0590248fb8",
+      "id": "cf_7270c08078",
       "kind": "fact",
-      "text": "Final r2 code commit 4458c30 all 10 CI workflows success; package sha256 ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095"
+      "text": "Click silently ignores local-dictionary misses; selection marker is the fallback. Selecting unlisted word inserts （未收录） not a guessed gloss."
     },
     {
-      "id": "cf_f9c5b47354",
+      "id": "cf_c05ac60cb8",
       "kind": "fact",
-      "text": "Warning: one brief redraw while late content loads remains; prior 33a package superseded"
+      "text": "Testing: 120ms selectionchange, single Intl.Segmenter word, marker hides on collapse/scroll/escape"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-22T09:20:29.512881+00:00",
+    "written_at": "2026-12-22T10:11:53.848007+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
