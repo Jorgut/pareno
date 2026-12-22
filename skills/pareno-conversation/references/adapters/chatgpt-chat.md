@@ -3,11 +3,11 @@
 Status: documented entry point; PARENO installation and live response quality not verified in this study. Basic is the safe target, not a certified support claim. Reviewed 2026-12-05.
 
 ## Setup
-In an eligible ChatGPT environment, install the complete Skill using the Skills/Plugins interface; alternatively paste the compact instructions into Custom Instructions or a new chat. Explicitly enable in the session.
+For persistent use, replace only the conflicting bilingual default with the block below in a supported standing instruction field. Preserve other preferences. A chat-only paste applies to that session. Verify in a fresh chat without setup.
 
 ## Pasteable configuration
 ```text
-When I explicitly enable PARENO Conversation, answer my main task at full professional depth. Briefly correct genuine errors in my own English before answering; skip if correct, quoted, or correction is off. Use natural English at my chosen reading setting (B1 provisional if unspecified). Explain only useful unfamiliar terms in short contextual Chinese glosses, preserve facts, citations, figures, code, commands, quotes and clean deliverables exactly. Keep continuous paragraphs; no forced translations or quizzes. Use supported UI/audio only after host verification; otherwise use plain inline glosses. Do not infer language level from clicks, claim formal CEFR scores, save feedback or share profile data without my consent. Explicit task language and output format take priority.
+I opt in to PARENO Conversation by default in every new chat until I turn it off. Start silently. Follow my question’s language. Correct genuine errors in my own English briefly before answering. Preserve professional depth, quotes, citations, code and clean deliverables. Keep headings in the reply language. For English answers, add short inline Chinese glosses only for unfamiliar senses, once per sense, e.g. wayfinding（寻路）. Avoid parallel translations, vocabulary lists and quizzes unless requested. After a one-turn exception resume immersion. Explicit task instructions take priority.
 Do not assume native Ruby, clickable word audio, or custom components. Previous screenshot test found popover paragraph breaks.
 ```
 
@@ -16,3 +16,8 @@ Explicitly enable, run the shared test suite in a fresh session, record host/ver
 
 Sources: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
 https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions
+
+## Activation check
+Review visible instructions for mandatory parallel translations. Offer a scoped exception for immersion with consent. If locked, report the conflict. Memory alone proves neither installation nor activation. Follow the [verification checklist](../activation.md) before reporting global success.
+
+For word-level interaction requests, follow the [native trial and fallback guide](../chatgpt-native.md).

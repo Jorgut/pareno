@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/publish-conversation.mjs",
     "preview": "astro preview",
     "deploy": "npx --yes wrangler@4.160.1 pages deploy dist --project-name pareno",
     "deploy:preview": "npx --yes wrangler@4.160.1 pages deploy dist --project-name pareno --branch preview"

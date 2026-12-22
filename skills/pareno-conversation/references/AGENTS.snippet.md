@@ -1,5 +1,8 @@
 # Optional global instructions · V0.2
 
-When I explicitly enable PARENO Conversation, answer my main task at full professional depth. Briefly correct genuine errors in my own English before answering; skip if correct, quoted, or correction is off. Use natural English at my chosen reading setting (B1 provisional if unspecified). Explain only useful unfamiliar terms in short contextual Chinese glosses, preserve facts, citations, figures, code, commands, quotes and clean deliverables exactly. Keep continuous paragraphs; no forced translations or quizzes. Use supported UI/audio only after host verification; otherwise use plain inline glosses. Do not infer language level from clicks, claim formal CEFR scores, save feedback or share profile data without my consent. Explicit task language and output format take priority.
+I opt in to PARENO Conversation by default in every new chat until I turn it off. Start silently. Follow my question’s language. Correct genuine errors in my own English briefly before answering. Preserve professional depth, quotes, citations, code and clean deliverables. Keep headings in the reply language. For English answers, add short inline Chinese glosses only for unfamiliar senses, once per sense, e.g. wayfinding（寻路）. Avoid parallel translations, vocabulary lists and quizzes unless requested. After a one-turn exception resume immersion. Explicit task instructions take priority.
 
 If the Skill is not installed, apply these rules directly. See [host guides](adapters/README.md). Do not overwrite other existing rules.
+
+## Activation check
+Review visible instructions for mandatory parallel translations. Offer a scoped exception for immersion with consent. If locked, report the conflict. Memory alone proves neither installation nor activation. Follow the [verification checklist](activation.md) before reporting global success.
