@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-22T04:12:00.737664+00:00",
+  "recorded_at": "2026-12-22T04:21:28.716231+00:00",
   "agent": "DSH",
-  "summary": "V0.18 stage 6 passed in installed headful Google Chrome 159.0.8154.113 on macOS arm64 (fresh temp profile, channel chrome): loaded unpacked test copy via CDP Extensions.loadUnpacked, installed 80,969-entry dictionary, real Wikipedia produced 30 marks; trusted click/keyboard/pointer checks passed pause exact restore, resume, ink theme, Low10=10 marks, 38px minimized state, drag -160/-110, HUD reachable after scroll; real reload retained 30 marks, ink skin and saved free position.",
+  "summary": "V0.18 stage 7 completed. Found and fixed a DOM-node leak: removeMarks+normalize now merges split text; headful system Chrome 360-paragraph/46,440-char scan with 80,969 entries had stable nodes 1324 scans /1276 pauses, returning to 729 after site off (previously +16 nodes per pause). scanMs p50 11.3/p95 16.4ms across 9; heap not fully reclaimed, no long-run claim. Privacy: zero network requests in 9 scans; sentinel absent from request/storage; manifest least privilege, only 4 extension-local fetches; static privacy test added. npm test 296 passed/1 skipped. Post-fix site rerun passed 4 English pages; Wikimedia rate-limited 4 multilingual pages (HTTP400), recorded honestly.",
   "completed": [
-    "Headful system Chrome (not CFT) real-page and trusted HUD interaction acceptance",
-    "Recorded actual Chrome product, fresh-profile isolation, screenshots, interaction deltas and reload persistence",
-    "Documented that native permission prompt, OS accessibility and low-end device profile remain untested"
+    "Fixed and regression-tested DOM node growth on repeated pause/resume",
+    "Measured real long-article scan/node/heap behavior and verified zero scan network requests and no article sentinel in extension storage",
+    "Added privacy contract test and post-fix regression evidence for coverage, real packs, context, languages and system Chrome HUD"
   ],
   "remaining": [
-    "Stages 7-8: privacy/performance audit and complete Chrome Beta test package"
+    "Stage 8: complete loadable Chrome Beta test package and final evidence"
   ],
-  "next_action": "Stage 7: measure realistic long-article/scan timing and memory, verify no unexpected network/page-text transfer, and review installed-runtime privacy boundaries before packaging.",
+  "next_action": "Stage 8: build the complete Chrome Beta test package at the final tested SHA, verify file inventory/hashes and unpacked install smoke, then record final handoff and do not publish or merge main.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "dc73b010858b0d852fbb23767d9771843682d4d2",
+    "commit": "6ac4d7f193ccc9a3b55f390795db5a466cadd60e",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -25,12 +25,12 @@
       "branch": "feat/dictionary-v0.10-unified",
       "upstream": "origin/feat/dictionary-v0.10-unified",
       "has_upstream": true,
-      "ahead": 3,
+      "ahead": 6,
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-22T09:11:55+05:00",
-      "commit": "dc73b010858b0d852fbb23767d9771843682d4d2",
+      "last_commit": "2026-12-22T09:21:23+05:00",
+      "commit": "6ac4d7f193ccc9a3b55f390795db5a466cadd60e",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -41,7 +41,7 @@
         "based_on_last_fetch": false
       },
       "warnings": [
-        "3 local commit(s) are not on the remote; push when the work is reviewed"
+        "6 local commit(s) are not on the remote; push when the work is reviewed"
       ],
       "tracking_refs_may_be_stale": true,
       "notes": [
@@ -51,10 +51,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "999a6f1bf39bede902f285cace955717277139e8e64f2936bd0cd6ed11eee235",
+    "snapshot_id": "aaf0a61e5c34c21046fa2cb2d1d4bc383e275f436b68a91c17a20d1cdd1cb305",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "dc73b010858b0d852fbb23767d9771843682d4d2",
-    "head_tree": "4a95a85ade2688e608249a0b111efb49451b763a",
+    "commit": "6ac4d7f193ccc9a3b55f390795db5a466cadd60e",
+    "head_tree": "46af31116bde9792d3fe062a68d4411f4f1a50fd",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -100,36 +100,36 @@
   },
   "exports": [],
   "tests": {
-    "command": "node scripts/test-browser-macos-chrome-v018.mjs <pack>",
+    "command": "npm test",
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "999a6f1bf39bede902f285cace955717277139e8e64f2936bd0cd6ed11eee235",
-    "executed_at": "2026-12-22T04:12:00.737664+00:00",
+    "snapshot_id": "aaf0a61e5c34c21046fa2cb2d1d4bc383e275f436b68a91c17a20d1cdd1cb305",
+    "executed_at": "2026-12-22T04:21:28.716231+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
-      "passed": 1,
+      "passed": 296,
       "failed": 0,
-      "skipped": 0
+      "skipped": 1
     },
     "duration_seconds": null
   },
   "critical_facts": [
     {
-      "id": "cf_756044069a",
-      "kind": "verification",
-      "text": "headful installed system Chrome channel chrome, fresh profile; not headless Chrome for Testing"
+      "id": "cf_a4206f7e13",
+      "kind": "decision",
+      "text": "no long-run heap reclamation claim; DOM nodes stable and return to baseline"
     },
     {
-      "id": "cf_22bbd3f1ac",
+      "id": "cf_46575ddd54",
       "kind": "fact",
-      "text": "limit: native host-permission prompt and CUA accessibility were not exercised; test-only manifest grant and CDP load were used"
+      "text": "limit: post-fix public multilingual rerun was Wikimedia HTTP400 rate limited before extension actions"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-22T04:12:00.737664+00:00",
+    "written_at": "2026-12-22T04:21:28.716231+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
