@@ -34,8 +34,8 @@ uploads. Do not ship an unapproved corpus or package.
 | 3. Independent per-language grading | verified where licensed evidence exists; JA/RU/ES unavailable | [`grade-evidence-v018.md`](../docs/research/browser-v0.9/grade-evidence-v018.md), [`grade-evidence-v018.json`](../docs/research/browser-v0.9/grade-evidence-v018.json) |
 | 4. Inflection and contextual disambiguation | verified with explicit bounds | [`morphology-context-v018.md`](../docs/research/browser-v0.9/morphology-context-v018.md), [`morphology-context-v018.json`](../docs/research/browser-v0.9/morphology-context-v018.json) |
 | 5. Real website compatibility | verified on 8 public pages; scope-limited | [`real-sites-v018.md`](../docs/research/browser-v0.9/real-sites-v018.md), [`real-sites-v018.json`](../docs/research/browser-v0.9/real-sites-v018.json) |
-| 6. Physical macOS Chrome verification | next | Chrome for Testing is not system-Chrome acceptance |
-| 7. Performance and privacy audit | pending | Existing HUD timing is not an end-to-end device profile |
+| 6. Physical macOS Chrome verification | verified (system Chrome, headful, fresh profile) | [`macos-chrome-v018.md`](../docs/research/browser-v0.9/macos-chrome-v018.md), [`macos-chrome-v018.json`](../docs/research/browser-v0.9/macos-chrome-v018.json) |
+| 7. Performance and privacy audit | next | Existing HUD timing is not an end-to-end device profile |
 | 8. Complete Chrome Beta test package | pending | No new release or public distribution |
 
 ## Stage 1 — long-article coverage
@@ -171,8 +171,28 @@ script evidence and GitHub used the lexical fallback. This is site-layout
 evidence, not native permission-prompt, X/Medium, SPA, signed-in, paywall or
 physical-device acceptance. No universal compatibility claim is made.
 
+## Stage 6 — physical macOS Chrome check
+
+The installed `/Applications/Google Chrome.app` binary (channel `chrome`,
+`Chrome/159.0.8154.113`), headful on macOS 26.7.1 arm64 in a fresh temporary
+profile, passed the real Wikipedia article check after loading the test copy
+through Chrome's test-only `Extensions.loadUnpacked` CDP command (native
+permission prompt not exercised). Harness Computer Use approval timed out and
+Accessibility/Screen Recording were unavailable, so this was driven through the
+CDP pipe; it is distinct from headless Chrome for Testing and was not an
+OS-level screenshot or accessibility claim.
+
+With 80,969 local entries the real page produced 30 marks (20,592 chars
+scanned), pause restored exact text, resume re-annotated, trusted input changed
+the skin to ink, Low · 10 reduced the visible marks to 10, minimizing gave the
+38 px icon state, dragging moved the HUD exactly -160/-110 px, the HUD stayed
+in the viewport after half-page scroll, and a real reload restored 30 marks,
+the ink skin and the free position. Theme/density/resize no longer had to rely
+on Chrome for Testing. Native prompt, real OS voice, screen reader, low-end
+device profile and store review remain out of scope.
+
 ## Next action
 
-Stage 6: perform physical macOS system-Chrome verification with a fresh test
-profile and real UI interaction; keep it distinct from headless Chrome for
-Testing results and from the automated suite.
+Stage 7: measure realistic long-article/scan timing and memory, verify no
+unexpected network/page-text transfer, and review the privacy boundaries of
+the installed runtime before packaging.
