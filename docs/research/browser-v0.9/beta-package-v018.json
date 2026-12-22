@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "date": "2026-12-22",
+  "version": "0.18 research stage / browser 0.9.0-beta.1",
+  "runtimeRevision": "ace8654e42079fc5473676bb48f85b06bafb1b87",
+  "runtimeRevisionNote": "browser-extension and WXT config are byte-identical to final branch state; later commits add packaging/tests/docs only",
+  "completeKit": {
+    "path": "dist/browser-v018-beta/PARENO-Browser-v0.18-Chrome-Beta.zip",
+    "bytes": 46138035,
+    "sha256": "c4f31349caac0164f27d56fc75ec3fcf326cccd9bb7e5e7bf6186546e93017e8",
+    "entries": 114,
+    "filesInInventory": 113,
+    "extensionFiles": 100,
+    "resourceFiles": 11,
+    "unlistedFiles": [],
+    "root": "PARENO-Browser-v0.18-Chrome-Beta/",
+    "extensionFolder": "extension/",
+    "readme": "README.md -> load extension then optional explicit resource imports"
+  },
+  "fullExtensionOnly": {
+    "path": "dist/browser-v018-beta/PARENO-Browser-v0.18-Full-Extension.zip",
+    "bytes": 7345712,
+    "sha256": "f73f434f77faaa26c485ede270102adcc9c29c49081384d16f15b3b8f8182f5f",
+    "manifestAtArchiveRoot": true,
+    "embeddedForms": 80969,
+    "note": "same WXT full build; flat ZIP for quick Load unpacked"
+  },
+  "legacyLitePackage": {
+    "path": "dist/browser-v018-beta/PARENO-Browser-v0.18-Lite-Extension.zip",
+    "bytes": 211029,
+    "sha256": "76f1c261d639b4792fa8f9a01a0dbc3005674e766da359d72a978000029581f9",
+    "files": 73,
+    "note": "legacy v07 package path rebuilt after source-inventory update; only 450 editorial rows"
+  },
+  "embeddedDictionary": {
+    "pinManifestSHA256": "b9c8d003d59fbd4afb1f54499539e2c7006cb523cf35c59f5cf708e26dfc3b32",
+    "forms": 80969,
+    "shards": 27,
+    "distributionApproved": false
+  },
+  "resources": [
+    {
+      "path": "resources/multilingual/ja.json",
+      "role": "Chinese-gloss Japanese dictionary (research)",
+      "bytes": 27549266,
+      "sha256": "2f63ba3f84164207a2558a0d09bc8082f1200ae4b5c231fe2415bce4b0c20108",
+      "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract",
+      "license": "CC BY-SA and GFDL; distribution approval pending",
+      "entries": 102999
+    },
+    {
+      "path": "resources/multilingual/ko.json",
+      "role": "Chinese-gloss Korean dictionary (research)",
+      "bytes": 53398152,
+      "sha256": "1890f39a11acf3ea951818e1af508f7fc34a628e234d4552613831dded67a25a",
+      "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract",
+      "license": "CC BY-SA and GFDL; distribution approval pending",
+      "entries": 226068
+    },
+    {
+      "path": "resources/multilingual/ru.json",
+      "role": "Chinese-gloss Russian dictionary (research)",
+      "bytes": 32108282,
+      "sha256": "3140d8bed39b3d66dd4889a76d32b87aace904619d58f6b0229b6b68d686873c",
+      "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract",
+      "license": "CC BY-SA and GFDL; distribution approval pending",
+      "entries": 97422
+    },
+    {
+      "path": "resources/multilingual/es.json",
+      "role": "Chinese-gloss Spanish dictionary (research)",
+      "bytes": 18306729,
+      "sha256": "b7e33303ba5ed7668d8608492d605c3f5c2948502335ef374a8951f6c23415d2",
+      "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract",
+      "license": "CC BY-SA and GFDL; distribution approval pending",
+      "entries": 28744
+    },
+    {
+      "path": "resources/korean/krdict-native-bands-2019-08-02.json",
+      "role": "KRDict native Korean vocabulary bands (research)",
+      "bytes": 1052283,
+      "sha256": "af4c9ac96fddd4e4c4ff55bcca0169e518522827429b2c385b807781c1252137",
+      "attribution": "National Institute of Korean Language",
+      "license": "CC BY-SA 2.0 KR",
+      "entries": 11026
+    },
+    {
+      "path": "resources/english/cefr-j-1.6.json",
+      "role": "CEFR-J 1.6 A1-B2 headword/POS evidence",
+      "bytes": 362610,
+      "sha256": "500c7f5bbe73f6f21afcf563f986fd6244b2b4121de654393c07fb9adeecd4f9",
+      "attribution": "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies.",
+      "license": "research-use source; redistribution review pending",
+      "entries": 7801
+    },
+    {
+      "path": "resources/english/octanove-c1-c2-1.0.csv",
+      "role": "Octanove C1/C2 1.0 headword/POS evidence",
+      "bytes": 46462,
+      "sha256": "18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380",
+      "attribution": "Octanove Labs / Open Language Profiles",
+      "license": "CC BY-SA 4.0",
+      "entries": 2136
+    },
+    {
+      "path": "resources/english/ecdict-10000-candidate.json",
+      "role": "ECDICT 10,000-entry English-Chinese research candidate",
+      "bytes": 1043871,
+      "sha256": "5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed",
+      "attribution": "ECDICT contributors; upstream data provenance review pending",
+      "license": "MIT declared upstream; provenance review pending",
+      "entries": 10000
+    },
+    {
+      "path": "resources/english/freedict-eng-zho-2026.12.07.json",
+      "role": "FreeDict English-Chinese original 2026.12.07",
+      "bytes": 942101,
+      "sha256": "b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771",
+      "attribution": "Wiktionary contributors; Karl Bartel / WikDict via DBnary and FreeDict",
+      "license": "CC BY-SA 4.0",
+      "entries": 17938
+    },
+    {
+      "path": "resources/english/freedict-eng-zho-2026.12.07-normalized-opencc-1.1.9.json",
+      "role": "FreeDict OpenCC 1.1.9 script-variant candidate; human review false",
+      "bytes": 2286011,
+      "sha256": "1f11153515d8263bf470f45cef88a94f6c7fbf8d76248b528fe947cbad719d7a",
+      "attribution": "Wiktionary contributors; Karl Bartel / WikDict via DBnary and FreeDict",
+      "license": "CC BY-SA 4.0; machine conversion not human verified",
+      "entries": 17938
+    },
+    {
+      "path": "research/english-explicit-morphology-candidate.json",
+      "role": "Explicit English form_of relationship candidate; research only, no UI importer",
+      "bytes": 1225685,
+      "sha256": "5ed6908ce9694c8d2b536566a4aac3704d118930519ca8a924336030bb8ef2ac",
+      "attribution": "Chinese Wiktionary contributors; Kaikki / Wiktextract",
+      "license": "CC BY-SA and GFDL; distribution approval pending",
+      "entries": 10906
+    }
+  ],
+  "buildAndVerification": {
+    "buildCommands": [
+      "PARENO_LOCAL_INDEX=<audited d03 directory> bash scripts/build-browser-full-local.sh",
+      "python3 scripts/package-browser-v018-beta.py --extension browser-wxt/.output/chrome-mv3 ... --revision ace8654 --output ..."
+    ],
+    "wxtCheck": "passed: manifest least privilege, version/name, worker/runtime asset parity, local HTML refs",
+    "embeddedOfflineTest": "passed from extracted complete kit: 80,969 forms, no import, offline, initialShardReads 0, firstLookupShardReads 1, lookupMs 14.6, nativePageMs 145.9",
+    "unitTests": "297 total: 296 passed, 1 skipped, 0 failed",
+    "zipIntegrity": "CRC check passed; inventory covers every file except inventory.json itself",
+    "postFixRegressions": "installed coverage, bilingual real packs/grades, multilingual real packs/grades/context, page-language, English context/structure and system Chrome HUD passed"
+  },
+  "limitations": [
+    "No Chrome Web Store publication; no main merge; not a public distribution or redistribution approval",
+    "Native site-permission prompt and real OS voice/screen reader not exercised",
+    "Japanese/Russian/Spanish lexical grade packs absent; no verified licensed sources",
+    "Site evidence is page-specific; live-site rerun after DOM fix hit Wikimedia rate limit for multilingual pages"
+  ]
+}
