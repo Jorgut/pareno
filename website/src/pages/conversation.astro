@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import guide from '../../scripts/conversation-page.html?raw';
+import manifest from '../../../plugins/conversation/plugin.json';
+const version = manifest.version;
+---
+<Base theme="warm" title="PARENO Conversation · 沉浸式英语对话" description="在日常对话里读英语、查词和听发音。复制个性化指令或下载 ChatGPT 插件。">
+  <div class="wrap conversation">
+    <section class="intro">
+      <div>
+        <div class="identity"><img src="/pareno-conversation-icon.svg" width="64" height="64" alt="" /><span class="eyebrow">PARENO Conversation<br/>{version}</span></div>
+        <h1>用英语对话，<br/><em>在原文中查词。</em></h1>
+        <p>先纠正表达，再回答你的问题。只在陌生词上方显示简短中文释义，让你继续读下去。</p>
+        <div class="actions"><a class="button primary" href="#setup">免安装使用 ↓</a><a class="button" href="#install">安装插件 ↓</a></div>
+      </div>
+      <div class="sample">
+        <span class="eyebrow">交互示例 · L3</span>
+        <iframe title="点中文查词，点英文听发音" src="/conversation/preview.html" onload="const fit=()=>this.style.height=this.contentDocument.body.offsetHeight+12+'px';new ResizeObserver(fit).observe(this.contentDocument.body);fit()"></iframe>
+      </div>
+    </section>
+    <div class="guide" set:html={guide.replaceAll('{{version}}',version)}></div>
+  </div>
+</Base>
+<style>
+  .intro,.guide :global(.paths){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px)}
+  .intro{align-items:center;padding:clamp(46px,8vw,110px) 0}
+  .identity,.actions,.guide :global(footer){display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .identity img,.sample{border:1px solid var(--line-strong);border-radius:16px}
+  h1{font-size:clamp(2rem,4.6vw,4.2rem);line-height:1.15;letter-spacing:-.03em;margin:24px 0;font-weight:500}
+  em{color:var(--gold-soft)}
+  .intro p{max-width:26em;font-size:1.1rem}
+  .actions{margin-top:28px}
+  .sample{background:var(--surface);padding:clamp(16px,3vw,36px);box-shadow:var(--shadow)}
+  iframe{display:block;width:100%;border:0;color-scheme:dark;margin-top:20px;height:260px}
+  .guide :global(section),.guide :global(footer){border-top:1px solid var(--line);padding:38px 0;scroll-margin-top:80px}
+  .guide :global(h2){font-size:clamp(1.5rem,2.4vw,2rem);margin:10px 0 18px}
+  .guide :global(p),.guide :global(ol){margin:16px 0 24px}
+  .guide :global(li){margin-bottom:12px}
+  .guide :global(a:not(.button)),.guide :global(summary){color:var(--gold);cursor:pointer}
+  .guide :global(small){display:block;margin:10px 0;color:var(--muted)}
+  .guide :global(textarea){width:100%;margin-top:12px;padding:14px;font:inherit;background:var(--bg-soft);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px}
+  @media(max-width:800px){.intro,.guide :global(.paths){grid-template-columns:minmax(0,1fr);gap:0}.sample{margin-top:32px}}
+</style>

@@ -135,6 +135,22 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT / "reader-mobile.png"), full_page=True, animations="disabled")
     require(not RESULT["errors"], "Browser runtime errors: " + "; ".join(RESULT["errors"]))
 
+    for width in (1440, 820, 390, 320):
+        page.set_viewport_size({"width": width, "height": 850})
+        page.goto(BASE + "conversation/")
+        require(loaded(page, ".identity img"), "Conversation icon failed to decode")
+        no_horizontal_overflow(page, f"conversation/{width}")
+        demo = page.frame_locator(".sample iframe")
+        demo.locator(".meaning").first.click(timeout=5000)
+        demo.locator("aside").wait_for(state="visible", timeout=3000)
+        page.wait_for_function("""() => {
+          const f = document.querySelector('.sample iframe')
+          return f.clientHeight >= f.contentDocument.body.offsetHeight
+        }""", timeout=3000)
+        page.screenshot(path=str(OUT / f"conversation-{width}.png"), full_page=True)
+        demo.locator('[data-act="close"]').click()
+        require(demo.locator("aside").is_hidden(), "Dictionary did not close")
+    require(not RESULT["errors"], "Browser runtime errors: " + "; ".join(RESULT["errors"]))
     browser.close()
 
 (OUT / "qa-report.json").write_text(json.dumps(RESULT, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

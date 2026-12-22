@@ -38,16 +38,17 @@ for (const path of files) {
   sha256[path] = createHash('sha256').update(bytes).digest('hex');
 }
 await writeFile(out+'version.json',JSON.stringify({version,sha256},null,2));
-const guide = await readFile('scripts/conversation-page.html','utf8');
-await writeFile(out+'index.html',guide.replaceAll('{{version}}',version));
-await writeFile(out+'preview.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>button{cursor:pointer}</style>'+await readFile(root+'references/interactive.html','utf8'));
+await writeFile(out+'preview.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light dark}body{margin:0}button{cursor:pointer}</style>'+await readFile(root+'references/interactive.html','utf8'));
 
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
 const sharp = createRequire(import.meta.url)('sharp');
 const manifest = JSON.parse(await readFile('../plugins/conversation/plugin.json','utf8'));
 if(manifest.version !== version) throw Error('Plugin and skill versions differ');
-await sharp('../brand/pareno-app-icon.svg').resize(512,512).png().toFile(out+'pareno.png');
+// Original pareno-conversation-v1.3.svg with the parenthesized cv mark.
+const icon = await readFile('public/pareno-conversation-icon.svg');
+if (createHash('sha256').update(icon).digest('hex') !== '267d0148d9163dd0fa0a94e53424b7d268a88974c170c95a12889402e4667723') throw Error('Check the Conversation V1.3 master before changing the product icon');
+await sharp(icon).resize(512,512).png().toFile(out+'pareno.png');
 const archive = 'PARENO-Conversation-'+version+'.zip';
 execFileSync('python3',['scripts/pack-conversation.py',out,archive],{stdio:'inherit'});
 const digest = createHash('sha256').update(await readFile(out+archive)).digest('hex');
