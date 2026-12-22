@@ -2,7 +2,7 @@
 const LEVELS=['A1','A2','B1','B2','C1','C2'];
 export function readingSupport({preferredLevel='unset',grades=[],feedback='unsure',includeUngraded=true,exact=true}={}){
  if(preferredLevel!=='unset'&&!LEVELS.includes(preferredLevel))throw Error('Invalid reading preference');
- if(!['known','unfamiliar','unsure'].includes(feedback)||!Array.isArray(grades)||grades.length>128||typeof exact!=='boolean'||typeof includeUngraded!=='boolean')throw Error('Invalid reading evidence');
+ if(!['known','unfamiliar','unsure','familiar'].includes(feedback)||!Array.isArray(grades)||grades.length>128||typeof exact!=='boolean'||typeof includeUngraded!=='boolean')throw Error('Invalid reading evidence');
  const levels=[...new Set(grades.map(g=>g?.level).filter(l=>LEVELS.includes(l)))];
  const grade=exact&&grades.length>0&&grades.every(g=>LEVELS.includes(g?.level))&&levels.length===1?levels[0]:null;
  const result={preferredLevel,grade,gradeScope:grade?'headword-only':'unknown',proficiency:null};
