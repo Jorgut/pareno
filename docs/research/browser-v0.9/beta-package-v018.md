@@ -1,9 +1,10 @@
 # Browser V0.18 stage 8 — complete Chrome Beta research test package
 
-> Follow-up: the later click-to-unfamiliar feature has a separately rebuilt
-> package in `dist/browser-v018-click-beta/` with its hashes recorded in
-> [`click-unfamiliar-v018.md`](click-unfamiliar-v018.md). This stage-8 page and
-> `dist/browser-v018-beta/` remain the pre-click snapshot.
+> Follow-up: the later four-level manual feedback revision has its final
+> package in `dist/browser-v018-manual-beta/` with hashes in
+> [`click-unfamiliar-v018.md`](click-unfamiliar-v018.md). This stage-8 page,
+> `dist/browser-v018-beta/` and the intermediate `dist/browser-v018-click-beta/`
+> remain pre-follow-up snapshots.
 
 Date: 2026-12-22 (Asia/Almaty). Branch: `feat/dictionary-v0.10-unified`.
 Machine-readable package details are in

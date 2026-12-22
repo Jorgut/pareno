@@ -2,52 +2,80 @@
   "schema": 1,
   "date": "2026-12-22",
   "status": "verified",
-  "scope": "controlled local English fixture + installed unpacked MV3 extension; actual clicks and chrome.storage; no live-site or independent language-quality claim",
-  "behavior": {
-    "prompt": "PARENO word check",
-    "promptAria": "PARENO word check",
-    "primaryAction": "不认识，显示解释",
-    "knownAction": "认识",
-    "closeAction": "关闭",
-    "glossBeforeChoice": false,
-    "afterUnfamiliar": "existing unfamiliar feedback + normal re-scan + inline gloss",
-    "existingAnnotatedClick": "unchanged full PARENO vocabulary actions dialog"
+  "title": "Four-level manual reading feedback updated in place",
+  "scope": "controlled local English pages, real Chromium clicks, installed unpacked MV3 extension and 80,969-form embedded dictionary; not live-site or independent language quality evidence",
+  "states": {
+    "unfamiliar": "不认识",
+    "unsure": "比较模糊",
+    "familiar": "感觉熟悉",
+    "known": "认识"
   },
-  "changed": [
-    "browser-extension/daily-reader.js",
-    "browser-extension/daily-reader-bundle.js"
-  ],
+  "behavior": {
+    "promptAria": "PARENO word check",
+    "fourChoices": true,
+    "annotatedDialog": "same four states + meaning/source/context, Speak, Reset, Close",
+    "inlineFirstThree": true,
+    "knownAddsNoInline": true,
+    "knownRemovesOnlyClickedGloss": true,
+    "noFullRescanOnFeedback": true,
+    "mixedPunctuationNote": "inline text may reflow its paragraph; no reload",
+    "myWords": "Side panel Learning groups the four local states; state change moves the word; familiar included in validated backup"
+  },
   "standaloneFixture": {
-    "status": "click-unfamiliar-fixture-passed",
+    "status": "manual-feedback-inplace-passed",
     "schema": 1,
-    "testedAt": "2026-12-22T05:10:35.346Z",
+    "testedAt": "2026-12-22T06:26:42.415Z",
     "scope": "controlled local article + mocked chrome.storage; real Chromium clicks, not live-site or language-quality evidence",
-    "firstWord": {
-      "word": "strategy",
-      "gloss": "策略",
-      "beforeAnnotations": 10,
-      "beforeAnnotated": false,
-      "clickedWithTrustedMouse": true,
-      "glossHiddenUntilChoice": true,
-      "afterMarked": true,
-      "savedFeedback": "unfamiliar",
-      "afterAnnotations": 10,
-      "explanation": "（策略）",
-      "pauseRestoredExact": true
+    "firstPhrase": {
+      "words": {
+        "unknown": "strategy",
+        "unsure": "perspective",
+        "familiar": "framework",
+        "known": "rationale"
+      },
+      "annotationsBefore": 10,
+      "annotationsAfterFourChoices": 13,
+      "stateOrder": [
+        "unfamiliar",
+        "unsure",
+        "familiar",
+        "known"
+      ],
+      "unannotatedChoiceNoScan": true,
+      "inlineGlossAddedForFirstThree": true,
+      "knownChoiceNoInline": true
     },
-    "knownWord": {
-      "word": "evidence",
-      "savedFeedback": "known",
-      "annotated": false
+    "inPlaceTransitions": {
+      "word": "strategy",
+      "states": [
+        "unfamiliar",
+        "unsure",
+        "familiar",
+        "known"
+      ],
+      "glossAddedThenRemovedOnlyForWord": true,
+      "unchangedOtherMarks": true,
+      "noRescan": true
+    },
+    "autoMarkToKnown": {
+      "word": "empirical",
+      "removedOnlyThisHint": true,
+      "newHintsNotInjectedByFullScan": true,
+      "annotationsAfter": 11,
+      "otherMarksStable": true
+    },
+    "explicitRefresh": {
+      "honorsManualFeedback": true,
+      "annotations": 10
     },
     "browserVersion": "159.0.8154.112"
   },
   "installedExtension": {
     "schema": 1,
-    "testedAt": "2026-12-22T05:11:23.445Z",
+    "testedAt": "2026-12-22T06:24:17.113Z",
     "word": "perspective",
     "targetAnnotation": "（视角）",
-    "savedFeedback": "unfamiliar",
+    "savedFeedback": "known",
     "annotations": [
       "methodology",
       "inference",
@@ -58,70 +86,78 @@
       "assumption",
       "evaluate",
       "evidence",
-      "perspective"
-    ]
+      "strategy"
+    ],
+    "singleWordUpdateNoRescan": true,
+    "otherMarksUnchanged": true,
+    "movedUnfamiliarToKnown": true,
+    "myWordsListUpdated": true
+  },
+  "fullDictionaryFixture": {
+    "schema": 1,
+    "testedAt": "2026-12-22T06:28:47.565Z",
+    "browserVersion": "159.0.8154.112",
+    "dictionaryForms": 80969,
+    "initialAnnotations": 0,
+    "unknownGrades": false,
+    "words": {
+      "now": "known",
+      "hand": "known",
+      "magnificent": "unfamiliar -> known"
+    },
+    "inline": "（壯麗）",
+    "noRescan": true,
+    "statusIdentityStable": true,
+    "noOtherMarks": true
   },
   "unitTests": {
     "command": "npm test",
-    "total": 298,
-    "passed": 297,
+    "total": 300,
+    "passed": 299,
     "skipped": 1,
     "failed": 0
   },
-  "limitations": [
-    "dictionary-backed local English words only; unknown words never leave the page",
-    "controlled local article with mocked storage in the standalone test; installed-extension run adds real chrome.storage",
-    "no native permission dialog, live-site, non-English click or OS accessibility/voice coverage",
-    "local HUD v09 run stopped before new assertions at a pre-existing macOS select keyboard assumption; Linux CI is authoritative for that workflow"
+  "regressionSuites": [
+    "browser-daily-reading",
+    "page-language",
+    "multilingual real packs/context",
+    "general coverage",
+    "X/publishing",
+    "unified reading bridge",
+    "installed-extension registration",
+    "WXT full embedded acceptance"
   ],
-  "updatedChromeBetaPackage": {
-    "directory": "dist/browser-v018-click-beta",
-    "runtimeRevision": "86f97a03f380ad58a431fb18d32bbb5afcf60368",
+  "package": {
+    "directory": "dist/browser-v018-manual-beta",
+    "runtimeRevision": "81b6c5432b18f9f1cd5737aa0cf400732085304c",
     "completeKit": {
-      "file": "PARENO-Browser-v0.18-Click-Chrome-Beta.zip",
-      "bytes": 46139316,
-      "sha256": "f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc",
-      "entries": 114,
-      "inventoryFiles": 113,
-      "extensionFiles": 100,
-      "resourceFiles": 11
+      "file": "PARENO-Browser-v0.18-Four-Level-Chrome-Beta.zip",
+      "bytes": 46140992,
+      "sha256": "319b1f442f7d60f1946310755cc4250078a046d6ac71c1dfa33d1618e017d0dd"
     },
     "fullExtension": {
-      "file": "PARENO-Browser-v0.18-Click-Full-Extension.zip",
-      "bytes": 7346580,
-      "sha256": "845bb7dbef616abbfd0a44983890dedafbd4e12a8de580a2998eee61f93e1d04"
+      "file": "PARENO-Browser-v0.18-Four-Level-Full-Extension.zip",
+      "bytes": 7348162,
+      "sha256": "c444f4f2274d9f9256f3d7f147cc9225f95d6c770abc4f5be6c212ff1e14a034"
     },
     "liteSmoke": {
-      "file": "PARENO-Browser-v0.18-Click-Lite-Extension.zip",
-      "bytes": 213262,
-      "sha256": "a9d69015772fadde3f48b5f954842c43c12a1ccf1691c0697c5889204e3d2db4"
+      "file": "PARENO-Browser-v0.18-Four-Level-Lite-Extension.zip",
+      "bytes": 215862,
+      "sha256": "b0870018df88e1cfc337df72b1b054a70825c6d7a7b875945d9e5b1062ef4d47"
     },
+    "entries": 114,
+    "extensionFiles": 100,
+    "resourceFiles": 11,
+    "inventoryFiles": 113,
+    "embeddedForms": 80969,
     "extractedBundleMatchesTestedSource": true,
-    "embeddedOfflineAcceptance": {
-      "forms": 80969,
-      "noImport": true,
-      "initialShardReads": 0,
-      "firstLookupShardReads": 1,
-      "lookupMs": 18.9,
-      "nativePageMs": 155
-    },
-    "note": "pre-click dist/browser-v018-beta stage8 package kept unchanged"
+    "extractedEmbeddedAcceptance": "passed",
+    "extractedFullDictionaryAcceptance": "now/hand known; magnificent unfamiliar then known; no rescan"
   },
-  "ci": {
-    "commit": "86f97a03f380ad58a431fb18d32bbb5afcf60368",
-    "push": {
-      "HUDV12": "success (includes new click test)",
-      "Beta package smoke": "success",
-      "Multilingual V0.11 audit": "success",
-      "D02.2": "success"
-    },
-    "pullRequest": {
-      "CI": "success",
-      "D01": "success",
-      "D02.2": "success after one retry due external CEFR-J download timeout",
-      "Multilingual V0.4 local browser": "success",
-      "Multilingual V0.4b external resource benchmark": "success",
-      "Browser V0.7 interaction QA": "success"
-    }
-  }
+  "limitations": [
+    "Dictionary-covered English words only; unlisted words are not guessed or sent elsewhere",
+    "Inline text changes normal line wrapping; that is expected and distinct from a full-page rescan",
+    "No native permission prompt, real OS voice/accessibility, live-site, low-end or multi-hour profiling",
+    "No content-rights/public-release approval; no main merge or Chrome Web Store publication"
+  ]
 }

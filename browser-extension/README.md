@@ -10,19 +10,27 @@ Lite artifact retention: 14 days after generation. Requires repository access. N
 2. Extract the artifact. Open chrome://extensions/, enable Developer mode and choose Load unpacked. Select the directory containing manifest.json.
 3. On an English HTTPS article, open the extension popup and explicitly enable automatic reading for that site. Choose English / Simplified Chinese and a reading preference. The HUD offers pause, resume and density controls. Check site authorization if no hints appear.
 
-### Click a word to mark it unfamiliar and reveal its meaning
+### Four-level manual reading feedback, updated in place
 
-With reading enabled (or in one-time mode), click a dictionary word in the
-readable article that does not yet have an inline hint. The local prompt asks
-“认识这个词吗？”. Choose **不认识，显示解释** to save the same `unfamiliar`
-feedback used elsewhere and trigger a re-scan: the word becomes an eligible
-annotation and its Chinese gloss is shown inline. Choose **认识** to save
-`known` feedback and suppress its automatic hint; **关闭** leaves feedback
-unchanged. Clicking an existing gloss still opens the full vocabulary dialog
-with meaning, source/context evidence, known/unfamiliar/unsure/reset and
-Close. Links, forms, code, contenteditable regions, selections, modified
-clicks and non-readable areas are not intercepted. This flow stores only the
-existing local feedback record and adds no permission or network request.
+With reading enabled (or in one-time mode), click any dictionary word in the
+readable article, whether it already has a hint or was skipped (for example
+because of its grade). The local prompt asks “认识这个词吗？” and offers four
+states: **不认识**, **比较模糊**, **感觉熟悉** and **认识**. They are saved
+as `unfamiliar`, `unsure`, `familiar` and `known` in the existing local
+feedback records. The Side panel → Learning → My words list groups words by
+these four states; changing a state moves the word out of its old group.
+
+Choosing the first three states saves the feedback and updates only the
+clicked word's inline Chinese gloss in place, without scanning or redrawing
+the rest of the page. The inserted text may change normal line wrapping in
+that paragraph. Choosing **认识** removes only that word's inline gloss (if
+it had one); it does not add a hint to an unannotated word. The dialog opened
+by clicking an existing gloss uses the same four states and retains meaning,
+source/context evidence, Speak, Reset and Close. **关闭** leaves feedback
+unchanged. Links, forms, code, contenteditable regions, selections, modified
+clicks and non-readable areas are not intercepted. Feedback changes never
+start a full-page rescan; reload, explicit reading controls or settings
+changes still recalculate hints from the latest stored feedback.
 
 ## Recommended: Full local build, no manual dictionary import
 
