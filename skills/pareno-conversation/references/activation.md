@@ -30,3 +30,10 @@ From the repository root run `node examples/conversation-adapters/diagnose.mjs ~
      "fresh":{"session":"b","withoutSetup":true,"replies":[]}}
 
 Supply only standing rules, one per entry. Add four plain-text replies in probe order to each array. Use opaque session labels. The command reads stdin, prints finding codes and line numbers only, and never persists input. A matching file set indicates local parity only. Pattern checks target English/Chinese, miss paraphrases and sometimes flag legitimate mixed-language text. Review findings manually. No finding establishes account activation. Exit 1 indicates a detected issue, 2 invalid input.
+
+## Default activation acceptance
+Use the optional standing instruction after informed opt-in. Review both English and Chinese copies of any bilingual rule. If unavailable, report session scope only. Do not overwrite unrelated settings. Confirm the effective setting before testing.
+
+Test the same neutral question in two fresh chats without naming PARENO. Record the first answer before requesting changes. Then compare name-only activation, explicit immersion rules and a follow-up without reminders. Only the first answers test defaults. A successful follow-up measures continuity within that chat. Repeat after a single bilingual request and after extended dialogue. Keep live outcomes separate from simulated tests. Never count an activation banner as evidence.
+
+The local diagnostic accepts four replies in the original probe order above. A spacing flag is separate from a translation error. The optional immersion renderer takes vetted candidates with sense IDs and optional CEFR levels, never infers a level from identity, and keeps a bounded per-session history. It does not run inside a host unless integrated.

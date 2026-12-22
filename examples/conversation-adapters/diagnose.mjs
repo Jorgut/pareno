@@ -21,7 +21,13 @@ export function inspectReplies(replies) {
       continue;
     }
     const text = raw.replace(/[*_]/g,'').replace(/’/g,"'");
-    const body = i === 2 ? text : text.replace(/[a-z][（(][\p{Script=Han}、，]{1,12}[）)]/giu,'x');
+    if (i === 0 || i === 3) {
+      if (/^[^|\n]{1,90}[a-z]\s*[|｜]\s*\p{Script=Han}/imu.test(text))
+        issues.push('check-heading-'+(i+1));
+      if (/[a-z]\s+（\p{Script=Han}|）\s+[.,!?]/iu.test(text))
+        issues.push('check-spacing-'+(i+1));
+    }
+    const body = i === 2 ? text : text.replace(/[a-z][ \t]*[（(][\p{Script=Han}、，]{1,12}[）)]/giu,'x');
     const zh = /\p{Script=Han}/u.test(body);
     const en = /[a-z]{2,}/i.test(body);
     if (i === 0 && !/i'?d like to test it out/i.test(text.slice(0,150))) issues.push('check-correction');

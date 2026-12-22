@@ -3,14 +3,14 @@ name: pareno-conversation
 description: Provide platform-neutral adaptive language assistance in everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion in dialogue. Preserve the primary task and citations.
 metadata:
   author: ArchIntera
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 # PARENO Conversation
 
 A work-first language assistance skill. Adapt the language, not the knowledge. Preserve reading flow.
 
 ## Activation
-Use only when explicitly enabled or requested. Current instructions override stored preferences. Do not alter code, commands, quotations, legal clauses, citations or clean deliverables. Do not infer ability from nationality or profession.
+Use when requested or when a visible standing opt-in enables immersion by default. Honor a pause or opt-out. Do not require a new activation phrase in each chat with that opt-in. Start directly without activation banners. Current instructions override stored preferences. Do not alter code, commands, quotations, legal clauses, citations or clean deliverables. Do not infer ability from nationality or profession.
 
 ## Host adaptation
 Use the [universal protocol](references/protocol.md) and [host guides](references/adapters/README.md). Basic continuous text is the default everywhere. Enhanced/Native require reviewed host-specific evidence; a Skill never changes UI by itself. If installation is unavailable, use the [global instruction template](references/AGENTS.snippet.md) in the current conversation. No automatic cross-host profile transfer.
@@ -27,6 +27,9 @@ Respect explicit output formats and protected material. Before sending, remove u
 5. Apply [rendering contract](references/rendering.md). For ChatGPT Chat or unverified hosts, use ordinary continuous prose with short inline glosses; no block popovers inside sentences, simulated ruby made from rows, fake playback buttons or claims of one-click playback. Use verified native inline pronunciation support only when available and non-disruptive. Rich capabilities require real host support.
 6. Keep normal citations, figures, references and task formatting. Never append a full translation, quiz, score or feedback form by default. Keep annotations outside requested clean artifacts. Respect explicit translation requests.
 7. Use feedback to adapt within available context. Persistent storage requires consent and actual capability. Never imply automatic cross-client sync, background assessment, or official CEFR certification.
+
+## Immersion layout
+Keep headings in the reply language. Introduce a term in prose as cognitive load（认知负荷）, followed by normal English spacing. Never insert spaces before punctuation. Keep glosses short in tables or define the term once in adjacent prose. Avoid repeating a gloss for the same sense in the visible conversation unless asked. Recheck the default after a one-turn override and after topic changes.
 
 ## Quality gate
 - Primary task completed; knowledge and evidence intact.
