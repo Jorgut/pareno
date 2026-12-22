@@ -706,7 +706,8 @@ function legacyFeedbackKey(r){const locale=r.multiLocale||'en',digest=legacyKaik
 function feedbackKeys(r){const key=feedbackKey(r),legacy=legacyFeedbackKey(r);return legacy?[key,legacy]:[key]}
 function feedbackState(r){const current=feedback.get(feedbackKey(r)),legacy=legacyFeedbackKey(r);return current||(legacy?feedback.get(legacy):undefined)}
 const feedbackKey=r=>r.multiLocale?multiFeedbackPrefix+r.multiLocale+':'+r.multiDigest+':'+r.term:feedbackPrefix+(r.source==='Kaikki'?'kaikki-c83626de784bcaf6740a6bc81eecd410afb3385be49facc1f037e22c5459605a':r.source==='FreeDict'?'freedict-b5d9c8a042d766e02c027c3db2c5bfc29498b792f5c50ace27b2decab7a12771':r.source==='ECDICT'?'ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed':'editorial-'+(r.sourceVersion||globalThis.__parenoDailyGlossary.version))+':'+r.term;
-function clear(){hideTip();observer?.disconnect();multiLast=null;for(const mark of document.querySelectorAll(selector))mark.remove()}
+function removeMarks(nodes){const parents=new Set();for(const mark of nodes){const parent=mark.parentNode;if(parent)parents.add(parent);mark.remove()}for(const parent of parents)if(parent.isConnected)parent.normalize()}
+function clear(){hideTip();observer?.disconnect();multiLast=null;removeMarks(document.querySelectorAll(selector))}
 function visibleElement(e,cache){if(!e)return true;if(cache.has(e))return cache.get(e);const s=getComputedStyle(e),v=s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse'&&s.opacity!=='0'&&s.contentVisibility!=='hidden'&&visibleElement(e.parentElement,cache);cache.set(e,v);return v}
 function eligibleText(n,cache){const p=n.parentElement;return Boolean(p&&!p.closest(excluded)&&n.data.trim()&&n.data.length<=20000&&visibleElement(p,cache))}
 // X timeline cards are also article elements. Only explicit long-form containers qualify on X.
@@ -794,7 +795,7 @@ function multiToken(locale,term){
  return /^[\p{Script=Latin}\p{M}]+$/u.test(term);
 }
 function observeReader(){if(enabled)observer?.observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-hidden','inert','style','class','data-testid','data-component-name','role','contenteditable','lang']})}
-function removeMultiMarks(){multiLast=null;for(const mark of document.querySelectorAll(multiSelector))mark.remove()}
+function removeMultiMarks(){multiLast=null;removeMarks(document.querySelectorAll(multiSelector))}
 function clearInlineBeforeRoute(){if(!multiLast&&!document.querySelector(multiSelector))return;observer?.disconnect();hideTip();removeMultiMarks();observeReader()}
 async function scanMultilingualInline(root,request,startEpoch,plan=null){
  const mixed=mixedPair(),regional=Boolean(plan),sourceCode=pageLanguage.code,locale=mixed||regional?'mixed':sourceCode,mode=regional?'mixed-regional':mixed?'mixed-tagged':multiMode(locale),url=location.href;
@@ -805,7 +806,7 @@ async function scanMultilingualInline(root,request,startEpoch,plan=null){
  const marks=Array.from(document.querySelectorAll(multiSelector));
  const validMarks=marks.every(m=>{const node=m.previousSibling,term=m.getAttribute(attr);return root.contains(m)&&node?.nodeType===3&&node.data.endsWith(term)&&sample.ranges.get(node)?.some(r=>r.code===m.getAttribute('data-pareno-multi-inline')&&r.end===node.length&&r.start<=node.length-term.length)});
  if(multiLast?.root===root&&multiLast.locale===locale&&multiLast.mode===prefSignature&&multiLast.signature===sample.signature&&multiLast.annotations===marks.length&&validMarks)return;
- observer?.disconnect();try{hideTip();for(const mark of document.querySelectorAll(selector))mark.remove();multiLast=null;activeRoot=root;sample=multiTextNodes(root,locale,plan)}finally{observeReader()}
+ observer?.disconnect();try{hideTip();removeMarks(document.querySelectorAll(selector));multiLast=null;activeRoot=root;sample=multiTextNodes(root,locale,plan)}finally{observeReader()}
  const {nodes,ranges,chars,signature}=sample,occurrences=new Map(locales.map(l=>[l,new Map()])),texts=new Map();let order=0;
  if(typeof Intl.Segmenter!=='function'){publish('scan-error',{multiInline:mode});return}
  const segmenters=new Map(locales.map(l=>[l,new Intl.Segmenter(l,{granularity:'word'})])),cap=mixed?Math.floor(128/locales.length):128;
@@ -897,9 +898,9 @@ async function scan(){
  scanLocal(root);
 }
 function scanLocal(root=chooseArticleRoot(),blocked=null){if(!enabled)return;const scanStart=performance.now();observer?.disconnect();try{if(activeRoot&&activeRoot!==root)hideTip();activeRoot=root;
- const visibilityCache=new WeakMap();for(const mark of document.querySelectorAll(selector)){const parent=mark.parentElement;if(!root||!root.contains(mark)||!parent||parent.closest(excluded)||!visibleElement(parent,visibilityCache)){if(hoverNode===mark||tipAnchor===mark)hideTip();mark.remove()}}
+ const visibilityCache=new WeakMap();for(const mark of document.querySelectorAll(selector)){const parent=mark.parentElement;if(!root||!root.contains(mark)||!parent||parent.closest(excluded)||!visibleElement(parent,visibilityCache)){if(hoverNode===mark||tipAnchor===mark)hideTip();mark.remove();parent?.normalize()}}
  if(!root){publish(englishPairAvailable?'no-readable-root':'language-mismatch');return;}
- if(blocked){hideTip();for(const mark of root.querySelectorAll(selector))mark.remove();publish(blocked);return;}
+ if(blocked){hideTip();removeMarks(root.querySelectorAll(selector));publish(blocked);return;}
  const existing=[...root.querySelectorAll(selector)],seen=new Set(existing.map(x=>x.getAttribute(attr)));let left=limit-existing.length;if(left<=0){publish('annotated',{annotations:existing.length,budgetReached:true});return;}
  const cache=new WeakMap(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>eligibleText(n,cache)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
  const nodes=[];let chars=0;while(walk.nextNode()&&nodes.length<2000){const n=walk.currentNode;if(chars+n.length>50000)break;chars+=n.length;nodes.push(n)}
