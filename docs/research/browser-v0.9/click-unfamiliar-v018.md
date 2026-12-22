@@ -104,6 +104,13 @@ side-panel backup text were updated to include the fourth state.
   `.cache/evidence/click-unfamiliar/artifacts/browser-click-unfamiliar/`
   after archiving; the next package is recorded below.
 
+Final CI on commit `8a0edf6` (PR #38): all six pull-request workflows passed
+(CI, D01, D02.2, Multilingual V0.4 local, Multilingual V0.4b benchmark,
+Browser V0.7 interaction QA) and all four push workflows passed (Browser HUD
+V1.2 QA including the four-level regression, Browser Beta package smoke,
+Browser V0.11 multilingual audit, D02.2). `npm test` was 300 total / 299
+passed / 1 skipped on the same source.
+
 ## Chrome Beta packages
 
 Use the newly rebuilt package in `dist/browser-v018-manual-beta/`:

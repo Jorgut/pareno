@@ -344,6 +344,10 @@ acceptance passed, and the extracted full-dictionary click flow passed. The
 pre-follow-up packages in `dist/browser-v018-beta/` and
 `dist/browser-v018-click-beta/` are retained only as snapshots.
 
+Final CI on `8a0edf6` passed all six PR and four push workflows, including
+Browser HUD V1.2 QA with the new four-level click test and the Browser Beta
+package smoke. `npm test`: 300 total / 299 passed / 1 skipped.
+
 ## Next action
 
 V0.18 stages 1–8 and the four-level in-place manual-feedback follow-up have a

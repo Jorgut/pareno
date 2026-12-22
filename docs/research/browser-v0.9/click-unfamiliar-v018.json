@@ -159,5 +159,22 @@
     "Inline text changes normal line wrapping; that is expected and distinct from a full-page rescan",
     "No native permission prompt, real OS voice/accessibility, live-site, low-end or multi-hour profiling",
     "No content-rights/public-release approval; no main merge or Chrome Web Store publication"
-  ]
+  ],
+  "ci": {
+    "commit": "8a0edf6",
+    "pullRequest": {
+      "CI": "success",
+      "D01": "success",
+      "D02.2": "success",
+      "Multilingual V0.4 local browser": "success",
+      "Multilingual V0.4b external resource benchmark": "success",
+      "Browser V0.7 interaction QA": "success"
+    },
+    "push": {
+      "Browser HUD V1.2 QA (includes four-level click test)": "success",
+      "Browser Beta package smoke": "success",
+      "Browser V0.11 multilingual audit": "success",
+      "D02.2": "success"
+    }
+  }
 }
