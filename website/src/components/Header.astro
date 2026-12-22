@@ -1,23 +1,25 @@
 ---
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isConversation = path === '/conversation';
 const isDesktop = ['/desktop', '/terms', '/refund', '/support'].includes(path);
 const links = [
   { href: '/', label: '首页' },
+  { href: '/conversation/', label: 'Conversation' },
   { href: '/desktop', label: 'Desktop' },
   { href: '/install', label: 'Obsidian' },
   { href: '/privacy', label: '隐私' },
   { href: '/changelog', label: '更新日志' },
   { href: '/feedback', label: '反馈' }
 ];
-const isCurrent = (href: string) => href === '/' ? path === '/' : path === href;
+const isCurrent = (href: string) => href === '/' ? path === '/' : path === href.replace(/\/$/, '');
 ---
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label="PARENO 首页">
-      <span class="brand-mark" aria-hidden="true"><img src="/pareno-mark.svg" alt="" width="24" height="24" /></span>
+      <span class="brand-mark" aria-hidden="true"><img src={isConversation ? '/pareno-conversation-icon.svg' : '/pareno-mark.svg'} alt="" width="24" height="24" /></span>
       <span>
         <strong>PARENO</strong>
-        <small>{isDesktop ? 'DESKTOP · ARCHINTERA' : '并言 · ARCHINTERA'}</small>
+        <small>{isConversation ? 'CONVERSATION' : isDesktop ? 'DESKTOP · ARCHINTERA' : '并言 · ARCHINTERA'}</small>
       </span>
     </a>
     <nav class="site-nav" aria-label="主导航">

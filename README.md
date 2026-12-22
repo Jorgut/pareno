@@ -91,7 +91,7 @@ Review source text, explanations and editable revisions together. Tasks include 
 - Select hints using the reading assistance setting, domain familiarity and explicit word-sense feedback without changing the source.
 - Real-device speech, touch, accessibility and native Obsidian reading integration remain acceptance gates.
 
-### Conversation (0.5.0-alpha.2 · protocol v0.2)
+### Conversation (0.5.0-alpha.6 · protocol v0.2)
 
 **Universal Adaptive Language Layer for AI Assistants.** Not ChatGPT-specific. [13 host guides, compatibility matrix, protocol and evaluation](docs/research/conversation-v0.2/README.md). Basic continuous prose is the default; Enhanced and Native depend on actual host verification. Documentation evidence and local contract tests do not certify live models. Browser extension and portable profile are research-stage.
 
@@ -117,11 +117,14 @@ Earlier PR #18 passed eight format fixtures (EPUB 2/3, MOBI, AZW3, FB2, TXT, Mar
 - The Reader Annotation Lab linked here supports actual TXT import, sample dictionary, session state and six browser layouts across four device families; it is not the full import engine.
 - Configurable position, gloss language, density, marks, themes and presets.
 
-### PARENO Conversation · 0.5.0-alpha.2
+### PARENO Conversation · 0.5.0-alpha.6
 
 [Skill source](skills/pareno-conversation/SKILL.md) · [Website guide](https://pareno.altn.vision/conversation/) · [Interactive template](skills/pareno-conversation/references/interactive.html)
 
-Download the self-installable [pilot ZIP](https://pareno.altn.vision/conversation/PARENO-Conversation-0.5.0-alpha.2.zip) from the project website. No public directory listing. Imported copies need manual updates. Reading the public instructions does not install the plugin. Client-specific audio and automatic activation require separate verification.
+1. **Use without installing.** Copy the [repository activation prompt](https://pareno.altn.vision/conversation/#setup) into a chat. For future chats, save the standalone preference from the same page in Settings → Personalization → Custom Instructions or the equivalent in your assistant. Refresh saved instructions manually.
+2. **Install in ChatGPT.** Open Plugins → Add ZIP file on supported web accounts, import the original archive, select PARENO → Try in chat and send “Activate PARENO Conversation.” Download the self-installable [pilot ZIP](https://pareno.altn.vision/conversation/PARENO-Conversation-0.5.0-alpha.6.zip) from the project website. No public directory listing. Imported copies need manual updates. Reading the public instructions does not install the plugin. Client-specific audio and automatic activation require separate verification.
+
+Both routes target L3 on ChatGPT for the entire reply and follow-ups. Tap a Chinese gloss for a definition and an English term for local pronunciation. Only verified inline lookup qualifies as L2. Parentheses alone are L1.
 
 ![Universal AI adaptation, 13 documented surfaces](website/public/lab/assets/universal-ai.svg)
 
@@ -326,7 +329,7 @@ Use a separate test vault and build the development plugin rather than replacing
 | V0.10 · development | Two new skills, dictionary, readability, preliminary assessment, standalone demo and dictionary command |
 | V0.11 · development | Reader multi-format text edition and local library; native devices and rich layout pending |
 | V0.11 · planned | Native Obsidian continuous reading, annotations, TTS, device and accessibility acceptance |
-| Conversation 0.5.0-alpha.2 · private pilot | Protocol, 13 host guides; live platform and UI validation pending |
+| Conversation 0.5.0-alpha.6 · private pilot | Protocol, 13 host guides; live platform and UI validation pending |
 | V0.12 · planned | Consented persistent profiles, assessment calibration and sense-accuracy evaluation |
 | V0.13+ · planned | macOS, browser and other host adapters |
 | V1.0 · goal | Verified unified Writing / Reading / Conversation experience |
