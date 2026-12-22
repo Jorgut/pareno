@@ -32,6 +32,14 @@ as `unfamiliar`, `unsure`, `familiar` and `known` in the existing local
 feedback records. The Side panel → Learning → My words list groups words by
 these four states; changing a state moves the word out of its old group.
 
+When a word has no local dictionary candidate, clicking it intentionally
+does not open the prompt. To mark such a word, drag-select the single word in
+the article: a small floating **标记** button appears. It opens the same
+four-state prompt. If the dictionary has no sense for it, the first three
+states insert only a **（未收录）** familiarity mark and do not invent a
+translation; 认识 removes it. Selecting a word that is already annotated opens
+its existing actions rather than adding a duplicate.
+
 Choosing the first three states saves the feedback and updates only the
 clicked word's inline Chinese gloss in place, without scanning or redrawing
 the rest of the page. The inserted text may change normal line wrapping in

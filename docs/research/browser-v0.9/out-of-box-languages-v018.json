@@ -219,5 +219,6 @@
     "multilingual real-resource/context passed",
     "extracted r2 out-of-box five-language test + stored preview reinstall passed",
     "extracted r2 English embedded acceptance passed"
-  ]
+  ],
+  "supersededForSelectionMarkerBy": "selection-marker-v020.md (r3 package)"
 }

@@ -39,6 +39,7 @@ uploads. Do not ship an unapproved corpus or package.
 | 8. Complete Chrome Beta test package | verified; local research-only kit delivered in ignored `dist/` | [`beta-package-v018.md`](../docs/research/browser-v0.9/beta-package-v018.md), [`beta-package-v018.json`](../docs/research/browser-v0.9/beta-package-v018.json) |
 | 9. Follow-up: four-level manual feedback updated in place | verified; new Chrome Beta kit rebuilt | [`click-unfamiliar-v018.md`](../docs/research/browser-v0.9/click-unfamiliar-v018.md), [`click-unfamiliar-v018.json`](../docs/research/browser-v0.9/click-unfamiliar-v018.json) |
 | 10. Follow-up: all five supported languages out of the box | verified; final all-language Chrome Beta kit | [`out-of-box-languages-v018.md`](../docs/research/browser-v0.9/out-of-box-languages-v018.md), [`out-of-box-languages-v018.json`](../docs/research/browser-v0.9/out-of-box-languages-v018.json) |
+| 11. Follow-up: selection marker and unlisted-word four-state feedback | verified; r3 Chrome Beta kit | [`selection-marker-v020.md`](../docs/research/browser-v0.9/selection-marker-v020.md), [`selection-marker-v020.json`](../docs/research/browser-v0.9/selection-marker-v020.json) |
 
 ## Stage 1 — long-article coverage
 
@@ -430,10 +431,41 @@ ten triggered PR/push workflows, including Browser HUD V1.2 QA and Browser Beta
 package smoke. Earlier details are in the research doc.
 
 
+## Follow-up — selection-based four-state marking (V0.20, 2026-12-22)
+
+User reported r2 click still did not mark words. Reproduced the exact
+interior.ru article with r2: 21 hints and clicking annotated «арт» opened the
+full four-state dialog; after 认识 removed the mark, clicking the same
+word-boundary again opened `PARENO word check` (four choices). Click itself
+works. The silent case is coverage: the ru pack has 97,422 headwords and
+64,233 form records; common inflections like начинается / интимности /
+архитектуры were absent, so click intentionally returned no prompt. Implemented
+a selection fallback (r3): selecting a single word inside one active-root text
+node after a 120 ms quiet window shows a shadow-DOM `标记` pill
+(`data-pareno-selection-marker-v020`). Clicking it opens the same four-state
+prompt. If lookup has a gloss, same behavior/identity as click; if absent, the
+first three states still save familiarity and insert `（未收录）`, never a
+guessed translation, and 认识 removes it. Selecting an adjacent already-marked
+word opens its existing actions (no duplicate). Pill hides on collapse,
+pointerdown elsewhere, scroll, Escape, reconfigure and reader off.
+`scripts/test-browser-selection-marker-v020.mjs` passes for ru and en, including
+stored feedback keys; extracted r3 ZIP passes that plus all out-of-box/English
+embedded tests, and npm is 300/299/1. Known limits: single word in one text
+node only; the no-gloss `（未收录）` mark may not survive a full rescan because
+the automatic scanner only adds dictionary candidates (state remains stored).
+Final package is `dist/browser-v018-out-of-box-beta-r3/`; complete kit
+46,145,534 bytes SHA-256
+`77ef27ae56e6d515683fc54403c7ea19e8070d19ce9ea05923ac59745485cd59`, full flat
+extension 44,862,794 bytes SHA-256
+`bcae7f7b43994296b9c33c39e3c4adec34a7be2b4c9fdb18c95c584ce8513a46`.
+Runtime revision `20eb85cefe7030949e37bc1025adc06862db7ae2`. r3 includes r2's
+quiet-window flicker fix and preview auto-install fix. Full detail:
+docs/research/browser-v0.9/selection-marker-v020.md / .json.
+
 ## Next action
 
-V0.18 stages 1–8, four-level manual feedback and all-five-language out-of-box
-reading have a tested local handoff. Next engineering step is a
+V0.18 stages 1–8, four-level manual feedback, all-five-language out-of-box
+reading, the r2 flicker fix and the V0.20 selection marker have a tested local handoff. Next engineering step is a
 separately authorized Chrome Web Store/rights review, native permission-prompt
 UAT, broader independent grade/corpus validation and low-end device profiling.
 Do not merge `main`, publish, or redistribute the research data without explicit

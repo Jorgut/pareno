@@ -5,6 +5,10 @@ This follows the four-level in-place manual-feedback change. "All supported
 languages" means the five languages the reader already supports: English,
 Japanese, Korean, Russian and Spanish.
 
+Status: r2 remains the hydration-flicker evidence snapshot. r3 is the current
+package; it also adds the selection-based four-state marker documented in
+[`selection-marker-v020.md`](selection-marker-v020.md).
+
 ## What changed
 
 The complete WXT research build now contains both dictionary families:
@@ -131,7 +135,7 @@ saved; the out-of-box test uses controlled local articles.
 
 ## Package
 
-The current final package is in `dist/browser-v018-out-of-box-beta-r2/`:
+The r2 flicker-fix snapshot is in `dist/browser-v018-out-of-box-beta-r2/`:
 
 - `PARENO-Browser-v0.18-All-Languages-Chrome-Beta-r2.zip` — 46,143,853 bytes,
   SHA-256 `ccd4519c3b49da44e118fe52b238adfe7fcf1c5bb236f992a0a7c15d806e8095`.
