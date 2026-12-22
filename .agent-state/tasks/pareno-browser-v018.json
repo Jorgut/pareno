@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-22T04:28:29.958886+00:00",
+  "recorded_at": "2026-12-22T04:41:15.250117+00:00",
   "agent": "DSH",
-  "summary": "V0.18 stages 1-8 completed with evidence. Full WXT Chrome Beta research kit built at runtime revision ace8654: PARENO-Browser-v0.18-Chrome-Beta.zip 46,138,035 bytes SHA256 c4f313... (114 entries: 100 extension files, 11 resources, docs inventory). Flat full extension zip f73f... and lite smoke 76f1... in ignored dist/browser-v018-beta. Embedded 80,969 forms/27 shards; extracted-zip offline no-import test passed. npm test 296 passed/1 skipped. CI-driven test fixes: platform select helper, source inventory 64->73, general coverage expand, direct CEFR path. No merge/main/release/publication.",
+  "summary": "V0.18 stages 1-8 complete with local + CI evidence. Complete WXT Chrome Beta research kit (46,138,035 bytes, SHA256 c4f313...) built at runtime revision ace8654 and extracted/offline tested with embedded 80,969-form dictionary. Final code commit 856c008: all six PR workflows success (CI, D01/D02.2 audits, multilingual local/external benchmark, Browser V0.7 interaction QA all four jobs incl pinned resources and native package). Final code push HUD QA success; beta package smoke success at ace8654. npm test 296 passed/1 skipped. No main merge, store publication or rights approval.",
   "completed": [
-    "Built and verified complete WXT Chrome Beta research kit with embedded 80,969-entry dictionary",
-    "Validated extracted final ZIP offline no-import; checked CRC, inventory, embedded shards and WXT manifest",
-    "Fixed CI-exposed legacy packaging, coverage and resource test setup; pushed all docs/state"
+    "All V0.18 stages 1-8 with docs, evidence, and status records",
+    "Complete Chrome Beta research kit + flat full extension + lite smoke in ignored dist/browser-v018-beta",
+    "Final PR CI all six workflows green after test/packaging repairs"
   ],
   "remaining": [
-    "Separately authorized rights/release review, native permission prompt, broader linguistic/corpus evaluation and low-end profiling"
+    "Separately authorized rights/release review, native permission prompt, broader grade/corpus validation, low-end profiling"
   ],
-  "next_action": "V0.18 local handoff complete. Follow-up requires separate authorization for rights review, native permission-prompt UAT, broader grade/corpus validation and device profiling; do not merge main or publish.",
+  "next_action": "V0.18 local handoff complete with green CI. Follow-up needs explicit authorization for rights/release review, native permission-prompt UAT, broader grade/corpus evaluation and low-end profiling; do not merge main or publish.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "1f5364d04015b054ef5fd7c3b72ef0b54ec6416c",
+    "commit": "6333939c96b34e19adeae1e8e4da7229ba9d223d",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -25,12 +25,12 @@
       "branch": "feat/dictionary-v0.10-unified",
       "upstream": "origin/feat/dictionary-v0.10-unified",
       "has_upstream": true,
-      "ahead": 5,
+      "ahead": 0,
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-22T09:28:18+05:00",
-      "commit": "1f5364d04015b054ef5fd7c3b72ef0b54ec6416c",
+      "last_commit": "2026-12-22T09:41:05+05:00",
+      "commit": "6333939c96b34e19adeae1e8e4da7229ba9d223d",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -40,9 +40,7 @@
         "mirror_only_commits": null,
         "based_on_last_fetch": false
       },
-      "warnings": [
-        "5 local commit(s) are not on the remote; push when the work is reviewed"
-      ],
+      "warnings": [],
       "tracking_refs_may_be_stale": true,
       "notes": [
         "Tracking refs may be stale: no fetch or network call was made"
@@ -51,10 +49,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "d6c2c54c997fa2cf3bfe1b1ed57ce833760480f0fbf33d71056aeecaaf8afa62",
+    "snapshot_id": "cea5174f50e041fae187684c4ae07f975f19e067514deba21442e2d097dbd2ed",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "1f5364d04015b054ef5fd7c3b72ef0b54ec6416c",
-    "head_tree": "27d9cb4ebf941f6c990d4faf97e916bb65e1eac6",
+    "commit": "6333939c96b34e19adeae1e8e4da7229ba9d223d",
+    "head_tree": "3229f11f81eb139844416d00f54224a5c4b40431",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -104,8 +102,8 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "d6c2c54c997fa2cf3bfe1b1ed57ce833760480f0fbf33d71056aeecaaf8afa62",
-    "executed_at": "2026-12-22T04:28:29.958886+00:00",
+    "snapshot_id": "cea5174f50e041fae187684c4ae07f975f19e067514deba21442e2d097dbd2ed",
+    "executed_at": "2026-12-22T04:41:15.250117+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
@@ -117,19 +115,19 @@
   },
   "critical_facts": [
     {
-      "id": "cf_9bf664982f",
+      "id": "cf_5836d7f795",
       "kind": "invariant",
-      "text": "package is research-only; no Chrome Web Store publication, main merge or redistribution approval"
+      "text": "research-only kit, no public distribution, no main merge, no store publication"
     },
     {
-      "id": "cf_f76fbdcf7c",
+      "id": "cf_ba34e928ef",
       "kind": "verification",
-      "text": "final ZIP was extracted and passed offline embedded dictionary test; runtime bytes equal ace8654"
+      "text": "six PR workflows success on 856c008; extracted full kit offline embedded test passed; runtime files equal ace8654"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-22T04:28:29.958886+00:00",
+    "written_at": "2026-12-22T04:41:15.250117+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
