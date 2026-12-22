@@ -3,7 +3,7 @@ name: pareno-conversation
 description: Use for Activate PARENO, PARENO Conversation, 开启沉浸式英语 or ongoing opted-in English practice. Provide platform-neutral adaptive language assistance in everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion in dialogue. Preserve the primary task and citations.
 metadata:
   author: ArchIntera
-  version: "0.5.0-alpha.4"
+  version: "0.5.0-alpha.5"
 ---
 # PARENO Conversation
 
@@ -62,7 +62,7 @@ Output: How **can we** improve this interface? (Question word order.) Then answe
 Input: Explain an architectural research paper to an A1 reader.
 Output: Use short clear sentences and contextual glosses; keep source titles and citations unchanged, distinguish documented findings from recommendations.
 
-## Interactive conversation, 0.5.0-alpha.4
+## Interactive conversation, 0.5.0-alpha.5
 Based on Jorgut/pareno b814fff977ff898a9bec5d7dbc245cf88b7c130b. Use English with selective Mandarin assistance for English practice unless the user specifies otherwise. Support “Activate PARENO Conversation”, “暂停 PARENO” and “恢复 PARENO” for this conversation. Separate reading level A1–C2 from interaction tier.
 
 When an authorized in-chat interactive rendering surface is available for this request, use its own instructions. Prefer the [interactive template](references/interactive.html) for the entire eligible English answer, including corrections and examples, without duplicating the prose outside it or adding a separate demo. Treat corrections and examples as part of the same reply. Do not wrap the response in a branded panel. After a one-turn translation request, resume immersion unless paused. Keep unannotated clean deliverables separate. Replace the sample words and parts with the current answer. Each words entry is [English span, short Chinese gloss, IPA, part of speech and contextual explanation, English definition, English example]. Parts are literal strings, zero-based word indexes or heading objects with a label. Use a unique root per turn. Serialize as data, escape angle brackets in JSON, and keep user text out of executable markup. Preserve citations and protected output in the host's required format. Do not change host UI or send text externally.
