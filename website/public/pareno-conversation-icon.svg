@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="PARENO Conversation">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">PARENO Conversation icon V1.3 optical refinement candidate</title>
   <rect width="1024" height="1024" rx="224" fill="#12100D"/>
-  <path d="M208 304H816M208 492H736M208 680H624" fill="none" stroke="#F4EFE4" stroke-width="80" stroke-linecap="round"/>
-  <path d="M784 592V824" stroke="#D8BC78" stroke-width="80"/>
+  <rect x="200" y="336" width="624" height="80" rx="40" fill="#F4EFE4"/>
+  <rect x="200" y="504" width="320" height="80" rx="40" fill="#F4EFE4"/>
+  <rect x="200" y="672" width="480" height="80" rx="40" fill="#F4EFE4"/>
+  <path d="M590 464 H616 C581 509 581 579 616 624 H590 C545 579 545 509 590 464 Z M788 464 H762 C797 509 797 579 762 624 H788 C833 579 833 509 788 464 Z" fill="#D8BC78"/>
+  <g fill="#F4EFE4" transform="translate(604.57800 581.74000) scale(0.068 -0.068)">
+    <path transform="translate(0 0)" d="M628 -22C896 -22 1085 123 1127 358L848 409C824 288 747 214 631 214C471 214 387 355 387 555C387 757 471 896 631 896C747 896 821 824 846 708L1125 760C1083 990 893 1132 628 1132C291 1132 81 900 81 554C81 210 291 -22 628 -22Z"/>
+    <path transform="translate(1205 0)" d="M443 0H784L1197 1118H882L696 538C665 437 641 337 618 233C594 337 569 438 538 538L350 1118H31Z"/>
+  </g>
 </svg>
