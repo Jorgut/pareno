@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pareno",
-  "version": "0.5.0-alpha.5",
+  "version": "0.5.0-alpha.6",
   "description": "PARENO Conversation brings English practice into everyday conversations. https://pareno.altn.vision/",
   "author": {
     "name": "PARENO",
