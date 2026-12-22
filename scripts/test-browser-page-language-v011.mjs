@@ -28,7 +28,13 @@ try {
  // Native macOS Chrome needs typeahead to change a closed <select>; arrows do
  // not change the value there. Wait out the per-element typeahead timeout so
  // repeated selections on the same control remain deterministic.
- const choose=async(locator,key)=>{await p.waitForTimeout(1100);await locator.focus();await p.keyboard.press(key)};
+ const choose=async(locator,key)=>{
+  await p.waitForTimeout(1100);await locator.focus();
+  if(process.platform==='darwin'){await p.keyboard.press(key);return}
+  const index=await locator.locator('option').evaluateAll((options,key)=>options.findIndex(o=>(o.textContent||'').trim().toLowerCase().startsWith(key)),key.toLowerCase());
+  assert.ok(index>=0,'Missing select option for '+key);
+  await p.keyboard.press('Home');for(let i=0;i<index;i++)await p.keyboard.press('ArrowDown');
+ };
  await p.waitForFunction(()=>__parenoDailyStatus.state==='annotated'&&__parenoDailyStatus.sourceLanguage==='en');
  assert.equal(await hud.getByRole('combobox',{name:'Reading assistance level'}).inputValue(),'B1');
  assert.ok(!(await p.evaluate(()=>__sample)).includes('Navigation not article'));
