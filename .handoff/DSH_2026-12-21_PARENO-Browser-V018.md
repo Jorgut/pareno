@@ -403,6 +403,10 @@ five languages, candidate glosses ungraded/mixed-script, no invented gloss for
 uncovered words, first-use local indexing cost unprofiled, rights/public
 release still pending.
 
+Final CI on `aae4c6b` passed all six PR workflows and all four push workflows
+(Browser HUD V1.2 QA including the four-level in-place regression, Browser
+Beta package smoke, multilingual audit, D02.2).
+
 ## Next action
 
 V0.18 stages 1–8, four-level manual feedback and all-five-language out-of-box

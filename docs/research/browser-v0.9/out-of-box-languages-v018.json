@@ -159,5 +159,22 @@
       "sha256": "1ea1455962ffaa92536dad0dbe0ff48f6832e37305060c9beb831a2d18cd79e7"
     },
     "extractedFinalZipValidated": true
+  },
+  "ci": {
+    "commit": "aae4c6b",
+    "pullRequest": {
+      "CI": "success",
+      "Dictionary V0.10 D01 source audit": "success",
+      "Dictionary V0.10 D02.2 bilingual corpus audit": "success",
+      "Multilingual V0.4 local browser": "success",
+      "Multilingual V0.4b external resource benchmark": "success",
+      "Browser V0.7 interaction QA": "success"
+    },
+    "push": {
+      "Browser HUD V1.2 QA": "success",
+      "Browser Beta package smoke test": "success",
+      "Browser V0.11 multilingual Chinese corpus audit": "success",
+      "Dictionary V0.10 D02.2 bilingual corpus audit": "success"
+    }
   }
 }

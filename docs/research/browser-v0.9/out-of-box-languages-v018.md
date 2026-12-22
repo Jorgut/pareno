@@ -85,6 +85,11 @@ extension, WXT check and privacy tests pass with the extended local fetch
 allow-list (the service worker now reads only extension-local
 `bundled-multilingual` files).
 
+Final CI on commit `aae4c6b` (PR #38): all six pull-request workflows and all
+four push workflows passed, including Browser HUD V1.2 QA and Browser Beta
+package smoke. The local out-of-box test (which builds the full embedded kit)
+was also run separately above.
+
 Local evidence (not committed): `.cache/evidence/out-of-box/artifacts/out-of-box-languages-v019/report.json`. No external site text was
 saved; the out-of-box test uses controlled local articles.
 
