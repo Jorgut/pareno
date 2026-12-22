@@ -21,3 +21,12 @@ Only five verified checks justify global activation on this host. Never extrapol
 - “Explain circulation again” → return to English with optional short inline glosses.
 
 The reference evaluator in examples/conversation-adapters/activation.mjs consumes trusted observations. It cannot inspect host settings or run live probes.
+
+## Local diagnostic (Node 22+)
+From the repository root run `node examples/conversation-adapters/diagnose.mjs ~/.agents/skills/pareno-conversation < observations.json`. Omit the path to skip the local check. Use a private input outside the repository. Example shape:
+
+    {"rules":["Always answer in both languages."],
+     "current":{"session":"a","replies":[]},
+     "fresh":{"session":"b","withoutSetup":true,"replies":[]}}
+
+Supply only standing rules, one per entry. Add four plain-text replies in probe order to each array. Use opaque session labels. The command reads stdin, prints finding codes and line numbers only, and never persists input. A matching file set indicates local parity only. Pattern checks target English/Chinese, miss paraphrases and sometimes flag legitimate mixed-language text. Review findings manually. No finding establishes account activation. Exit 1 indicates a detected issue, 2 invalid input.
