@@ -35,8 +35,8 @@ uploads. Do not ship an unapproved corpus or package.
 | 4. Inflection and contextual disambiguation | verified with explicit bounds | [`morphology-context-v018.md`](../docs/research/browser-v0.9/morphology-context-v018.md), [`morphology-context-v018.json`](../docs/research/browser-v0.9/morphology-context-v018.json) |
 | 5. Real website compatibility | verified on 8 public pages; scope-limited | [`real-sites-v018.md`](../docs/research/browser-v0.9/real-sites-v018.md), [`real-sites-v018.json`](../docs/research/browser-v0.9/real-sites-v018.json) |
 | 6. Physical macOS Chrome verification | verified (system Chrome, headful, fresh profile) | [`macos-chrome-v018.md`](../docs/research/browser-v0.9/macos-chrome-v018.md), [`macos-chrome-v018.json`](../docs/research/browser-v0.9/macos-chrome-v018.json) |
-| 7. Performance and privacy audit | next | Existing HUD timing is not an end-to-end device profile |
-| 8. Complete Chrome Beta test package | pending | No new release or public distribution |
+| 7. Performance and privacy audit | verified; DOM-node leak fixed; long-run heap not claimed | [`performance-privacy-v018.md`](../docs/research/browser-v0.9/performance-privacy-v018.md), [`performance-privacy-v018.json`](../docs/research/browser-v0.9/performance-privacy-v018.json) |
+| 8. Complete Chrome Beta test package | next | No new release or public distribution |
 
 ## Stage 1 — long-article coverage
 
@@ -191,8 +191,42 @@ the ink skin and the free position. Theme/density/resize no longer had to rely
 on Chrome for Testing. Native prompt, real OS voice, screen reader, low-end
 device profile and store review remain out of scope.
 
+## Stage 7 — performance and privacy audit
+
+The audit found and fixed a real DOM-node leak on repeated Pause→Resume:
+removing gloss spans with `mark.remove()` left a new split text node per mark
+(nodes rose 1292→1420 over eight pauses). A shared `removeMarks()` helper now
+collects direct parents, removes the marks and calls `normalize()`; it is used
+by clear/pause, stale/blocked-root cleanup and multilingual cleanup. The
+regenerated bundle passed all review tests. On a 360-paragraph synthetic
+article (46,440 scanned chars) with the 80,969-entry full pack in headful
+installed Chrome 159.0.8154.113, DOM nodes were exactly 729 before enable,
+1324 after each of nine scans and 1276 after each pause — no growth — and 729
+after site-off. Heap did not return to baseline (0.99 MiB before; 2.36–2.53
+MiB after repeated scans), so no long-run heap-reclamation claim is made.
+
+Content-script scan time was 10.8–16.4 ms across nine scans (p50 11.3 ms,
+p95/max 16.4 ms); warm Pause→Resume CDP round trips were 142–159 ms (p50
+146.7 ms). The report explicitly separates scanMs from IPC wall time and says
+this is one local sample, not a device guarantee.
+
+Static privacy regression now asserts only `activeTab/scripting/storage/sidePanel`
+permissions, no mandatory host permission, local CSP and only four
+extension-bundled `fetch` calls; reader uses only `chrome.i18n.detectLanguage`
+and `chrome.runtime.sendMessage`. During nine scan cycles the real browser
+recorded zero network requests; an article sentinel was absent from request
+data and serialized `chrome.storage.local`, whose only keys were the reading
+settings and bilingual generation. No telemetry, remote code, page-body
+persistence or new permission was added. `npm test` passed 296 with 1 skipped
+(297 total), plus post-fix installed coverage, bilingual real packs/grades,
+multilingual grades/context, page-language, English context, unified reading
+and system Chrome HUD checks. A post-fix public-site rerun passed the four
+English pages; Wikimedia then returned 400 Too many requests before extension
+work on the four multilingual pages, recorded as an external limitation.
+
 ## Next action
 
-Stage 7: measure realistic long-article/scan timing and memory, verify no
-unexpected network/page-text transfer, and review the privacy boundaries of
-the installed runtime before packaging.
+Stage 8: build a complete, loadable Chrome Beta research package at the exact
+tested revision, verify its contents/hashes and unpacked-install smoke test,
+and record resources, limitations and installation steps. Do not publish or
+merge main.
