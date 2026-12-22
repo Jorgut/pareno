@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "scope": "Actual installed Google Chrome, headful, fresh profile, real public-page rendering and trusted HUD interactions; temporary per-origin test manifest grant, native permission prompt not exercised",
+  "platform": "darwin",
+  "arch": "arm64",
+  "startedAt": "2026-12-22T04:11:19.315Z",
+  "headless": false,
+  "launchChannel": "chrome",
+  "extensionLoader": "CDP Extensions.loadUnpacked (test-only --enable-unsafe-extension-debugging)",
+  "chromeProduct": "Chrome/159.0.8154.113",
+  "chromeUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "extensionId": "eekmkfimopoiojibpgfofljcjdmambdi",
+  "display": {
+    "dpr": 1,
+    "screen": [
+      1280,
+      900
+    ],
+    "inner": [
+      1280,
+      900
+    ],
+    "title": "Vocabulary - Wikipedia",
+    "lang": "en"
+  },
+  "firstStatus": {
+    "state": "annotated",
+    "annotations": 30,
+    "scannedChars": 20592,
+    "sourceLanguage": "en",
+    "basis": "chrome-i18n",
+    "rootKind": "main",
+    "dictionaryEntries": 80969
+  },
+  "pauseRestore": true,
+  "lowDensityMarks": 10,
+  "minimizedWidth": 38,
+  "dragDelta": {
+    "dx": -160,
+    "dy": -110
+  },
+  "hudReachableAfterScroll": true,
+  "reload": {
+    "annotations": 30,
+    "skin": "ink",
+    "positionPreserved": true
+  },
+  "hudPreferencesAfterReload": {
+    "collapsed": false,
+    "corner": "free",
+    "skin": "ink",
+    "x": 0.8314195168127753,
+    "y": 0.8674698795180723
+  },
+  "passed": true,
+  "finishedAt": "2026-12-22T04:11:27.229Z"
+}
