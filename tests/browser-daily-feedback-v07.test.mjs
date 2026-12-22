@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dailySnapshot,parseDailyBackup,exportDailyBackup,previewDailyMerge,applyDailyMerge,DAILY_PREFIX} from '../browser-extension/daily-feedback-backup-v07.mjs';
+import {dailySnapshot,parseDailyBackup,exportDailyBackup,previewDailyMerge,applyDailyMerge,DAILY_PREFIX,dailyWordGroups} from '../browser-extension/daily-feedback-backup-v07.mjs';
 import {emptyLearning,recordLearning,exportLearning,parseLearningBackup,previewLearningMerge} from '../browser-extension/shared/learning-v04d.mjs';
 const ed='editorial-0.5.1-editorial-1',domain='editorial-0.5.2-domain-draft-1',ec='ecdict-5d43a4b290f874e4fe4c2210b05a5b8b77730a62e91f961dc46cd68fcaec4aed';
 const k=(edition,term)=>DAILY_PREFIX+edition+':'+term;
@@ -45,4 +45,17 @@ test('P07.5 existing exact-sense interchange remains compatible and separate',()
  assert.equal(result.added,1);assert.equal(result.merged.items.length,2);
  assert.throws(()=>parseLearningBackup(exportDailyBackup(incoming,true)));
  assert.throws(()=>parseDailyBackup(exportLearning(a,true)));
+});
+test('V0.18 four-level reading feedback has a stable local word list',()=>{
+ const values={[k(ed,'now')]:'known',[k(ed,'hand')]:'unsure',[k(ed,'magnificent')]:'unfamiliar',[k(ed,'cliché')]:'familiar',[k(ed,'equity')]:'unknown',text:'private page'};
+ const snapshot=dailySnapshot(values);
+ assert.equal(snapshot.items.length,4);
+ assert.ok(snapshot.items.some(x=>x.term==='cliché'&&x.state==='familiar'));
+ assert.deepEqual(dailyWordGroups(values),[
+  {state:'unfamiliar',label:'不认识',words:['magnificent']},
+  {state:'unsure',label:'比较模糊',words:['hand']},
+  {state:'familiar',label:'感觉熟悉',words:['cliché']},
+  {state:'known',label:'认识',words:['now']},
+ ]);
+ assert.throws(()=>parseDailyBackup(JSON.stringify({schemaVersion:1,kind:'pareno-daily-headword-feedback',items:[{edition:ed,term:'now',state:'unknown'}]})));
 });

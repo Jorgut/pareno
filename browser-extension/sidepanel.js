@@ -87,6 +87,10 @@ bindAdvancedGrades(document,chrome.storage.local,serial).catch(()=>{el('advanced
 
 import {bindDailyFeedbackBackup} from './daily-feedback-backup-v07.mjs';
 bindDailyFeedbackBackup(document,chrome.storage.local,serial);
+import {dailyWordGroups} from './daily-feedback-backup-v07.mjs';
+async function refreshDailyWords(){const root=el('daily-words-groups');if(!root)return;const groups=dailyWordGroups(await chrome.storage.local.get(null));root.replaceChildren(...groups.map(group=>{const section=n('div');section.dataset.state=group.state;section.setAttribute('role','listitem');section.append(n('h4',group.label+' · '+group.words.length));const list=n('ul');for(const word of group.words)list.append(n('li',word));if(!group.words.length)list.append(n('li','—'));section.append(list);return section}))}
+chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&Object.keys(changes).some(k=>k.startsWith('parenoDailyFeedbackV1:')||k.startsWith('parenoMultiFeedbackV012:')))refreshDailyWords().catch(()=>{})});
+refreshDailyWords().catch(()=>{});
 
 import {bindFreeDict} from './freedict-pack-v010.mjs';
 bindFreeDict(document,chrome.storage.local,serial,resources);
