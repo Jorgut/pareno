@@ -1,0 +1,89 @@
+<div>
+<section id="preadb">
+<style>
+#preadb{--ink:light-dark(#252522,#eeeae2);--gold:light-dark(#895b19,#eac483);--paper:light-dark(#fff,#20201f);--line:light-dark(#deded9,#454542);--soft:light-dark(#f6f4ef,#31302c);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:0;border:none;background:transparent;font:15px/1.55 system-ui}
+#preadb header,#preadb footer,#preadb .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#preadb header{font-size:12px;letter-spacing:1.6px;padding-right:60px}
+#preadb .brand{border-left:3px solid var(--gold);padding-left:8px;font-weight:600}
+#preadb .ask{margin:20px 0 12px auto;background:var(--soft);width:fit-content;max-width:95%;padding:9px 14px;border-radius:16px}
+#preadb .answer{font:17px/2 system-ui;margin:0 0 16px}
+#preadb button{background:transparent;border:1px solid var(--line);color:inherit;padding:6px 10px;border-radius:9px;font:13px/1.4 system-ui}
+#preadb button:hover,#preadb button:active{background:var(--soft);color:var(--gold)}
+#preadb .pair{display:inline-flex;flex-direction:column;align-items:center;vertical-align:baseline;white-space:nowrap;position:relative;padding-top:20px;margin-top:3px}
+#preadb .pair button{border:0;border-radius:4px;padding:0 2px}
+#preadb .pair .meaning{position:absolute;top:0;font:12px/20px system-ui;color:var(--gold);min-width:100%}
+#preadb .pair .en{font:inherit;line-height:1.45;border-bottom:1px dotted var(--gold)}
+#preadb .pair:hover{background:var(--soft);border-radius:5px}
+#preadb aside{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:10px}
+#preadb aside p{margin:8px 0}
+#preadb .headword{font:500 21px/1.3 system-ui}
+#preadb .end{margin-left:auto}
+#preadb footer{border-top:1px solid var(--line);padding-top:10px;color:var(--gold);font-size:12px}
+#preadb [hidden]{display:none!important}
+@media(pointer:coarse){#preadb button{min-height:44px}#preadb .pair{padding-top:44px}}
+</style>
+<div class="answer" lang="en"></div>
+<aside hidden aria-label="语境词典">
+<div class="row"><span class="headword"></span><span class="ipa"></span><button class="end cursor-interaction" aria-label="关闭词典" data-act="close">✕</button></div>
+<p class="cn"></p><p class="def"></p><p class="ex"></p>
+<div class="row"><button data-act="word">读单词</button><button data-act="def">读释义</button><button data-act="ex">读例句</button><button data-act="known">已掌握 ✓</button><button data-act="study">继续学习</button></div>
+</aside>
+<footer><span role="status" aria-live="polite">点击英文听发音 · 点击中文查词</span><button hidden data-act="undo" class="end">恢复注释</button></footer>
+</section></div>
+<script>
+(()=>{
+const root=document.getElementById('preadb'),q=s=>root.querySelector(s),box=q('aside'),status=q('[role=status]'),answer=q('.answer'),undo=q('[data-act=undo]');
+const words=[
+['concentrate','集中注意力','/ˈkɑːnsənˌtreɪt/','动词 · 把注意力放在一件事上。','To give your full attention to one activity.','I concentrate better in a quiet room.'],
+['sustained attention','持续注意力','/səˈsteɪnd əˈtenʃən/','名词短语 · 长时间专注于同一项任务的能力。','The ability to focus on a task over time.','Reading a long chapter requires sustained attention.'],
+['reading comprehension','阅读理解','/ˈriːdɪŋ ˌkɑːmprɪˈhenʃən/','名词短语 · 理解所读内容的能力。','The ability to understand what you read.','She improved her reading comprehension by summarizing each chapter.']];
+const parts=[{label:'B1 · Intermediate'},'I prefer reading by the window because natural light helps me ',0,'.',{label:'B2 · Upper-intermediate'},'Natural lighting and a quiet environment contribute to ',1,' and ',2,'.'];
+let selected=0,trigger,utter,seq=0;const known=new Set();
+function play(t,label){
+ const id=++seq;
+ const fail=()=>{if(seq===id)status.textContent='当前环境无法发音 · '+words[selected][2]};
+ try{
+ const engine=window.speechSynthesis;
+ const voice=engine.getVoices().find(v=>v.localService&&/^en[-_]US/i.test(v.lang))||engine.getVoices().find(v=>v.localService&&/^en/i.test(v.lang));
+ if(!voice)return fail();
+ engine.cancel();utter=new SpeechSynthesisUtterance(t);utter.voice=voice;utter.lang=voice.lang;utter.rate=.92;
+ status.textContent='准备发音 · '+label;
+ utter.onstart=()=>{if(seq===id)status.textContent='正在朗读 · '+label};
+ utter.onend=()=>{if(seq===id)status.textContent='朗读结束 · '+label};
+ utter.onerror=fail;engine.speak(utter);
+ setTimeout(()=>{if(seq===id&&status.textContent==='准备发音 · '+label)fail()},3500)
+ }catch(e){fail()}
+}
+function close(){box.hidden=true;trigger?.focus({preventScroll:true})}
+function openTerm(i,b){
+ selected=i;trigger=b;const w=words[i];
+ q('.headword').textContent=w[0];q('.ipa').textContent=w[2];q('.cn').textContent=w[1]+'　'+w[3];q('.def').textContent=w[4];q('.ex').textContent='“'+w[5]+'”';
+ box.hidden=false;q('[data-act=close]').focus({preventScroll:true});status.textContent='语境词典 · '+w[0]
+}
+function draw(){
+ answer.replaceChildren();
+ for(const i of parts){
+ if(i.label){const h=document.createElement('div');h.textContent=i.label;h.style.cssText='font-weight:600;margin:10px 0 6px';answer.append(h);continue}
+ if(typeof i==='string'){answer.append(i);continue}
+ const w=words[i];if(known.has(i)){answer.append(w[0]);continue}
+ const pair=document.createElement('span');pair.className='pair';
+ for(const n of [0,1]){
+ const b=document.createElement('button');b.className=(n?'meaning':'en')+' cursor-interaction';b.textContent=w[n];b.lang=n?'zh':'en';b.setAttribute('aria-label',(n?'查看释义 ':'朗读 ')+w[n]);
+ b.onclick=()=>{if(n)openTerm(i,b);else{if(!box.hidden&&selected!==i)box.hidden=true;selected=i;play(w[0],w[0])}};pair.append(b)
+ }answer.append(pair)
+ }undo.hidden=!known.size
+}
+root.querySelectorAll('[data-act]').forEach(b=>{b.classList.add('cursor-interaction');b.onclick=()=>{
+ const a=b.dataset.act,w=words[selected];
+ if(a==='close')return close();
+ if(a==='undo'){known.clear();box.hidden=true;draw();status.textContent='已恢复全部注释';return}
+ if(a==='known'){known.add(selected);box.hidden=true;draw();status.textContent=w[0]+' · 已隐藏注释';undo.focus({preventScroll:true});return}
+ if(a==='study'){close();status.textContent=w[0]+' · 保留注释';return}
+ play(w[{word:0,def:4,ex:5}[a]],b.textContent)
+}});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
+answer.addEventListener('click',e=>{if(e.target===answer&&!box.hidden)close()});
+try{window.speechSynthesis.getVoices()}catch(e){}
+draw()
+})()
+</script>
