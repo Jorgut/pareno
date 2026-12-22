@@ -24,3 +24,7 @@ test('verify local files independently of host',()=>{
   assert.equal(localParity('skills/pareno-conversation'),'matched');
   assert.equal(localParity('missing'),'unreadable');
 });
+
+test('partial sessions still expose visible defects',()=>{
+  assert.deepEqual(inspectReplies(["I'd like to test it out. [我想试一下。]"]),['incomplete','check-language-1']);
+});

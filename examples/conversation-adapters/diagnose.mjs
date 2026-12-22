@@ -13,10 +13,13 @@ export function conflicts(rules) {
 }
 
 export function inspectReplies(replies) {
-  if (!Array.isArray(replies) || replies.length !== 4 ||
-      replies.some(x => typeof x !== 'string' || !x.trim())) return ['incomplete'];
-  const issues = [];
-  for (const [i, raw] of replies.entries()) {
+  if (!Array.isArray(replies)) return ['incomplete'];
+  const issues = replies.length === 4 ? [] : ['incomplete'];
+  for (const [i, raw] of replies.slice(0,4).entries()) {
+    if (typeof raw !== 'string' || !raw.trim()) {
+      if (!issues.includes('incomplete')) issues.push('incomplete');
+      continue;
+    }
     const text = raw.replace(/[*_]/g,'').replace(/’/g,"'");
     const body = i === 2 ? text : text.replace(/[a-z][（(][\p{Script=Han}、，]{1,12}[）)]/giu,'x');
     const zh = /\p{Script=Han}/u.test(body);
