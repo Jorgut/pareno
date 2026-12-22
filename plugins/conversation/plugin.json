@@ -1,23 +1,24 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pareno",
-  "version": "0.5.0-alpha.2",
-  "description": "Adaptive English support in everyday and professional conversations.",
+  "version": "0.5.0-alpha.4",
+  "description": "PARENO Conversation brings English practice into everyday conversations. https://pareno.altn.vision/",
   "author": {
-    "name": "ArchIntera"
+    "name": "PARENO",
+    "url": "https://pareno.altn.vision/"
   },
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "PARENO",
-        "developerName": "ArchIntera",
-        "shortDescription": "Learn English in conversation",
-        "longDescription": "Practice English while discussing everyday or professional topics. Get concise corrections and selective Mandarin glosses. On supported interactive surfaces, open definitions, request local pronunciation and hide familiar terms within a reply. Plain text uses inline glosses. No account sync.",
+        "developerName": "PARENO",
+        "shortDescription": "Read English in conversation",
+        "longDescription": "PARENO Conversation · https://pareno.altn.vision/\nActivate PARENO Conversation to get brief corrections and Chinese glosses while you read. On supported ChatGPT surfaces, tap English for local pronunciation and Chinese for a definition. Setup and ZIP updates: https://pareno.altn.vision/conversation/",
         "category": "Education & Research",
         "capabilities": [],
         "logo": "./assets/pareno.png",
         "composerIcon": "./assets/pareno.png",
-        "websiteURL": "https://pareno.altn.vision/conversation/",
+        "websiteURL": "https://pareno.altn.vision/",
         "defaultPrompt": [
           "Activate PARENO Conversation.",
           "Help me discuss architecture in English with short Chinese glosses.",
@@ -25,5 +26,6 @@
         ]
       }
     }
-  }
+  },
+  "homepage": "https://pareno.altn.vision/"
 }
