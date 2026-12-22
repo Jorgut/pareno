@@ -61,7 +61,7 @@ eligibility/priority policy as the existing tooltip buttons.
   QA) all passed. D02.2 needed one rerun after its CEFR-J download timed out;
   the retry passed without a code change.
 - Local screenshot evidence (not committed): the prompt and post-choice view in
-  `artifacts/browser-click-unfamiliar/`.
+  `.cache/evidence/click-unfamiliar/artifacts/browser-click-unfamiliar/`.
 
 ## Updated Chrome Beta package
 
