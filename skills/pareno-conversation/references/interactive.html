@@ -38,33 +38,40 @@ const words=[
 ['sustained attention','持续注意力','/səˈsteɪnd əˈtenʃən/','名词短语 · 长时间专注于同一项任务的能力。','The ability to focus on a task over time.','Reading a long chapter requires sustained attention.'],
 ['reading comprehension','阅读理解','/ˈriːdɪŋ ˌkɑːmprɪˈhenʃən/','名词短语 · 理解所读内容的能力。','The ability to understand what you read.','She improved her reading comprehension by summarizing each chapter.']];
 const parts=[{label:'B1 · Intermediate'},'I prefer reading by the window because natural light helps me ',0,'.',{label:'B2 · Upper-intermediate'},'Natural lighting and a quiet environment contribute to ',1,' and ',2,'.'];
-let selected=0,trigger,utter,seq=0;const known=new Set();
+let selected=0,trigger,utter,seq=0;
+const known=new Set(),study=new Set();
+function stopVoice(){
+ seq++;
+ if(utter){try{window.speechSynthesis.cancel()}catch{} utter=null}
+}
+function note(i){return study.has(i)?'本段待复习 · '+words[i][0]:'语境词典 · '+words[i][0]}
+
 function play(t,label){
- const id=++seq;
+ stopVoice(); const id=++seq;
  const fail=()=>{if(seq===id)status.textContent='当前环境无法发音 · '+words[selected][2]};
  try{
  const engine=window.speechSynthesis;
  const voice=engine.getVoices().find(v=>v.localService&&/^en[-_]US/i.test(v.lang))||engine.getVoices().find(v=>v.localService&&/^en/i.test(v.lang));
  if(!voice)return fail();
- engine.cancel();utter=new SpeechSynthesisUtterance(t);utter.voice=voice;utter.lang=voice.lang;utter.rate=.92;
+ utter=new SpeechSynthesisUtterance(t);utter.voice=voice;utter.lang=voice.lang;utter.rate=.92;
  status.textContent='准备发音 · '+label;
  utter.onstart=()=>{if(seq===id)status.textContent='正在朗读 · '+label};
- utter.onend=()=>{if(seq===id)status.textContent='朗读结束 · '+label};
+ utter.onend=()=>{if(seq===id){utter=null;status.textContent='朗读结束 · '+label}};
  utter.onerror=fail;engine.speak(utter);
  setTimeout(()=>{if(seq===id&&status.textContent==='准备发音 · '+label)fail()},3500)
  }catch(e){fail()}
 }
-function close(){box.hidden=true;trigger?.focus({preventScroll:true})}
+function close(){stopVoice();status.textContent='点击英文听发音 · 点击中文查词';box.hidden=true;trigger?.focus({preventScroll:true})}
 function openTerm(i,b){
- selected=i;trigger=b;const w=words[i];
+ stopVoice();selected=i;trigger=b;const w=words[i];
  q('.headword').textContent=w[0];q('.ipa').textContent=w[2];q('.cn').textContent=w[1]+'　'+w[3];q('.def').textContent=w[4];q('.ex').textContent='“'+w[5]+'”';
- box.hidden=false;q('[data-act=close]').focus({preventScroll:true});status.textContent='语境词典 · '+w[0]
+ box.hidden=false;q('[data-act=close]').focus({preventScroll:true});status.textContent=note(i)
 }
 function draw(){
  answer.replaceChildren();
  for(const i of parts){
- if(i.label){const h=document.createElement('div');h.textContent=i.label;h.style.cssText='font-weight:600;margin:10px 0 6px';answer.append(h);continue}
- if(typeof i==='string'){answer.append(i);continue}
+ if(i?.label){const h=document.createElement('div');h.textContent=i.label;h.style.cssText='font-weight:600;margin:10px 0 6px';answer.append(h);continue}
+ if(i?.label===''){answer.append(document.createElement('br'));continue} if(typeof i==='string'){answer.append(i);continue}
  const w=words[i];if(known.has(i)){answer.append(w[0]);continue}
  const pair=document.createElement('span');pair.className='pair';
  for(const n of [0,1]){
@@ -76,12 +83,12 @@ function draw(){
 root.querySelectorAll('[data-act]').forEach(b=>{b.classList.add('cursor-interaction');b.onclick=()=>{
  const a=b.dataset.act,w=words[selected];
  if(a==='close')return close();
- if(a==='undo'){known.clear();box.hidden=true;draw();status.textContent='已恢复全部注释';return}
- if(a==='known'){known.add(selected);box.hidden=true;draw();status.textContent=w[0]+' · 已隐藏注释';undo.focus({preventScroll:true});return}
- if(a==='study'){close();status.textContent=w[0]+' · 保留注释';return}
+ if(a==='undo'){stopVoice();known.clear();box.hidden=true;draw();status.textContent='已恢复全部注释';return}
+ if(a==='known'){stopVoice();study.delete(selected);known.add(selected);box.hidden=true;draw();status.textContent=w[0]+' · 已隐藏注释';undo.focus({preventScroll:true});return}
+ if(a==='study'){study.add(selected);close();status.textContent=note(selected);return}
  play(w[{word:0,def:4,ex:5}[a]],b.textContent)
 }});
-root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
+window.addEventListener('pagehide',stopVoice);root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
 answer.addEventListener('click',e=>{if(e.target===answer&&!box.hidden)close()});
 try{window.speechSynthesis.getVoices()}catch(e){}
 draw()
