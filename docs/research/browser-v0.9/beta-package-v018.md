@@ -74,6 +74,20 @@ pre-granted for an end user.
   expand state and direct CEFR-J pack path. The browser beta-package smoke is
   retained too.
 
+## Final CI
+
+On code commit `856c008` (PR #38), all six pull-request workflows completed
+successfully: CI, Multilingual V0.4 local browser, Multilingual V0.4b external
+resource benchmark, Dictionary V0.10 D01 source audit, Dictionary V0.10 D02.2
+bilingual corpus audit, and Browser V0.7 interaction QA (all four jobs,
+including pinned-resource acceptance, legacy package preflight and native
+extension smoke). The final code push's Browser HUD V1.2 QA also passed. The
+Browser Beta package smoke passed at runtime revision `ace8654`; it runs the
+Lite build, while the complete full build was validated locally above. Those
+checks repaired the pre-existing stale inventory/CI test setup and the macOS
+select helper, confirming the package and regression paths rather than only
+the standalone scripts.
+
 ## Known limits and follow-up
 
 No Chrome Web Store submission, signing/publication, main merge or deployment was

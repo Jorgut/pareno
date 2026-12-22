@@ -155,5 +155,21 @@
     "Native site-permission prompt and real OS voice/screen reader not exercised",
     "Japanese/Russian/Spanish lexical grade packs absent; no verified licensed sources",
     "Site evidence is page-specific; live-site rerun after DOM fix hit Wikimedia rate limit for multilingual pages"
-  ]
+  ],
+  "finalCI": {
+    "codeCommit": "856c008",
+    "pr": 38,
+    "allPullRequestWorkflowsSuccessful": true,
+    "workflows": [
+      "CI",
+      "Multilingual V0.4 local browser",
+      "Multilingual V0.4b external resource benchmark",
+      "Dictionary V0.10 D01 source audit",
+      "Dictionary V0.10 D02.2 bilingual corpus audit",
+      "Browser V0.7 interaction QA (4 jobs)"
+    ],
+    "betaPackageSmoke": "success at runtime revision ace8654 (Lite build)",
+    "notes": "test/packaging drift fixed; no new product behavior except prior DOM node cleanup",
+    "finalCodePushHud": "Browser HUD V1.2 QA success"
+  }
 }
