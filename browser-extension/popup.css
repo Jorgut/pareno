@@ -42,3 +42,6 @@ fieldset{min-width:0;border:1px solid #ddd5c5;border-radius:8px;margin:12px 0;pa
 .browser-popup #setup-heading:focus{outline:2px solid var(--focus);outline-offset:3px}
 
 .browser-popup #setup-reopen[hidden]{display:none}
+
+.browser-popup #reading-report {margin-block:8px;}
+.browser-popup #report-output {display:block;width:100%;max-width:100%;box-sizing:border-box;margin-block:6px;font:11px/1.4 ui-monospace,monospace;resize:vertical;color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:8px;padding:8px;}

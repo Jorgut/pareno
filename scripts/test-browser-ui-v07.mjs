@@ -33,5 +33,19 @@ try{
    await page.screenshot({path:'artifacts/browser-v07/'+name+'-'+mode+'.png'});
   }
  }
+ // R06: narrow layout and system high-contrast keyboard controls.
+ await page.emulateMedia({forcedColors:'active'});
+ for(const name of ['popup','sidepanel']){
+  await page.setViewportSize({width:240,height:600});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/'+name+'.html');
+  const control=page.locator(name==='popup'?'#reading-report summary':'#daily-dictionary summary');
+  await control.focus();
+  assert.equal(await control.evaluate(el=>document.activeElement===el),true);
+  assert.equal(await control.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
+  assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1));
+  await page.keyboard.press('Enter');
+  assert.equal(await control.evaluate(el=>el.parentElement.open),true);
+ }
+ console.log('R06 narrow popup and side-panel forced colors, keyboard summary focus and activation passed');
  console.log('P06 actual extension HTML/CSS fixtures: light/dark, primary action styles, local SVG icons and narrow layout passed.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

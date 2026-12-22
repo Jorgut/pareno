@@ -12,3 +12,12 @@
 :is(.browser-popup,.browser-panel) label{min-width:0}
 :is(.browser-popup,.browser-panel) .ui-icon{width:var(--icon-size);height:var(--icon-size);vertical-align:middle;flex:none;margin-inline-end:5px}
 :is(.browser-popup,.browser-panel) [hidden]{display:none!important}
+
+/* R06: visible keyboard focus across shared controls, and respect forced-colors. */
+:is(.browser-popup,.browser-panel) :is(button,select,input,textarea,a,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:is(.browser-popup,.browser-panel) summary{cursor:pointer;min-height:32px;align-content:center}
+@media(forced-colors:active){
+ :is(.browser-popup,.browser-panel) :is(button,select,input,textarea,summary,.panel-nav a){forced-color-adjust:auto;border-color:ButtonText}
+ :is(.browser-popup,.browser-panel) :is(button,select,input,textarea,a,summary):focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ :is(.browser-popup,.browser-panel) button:disabled{opacity:1;color:GrayText}
+}
