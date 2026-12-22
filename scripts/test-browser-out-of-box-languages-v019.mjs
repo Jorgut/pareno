@@ -60,6 +60,16 @@ try{
   console.log('OUT-OF-BOX',locale,JSON.stringify(report.languages[locale]));
   await page.close();
  }
+ // Regression: an old stored Candidate glosses preference with no dictionary
+ // must still reach the bundled pack. This is not a fresh-profile undefined pref.
+ await panel.evaluate(async()=>{const m=await import(chrome.runtime.getURL('multilingual-zh-v011.mjs'));await m.removeMultilingual('ru',true);await chrome.storage.local.set({'parenoMultiInlineV012:ru':'preview'})});
+ const reUrl=origin+'/ru?stored-preview',page=await ctx.newPage();await page.goto(reUrl);
+ const tab=await panel.evaluate(async url=>(await chrome.tabs.query({})).find(t=>t.url===url)?.id,reUrl);assert.ok(tab);
+ const recovered=await waitUntil(async()=>{const s=await readStatus(tab);if(s&&['multi-annotated','multi-no-matches','multi-missing'].includes(s.state))return s;return null},'stored preview auto-install',240000);
+ assert.equal(recovered.state,'multi-annotated');assert.equal(recovered.multiInline,'preview');assert.equal(recovered.dictionaryEntries,MULTILINGUAL_PINS.ru.headwords);assert.ok(recovered.annotations>0);
+ report.storedPreviewAutoInstalled={state:recovered.state,annotations:recovered.annotations,dictionaryEntries:recovered.dictionaryEntries};
+ console.log('STORED PREVIEW AUTO-INSTALL',JSON.stringify(report.storedPreviewAutoInstalled));
+ await page.close();
  await writeFile('artifacts/out-of-box-languages-v019/report.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({status:'out-of-box-languages-passed',...report},null,2));
 }finally{await ctx?.close();await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true})}
