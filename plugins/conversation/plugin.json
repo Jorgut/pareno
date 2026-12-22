@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pareno",
+  "version": "0.5.0-alpha.2",
+  "description": "Adaptive English support in everyday and professional conversations.",
+  "author": {
+    "name": "ArchIntera"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PARENO",
+        "developerName": "ArchIntera",
+        "shortDescription": "Learn English in conversation",
+        "longDescription": "Practice English while discussing everyday or professional topics. Get concise corrections and selective Mandarin glosses. On supported interactive surfaces, open definitions, request local pronunciation and hide familiar terms within a reply. Plain text uses inline glosses. No account sync.",
+        "category": "Education & Research",
+        "capabilities": [],
+        "logo": "./assets/pareno.png",
+        "composerIcon": "./assets/pareno.png",
+        "websiteURL": "https://pareno.altn.vision/conversation/",
+        "defaultPrompt": [
+          "Activate PARENO Conversation.",
+          "Help me discuss architecture in English with short Chinese glosses.",
+          "Correct my English and explain unfamiliar words in context."
+        ]
+      }
+    }
+  }
+}

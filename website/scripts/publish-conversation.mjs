@@ -41,3 +41,14 @@ await writeFile(out+'version.json',JSON.stringify({version,sha256},null,2));
 const guide = await readFile('scripts/conversation-page.html','utf8');
 await writeFile(out+'index.html',guide.replaceAll('{{version}}',version));
 await writeFile(out+'preview.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>button{cursor:pointer}</style>'+await readFile(root+'references/interactive.html','utf8'));
+
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
+const sharp = createRequire(import.meta.url)('sharp');
+const manifest = JSON.parse(await readFile('../plugins/conversation/plugin.json','utf8'));
+if(manifest.version !== version) throw Error('Plugin and skill versions differ');
+await sharp('../brand/pareno-app-icon.svg').resize(512,512).png().toFile(out+'pareno.png');
+const archive = 'PARENO-Conversation-'+version+'.zip';
+execFileSync('python3',['scripts/pack-conversation.py',out,archive],{stdio:'inherit'});
+const digest = createHash('sha256').update(await readFile(out+archive)).digest('hex');
+await writeFile(out+'version.json',JSON.stringify({version,archive,digest,sha256},null,2));
