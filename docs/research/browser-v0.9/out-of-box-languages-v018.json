@@ -137,11 +137,11 @@
   ],
   "package": {
     "directory": "dist/browser-v018-out-of-box-beta",
-    "runtimeRevision": "419b3fae35fca0f48164bd6ff7e76fba96a56eb2",
+    "runtimeRevision": "4398a67f1bdab1f8effa7899d0b0dae3ebc4e26a",
     "completeKit": {
       "file": "PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip",
-      "bytes": 46143429,
-      "sha256": "4705683744017b3d246c1e451a5be005dd0d6a60830f5225a7e98deeff60b069",
+      "bytes": 46143618,
+      "sha256": "33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301",
       "entries": 114,
       "extensionFiles": 105,
       "resourceFiles": 7,
@@ -155,8 +155,8 @@
     },
     "fullExtension": {
       "file": "PARENO-Browser-v0.18-All-Languages-Full-Extension.zip",
-      "bytes": 44860688,
-      "sha256": "1ea1455962ffaa92536dad0dbe0ff48f6832e37305060c9beb831a2d18cd79e7"
+      "bytes": 44860878,
+      "sha256": "c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402"
     },
     "extractedFinalZipValidated": true
   },

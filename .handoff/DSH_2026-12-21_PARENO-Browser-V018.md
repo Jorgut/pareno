@@ -392,11 +392,11 @@ resource/context, installed extension, privacy and reading regressions passed;
 `.cache/evidence/out-of-box/artifacts/out-of-box-languages-v019/report.json`.
 
 Final package: `dist/browser-v018-out-of-box-beta/`.
-Complete kit `PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip` is 46,143,429
-bytes, SHA-256 `4705683744017b3d246c1e451a5be005dd0d6a60830f5225a7e98deeff60b069`;
-flat full extension is 44,860,688 bytes, SHA-256
-`1ea1455962ffaa92536dad0dbe0ff48f6832e37305060c9beb831a2d18cd79e7`.
-Source revision is `419b3fae35fca0f48164bd6ff7e76fba96a56eb2`; complete kit has
+Complete kit `PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip` is 46,143,618
+bytes, SHA-256 `33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301`;
+flat full extension is 44,860,878 bytes, SHA-256
+`c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402`.
+Source revision is `4398a67f1bdab1f8effa7899d0b0dae3ebc4e26a`; complete kit has
 114 entries (105 extension files, 7 optional resources, docs) and inventory
 113. Previous dist folders remain superseded snapshots. Known limits: only the
 five languages, candidate glosses ungraded/mixed-script, no invented gloss for
