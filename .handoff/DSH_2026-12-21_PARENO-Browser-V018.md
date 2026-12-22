@@ -258,6 +258,20 @@ permission prompt, OS voice/screen-reader, low-end/multi-hour profiling and
 full Japanese/Russian/Spanish grade coverage remain unverified; site evidence
 is page-specific; corpus redistribution approval remains pending.
 
+Final CI on code commit `856c008` (PR #38): all six pull-request workflows
+completed successfully — CI, Multilingual V0.4 local browser, Multilingual
+V0.4b external resource benchmark, Dictionary D01 source audit, Dictionary
+D02.2 bilingual corpus audit and Browser V0.7 interaction QA (all four jobs,
+including pinned-resource acceptance, package preflight and native extension
+smoke). The final code push's Browser HUD V1.2 QA also passed; Browser Beta
+package smoke (Lite) passed at runtime revision `ace8654`. The previous CI
+failures were fixed test/packaging drift: platform-specific select helper,
+stale 64→73-file package inventory, missing CEFR-J export step, resource path
+for the direct 6,864-headword pack and restoring the legacy 50k study pack for
+the frozen R04 baseline comparison; general coverage now expands the HUD
+before selecting Read selection. No product behavior was changed for those
+CI repairs except the previously recorded DOM node cleanup.
+
 ## Next action
 
 V0.18 stages 1–8 have a tested local handoff. Next engineering step is a
