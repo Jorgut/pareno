@@ -403,9 +403,14 @@ five languages, candidate glosses ungraded/mixed-script, no invented gloss for
 uncovered words, first-use local indexing cost unprofiled, rights/public
 release still pending.
 
-Final CI on `aae4c6b` passed all six PR workflows and all four push workflows
-(Browser HUD V1.2 QA including the four-level in-place regression, Browser
-Beta package smoke, multilingual audit, D02.2).
+Final CI on runtime commit `aae4c6b` passed all six PR workflows and all four
+push workflows (Browser HUD V1.2 QA including the four-level in-place
+regression, Browser Beta package smoke, multilingual audit, D02.2). After the
+final UI-copy fix `4398a67` / push `7978834`, all eight triggered
+browser/audit workflows passed. Generic CI run 51006371084 passed Website
+build and Plugin typecheck, but its Pareno Desktop build job was cancelled
+while queued for 15 minutes before any step dispatched; a rerun was cancelled
+the same way. This is an infrastructure queue cancellation, not a test failure.
 
 ## Next action
 

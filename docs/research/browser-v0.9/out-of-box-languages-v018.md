@@ -90,10 +90,16 @@ extension, WXT check and privacy tests pass with the extended local fetch
 allow-list (the service worker now reads only extension-local
 `bundled-multilingual` files).
 
-Final CI on commit `aae4c6b` (PR #38): all six pull-request workflows and all
-four push workflows passed, including Browser HUD V1.2 QA and Browser Beta
-package smoke. The local out-of-box test (which builds the full embedded kit)
-was also run separately above.
+Final CI on runtime commit `aae4c6b` (PR #38): all six pull-request workflows
+and all four push workflows passed, including Browser HUD V1.2 QA and Browser
+Beta package smoke. After the copy-only UI-text fix (`4398a67`), all eight
+triggered browser/audit workflows passed again on `7978834`; the generic
+`CI` pull-request run `51006371084` had Website build and Plugin typecheck
+pass but its `Pareno Desktop build` job was cancelled while queued after
+15 minutes, before any step ran. One rerun was queued and cancelled the same
+way. This is a GitHub runner-availability cancellation, not a test failure.
+The local out-of-box test (which builds the full embedded kit) was run
+separately above.
 
 Local evidence (not committed): `.cache/evidence/out-of-box/artifacts/out-of-box-languages-v019/report.json`. No external site text was
 saved; the out-of-box test uses controlled local articles.

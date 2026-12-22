@@ -161,20 +161,25 @@
     "extractedFinalZipValidated": true
   },
   "ci": {
-    "commit": "aae4c6b",
-    "pullRequest": {
-      "CI": "success",
-      "Dictionary V0.10 D01 source audit": "success",
-      "Dictionary V0.10 D02.2 bilingual corpus audit": "success",
-      "Multilingual V0.4 local browser": "success",
-      "Multilingual V0.4b external resource benchmark": "success",
-      "Browser V0.7 interaction QA": "success"
+    "runtimeCommit": "aae4c6b",
+    "runtimeCommitResult": "all six PR and all four push workflows success",
+    "finalCommit": "7978834",
+    "finalCommitResult": "8 of 9 triggered workflows success on browser/audit paths; generic pull_request CI run 51006371084 is a runner-queue cancellation of Pareno Desktop build (Website build and Plugin typecheck passed; no steps executed; rerun cancelled the same way)",
+    "finalCommitWorkflowResults": {
+      "pull_request": {
+        "Multilingual V0.4b external resource benchmark": "success",
+        "Multilingual V0.4 local browser": "success",
+        "Dictionary V0.10 D01 source audit": "success",
+        "Browser V0.7 interaction QA": "success",
+        "Dictionary V0.10 D02.2 bilingual corpus audit": "success",
+        "CI": "failure (Pareno Desktop build cancelled in queue; not a test failure)"
+      },
+      "push": {
+        "Browser Beta package smoke test": "success",
+        "Browser HUD V1.2 QA": "success",
+        "Dictionary V0.10 D02.2 bilingual corpus audit": "success"
+      }
     },
-    "push": {
-      "Browser HUD V1.2 QA": "success",
-      "Browser Beta package smoke test": "success",
-      "Browser V0.11 multilingual Chinese corpus audit": "success",
-      "Dictionary V0.10 D02.2 bilingual corpus audit": "success"
-    }
+    "notes": "UI copy-only change and docs after runtime commit; local npm test and extracted build tests still pass."
   }
 }
