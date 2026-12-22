@@ -54,8 +54,37 @@ eligibility/priority policy as the existing tooltip buttons.
 - The existing reading, page-language, multilingual context, general coverage
   and X-fixture browser runs were re-run against the changed bundle. `npm test`
   reports 298 total / 297 passed / 1 skipped.
+- Code commit `86f97a03f380ad58a431fb18d32bbb5afcf60368`: the Browser HUD V1.2 QA
+  push succeeded and ran the new click test; Browser Beta package smoke,
+  Browser V0.11 multilingual audit and D02.2 also passed. The PR workflows
+  (CI, D01, D02.2, Multilingual V0.4 local/external, Browser V0.7 interaction
+  QA) all passed. D02.2 needed one rerun after its CEFR-J download timed out;
+  the retry passed without a code change.
 - Local screenshot evidence (not committed): the prompt and post-choice view in
   `artifacts/browser-click-unfamiliar/`.
+
+## Updated Chrome Beta package
+
+The click flow is in the newly rebuilt complete kit and flat extension under
+`dist/browser-v018-click-beta/`. The earlier `dist/browser-v018-beta/` is the
+pre-click stage-8 package; use the new folder to try this feature.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `PARENO-Browser-v0.18-Click-Chrome-Beta.zip` | 46,139,316 | `f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc` |
+| `PARENO-Browser-v0.18-Click-Full-Extension.zip` | 7,346,580 | `845bb7dbef616abbfd0a44983890dedafbd4e12a8de580a2998eee61f93e1d04` |
+| `PARENO-Browser-v0.18-Click-Lite-Extension.zip` | 213,262 | `a9d69015772fadde3f48b5f954842c43c12a1ccf1691c0697c5889204e3d2db4` |
+
+The full kit was rebuilt from revision `86f97a03f380ad58a431fb18d32bbb5afcf60368`
+with the audited 80,969-form index still embedded (27 shards, manifest
+`b9c8d003…b32`) and the same 11 optional resource files. The kit has 114
+entries, `inventory.json` covers 113 files, and its archive README documents
+the new click flow. After extraction, its `daily-reader-bundle.js` is
+byte-identical to the tested source bundle. The extracted final ZIP passed the
+offline embedded-dictionary acceptance: 80,969 forms, no import, 0 initial
+shard reads, 1 first-lookup shard read, 18.9 ms lookup and 155.0 ms native
+page. WXT manifest/worker/runtime checks passed as part of the build. The Lite
+ZIP contains the feature too but retains only the 450-row editorial glossary.
 
 ## Scope and limits
 

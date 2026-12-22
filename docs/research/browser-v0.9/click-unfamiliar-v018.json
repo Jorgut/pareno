@@ -73,5 +73,55 @@
     "controlled local article with mocked storage in the standalone test; installed-extension run adds real chrome.storage",
     "no native permission dialog, live-site, non-English click or OS accessibility/voice coverage",
     "local HUD v09 run stopped before new assertions at a pre-existing macOS select keyboard assumption; Linux CI is authoritative for that workflow"
-  ]
+  ],
+  "updatedChromeBetaPackage": {
+    "directory": "dist/browser-v018-click-beta",
+    "runtimeRevision": "86f97a03f380ad58a431fb18d32bbb5afcf60368",
+    "completeKit": {
+      "file": "PARENO-Browser-v0.18-Click-Chrome-Beta.zip",
+      "bytes": 46139316,
+      "sha256": "f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc",
+      "entries": 114,
+      "inventoryFiles": 113,
+      "extensionFiles": 100,
+      "resourceFiles": 11
+    },
+    "fullExtension": {
+      "file": "PARENO-Browser-v0.18-Click-Full-Extension.zip",
+      "bytes": 7346580,
+      "sha256": "845bb7dbef616abbfd0a44983890dedafbd4e12a8de580a2998eee61f93e1d04"
+    },
+    "liteSmoke": {
+      "file": "PARENO-Browser-v0.18-Click-Lite-Extension.zip",
+      "bytes": 213262,
+      "sha256": "a9d69015772fadde3f48b5f954842c43c12a1ccf1691c0697c5889204e3d2db4"
+    },
+    "extractedBundleMatchesTestedSource": true,
+    "embeddedOfflineAcceptance": {
+      "forms": 80969,
+      "noImport": true,
+      "initialShardReads": 0,
+      "firstLookupShardReads": 1,
+      "lookupMs": 18.9,
+      "nativePageMs": 155
+    },
+    "note": "pre-click dist/browser-v018-beta stage8 package kept unchanged"
+  },
+  "ci": {
+    "commit": "86f97a03f380ad58a431fb18d32bbb5afcf60368",
+    "push": {
+      "HUDV12": "success (includes new click test)",
+      "Beta package smoke": "success",
+      "Multilingual V0.11 audit": "success",
+      "D02.2": "success"
+    },
+    "pullRequest": {
+      "CI": "success",
+      "D01": "success",
+      "D02.2": "success after one retry due external CEFR-J download timeout",
+      "Multilingual V0.4 local browser": "success",
+      "Multilingual V0.4b external resource benchmark": "success",
+      "Browser V0.7 interaction QA": "success"
+    }
+  }
 }
