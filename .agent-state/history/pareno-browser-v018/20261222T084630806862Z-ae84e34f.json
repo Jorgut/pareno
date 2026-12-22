@@ -1,0 +1,142 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-22T08:46:30.806114+00:00",
+  "agent": "DSH",
+  "summary": "Final all-five-language out-of-box implementation and delivery. Runtime code commit 4398a67 also removes stale English-only popup/setup/sidepanel copy; docs push 7978834. Full WXT kit has English 80,969 and bundled ja/ko/ru/es (102,999/226,068/97,422/28,744) Chinese-gloss dictionaries, manifest, auto ensure-bundled install/enable on first detected page, stored Off respected, and non-Latin four-state click via Intl.Segmenter + local lookup with in-place insert/remove and no rescan. Fresh-profile/extracted test passes all four: auto multi-annotated preview, 5/2/3/11 hints, known removes only mark then manual prompt restores unknown, status identity stable. npm 300 total/299 pass/1 skip. Final dist/browser-v018-out-of-box-beta kit 46,143,618 bytes sha256 33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301; flat ext 44,860,878 sha256 c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402 from runtime 4398a67. CI: runtime aae4c6b all 10 passed; final 7978834 all 8 triggered browser/audit workflows passed; generic CI Desktop build job was cancelled while queued twice (no steps; infrastructure, not test).",
+  "completed": [
+    "Bundled and auto-enabled ja/ko/ru/es dictionaries in the complete WXT build",
+    "All-five-language four-level click support and no-rescan inline feedback",
+    "Fresh-profile and extracted-ZIP acceptance plus unit/regression checks",
+    "Rebuilt final package and refreshed docs/handoff after UI copy fix"
+  ],
+  "remaining": [
+    "Rights/store review, native permission-prompt UAT, wider corpus grade validation, low-end/long-run profiling"
+  ],
+  "next_action": "Tell user to install dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip (new build, reload extension). No manual dictionary import or HUD mode change needed for five supported languages. Release/rights/native permissions still separately authorized; no main merge/publish.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
+    "working_tree_changes": 0,
+    "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 1,
+      "behind": 0,
+      "dirty": 0,
+      "detached": false,
+      "last_commit": "2026-12-22T13:46:18+05:00",
+      "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [
+        "1 local commit(s) are not on the remote; push when the work is reviewed"
+      ],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "ddb687df4c4b6813336edbacac2a115260e8f60ca1f25dbf6ba9ff0bc74dbf97",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
+    "head_tree": "7020c45af2d63cafe80e56e26940ba246a95d6b0",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0,
+        "total": 0
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "ddb687df4c4b6813336edbacac2a115260e8f60ca1f25dbf6ba9ff0bc74dbf97",
+    "executed_at": "2026-12-22T08:46:30.806114+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 299,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_73edfa5b32",
+      "kind": "fact",
+      "text": "Final package: dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip sha256 33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301 bytes 46143618"
+    },
+    {
+      "id": "cf_9a9135fe41",
+      "kind": "fact",
+      "text": "All 5 supported languages: English graded plus bundled Chinese-gloss candidates ja/ko/ru/es; no manual file picker or mode change"
+    },
+    {
+      "id": "cf_0091737a3a",
+      "kind": "fact",
+      "text": "CI caveat: generic CI Pareno Desktop build was queue-cancelled twice without steps on final docs commit; all browser/audit workflows passed"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-22T08:46:30.806114+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}

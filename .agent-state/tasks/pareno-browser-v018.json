@@ -3,21 +3,22 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-22T07:57:33.239803+00:00",
+  "recorded_at": "2026-12-22T08:46:30.806114+00:00",
   "agent": "DSH",
-  "summary": "All five supported languages now out of the box. Complete WXT build embeds English 80,969 + ja 102,999 + ko 226,068 + ru 97,422 + es 28,744 Chinese-gloss dictionaries. Bundle manifest; background ensure-bundled auto-installs via checked fetch of chrome.runtime.getURL bundled-multilingual JSON into IndexedDB and auto-selects preview on first detected page; explicit Off respected; no remote. Non-Latin manual click via Intl.Segmenter + local lookup, four states and inline insert/remove with no full rescan. Fresh-profile test all four multilingualStatus absent: ja/ko/ru/es auto multi-annotated preview with 5/2/3/11 hints, click/dialog known removes only mark, reclick unannotated opens four-state prompt and unfamiliar restores inline; no rescan. npm test 300 total/299 pass/1 skip. Full build 158MB unpacked, kit 105 extension files + 7 resources. Package dist/browser-v018-out-of-box-beta complete zip 46,143,429 bytes sha256 4705683744017b3d246c1e451a5be005dd0d6a60830f5225a7e98deeff60b069; extracted test passes. CI aae4c6b all 10 workflows success.",
+  "summary": "Final all-five-language out-of-box implementation and delivery. Runtime code commit 4398a67 also removes stale English-only popup/setup/sidepanel copy; docs push 7978834. Full WXT kit has English 80,969 and bundled ja/ko/ru/es (102,999/226,068/97,422/28,744) Chinese-gloss dictionaries, manifest, auto ensure-bundled install/enable on first detected page, stored Off respected, and non-Latin four-state click via Intl.Segmenter + local lookup with in-place insert/remove and no rescan. Fresh-profile/extracted test passes all four: auto multi-annotated preview, 5/2/3/11 hints, known removes only mark then manual prompt restores unknown, status identity stable. npm 300 total/299 pass/1 skip. Final dist/browser-v018-out-of-box-beta kit 46,143,618 bytes sha256 33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301; flat ext 44,860,878 sha256 c72c7cd28d02c55232ea9280a49f403c26f38b8ddd8985adc9b663a44c202402 from runtime 4398a67. CI: runtime aae4c6b all 10 passed; final 7978834 all 8 triggered browser/audit workflows passed; generic CI Desktop build job was cancelled while queued twice (no steps; infrastructure, not test).",
   "completed": [
-    "Bundled ja/ko/ru/es dictionaries into complete WXT build and auto-install/enable on first detected language page",
-    "Extended four-level in-place click feedback to non-Latin/accented words in all five languages",
-    "Fresh-profile out-of-box, extracted ZIP and regression tests pass; CI all green on aae4c6b"
+    "Bundled and auto-enabled ja/ko/ru/es dictionaries in the complete WXT build",
+    "All-five-language four-level click support and no-rescan inline feedback",
+    "Fresh-profile and extracted-ZIP acceptance plus unit/regression checks",
+    "Rebuilt final package and refreshed docs/handoff after UI copy fix"
   ],
   "remaining": [
-    "Separately authorized rights/release review, native prompt, broader linguistic/corpus validation, low-end/long-run profiling"
+    "Rights/store review, native permission-prompt UAT, wider corpus grade validation, low-end/long-run profiling"
   ],
-  "next_action": "Give user dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip. No manual ru import or HUD mode change. Remaining release gates: rights/store authorization, native permission prompt, wider linguistic/corpus validation, low-end/long-run profiling; no main merge/publish.",
+  "next_action": "Tell user to install dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip (new build, reload extension). No manual dictionary import or HUD mode change needed for five supported languages. Release/rights/native permissions still separately authorized; no main merge/publish.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "f33c9f104b114ea021915eb351c6dc60b09e4ffd",
+    "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -29,8 +30,8 @@
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-22T12:57:25+05:00",
-      "commit": "f33c9f104b114ea021915eb351c6dc60b09e4ffd",
+      "last_commit": "2026-12-22T13:46:18+05:00",
+      "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -51,10 +52,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "e7034e887601b78a23e61a8586f994f5e5c2a8b8dd3f41f9f9b61da679c62e0d",
+    "snapshot_id": "ddb687df4c4b6813336edbacac2a115260e8f60ca1f25dbf6ba9ff0bc74dbf97",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "f33c9f104b114ea021915eb351c6dc60b09e4ffd",
-    "head_tree": "90021b62735410c2a251899b342edbadc1e2d32d",
+    "commit": "0c3a41f9cd83edc1fb9489c071d8c4a34c2aa7fd",
+    "head_tree": "7020c45af2d63cafe80e56e26940ba246a95d6b0",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -104,8 +105,8 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "e7034e887601b78a23e61a8586f994f5e5c2a8b8dd3f41f9f9b61da679c62e0d",
-    "executed_at": "2026-12-22T07:57:33.239803+00:00",
+    "snapshot_id": "ddb687df4c4b6813336edbacac2a115260e8f60ca1f25dbf6ba9ff0bc74dbf97",
+    "executed_at": "2026-12-22T08:46:30.806114+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
@@ -117,24 +118,24 @@
   },
   "critical_facts": [
     {
-      "id": "cf_385c2db777",
-      "kind": "verification",
-      "text": "auto-install from bundled-multilingual works from fresh profile; no file picker or inline-mode selection; ja/ko/ru/es pass"
+      "id": "cf_73edfa5b32",
+      "kind": "fact",
+      "text": "Final package: dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip sha256 33a467e0ec928c830a98c1cd3d44b4578af5785702de90fa89c7311584712301 bytes 46143618"
     },
     {
-      "id": "cf_c6522ed0bc",
+      "id": "cf_9a9135fe41",
       "kind": "fact",
-      "text": "package: dist/browser-v018-out-of-box-beta/PARENO-Browser-v0.18-All-Languages-Chrome-Beta.zip sha256 4705683744017b3d246c1e451a5be005dd0d6a60830f5225a7e98deeff60b069"
+      "text": "All 5 supported languages: English graded plus bundled Chinese-gloss candidates ja/ko/ru/es; no manual file picker or mode change"
     },
     {
-      "id": "cf_c8b57cf042",
+      "id": "cf_0091737a3a",
       "kind": "fact",
-      "text": "boundary: research-only, candidate multilingual glosses ungraded; no main merge/publish"
+      "text": "CI caveat: generic CI Pareno Desktop build was queue-cancelled twice without steps on final docs commit; all browser/audit workflows passed"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-22T07:57:33.239803+00:00",
+    "written_at": "2026-12-22T08:46:30.806114+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
