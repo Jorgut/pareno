@@ -80,5 +80,61 @@
       "bytes": 44862794,
       "sha256": "bcae7f7b43994296b9c33c39e3c4adec34a7be2b4c9fdb18c95c584ce8513a46"
     }
+  },
+  "ci": {
+    "commit": "c089681",
+    "result": "all six pull-request + four push workflows success",
+    "workflows": [
+      {
+        "name": "Multilingual V0.4 local browser",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Multilingual V0.4b external resource benchmark",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dictionary V0.10 D01 source audit",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser V0.7 interaction QA",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dictionary V0.10 D02.2 bilingual corpus audit",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "CI",
+        "event": "pull_request",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser Beta package smoke test",
+        "event": "push",
+        "conclusion": "success"
+      },
+      {
+        "name": "Dictionary V0.10 D02.2 bilingual corpus audit",
+        "event": "push",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser V0.11 multilingual Chinese corpus audit",
+        "event": "push",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser HUD V1.2 QA",
+        "event": "push",
+        "conclusion": "success"
+      }
+    ]
   }
 }

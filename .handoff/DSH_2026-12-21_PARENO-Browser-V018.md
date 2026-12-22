@@ -462,6 +462,9 @@ Runtime revision `20eb85cefe7030949e37bc1025adc06862db7ae2`. r3 includes r2's
 quiet-window flicker fix and preview auto-install fix. Full detail:
 docs/research/browser-v0.9/selection-marker-v020.md / .json.
 
+Final CI on `c089681` passed all six PR and four push workflows (including
+Browser HUD V1.2 QA and Browser Beta package smoke).
+
 ## Next action
 
 V0.18 stages 1–8, four-level manual feedback, all-five-language out-of-box

@@ -103,5 +103,9 @@ Current package directory: `dist/browser-v018-out-of-box-beta-r3/`.
   has 114 entries (105 extension files, 7 optional resources, docs).
 
 r3 includes the r2 hydration quiet-window fix and r2's stored-preview
-auto-install fix. The earlier r2 and r1 folders remain snapshots. No Chrome
+auto-install fix. The earlier r2 and r1 folders remain snapshots.
+
+Final CI on commit `c089681` passed all six pull-request workflows and all
+four push workflows, including Browser HUD V1.2 QA and Browser Beta package
+smoke. No Chrome
 Web Store upload, main merge or rights/public-release approval was performed.
