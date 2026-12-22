@@ -63,3 +63,13 @@ prompts, physical macOS GPU performance, or universal compatibility. The
 `github-readme` used the conservative lexical fallback. These observations
 are page-specific and can change as sites evolve. Test screenshots remain local
 under the session evidence cache, not in Git.
+
+## Post-fix recheck note
+
+After the stage-7 DOM cleanup fix, the real-site script passed the four English
+pages again with the same counts and restoration. The four multilingual
+Wikipedia pages then returned HTTP 400 with Wikimedia's `Too many requests`
+message before any extension code ran. No further automated requests were sent.
+That second run is a rate-limit limitation, not a post-fix site acceptance; the
+eight-page results above remain the stage-5 evidence, and the multilingual
+fixture tests passed after the fix.
