@@ -96,6 +96,7 @@ jobs:
           python3 scripts/lexical-v04d-data.py --source oewn
           python3 scripts/lexical-v04e-frequency.py --locale en
           python3 scripts/lexical-v04d-grading.py --source cefr
+          python3 scripts/export-cefr-daily-v052.py
           python3 scripts/lexical-v04e-study-lists.py
       - name: Retrieve pinned ECDICT CSV for isolated research
         run: |
