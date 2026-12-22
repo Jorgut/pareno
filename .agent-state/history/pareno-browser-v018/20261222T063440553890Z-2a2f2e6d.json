@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+  "task": "pareno-browser-v018",
+  "kind": "checkpoint",
+  "recorded_at": "2026-12-22T06:34:40.553198+00:00",
+  "agent": "DSH",
+  "summary": "V0.18 follow-up revised per user feedback. Replaced two-state+rescan with four states 不认识/比较模糊/感觉熟悉/认识 (unfamiliar/unsure/familiar/known). Any dictionary word can be clicked; first three update only clicked word inline gloss in place, known removes only that word gloss. No full-page rescan: self feedback writes consumed by pendingLocalFeedback so configure not called; observer ignores mark focus outline style changes. Sidepanel My words groups four states and updates on storage; backup accepts familiar. Tests: fixture 15 candidates shows 10→13 annotations, original mark nodes and status identity stable across all four states; installed MV3 with real chrome.storage perspective 不认识->认识 moves list groups without rescan; full WXT 80,969 embedded with unknownGrades:false checks now→认识, hand→认识, magnificent→不认识（壯麗）→认识 no rescan. npm test 300 total/299 pass/1 skip; CI 8a0edf6 all PR+push workflows success. Package dist/browser-v018-manual-beta complete 46,140,992 bytes SHA256 319b1f44...; extracted WXT bundle equals tested source and passes full-dictionary flow.",
+  "completed": [
+    "Reimplemented manual feedback with four states updated in place and no whole-page rescan",
+    "Added My words four-state local list and familiar feedback backup support",
+    "Verified fixture, installed extension and full 80,969 dictionary now/hand/magnificent flow; CI all green on feature commit 8a0edf6"
+  ],
+  "remaining": [
+    "Separately authorized rights/release review, native permission prompt UAT, broader linguistic/corpus validation, low-end profiling"
+  ],
+  "next_action": "Use dist/browser-v018-manual-beta/PARENO-Browser-v0.18-Four-Level-Chrome-Beta.zip. Remaining release gates unchanged: explicit rights/store authorization, native permission prompt, broader linguistic/corpus validation, low-end profiling; do not merge main/publish.",
+  "git": {
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "3d0f5e6e3499ce80883d4d34d2e16fec9bede64e",
+    "working_tree_changes": 0,
+    "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
+    "sync": {
+      "branch": "feat/dictionary-v0.10-unified",
+      "upstream": "origin/feat/dictionary-v0.10-unified",
+      "has_upstream": true,
+      "ahead": 0,
+      "behind": 0,
+      "dirty": 0,
+      "detached": false,
+      "last_commit": "2026-12-22T11:34:29+05:00",
+      "commit": "3d0f5e6e3499ce80883d4d34d2e16fec9bede64e",
+      "mirror": {
+        "configured": [],
+        "checks": [],
+        "using": null,
+        "state": "not-applicable",
+        "local_only_commits": null,
+        "mirror_only_commits": null,
+        "based_on_last_fetch": false
+      },
+      "warnings": [],
+      "tracking_refs_may_be_stale": true,
+      "notes": [
+        "Tracking refs may be stale: no fetch or network call was made"
+      ]
+    }
+  },
+  "snapshot": {
+    "schema_version": 2,
+    "snapshot_id": "9bd8381062e9846bb0c1a1d71e9afbfeeba9752c0c0833ab9910517b1f28a76c",
+    "branch": "feat/dictionary-v0.10-unified",
+    "commit": "3d0f5e6e3499ce80883d4d34d2e16fec9bede64e",
+    "head_tree": "e4c5ee453feb5d2f37ab874b262a389212edff43",
+    "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
+    "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
+    "linked_worktree": true,
+    "changes": {
+      "tracked_staged": [],
+      "tracked_unstaged": [],
+      "untracked": [],
+      "counts": {
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0,
+        "total": 0
+      },
+      "truncated": false
+    },
+    "digests": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "untracked": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "coverage": {
+      "includes": [
+        "committed tree (commit and tree hash)",
+        "staged content (index vs HEAD patch)",
+        "unstaged content (worktree vs index patch)",
+        "untracked file content up to 8388608 bytes"
+      ],
+      "excludes": [
+        "ignored files (.gitignore)",
+        "submodule worktree contents",
+        ".agent-state",
+        "untracked files above the size limit",
+        "file modes, timestamps and ownership"
+      ],
+      "untracked_hash_limit_bytes": 8388608,
+      "untracked_not_hashed": [],
+      "notes": [
+        "A Git tree hash is not a working-tree fingerprint",
+        "Symlinks are hashed by target text, never followed"
+      ]
+    }
+  },
+  "exports": [],
+  "tests": {
+    "command": "npm test",
+    "result": "passed",
+    "evidence": "agent-reported",
+    "status": "bound",
+    "snapshot_id": "9bd8381062e9846bb0c1a1d71e9afbfeeba9752c0c0833ab9910517b1f28a76c",
+    "executed_at": "2026-12-22T06:34:40.553198+00:00",
+    "executed_at_source": "checkpoint-time",
+    "exit_code": null,
+    "counts": {
+      "passed": 299,
+      "failed": 0,
+      "skipped": 1
+    },
+    "duration_seconds": null
+  },
+  "critical_facts": [
+    {
+      "id": "cf_57eaca263a",
+      "kind": "verification",
+      "text": "four-level state changes update only clicked mark, no rescan; original mark node and status identity stable"
+    },
+    {
+      "id": "cf_f30789d1e4",
+      "kind": "fact",
+      "text": "package: dist/browser-v018-manual-beta/PARENO-Browser-v0.18-Four-Level-Chrome-Beta.zip sha256 319b1f442f7d60f1946310755cc4250078a046d6ac71c1dfa33d1618e017d0dd"
+    },
+    {
+      "id": "cf_25d2cdbfdd",
+      "kind": "invariant",
+      "text": "research-only kit; no main merge, store publication or redistribution approval"
+    }
+  ],
+  "provenance": {
+    "agent": "DSH",
+    "written_at": "2026-12-22T06:34:40.553198+00:00",
+    "task": "pareno-browser-v018",
+    "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
+  }
+}

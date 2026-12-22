@@ -3,21 +3,21 @@
   "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
   "task": "pareno-browser-v018",
   "kind": "checkpoint",
-  "recorded_at": "2026-12-22T05:35:34.159008+00:00",
+  "recorded_at": "2026-12-22T06:34:40.553198+00:00",
   "agent": "DSH",
-  "summary": "V0.18 follow-up completed: click an unannotated dictionary word in the readable article -> local PARENO word check prompt (gloss hidden) -> 不认识，显示解释 saves existing unfamiliar feedback and triggers rescan -> inline gloss appears; 认识 saves known; Close no change. Existing annotated click dialog, hover, permissions, network, feedback keys and restore unchanged. Verified by trusted click fixture (15 candidates/density10; strategy -> 策略, evidence known) and installed MV3 with real chrome.storage (perspective -> 视角). npm test 298 total/297 pass/1 skip. CI at 86f97a0 all relevant push/PR workflows success (HUD includes new test); D02.2 transient download timeout rerun passed. Rebuilt package in dist/browser-v018-click-beta: complete zip 46,139,316 bytes SHA256 f6811d20...; extracted bundle matches source; embedded 80,969-form offline test passed.",
+  "summary": "V0.18 follow-up revised per user feedback. Replaced two-state+rescan with four states 不认识/比较模糊/感觉熟悉/认识 (unfamiliar/unsure/familiar/known). Any dictionary word can be clicked; first three update only clicked word inline gloss in place, known removes only that word gloss. No full-page rescan: self feedback writes consumed by pendingLocalFeedback so configure not called; observer ignores mark focus outline style changes. Sidepanel My words groups four states and updates on storage; backup accepts familiar. Tests: fixture 15 candidates shows 10→13 annotations, original mark nodes and status identity stable across all four states; installed MV3 with real chrome.storage perspective 不认识->认识 moves list groups without rescan; full WXT 80,969 embedded with unknownGrades:false checks now→认识, hand→认识, magnificent→不认识（壯麗）→认识 no rescan. npm test 300 total/299 pass/1 skip; CI 8a0edf6 all PR+push workflows success. Package dist/browser-v018-manual-beta complete 46,140,992 bytes SHA256 319b1f44...; extracted WXT bundle equals tested source and passes full-dictionary flow.",
   "completed": [
-    "Added click-word -> unfamiliar prompt -> gloss flow with no new permissions/network/storage keys",
-    "Verified trusted clicks, storage persistence, density preservation and pause restore in fixture and installed extension",
-    "Rebuilt and validated new Chrome Beta kit; CI on feature commit passed"
+    "Reimplemented manual feedback with four states updated in place and no whole-page rescan",
+    "Added My words four-state local list and familiar feedback backup support",
+    "Verified fixture, installed extension and full 80,969 dictionary now/hand/magnificent flow; CI all green on feature commit 8a0edf6"
   ],
   "remaining": [
-    "Separately authorized rights/release review, native permission-prompt UAT, broader linguistic/corpus validation, low-end profiling"
+    "Separately authorized rights/release review, native permission prompt UAT, broader linguistic/corpus validation, low-end profiling"
   ],
-  "next_action": "Use dist/browser-v018-click-beta/PARENO-Browser-v0.18-Click-Chrome-Beta.zip or the flat Full-Extension zip for manual use. Remaining release gates: separately authorized rights/store review, native permission prompt, broader linguistic/corpus validation, low-end profiling; do not merge main or publish.",
+  "next_action": "Use dist/browser-v018-manual-beta/PARENO-Browser-v0.18-Four-Level-Chrome-Beta.zip. Remaining release gates unchanged: explicit rights/store authorization, native permission prompt, broader linguistic/corpus validation, low-end profiling; do not merge main/publish.",
   "git": {
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "269a7bedbce1ef7d6d94d811d23b1678dc673e2a",
+    "commit": "3d0f5e6e3499ce80883d4d34d2e16fec9bede64e",
     "working_tree_changes": 0,
     "working_tree_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_digest": "e7526f9a4360fd590555d5b3a1107042f18a6ace66a09cbbfd266f86621266fb",
@@ -29,8 +29,8 @@
       "behind": 0,
       "dirty": 0,
       "detached": false,
-      "last_commit": "2026-12-22T10:35:21+05:00",
-      "commit": "269a7bedbce1ef7d6d94d811d23b1678dc673e2a",
+      "last_commit": "2026-12-22T11:34:29+05:00",
+      "commit": "3d0f5e6e3499ce80883d4d34d2e16fec9bede64e",
       "mirror": {
         "configured": [],
         "checks": [],
@@ -49,10 +49,10 @@
   },
   "snapshot": {
     "schema_version": 2,
-    "snapshot_id": "cb451d8d4f09b6c895b931d9f13b3c22a0c34de97c1fc298e2ccb905af7c0449",
+    "snapshot_id": "9bd8381062e9846bb0c1a1d71e9afbfeeba9752c0c0833ab9910517b1f28a76c",
     "branch": "feat/dictionary-v0.10-unified",
-    "commit": "269a7bedbce1ef7d6d94d811d23b1678dc673e2a",
-    "head_tree": "9db28e914e9ae6e99c1b585590e96aad7fed2234",
+    "commit": "3d0f5e6e3499ce80883d4d34d2e16fec9bede64e",
+    "head_tree": "e4c5ee453feb5d2f37ab874b262a389212edff43",
     "worktree": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified",
     "git_common_dir": "/Users/aj/Jorgut-Independent Developer/PARENO/.git",
     "linked_worktree": true,
@@ -102,12 +102,12 @@
     "result": "passed",
     "evidence": "agent-reported",
     "status": "bound",
-    "snapshot_id": "cb451d8d4f09b6c895b931d9f13b3c22a0c34de97c1fc298e2ccb905af7c0449",
-    "executed_at": "2026-12-22T05:35:34.159008+00:00",
+    "snapshot_id": "9bd8381062e9846bb0c1a1d71e9afbfeeba9752c0c0833ab9910517b1f28a76c",
+    "executed_at": "2026-12-22T06:34:40.553198+00:00",
     "executed_at_source": "checkpoint-time",
     "exit_code": null,
     "counts": {
-      "passed": 297,
+      "passed": 299,
       "failed": 0,
       "skipped": 1
     },
@@ -115,24 +115,24 @@
   },
   "critical_facts": [
     {
-      "id": "cf_7fc9d24860",
+      "id": "cf_57eaca263a",
       "kind": "verification",
-      "text": "code commit 86f97a0 all relevant CI workflows success including new HUD click test"
+      "text": "four-level state changes update only clicked mark, no rescan; original mark node and status identity stable"
     },
     {
-      "id": "cf_9c0b7249a6",
+      "id": "cf_f30789d1e4",
       "kind": "fact",
-      "text": "package: new dist/browser-v018-click-beta complete kit sha256 f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc, runtime revision 86f97a0"
+      "text": "package: dist/browser-v018-manual-beta/PARENO-Browser-v0.18-Four-Level-Chrome-Beta.zip sha256 319b1f442f7d60f1946310755cc4250078a046d6ac71c1dfa33d1618e017d0dd"
     },
     {
-      "id": "cf_63cd636123",
-      "kind": "fact",
-      "text": "boundary: research-only, no main merge/store publication/redistribution approval"
+      "id": "cf_25d2cdbfdd",
+      "kind": "invariant",
+      "text": "research-only kit; no main merge, store publication or redistribution approval"
     }
   ],
   "provenance": {
     "agent": "DSH",
-    "written_at": "2026-12-22T05:35:34.159008+00:00",
+    "written_at": "2026-12-22T06:34:40.553198+00:00",
     "task": "pareno-browser-v018",
     "project": "/Users/aj/Jorgut-Independent Developer/PARENO.worktrees/feat-dictionary-v0.10-unified"
   }
