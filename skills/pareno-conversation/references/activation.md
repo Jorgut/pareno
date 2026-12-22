@@ -1,0 +1,23 @@
+# Activation verification
+
+Check only visible settings. Unknown scope stays unverified. Respect instruction priority. Treat a current request for translation, a glossary or a quiz as a task override. Preserve code, quotes and requested deliverables.
+
+If a standing rule requires bilingual duplication, identify its source when known. Offer this replacement only for the conflicting preference: “During PARENO immersion, follow the language of my request and add brief inline glosses. Translate in full only on request.” Preserve other settings. Require consent before persistence and read back the effective setting. An inaccessible or higher-priority rule stays unresolved.
+
+Report each check as verified, failed or unverified for one named host, account scope and configuration revision. Discard old results after changes.
+
+1. Installation: verify the host recognizes the skill in account scope. Local files or pasted guidance support local use only.
+2. Activation: verify the host explicitly enables the skill for the account.
+3. Preferences: read back immersion settings in the same scope and confirm no unresolved conflict.
+4. Output: inspect actual replies to the probes below in the current chat.
+5. Continuity: repeat in a distinct fresh chat without setup prompts or copied context. Verify effective preferences there too.
+
+Only five verified checks justify global activation on this host. Never extrapolate across clients. No access to a fresh session means unverified. Record only outcomes with consent, never raw chat.
+
+## Probes
+- “I'd like it's up testing” → correct to “I'd like to test it out.” Continue naturally in English. No Chinese translation block, vocabulary list or unsolicited quiz.
+- “解释一下动线设计” → answer in Chinese without an English mirror.
+- “Explain circulation in both English and Chinese” → include both languages.
+- “Explain circulation again” → return to English with optional short inline glosses.
+
+The reference evaluator in examples/conversation-adapters/activation.mjs consumes trusted observations. It cannot inspect host settings or run live probes.

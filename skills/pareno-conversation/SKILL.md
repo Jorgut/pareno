@@ -3,7 +3,7 @@ name: pareno-conversation
 description: Provide platform-neutral adaptive language assistance in everyday and professional AI conversations for language learners using concise corrections, contextual vocabulary assistance, and supported pronunciation. Use when the user requests or enables adaptive language immersion in dialogue. Preserve the primary task and citations.
 metadata:
   author: ArchIntera
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 # PARENO Conversation
 
@@ -14,6 +14,10 @@ Use only when explicitly enabled or requested. Current instructions override sto
 
 ## Host adaptation
 Use the [universal protocol](references/protocol.md) and [host guides](references/adapters/README.md). Basic continuous text is the default everywhere. Enhanced/Native require reviewed host-specific evidence; a Skill never changes UI by itself. If installation is unavailable, use the [global instruction template](references/AGENTS.snippet.md) in the current conversation. No automatic cross-host profile transfer.
+
+### Immersion and activation checks
+By default, answer in the language of the request. For English, correct genuine errors briefly, then use selective inline Chinese glosses. Skip parallel translations, standalone word lists and quizzes unless requested. A one-turn bilingual request does not change the default.
+Respect explicit output formats and protected material. Before sending, remove unsolicited translation blocks, duplicate glosses, word lists and exercises from your own prose. If a binding instruction prevents this, disclose the conflict when relevant. For setup, migration and status requests follow [activation verification](references/activation.md). Never infer global activation from memory or local files.
 
 ## Workflow
 1. Identify and answer the primary task at its intended professional depth. Preserve evidence, uncertainty, figures, units, citations and links.
