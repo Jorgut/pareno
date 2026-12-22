@@ -38,5 +38,15 @@ try{
  await page.evaluate(()=>{for(const el of document.querySelectorAll('#mount [data-testid]'))el.removeAttribute('data-testid')});
  await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
  assert.equal(await page.locator('[data-testid="tweet"]').textContent(),'Empirical methodology and inference.');
- console.log('V0.8 R02 synthetic X fixture: timeline exclusion, rich body priority, delayed article loading, hidden-root cleanup, pinned dialog dismissal, return and selector-only removal passed. No external site accessed.');
+ // Current X article HTML (Dec 2026) has no article/main/testid landmarks:
+ // only a visible h1 and prose paragraphs inside plain layout divs.
+ await page.evaluate(()=>{
+  document.querySelector('#mount').innerHTML='<div class="bg-primary min-h-dvh w-full"><div id="x-new"><h1>A frontier without an ecosystem is not stable</h1><p>Empirical methodology and inference remain essential for understanding this architecture and its design.</p><p>A preliminary hypothesis needs validation through careful observation, clear evidence, and thoughtful analysis.</p><p>The interface combines language learning with readable context so that people can study complex ideas every day.</p></div></div>';
+  history.pushState({},'','/i/article/123456');
+ });
+ await page.waitForFunction(()=>document.querySelectorAll('#x-new [data-pareno-daily-v051]').length>=2);
+ assert.equal((await page.evaluate(()=>globalThis.__parenoDailyStatus)).rootKind,'x-article');
+ await page.evaluate(()=>{history.pushState({},'','/home');window.dispatchEvent(new PopStateEvent('popstate'))});
+ await page.waitForFunction(()=>globalThis.__parenoDailyStatus.state==='no-readable-root'&&!document.querySelector('[data-pareno-daily-v051]'));
+ console.log('V0.8 R02 synthetic X fixture: timeline exclusion, rich body priority, delayed article loading, hidden-root cleanup, pinned dialog dismissal, return, selector-only removal and heading/prose X-article fallback passed. No external site accessed.');
 }finally{await browser.close()}
