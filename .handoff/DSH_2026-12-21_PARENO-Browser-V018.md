@@ -37,7 +37,7 @@ uploads. Do not ship an unapproved corpus or package.
 | 6. Physical macOS Chrome verification | verified (system Chrome, headful, fresh profile) | [`macos-chrome-v018.md`](../docs/research/browser-v0.9/macos-chrome-v018.md), [`macos-chrome-v018.json`](../docs/research/browser-v0.9/macos-chrome-v018.json) |
 | 7. Performance and privacy audit | verified; DOM-node leak fixed; long-run heap not claimed | [`performance-privacy-v018.md`](../docs/research/browser-v0.9/performance-privacy-v018.md), [`performance-privacy-v018.json`](../docs/research/browser-v0.9/performance-privacy-v018.json) |
 | 8. Complete Chrome Beta test package | verified; local research-only kit delivered in ignored `dist/` | [`beta-package-v018.md`](../docs/research/browser-v0.9/beta-package-v018.md), [`beta-package-v018.json`](../docs/research/browser-v0.9/beta-package-v018.json) |
-| 9. Follow-up: click word → mark unfamiliar → show gloss | verified; new Chrome Beta kit rebuilt | [`click-unfamiliar-v018.md`](../docs/research/browser-v0.9/click-unfamiliar-v018.md), [`click-unfamiliar-v018.json`](../docs/research/browser-v0.9/click-unfamiliar-v018.json) |
+| 9. Follow-up: four-level manual feedback updated in place | verified; new Chrome Beta kit rebuilt | [`click-unfamiliar-v018.md`](../docs/research/browser-v0.9/click-unfamiliar-v018.md), [`click-unfamiliar-v018.json`](../docs/research/browser-v0.9/click-unfamiliar-v018.json) |
 
 ## Stage 1 — long-article coverage
 
@@ -273,45 +273,81 @@ the frozen R04 baseline comparison; general coverage now expands the HUD
 before selecting Read selection. No product behavior was changed for those
 CI repairs except the previously recorded DOM node cleanup.
 
-## Follow-up — click a word to mark it unfamiliar and reveal its gloss (2026-12-22)
+## Follow-up — four-level manual feedback, updated in place (2026-12-22)
 
-After the stage-8 handoff, `daily-reader.js` now handles a normal primary click
-on an unannotated dictionary word in the active readable root. It opens the
-local `PARENO word check` prompt with the word and “认识这个词吗？”; the gloss is
-not shown before the choice. **不认识，显示解释** writes the existing
-`unfamiliar` feedback key through `api.local.set`, triggers the normal scan,
-and the density-prioritized word then shows its inline Chinese gloss. **认识**
-writes `known` and suppresses the hint; **关闭** leaves feedback unchanged.
-Clicking an already annotated word still opens the existing full vocabulary
-dialog (meaning/source/context, known/unfamiliar/unsure/reset, Speak, Close).
-Selections, modified clicks, links, forms, code, contenteditable and words
-outside the active root are not intercepted. Hover lookup, legacy feedback
-keys, permissions, network boundaries and article restoration are unchanged.
+The first click-flow follow-up (two states, normal re-scan) was superseded
+after user feedback about the whole page flashing. `daily-reader.js` now
+handles a primary click on any dictionary word in the active readable root,
+annotated or not. The local `PARENO word check` prompt offers four choices:
+**不认识 / 比较模糊 / 感觉熟悉 / 认识**, stored as `unfamiliar / unsure / familiar /
+known`. An annotated word opens the same choices in the full vocabulary
+dialog. The first three choices insert or update only the clicked word's
+inline Chinese gloss in place; `认识` removes only that word's gloss. Because
+the inserted words enter normal text flow, a paragraph may naturally wrap or
+move down; the rest of the page is not cleared or rescanned. `familiar` is a
+new accepted local state (same grade-based policy path as `unsure`, not known
+or unfamiliar override); no proficiency claim is made.
 
-Evidence: `test-browser-click-unfamiliar-v018.mjs` uses trusted mouse clicks on
-a 15-candidate/density-10 fixture: `strategy` becomes `（策略）` only after the
-unfamiliar choice, storage has `unfamiliar`, count stays 10, Pause restores the
-source; `evidence` choosing known persists and stays unannotated. The installed
-MV3 regression additionally uses real `chrome.storage.local`: `perspective`
-becomes `（视角）` after the same flow. `npm test` is now 298 total / 297 passed
-/ 1 skipped. On commit `86f97a0`, Browser HUD V1.2 QA (including the new test),
-Beta package smoke, Multilingual V0.11 audit, V0.7 interaction QA and all PR
-workflows passed; D02.2 needed one retry after an external CEFR-J download
-timeout.
+`applyInlineFeedback` marks its own storage write in `pendingLocalFeedback`.
+The `onChanged` listener consumes only that matching self-write and returns
+before `configure()`. It disconnects the MutationObserver around the mark
+edit and reconnects after. `observeChange` ignores focus-outline-only style
+mutations on marks, since clicking an annotated word used to schedule a 250 ms
+scan via that style change. External feedback edits, Reset, settings changes
+and an explicit `__parenoDailyControl('once')` still run the normal
+reconfiguration/scan. The result is one-word DOM changes without re-rendering
+other mark nodes; evidence asserts status-object identity and original mark
+node identity remain unchanged.
 
-The rebuilt packages are in `dist/browser-v018-click-beta/`:
-complete kit `PARENO-Browser-v0.18-Click-Chrome-Beta.zip` (46,139,316 bytes,
-SHA-256 `f6811d201bfc57df97bc0693dfe064eda0b2dafd146d9cec21b814f4f3c714cc`),
-flat full extension (7,346,580 bytes, SHA-256 `845bb7dbef616abbfd0a44983890dedafbd4e12a8de580a2998eee61f93e1d04`) and Lite
-smoke (213,262 bytes, SHA-256 `a9d69015772fadde3f48b5f954842c43c12a1ccf1691c0697c5889204e3d2db4`). The extracted complete kit
-has the same reader bundle as the tested source, README includes the new flow,
-and passed the embedded 80,969-form offline acceptance. The pre-click package
-in `dist/browser-v018-beta/` is kept as the stage-8 snapshot.
+The side panel Learning section now includes **My words · 我的单词** grouped by
+the four local states (counts and word lists), refreshed by
+`chrome.storage.onChanged`; choosing another state moves the word between
+groups. `daily-feedback-backup-v07.mjs` accepts the fourth `familiar` state and
+exposes `dailyWordGroups` from the same stored feedback. The backup UI text and
+README were updated; no new permissions, network or storage prefixes.
+
+Evidence (final code):
+- `test-browser-click-unfamiliar-v018.mjs`: 15 candidates/density 10. Trusted
+  clicks on unannotated `strategy/perspective/framework/rationale` store
+  unfamiliar/unsure/familiar/known. First three add only their glosses (10→13);
+  known adds none. Moving `strategy` through all four states later removes only
+  its mark (13→12), original mark nodes stay connected, the status object is
+  never replaced. Choosing known on an auto mark (12→11) does not refill the
+  slot until an explicit `once` scan (returns to 10).
+- `test-daily-extension-registration-v051.mjs` with real installed MV3 and
+  `chrome.storage.local`: `perspective` unfamiliar inserts `（视角）`, appears in
+  My words unknown; then known removes the mark and moves it to the known group
+  while other marks stay stable and no scan occurs (isolation-world checks).
+- New `test-browser-manual-feedback-full-v018.mjs` with rebuilt WXT build and
+  embedded 80,969 forms (`unknownGrades:false`, zero initial marks): real
+  `now → 认识`, `hand → 认识`, `magnificent → 不认识` (inline `（壯麗）`) then
+  `认识`; no re-scan and no other marks.
+- `npm test`: 300 total / 299 passed / 1 skipped. Daily-reading, page-language,
+  multilingual real resource/context, general coverage, X/publishing, unified
+  reading bridge, installed extension registration, WXT full embedded
+  acceptance all passed locally against the final bundle.
+- Latest test evidence: `docs/research/browser-v0.9/click-unfamiliar-v018.md`
+  and `.json`; local screenshots under
+  `.cache/evidence/click-unfamiliar/artifacts/browser-click-unfamiliar/` after
+  archiving.
+
+The final rebuilt packages are in `dist/browser-v018-manual-beta/`:
+`PARENO-Browser-v0.18-Four-Level-Chrome-Beta.zip` (46,140,992 bytes, SHA-256
+`319b1f442f7d60f1946310755cc4250078a046d6ac71c1dfa33d1618e017d0dd`), flat full
+extension (7,348,162 bytes, SHA-256
+`c444f4f2274d9f9256f3d7f147cc9225f95d6c770abc4f5be6c212ff1e14a034`) and Lite
+smoke (215,862 bytes, SHA-256
+`b0870018df88e1cfc337df72b1b054a70825c6d7a7b875945d9e5b1062ef4d47`). Source
+revision is `81b6c5432b18f9f1cd5737aa0cf400732085304c`; kit has 114 entries and
+113-file inventory. Extracted ZIP bundle equals the tested bundle, embedded
+acceptance passed, and the extracted full-dictionary click flow passed. The
+pre-follow-up packages in `dist/browser-v018-beta/` and
+`dist/browser-v018-click-beta/` are retained only as snapshots.
 
 ## Next action
 
-V0.18 stages 1–8 and the click-to-unfamiliar follow-up have a tested local
-handoff. Next engineering step is a
+V0.18 stages 1–8 and the four-level in-place manual-feedback follow-up have a
+tested local handoff. Next engineering step is a
 separately authorized Chrome Web Store/rights review, native permission-prompt
 UAT, broader independent grade/corpus validation and low-end device profiling.
 Do not merge `main`, publish, or redistribute the research data without explicit
