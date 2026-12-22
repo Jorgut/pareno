@@ -51,16 +51,18 @@ try{
  for(const site of sites){
   const origin=new URL(site.url).origin,page=await ctx.newPage();let result={id:site.id,url:site.url,kind:site.kind,sourceLang:site.lang};
   try{
-   await page.goto(site.url,{waitUntil:'domcontentloaded',timeout:60000});
+   const response=await page.goto(site.url,{waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
    await page.bringToFront();
    const tabId=await poll(async()=>panel.evaluate(async prefix=>{const tabs=await chrome.tabs.query({});return tabs.find(t=>t.url?.startsWith(prefix))?.id||null},new URL(site.url).origin),15000);
-   const original=await page.evaluate(({root,lang})=>{const r=document.querySelector(root),a=document.documentElement;return {text:r?.textContent||null,title:document.title,docLang:a.lang,htmlLength:document.documentElement.outerHTML.length,lang}},site);
+ const original=await page.evaluate(({root,lang})=>{const r=document.querySelector(root),a=document.documentElement;return {text:r?.textContent||null,title:document.title,docLang:a.lang,htmlLength:document.documentElement.outerHTML.length,lang}},site);
+   result.title=original.title;result.docLang=original.docLang;result.finalURL=page.url();result.httpStatus=response?.status?.()??null;
+   if(!original.text||original.text.length<=400)await page.screenshot({path:'artifacts/browser-v018-real-sites/'+site.id+'-failed.png'}).catch(()=>{});
    assert.ok(original.text&&original.text.length>400,site.id+' readable root text');
    assert.equal(await page.locator('[data-pareno-daily-v051],[data-pareno-multi-inline]').count(),0,'no annotations before site enable');
    await panel.evaluate(origin=>chrome.storage.local.set({parenoDailySites:[origin]}),origin);
    const status=await poll(async()=>{const s=await browserStatus(tabId);return s&&!['starting','site-off'].includes(s.state)?s:null},40000);
-   result.title=original.title;result.docLang=original.docLang;result.originalRootChars=original.text.length;result.status={state:status.state,annotations:status.annotations,scannedChars:status.scannedChars,sourceLanguage:status.sourceLanguage,sourceLanguageBasis:status.sourceLanguageBasis,gradeFramework:status.gradeFramework,gradePreference:status.gradePreference,rootKind:status.rootKind,dictionaryEntries:status.dictionaryEntries,unifiedInstalled:status.unifiedInstalled,multiInline:status.multiInline||null};result.selector=site.kind==='multi'?'[data-pareno-multi-inline]':'[data-pareno-daily-v051]';
+   result.originalRootChars=original.text.length;result.status={state:status.state,annotations:status.annotations,scannedChars:status.scannedChars,sourceLanguage:status.sourceLanguage,sourceLanguageBasis:status.sourceLanguageBasis,gradeFramework:status.gradeFramework,gradePreference:status.gradePreference,rootKind:status.rootKind,dictionaryEntries:status.dictionaryEntries,unifiedInstalled:status.unifiedInstalled,multiInline:status.multiInline||null};result.selector=site.kind==='multi'?'[data-pareno-multi-inline]':'[data-pareno-daily-v051]';
    const marks=page.locator(result.selector);const count=await marks.count();result.annotations=count;assert.ok(count>0,site.id+' should show local hints; state='+status.state);
    const unique=await marks.evaluateAll(xs=>new Set(xs.map(x=>x.getAttribute('data-pareno-daily-v051'))).size);result.uniqueTerms=unique;assert.equal(unique,count,'no duplicate headword marks');
    result.excludedMarks=await page.evaluate(sel=>document.querySelectorAll('nav '+sel+',aside '+sel+',header '+sel+',footer '+sel+',a '+sel+',button '+sel+',textarea '+sel+',[contenteditable=true] '+sel).length,result.selector);assert.equal(result.excludedMarks,0);
@@ -74,7 +76,7 @@ try{
    result.scroll=[];for(const f of [.25,.75]){await page.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),f);const b=await page.locator('[data-pareno-hud-v09] header').boundingBox();const ok=b&&b.x>=0&&b.y>=0&&b.x+b.width<=await page.evaluate(()=>innerWidth)&&b.y+b.height<=await page.evaluate(()=>innerHeight);result.scroll.push({fraction:f,hudReachable:Boolean(ok)});assert.ok(ok,site.id+' HUD reachable after scroll')}
    await panel.evaluate(()=>chrome.storage.local.set({parenoDailySites:[]}));await sleep(300);
    report.sites.push(result);console.log('REAL SITE PASS',site.id,JSON.stringify(result.status),'marks',count,'unique',unique,'restore',result.restoreEqual,'reload',result.reload.annotations);
-  }catch(e){result.error=e.message.split('\n')[0];report.sites.push(result);console.error('REAL SITE FAIL',site.id,result.error)}
+  }catch(e){result.error=e.message.split('\n')[0];report.sites.push(result);console.error('REAL SITE FAIL',site.id,result.error,JSON.stringify({title:result.title,finalURL:result.finalURL,httpStatus:result.httpStatus}))}
   finally{await page.close()}
  }
  await mkdir('artifacts/browser-v018-real-sites',{recursive:true});await writeFile('artifacts/browser-v018-real-sites/report.json',JSON.stringify(report,null,2)+'\n');
