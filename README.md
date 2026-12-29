@@ -4,7 +4,7 @@
 
 # PARENO · 并言
 
-<p align="center"><sub>PARENO brand identity and app icon © 2026 ArchIntera</sub></p>
+<p align="center"><sub>PARENO brand identity and app icon © 2026 ARXINTERA</sub></p>
 
 English | [简体中文](README.zh-CN.md)
 
@@ -18,7 +18,7 @@ Write better. Read naturally. Learn through interaction.
 
 [Website](https://pareno.altn.vision) · [Desktop](https://pareno.altn.vision/desktop/) · [Obsidian installation](https://pareno.altn.vision/install/) · [Releases](https://github.com/Jorgut/pareno/releases) · [Issues](https://github.com/Jorgut/pareno/issues)
 
-PARENO is a language interaction product by ArchIntera. Its released macOS writing assistant and Obsidian plugin bring review, translation and explanation into the applications you already use. The V0.10 development direction extends this experience to adaptive reading, AI conversation, offline dictionaries and a language profile, without interrupting professional work with a separate language course.
+PARENO is a language interaction product by ARXINTERA. Its released macOS writing assistant and Obsidian plugin bring review, translation and explanation into the applications you already use. The V0.10 development direction extends this experience to adaptive reading, AI conversation, offline dictionaries and a language profile, without interrupting professional work with a separate language course.
 
 **Adapt the language, not the knowledge.** Preserve reading flow, technical depth and evidence. You decide whether to apply a revision and whether to save learning feedback.
 
@@ -402,4 +402,4 @@ Browser and Conversation V1.3, Reader V1.0, and Dictionary B2 / R40 V1.3 are app
 
 ### Brand and copyright
 
-PARENO brand identity, app icon and original visual design: © 2026 ArchIntera. Original icon assets are in [brand/](brand/). This attribution does not change the existing MIT, Desktop proprietary or third-party data licenses, or revoke previously granted permissions.
+PARENO brand identity, app icon and original visual design: © 2026 ARXINTERA. Original icon assets are in [brand/](brand/). This attribution does not change the existing MIT, Desktop proprietary or third-party data licenses, or revoke previously granted permissions.
